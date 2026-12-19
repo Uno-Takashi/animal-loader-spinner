@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { spinnerArgs, spinnerArgTypes } from "./argTypes";
 import { EggSpinner } from "./fixtures/EggSpinner";
-import { Showcase } from "./Showcase";
+import { Showcase as ShowcaseGrid } from "./Showcase";
 
 // 共通の指定（specs/001-spinner-core）を、種に依らない見本の絵（卵）で試す。
 // 卵は公開していない。種ごとのスピナーは「Spinners」にある。
@@ -39,8 +39,7 @@ export const Mono: Story = { args: { variant: "mono" } };
 export const Fast: Story = { args: { speedMultiplier: 2 } };
 
 /** カラー · 白黒 × 明るい背景 · 暗い背景。PR に付ける画像 · 動画と同じ構図。 */
-export const ShowcaseGrid: Story = {
-  name: "Showcase",
+export const Showcase: Story = {
   parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => <Showcase Spinner={EggSpinner} speedMultiplier={args.speedMultiplier} />,
+  render: (args) => <ShowcaseGrid Spinner={EggSpinner} speedMultiplier={args.speedMultiplier} />,
 };
