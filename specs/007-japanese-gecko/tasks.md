@@ -63,6 +63,7 @@ description: "Task list for 007-japanese-gecko"
 - [X] T014 Showcase を止めて撮り、画像を見て、絵と動きを直す（壁を歩く体を大きくする · ガを大きくして鼻先の届く所へ寄せる · 枠の使い方をそろえる）
 - [X] T015 `pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build` を通し、`pnpm run check:size` で圧縮後 5 kB 以下であることを確かめる（共通基盤 SC-005。4.16 kB）
 - [X] T016 Showcase · Behaviors の動画と静止画、動きを減らす設定での動画を撮る（PR のアーティファクトに上げるのは、PR を出すとき）
+- [X] T019 見直し: 行動「舌で眼を舐める」で前半身ごと回していたため、前足が壁の上を滑っていた（FR-012）。向けるのを首から先だけにし、`tests/spinners/japaneseGecko.test.tsx` に、動かすのが舌と頭だけであることのテストを足す
 - [ ] T018 2 種を登録した状態では、`pnpm run check:size` が「種の CSS が 2 種類ある（lg, jg）」で失敗する（配布物が 1 つのファイルで、使わない種の CSS のテンプレートリテラルが束に残る。この種のファイルでは直せない）。共通基盤の側で直す
 - [ ] T017 種の登録（`pnpm run registry`。`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` · README の種の表）は、種のブランチを `main` に取り込んだ後の登録の PR でやる
 

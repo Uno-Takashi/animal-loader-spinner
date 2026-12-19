@@ -72,6 +72,7 @@ const T = "var(--rs-speed)";
 // 歩み: 前半身と前肢、後半身と後肢を、逆向きに振る（rs-jg-step。振れ幅と向きは --rs-jg-a）。こうすると、
 //   対角の肢がそろって前後し、胴が左右にくねる。尾の節は、先ほど遅らせる（波が先へ伝わる）。
 // 舌と獲物は、既定では隠しておき（アニメーション無しの絵 = 止まったときの姿勢）、その行動のときだけ出す。
+// 眼を舐めるときは、首から先だけを舐める側へ向ける（rs-jg-turn）。肢は壁に付けたままで、動かさない。
 // 歩かない行動では、体を枠の中央へ寄せて大きく見せる（rs-jg-stage。動きではなく、置き場所）。
 // 歩く行動では、体を 1.15 倍にして円の内側へ寄せる（rs-jg-pose。小さい表示でも輪郭が残るように。枠の 91 % を使う）。
 // 飛びつき（rs-jg-pounce）は、体を円に沿って 22° 進める。ガは、その鼻先が届く所へ寄ってから消える。
@@ -88,9 +89,9 @@ const CSS = `
 .rs-jg-moth{opacity:0}
 .rs-jg-wing{fill:var(--rs-prey);transform-origin:33.5px 23px}
 .rs-jg-stage,.rs-jg-orbit{transform-origin:50px 50px}
-.rs-jg-front{transform-origin:23.9px 60.1px;--rs-jg-a:3deg;--rs-jg-k:4deg}
+.rs-jg-front{transform-origin:23.9px 60.1px;--rs-jg-a:3deg}
 .rs-jg-rear{transform-origin:23.9px 60.1px;--rs-jg-a:-3deg}
-.rs-jg-head{transform-origin:22.2px 46.4px;--rs-jg-a:-2deg;--rs-jg-k:6deg}
+.rs-jg-head{transform-origin:22.2px 46.4px;--rs-jg-a:-2deg}
 .rs-jg-fl{transform-origin:17.8px 50.4px;--rs-jg-a:15deg}
 .rs-jg-fr{transform-origin:26.2px 50.3px;--rs-jg-a:15deg}
 .rs-jg-hl{transform-origin:27px 72px;--rs-jg-a:-15deg}
@@ -107,7 +108,7 @@ const CSS = `
 .rs-jg-b-eye-lick .rs-jg-stage{transform:translate(19.7px,-11.2px) scale(1.35)}
 .rs-jg-b-eye-lick .rs-jg-tongue{animation:rs-jg-lick calc(4s / ${T}) linear infinite}
 .rs-jg-b-eye-lick .rs-jg-tongue-l{animation-delay:calc(-2s / ${T})}
-.rs-jg-b-eye-lick .rs-jg-front,.rs-jg-b-eye-lick .rs-jg-head{animation:rs-jg-turn calc(4s / ${T}) ease-in-out infinite}
+.rs-jg-b-eye-lick .rs-jg-head{animation:rs-jg-turn calc(4s / ${T}) ease-in-out infinite}
 .rs-jg-b-ambush .rs-jg-stage{transform:translate(18.5px,-3px) scale(1.3)}
 .rs-jg-b-ambush .rs-jg-orbit{animation:rs-jg-pounce calc(4s / ${T}) linear infinite}
 .rs-jg-b-ambush .rs-jg-moth{animation:rs-jg-flit calc(4s / ${T}) ease-in-out infinite}
@@ -115,7 +116,7 @@ const CSS = `
 @keyframes rs-jg-lap{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 @keyframes rs-jg-step{0%,100%{transform:rotate(calc(var(--rs-jg-a) * -1))}50%{transform:rotate(var(--rs-jg-a))}}
 @keyframes rs-jg-lick{0%,12%,34%,100%{transform:scale(0)}17%,29%{transform:scale(1) rotate(-8deg)}23%{transform:scale(1) rotate(8deg)}}
-@keyframes rs-jg-turn{0%,6%,40%,56%,90%,100%{transform:rotate(0deg)}14%,32%{transform:rotate(var(--rs-jg-k))}64%,82%{transform:rotate(calc(var(--rs-jg-k) * -1))}}
+@keyframes rs-jg-turn{0%,6%,40%,56%,90%,100%{transform:rotate(0deg)}14%,32%{transform:rotate(6deg)}64%,82%{transform:rotate(-6deg)}}
 @keyframes rs-jg-pounce{0%,72%,96%,100%{transform:rotate(0deg)}76%,80%{transform:rotate(22deg)}}
 @keyframes rs-jg-flit{0%,100%{opacity:1;transform:translate(0px,0px)}25%{opacity:1;transform:translate(3px,-2px)}50%{opacity:1;transform:translate(-2px,1px)}74%{opacity:1;transform:translate(-1px,4px)}76%,90%{opacity:0;transform:translate(-1px,4px)}}
 @keyframes rs-jg-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.6)}}

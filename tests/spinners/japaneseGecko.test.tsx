@@ -139,6 +139,22 @@ describe("ニホンヤモリ", () => {
       expect(css).not.toMatch(/\.rs-jg-b-eye-lick [^{]*\.rs-jg-(orbit|sw|moth|wing)/);
       expect(css).not.toMatch(/\.rs-jg-b-eye-lick [^{]*\.rs-jg-(fl|fr|hl|hr)\b/);
     });
+
+    it("FR-012: 舐める側へ向けるのは首から先だけ（肢を載せた前半身 · 後半身を回さない）", () => {
+      const { frame, css } = setup({ behavior: "eye-lick" });
+      // 動かすのは、舌と頭だけ
+      const animated = [...css.matchAll(/\.rs-jg-b-eye-lick ([^{]+)\{animation:/g)].flatMap((m) =>
+        (m[1] ?? "").split(",").map((selector) => selector.replace(".rs-jg-b-eye-lick ", "")),
+      );
+      expect(animated.sort()).toEqual([".rs-jg-head", ".rs-jg-tongue"]);
+      // 頭の節の中に、肢は無い（頭を回しても、足は壁の上を滑らない）
+      expect(frame.querySelectorAll(".rs-jg-head .rs-jg-leg, .rs-jg-head .rs-jg-pad").length).toBe(
+        0,
+      );
+      expect(css).toContain(
+        ".rs-jg-b-eye-lick .rs-jg-head{animation:rs-jg-turn calc(4s / var(--rs-speed)) ease-in-out infinite}",
+      );
+    });
   });
 
   describe("行動: 虫を待ち伏せる", () => {
