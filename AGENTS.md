@@ -68,6 +68,8 @@ devcontainer exec --workspace-folder . <コマンド>           # 中で動か�
 | `pnpm run typecheck` | `tsc --noEmit` |
 | `pnpm run test` | Vitest（jsdom） |
 | `pnpm run build` | `dist/` に ESM（Vite のライブラリモード）と型定義（tsc） |
+| `pnpm run check:size` | ビルドした部品を 1 つずつ束ね、圧縮後 5 kB 以下で、ほかの種が混ざらないことを確かめる |
+| `pnpm run check:package` | publint（`exports` と型定義） |
 
 ## CI
 
