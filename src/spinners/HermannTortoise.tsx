@@ -31,7 +31,7 @@ export const HERMANN_TORTOISE_INFO = {
       nameJa: "歩く",
       nameEn: "Walk",
       descriptionJa:
-        "対角の前肢と後肢をほぼ同時に着きながら、ゆっくり歩く。肢が地面に着いている時間が長く、体が小さく揺れる。",
+        "後肢の次に同じ側の前肢を着き、対角の前肢と後肢をほぼ同時に着きながら、ゆっくり歩く。肢が地面に着いている時間が長い。",
       descriptionEn:
         "Walks slowly in a lateral-sequence, diagonally coupled gait: diagonal limbs land almost together and each foot stays on the ground for most of the stride.",
       cycleSeconds: 3,
