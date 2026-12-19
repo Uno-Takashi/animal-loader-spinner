@@ -21,6 +21,29 @@ updates:
         patterns:
           - "*"
 
+  # ── パッケージの依存（pnpm）────────────────────────────────────────────
+  # npm は pnpm-workspace.yaml の minimumReleaseAge（同じ 1 日）とも揃えている。
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      timezone: "Asia/Tokyo"
+      time: "12:00"
+    target-branch: main
+    cooldown:
+      default-days: 1
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    groups:
+      # まとめるのは定期更新だけ。セキュリティ更新は 1 件ずつ見る。
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
+
   # ── Dev Container の feature ───────────────────────────────────────────
   - package-ecosystem: "devcontainers"
     directory: "/"

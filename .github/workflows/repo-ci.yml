@@ -127,9 +127,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # javascript-typescript は、パッケージのコードを置く PR で足す（対象のコードが無いと失敗する）。
         language:
           - actions
+          - javascript-typescript
           - python
 
     steps:
