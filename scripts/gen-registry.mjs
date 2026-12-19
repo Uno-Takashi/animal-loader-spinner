@@ -1,7 +1,11 @@
 // 種の登録（一覧 · 汎用の部品の対応表 · 公開名）を、src/spinners/ にある種のファイルから生成する。
 //
 //   node scripts/gen-registry.mjs          生成して書き出す
-//   node scripts/gen-registry.mjs --check  書き出さずに、コミットされているものと同じかを確かめる
+//   node scripts/gen-registry.mjs --check  書き出さずに、登録されている種について、コミットされているものと同じかを確かめる
+//
+// --check は、まだ登録していない種のファイル（src/spinners/ にあるが、生成物に載っていないもの）があっても通る。
+// 種のファイルを足す PR と、それを登録して公開する PR を分けられるようにするため（並行して種を足しても、
+// 生成物がぶつからない）。登録されているのにファイルが無い種があれば落ちる。
 //
 // 種のファイル（src/spinners/<Species>.tsx）は、次の 2 つを公開する。
 //   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
@@ -19,7 +23,7 @@ const DIR = "src/spinners";
 const HEADER =
   "// 生成物。手で直さない。種のファイル（src/spinners/）を足したら `pnpm run registry` で作り直す。\n";
 
-const species = readdirSync(DIR)
+const all = readdirSync(DIR)
   .filter((file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx")
   .map((file) => {
     const name = file.replace(/\.tsx$/, "");
@@ -50,11 +54,34 @@ const species = readdirSync(DIR)
   // 並びは仕様の番号順。
   .sort((a, b) => a.spec.localeCompare(b.spec));
 
-const duplicated = species.find((s, i) => species.findIndex((t) => t.id === s.id) !== i);
+const duplicated = all.find((s, i) => all.findIndex((t) => t.id === s.id) !== i);
 if (duplicated) {
   console.error(`種の識別子が重複している: ${duplicated.id}`);
   process.exit(1);
 }
+
+const check = process.argv.includes("--check");
+
+// --check のときは、いま登録されている種（コミットされている src/species.ts が取り込んでいるもの）だけで作り直して比べる。
+let unregistered = [];
+if (check) {
+  let current = "";
+  try {
+    current = readFileSync("src/species.ts", "utf8");
+  } catch {
+    // 無ければ、何も登録されていない扱い
+  }
+  const registered = new Set(
+    [...current.matchAll(/from "\.\/spinners\/(\w+)"/g)].map((match) => match[1]),
+  );
+  const missing = [...registered].filter((name) => !all.some((s) => s.name === name));
+  if (missing.length > 0) {
+    console.error(`登録されているのに、種のファイルが無い: ${missing.join(", ")}`);
+    process.exit(1);
+  }
+  unregistered = all.filter((s) => !registered.has(s.name));
+}
+const species = check ? all.filter((s) => !unregistered.includes(s)) : all;
 
 const files = {
   "src/species.ts": `${HEADER}
@@ -101,7 +128,6 @@ ${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}";\nex
 `,
 };
 
-const check = process.argv.includes("--check");
 let stale = false;
 for (const [path, raw] of Object.entries(files)) {
   const config = await prettier.resolveConfig(path);
@@ -126,3 +152,8 @@ if (stale) process.exit(1);
 console.log(
   `${check ? "確認" : "生成"}: ${species.length} 種（${species.map((s) => s.id).join(" · ")}）`,
 );
+if (unregistered.length > 0) {
+  console.log(
+    `まだ登録していない種: ${unregistered.map((s) => s.id).join(" · ")}（pnpm run registry で登録する）`,
+  );
+}

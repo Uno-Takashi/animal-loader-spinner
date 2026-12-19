@@ -14,8 +14,9 @@ const pascal = (id: string) =>
     .join("");
 
 describe("種の登録（生成物）", () => {
-  it("src/species.ts · src/spinners/registry.ts · src/index.ts が、種のファイルから作り直したものと同じ", () => {
-    // 古ければ、スクリプトが 0 以外で終わって例外になる（pnpm run registry で作り直す）
+  it("src/species.ts · src/spinners/registry.ts · src/index.ts が、登録されている種のファイルから作り直したものと同じ", () => {
+    // 古ければ、スクリプトが 0 以外で終わって例外になる（pnpm run registry で作り直す）。
+    // まだ登録していない種のファイルがあるのは構わない（種を足す PR と、登録する PR を分けるため）。
     execFileSync("node", ["scripts/gen-registry.mjs", "--check"], { stdio: "pipe" });
   });
 });
