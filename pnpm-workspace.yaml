@@ -1,0 +1,4 @@
+# 公開から 1 日（分で指定）たつまで、その版を解決の候補にしない。.github/dependabot.yml の
+# cooldown（1 日）と揃える。1 日より新しい版をどうしても入れるとき（セキュリティ修正）は、
+# `minimumReleaseAgeExclude` に `name@version` の形で、その版だけを足す。
+minimumReleaseAge: 1440
