@@ -53,16 +53,16 @@ description: "Task list for 004-veiled-chameleon"
 
 - [X] T008 [P] [US3] `tests/spinners/veiledChameleon.test.tsx` に、行動ごとの動き（舌の速さと回数 FR-013 · 身を乗り出すこと FR-014 · 帯が明るくなるだけで暗くならないこと FR-015 · 胴 · 尾 · 揺れ FR-016）· ほかの行動の動きが混ざらないこと（FR-012 · FR-014 · FR-016）· モルフの斑と配色（FR-017〜FR-019）· 知らない名前の扱いのテストを書く
 - [X] T009 [US3] `src/spinners/VeiledChameleon.tsx` のメタデータに行動とモルフを書き、動きのルールを行動のクラス（`rs-vc-b-<行動>`）の下に置く
-- [X] T010 [US3] `src/spinners/VeiledChameleon.tsx` に、舌（既定では隠す）と、行動「舌を撃ち出す」の動き（`rs-vc-lean` · `rs-vc-shoot`）を足す
+- [X] T010 [US3] `src/spinners/VeiledChameleon.tsx` に、舌（既定では隠す）と、行動「舌を撃ち出す」の動き（`rs-vc-lean` · `rs-vc-shoot` · `rs-vc-tip`）を足す
 - [X] T011 [US3] `src/spinners/VeiledChameleon.tsx` に、行動「体色で誇示する」の動き（`rs-vc-flare` · `rs-vc-flat` · `rs-vc-curl` と、速い `rs-vc-rock`）を足す
 - [X] T012 [US3] `src/spinners/VeiledChameleon.tsx` に、色素の抜けた斑（冠の先 · 顎 · 下肢 · 足）と、モルフ「トランスルーセント」の配色の差分を足す
 - [X] T013 [P] [US3] `src/spinners/VeiledChameleon.stories.tsx` に、行動とモルフの操作と、`Behaviors` · `Morphs` の story を足す
 
 ## Phase 6: Polish
 
-- [ ] T014 Showcase · 行動ごと · `Behaviors` · `Morphs` を止めて撮り、画像を見て直す（冠の幅 · 誇示のときの胴の高さと尾の巻き · トランスルーセントの下肢の斑）
-- [ ] T015 手元で `pnpm run registry` を走らせ、`pnpm run build && pnpm run check:size` で、圧縮後 5 kB 以下であることを確かめる（共通基盤 SC-005）。生成物はコミットしない
-- [ ] T016 Showcase の動画と静止画、`Behaviors` の動画、`Morphs` の静止画、動きを減らす設定での動画を撮る（PR のアーティファクト用）
+- [X] T014 Showcase · 行動ごと · `Behaviors` · `Morphs` を止めて撮り、画像を見て直す（冠の幅 · 誇示のときの胴の高さと尾の巻き · トランスルーセントの下肢の斑）
+- [X] T015 手元で `pnpm run registry` を走らせ、`pnpm run build && pnpm run check:size` で、圧縮後 5 kB 以下であることを確かめる（共通基盤 SC-005）。生成物はコミットしない
+- [X] T016 Showcase の動画と静止画、`Behaviors` の動画、`Morphs` の静止画、動きを減らす設定での動画を撮る（PR のアーティファクト用）
 - [ ] T017 登録（`pnpm run registry` の生成物と README の種の表）を、まとめる人が種のブランチを取り込んだ後でコミットする
 
 ## Dependencies & Execution Order
