@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | `package-ci.yml` | `Package / CI` | format:check · lint · typecheck · test（Vitest） | `src/**` `tests/**` `scripts/**` `specs/**` + パッケージの設定 |
 | `package-build.yml` | `Package / Build` | build（ESM と型定義）· check:size（1 種の圧縮後の大きさ · tree-shaking）· check:package（publint）· Storybook のビルド | `src/**` `scripts/**` + パッケージの設定 |
+| `storybook-deploy.yml` | `Storybook / Deploy` | カタログ（Storybook）を GitHub Pages（<https://uno-takashi.github.io/reptiles-spinner/>）へ | main のみ（`src/**` `.storybook/**` + パッケージの設定）· 手動 |
 | `repo-ci.yml` | `Repo / CI` | actionlint · shellcheck · yamllint · zizmor（ワークフローの安全性）· gitleaks（チェックアウトしたコミットから辿れる履歴の全体）· CodeQL（`actions` · `javascript-typescript` · `python`） | PR · main · 毎週 |
 
 - `name` は `<Scope> / <Kind>`、ファイル名は `<scope>-<kind>.yml`。`CI` は lint · 型 · テスト、`Build` は出荷物が
@@ -27,3 +28,9 @@
 - CI と Dependabot の対象ブランチは `main`。
 
 手元では `.claude/skills/open-pull-request/scripts/gates.sh repo` が同じ検査を回す（gitleaks と CodeQL は CI だけ）。
+
+## リポジトリ側で 1 度だけ要る設定
+
+| 何 | どこ | 未設定だと |
+| --- | --- | --- |
+| Pages のソースを GitHub Actions にする | Settings → Pages（`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`） | `Storybook / Deploy` の deploy が 404 で落ちる |
