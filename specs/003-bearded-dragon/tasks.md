@@ -62,10 +62,11 @@ description: "Task list for 003-bearded-dragon"
 - [X] T013 Showcase を止めて撮り、画像を見て直す（撮り直しは 7 回。r5 で前肢の回り方、r6 でひじの曲げと「ひげ」の色、r7 で仕上がりを見た）
 - [X] T014 `pnpm run registry` で手元の登録を作り直し、`format` · `lint` · `typecheck` · `test` · `build` · `check:size` を回す（圧縮後 3.33 kB で、上限の 5 kB 以下。生成物はコミットしない）。`check:size` の「種の CSS が 1 種類」の検査は、2 種を登録すると、どちらの部品でも落ちる（ビルドした `var CSS` の中の `${T}` の埋め込みを、利用側のバンドラーが捨てられない。全種に共通の書き方の問題で、この種のファイルでは直せない。共通基盤の課題として報告した）
 - [X] T015 Showcase · Behaviors · Morphs の動画と静止画、動きを減らす設定での動画を撮る（PR のアーティファクトに上げるのは、PR を出す人）
+- [X] T016 別の目での検証で見つかった尾の短さ（頭胴長の約 0.56 倍）を直す: `specs/003-bearded-dragon/spec.md` に FR-017 を足し、`src/spinners/BeardedDragon.tsx` の頭 · 胴 · 肢を 0.78 倍にして右へ寄せ、尾を枠の左端まで伸ばす（約 0.94 倍）。`tests/spinners/beardedDragon.test.tsx` に尾と頭胴の長さの比のテストを足し、撮り直して確かめる
 
 ## Dependencies & Execution Order
 
 - T001 → T002 以降（出典で確かめた行動とモルフだけを書く）
 - T003 → T004 → T007 → T009 → T010 → T011（同じファイル）
 - T002 · T006 · T008 は同じテストのファイル。T005 → T012 は同じ story のファイル
-- T013 〜 T015 は最後。種の登録（生成物のコミット）は、まとめる人がやる
+- T013 〜 T016 は最後。種の登録（生成物のコミット）は、まとめる人がやる
