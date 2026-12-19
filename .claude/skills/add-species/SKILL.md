@@ -251,12 +251,12 @@ pnpm run build && pnpm run check:size      # 種ごとの部品は圧縮後 5 kB
 ## 8. 登録
 
 ```bash
-pnpm run registry        # src/species.ts · src/spinners/registry.ts · src/index.ts を作り直す
+pnpm run registry        # src/species.ts · src/spinners/registry.ts · src/index.ts と、README.md の種の表を作り直す
 pnpm run test            # 種の一覧 · 汎用の部品 · Gallery のテストが新しい種でも通ること
 ```
 
 並行作業のときは、登録をコミットしない（生成物がぶつかる）。確かめるために手元で `pnpm run registry` を走らせるのは構わないが、
-コミットの前に `git checkout -- src/species.ts src/spinners/registry.ts src/index.ts` で戻す。まとめる人が、種のブランチを
+コミットの前に `git checkout -- src/species.ts src/spinners/registry.ts src/index.ts README.md` で戻す。まとめる人が、種のブランチを
 `main` に取り込んだ後で、登録の PR を出す。`registry:check`（とテスト）は、まだ登録していない種のファイルがあっても通る。
 
 ## 9. PR
