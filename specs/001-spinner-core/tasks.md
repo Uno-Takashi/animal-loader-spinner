@@ -184,7 +184,7 @@ description: "Task list for 001-spinner-core"
 
 **Purpose**: 6 種がそろった後の仕上げ
 
-- [ ] T045 [P] `README.md` に、導入 · 使い方 · 指定の表 · 種の一覧 · カタログへのリンク · 開発の手順を書く
+- [X] T045 [P] `README.md` に、導入 · 使い方 · 指定の表 · 種の一覧 · カタログへのリンク · 開発の手順を書く（種の一覧は `scripts/gen-registry.mjs` が、登録と一緒に作り直す）
 - [ ] T046 `quickstart.md` の手順を通しで実行し、提供しているすべての種で成功基準 SC-001〜SC-008 を確かめる
 - [ ] T047 [P] `tests/species.test.ts` に、`specs/` にある種ごとの仕様のすべてが `SPECIES` に載っていることのテストを足す（FR-011）
 - [X] T048 [P] 種を足す手順（仕様 → 計画 → タスク → 実装 → story → テスト → 撮影 → 登録）を skill `add-species` にまとめ、`AGENTS.md` から指す

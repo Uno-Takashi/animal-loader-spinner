@@ -15,6 +15,7 @@
 //   src/species.ts            SPECIES · SpeciesId
 //   src/spinners/registry.ts  SPINNERS（種の識別子 → 部品）
 //   src/index.ts              公開する名前のすべて
+//   README.md                 「種」の表（<!-- species:start --> と <!-- species:end --> の間）
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import prettier from "prettier";
@@ -49,7 +50,37 @@ const all = readdirSync(DIR)
       console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
       process.exit(1);
     }
-    return { name, info, id, spec, component };
+    // 種の表（README）のために、和名 · 英名 · 学名 · 行動とモルフの名前を読む（文字列として。評価はしない）。
+    const text = (key) => new RegExp(`\\b${key}:\\s*"([^"]+)"`).exec(source)?.[1] ?? "";
+    const names = (from, to) => {
+      const start = source.indexOf(from);
+      const end = source.indexOf(to, start);
+      const block = start >= 0 && end > start ? source.slice(start, end) : "";
+      return [...block.matchAll(/\bid:\s*"([a-z-]+)",\s*nameJa:\s*"([^"]+)"/g)].map((m) => ({
+        id: m[1],
+        nameJa: m[2],
+      }));
+    };
+    const behaviors = names("behaviors: [", "morphs: [");
+    const morphs = names("morphs: [", "spec:");
+    if (behaviors.length === 0) problems.push("`behaviors` に行動が 1 つも無い");
+    if (morphs.length === 0) problems.push("`morphs` にモルフが 1 つも無い");
+    if (problems.length > 0) {
+      console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
+      process.exit(1);
+    }
+    return {
+      name,
+      info,
+      id,
+      spec,
+      component,
+      nameJa: text("nameJa"),
+      nameEn: text("nameEn"),
+      scientificName: text("scientificName"),
+      behaviors,
+      morphs,
+    };
   })
   // 並びは仕様の番号順。
   .sort((a, b) => a.spec.localeCompare(b.spec));
@@ -128,7 +159,43 @@ ${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}";\nex
 `,
 };
 
+// README の「種」の表。目印の間だけを差し替える。
+const README = "README.md";
+const START = "<!-- species:start -->";
+const END = "<!-- species:end -->";
+const list = (items) => items.map((item) => `\`${item.id}\`（${item.nameJa}）`).join("<br>");
+const table = [
+  `提供している種: ${species.length}。行動とモルフは、最初のものが既定。`,
+  "",
+  "| 種 | 学名 | 部品 | 行動（`behavior`） | モルフ（`morph`） |",
+  "| --- | --- | --- | --- | --- |",
+  ...species.map(
+    (s) =>
+      `| [${s.nameJa}](specs/${s.spec}/spec.md)<br>${s.nameEn} | *${s.scientificName}* | \`${s.component}\`<br>\`"${s.id}"\` | ${list(s.behaviors)} | ${list(s.morphs)} |`,
+  ),
+].join("\n");
+let readme = "";
+try {
+  readme = readFileSync(README, "utf8");
+} catch {
+  // README が無ければ、表は作らない
+}
+const from = readme.indexOf(START);
+const to = readme.indexOf(END);
+const nextReadme =
+  from >= 0 && to > from
+    ? `${readme.slice(0, from + START.length)}\n${table}\n${readme.slice(to)}`
+    : readme;
+
 let stale = false;
+if (nextReadme !== readme) {
+  if (check) {
+    console.error(`${README} の種の表が古い。pnpm run registry で作り直す。`);
+    stale = true;
+  } else {
+    writeFileSync(README, nextReadme);
+  }
+}
 for (const [path, raw] of Object.entries(files)) {
   const config = await prettier.resolveConfig(path);
   const content = await prettier.format(raw, { ...config, filepath: path });
