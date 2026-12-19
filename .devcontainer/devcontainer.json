@@ -17,7 +17,10 @@
     "ghcr.io/devcontainers-extra/features/shellcheck:1": {}
   },
   "remoteEnv": {
-    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+    // ベースイメージの python3 は標準ライブラリが欠けていて（tomllib が無い）、uvx がパッケージを
+    // ビルドできない。uv には、uv が管理する Python だけを使わせる。
+    "UV_PYTHON_PREFERENCE": "only-managed"
   },
   "customizations": {
     "vscode": {

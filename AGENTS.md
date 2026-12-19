@@ -8,6 +8,24 @@
 仕様駆動開発。GitHub Spec Kit の流れ（憲章 → 仕様 → 計画 → タスク → 実装）で進め、仕様に無いものは
 作らない。仕様は `specs/<番号>-<名前>/` に、憲章は `.specify/memory/constitution.md` に置く。
 
+| 段階 | スキル | 出力 |
+| --- | --- | --- |
+| 憲章 | `/speckit-constitution` | `.specify/memory/constitution.md`（原則。ほかの文書より優先する） |
+| 仕様 | `/speckit-specify` | `specs/<番号>-<名前>/spec.md`（何を · なぜ） |
+| 計画 | `/speckit-plan` | `plan.md` · `research.md` · `data-model.md` · `contracts/` · `quickstart.md`（どう作るか） |
+| タスク | `/speckit-tasks` | `tasks.md` |
+| 実装 | `/speckit-implement` | コード。終えたタスクは `tasks.md` で `[X]` にする |
+
+- 任意で `/speckit-clarify`（仕様のあいまいさを潰す）· `/speckit-analyze`（仕様 · 計画 · タスクの食い違いを見る）·
+  `/speckit-checklist`。
+- `.specify/`（憲章を除く）と `.claude/skills/speckit-*` は Spec Kit の CLI が生成したもの。手で直さない。
+  版を上げるときは、下のコマンドのタグを変えて入れ直す（憲章は残る）。
+
+```bash
+uvx --from git+https://github.com/github/spec-kit.git@v1.5.1 \
+  specify init --here --integration claude --script sh --non-interactive --force
+```
+
 GitHub Flow。`main` から `feature/*` · `fix/*` · `chore/*` · `docs/*` · `ci/*` のブランチを切り、PR でマージする。
 `main` へ直接コミットしない。
 
