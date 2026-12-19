@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { SpeciesInfo } from "../src/core/types";
 import * as api from "../src/index";
 import { SPECIES } from "../src/species";
 
@@ -27,12 +28,36 @@ describe("SPECIES", () => {
 
   it.each(SPECIES.map((s) => [s.id, s] as const))("%s は全項目を持つ", (_id, species) => {
     expect(species.id).toMatch(/^[a-z]+(-[a-z]+)*$/);
-    for (const key of ["nameJa", "nameEn", "scientificName", "behaviorJa", "behaviorEn"] as const) {
+    for (const key of ["nameJa", "nameEn", "scientificName"] as const) {
       expect(species[key].trim().length, key).toBeGreaterThan(0);
     }
     // 学名は「属名 種小名」
     expect(species.scientificName).toMatch(/^[A-Z][a-z]+ [a-z]+$/);
   });
+
+  it.each(SPECIES.map((s) => [s.id, s] as const))(
+    "%s は、行動とモルフを 1 つ以上持つ",
+    (_id, species) => {
+      const info: SpeciesInfo = species;
+      expect(info.behaviors.length).toBeGreaterThan(0);
+      expect(info.morphs.length).toBeGreaterThan(0);
+      for (const behavior of info.behaviors) {
+        expect(behavior.id).toMatch(/^[a-z]+(-[a-z]+)*$/);
+        for (const key of ["nameJa", "nameEn", "descriptionJa", "descriptionEn"] as const) {
+          expect(behavior[key].trim().length, `${behavior.id}.${key}`).toBeGreaterThan(0);
+        }
+        expect(behavior.cycleSeconds).toBeGreaterThanOrEqual(2);
+        expect(behavior.cycleSeconds).toBeLessThanOrEqual(6);
+      }
+      for (const morph of info.morphs) {
+        expect(morph.id).toMatch(/^[a-z]+(-[a-z]+)*$/);
+        expect(morph.nameJa.trim().length, `${morph.id}.nameJa`).toBeGreaterThan(0);
+        expect(morph.nameEn.trim().length, `${morph.id}.nameEn`).toBeGreaterThan(0);
+      }
+      expect(new Set(info.behaviors.map((b) => b.id)).size).toBe(info.behaviors.length);
+      expect(new Set(info.morphs.map((m) => m.id)).size).toBe(info.morphs.length);
+    },
+  );
 
   it.each(SPECIES.map((s) => [s.id, s] as const))(
     "%s の仕様が specs/ にあり、番号順に並ぶ",

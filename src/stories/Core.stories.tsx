@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { spinnerArgs, spinnerArgTypes } from "./argTypes";
-import { EggSpinner } from "./fixtures/EggSpinner";
+import { EGG_BEHAVIORS, EGG_MORPHS, EggSpinner } from "./fixtures/EggSpinner";
 import { Showcase as ShowcaseGrid } from "./Showcase";
 
 // 共通の指定（specs/001-spinner-core）を、種に依らない見本の絵（卵）で試す。
@@ -10,7 +10,19 @@ const meta = {
   title: "Core/Common props",
   component: EggSpinner,
   tags: ["autodocs"],
-  argTypes: spinnerArgTypes,
+  argTypes: {
+    ...spinnerArgTypes,
+    behavior: {
+      control: "select",
+      options: [...EGG_BEHAVIORS],
+      description: "行動（アニメーションの種類）。種ごとに選べる名前が決まっている。",
+    },
+    morph: {
+      control: "select",
+      options: [...EGG_MORPHS],
+      description: "モルフ（品種の色と模様）。種ごとに選べる名前が決まっている。",
+    },
+  },
   args: spinnerArgs,
   parameters: {
     docs: {
@@ -20,6 +32,8 @@ const meta = {
           "",
           "`loading` · `color` · `size` · `speedMultiplier` は react-spinners と、`secondaryColor` は react-loader-spinner と同じ名前 · 同じ意味。",
           "そのほかの属性（`className` · `style` · `data-*` · `aria-*`）は外側の `span[role=status]` に渡る。",
+          "",
+          "`behavior`（行動）と `morph`（モルフ）は、種ごとに選べる名前が決まっている。ここの卵のものは、仕組みを見せるための架空のもの。",
         ].join("\n"),
       },
     },
@@ -40,6 +54,13 @@ export const Fast: Story = { args: { speedMultiplier: 2 } };
 
 /** カラー · 白黒 × 明るい背景 · 暗い背景。PR に付ける画像 · 動画と同じ構図。 */
 export const Showcase: Story = {
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => <ShowcaseGrid Spinner={EggSpinner} speedMultiplier={args.speedMultiplier} />,
+  parameters: { layout: "fullscreen" },
+  render: (args) => (
+    <ShowcaseGrid
+      Spinner={EggSpinner}
+      speedMultiplier={args.speedMultiplier}
+      morph={args.morph}
+      behavior={args.behavior}
+    />
+  ),
 };

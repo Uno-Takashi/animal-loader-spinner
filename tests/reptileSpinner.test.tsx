@@ -30,6 +30,36 @@ describe("ReptileSpinner", () => {
     const { container } = render(<ReptileSpinner species="leopard-gecko" loading={false} />);
     expect(container.firstChild).toBeNull();
   });
+
+  it.each(SPECIES.map((s) => [s.id, s] as const))(
+    "%s: 行動とモルフを名前で選べ、既定は最初のもの",
+    (id, species) => {
+      const first = render(<ReptileSpinner species={id} />);
+      const frame = first.getByRole("status");
+      expect(frame.getAttribute("data-behavior")).toBe(species.behaviors[0].id);
+      expect(frame.getAttribute("data-morph")).toBe(species.morphs[0].id);
+      first.unmount();
+
+      for (const behavior of species.behaviors) {
+        for (const morph of species.morphs) {
+          const view = render(
+            <ReptileSpinner species={id} behavior={behavior.id} morph={morph.id} />,
+          );
+          const el = view.getByRole("status");
+          expect(el.getAttribute("data-behavior")).toBe(behavior.id);
+          expect(el.getAttribute("data-morph")).toBe(morph.id);
+          view.unmount();
+        }
+      }
+    },
+  );
+
+  it("その種に無い行動 · モルフの名前なら、既定にする", () => {
+    render(<ReptileSpinner species="leopard-gecko" behavior="swim" morph="neon" />);
+    const frame = screen.getByRole("status");
+    expect(frame.getAttribute("data-behavior")).toBe(SPECIES[0].behaviors[0].id);
+    expect(frame.getAttribute("data-morph")).toBe(SPECIES[0].morphs[0].id);
+  });
 });
 
 describe.each(SPECIES.map((s) => [s.id] as const))("%s: 共通の指定（FR-023）", (id) => {
@@ -48,7 +78,10 @@ describe.each(SPECIES.map((s) => [s.id] as const))("%s: 共通の指定（FR-023
   });
 
   it("指定が、汎用の部品と同じように効く", () => {
+    const species = SPECIES.find((s) => s.id === id);
     const props: ReptileSpinnerProps = {
+      behavior: species?.behaviors.at(-1)?.id,
+      morph: species?.morphs.at(-1)?.id,
       size: "3rem",
       variant: "mono",
       color: "#123456",

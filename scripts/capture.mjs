@@ -9,6 +9,7 @@
 //   --seconds <秒>       録画の長さ（既定 6）
 //   --viewport <WxH>     画角（既定 640x640。Showcase の大きさ）
 //   --at <秒,秒,…>       アニメーションをその時刻で止めた静止画も撮る（<名前>-t<秒>.png）
+//   --args <k:v;k:v>     story の指定（Storybook の URL の args。例: behavior:tongue-flick;morph:albino）
 //   --reduced-motion     動きを減らす設定を有効にして撮る
 //   --no-video           録画しない（静止画だけ）
 //
@@ -30,6 +31,7 @@ const { values } = parseArgs({
     seconds: { type: "string", default: "6" },
     viewport: { type: "string", default: "640x640" },
     at: { type: "string" },
+    args: { type: "string" },
     "reduced-motion": { type: "boolean", default: false },
     "no-video": { type: "boolean", default: false },
     static: { type: "string", default: "storybook-static" },
@@ -85,7 +87,9 @@ const server = createServer((req, res) => {
   createReadStream(file).pipe(res);
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const url = `http://127.0.0.1:${server.address().port}/iframe.html?id=${values.story}&viewMode=story`;
+const url = `http://127.0.0.1:${server.address().port}/iframe.html?id=${values.story}&viewMode=story${
+  values.args ? `&args=${encodeURIComponent(values.args)}` : ""
+}`;
 
 const browser = await chromium.launch();
 try {

@@ -155,6 +155,59 @@ describe("US2: カラーと白黒を選ぶ", () => {
   });
 });
 
+describe("US6: モルフと行動を選ぶ", () => {
+  it("既定は、最初のモルフと最初の行動", () => {
+    render(<EggSpinner />);
+    const el = frame();
+    expect(el.getAttribute("data-morph")).toBe("cream");
+    expect(el.getAttribute("data-behavior")).toBe("wobble");
+    const svg = el.querySelector("svg");
+    expect(svg?.getAttribute("class")).toBe("rs-svg rs-egg-m-cream rs-egg-b-wobble");
+  });
+
+  it("行動を選ぶと、SVG のクラスが変わる（種の CSS が、その下で動きを切り替える）", () => {
+    render(<EggSpinner behavior="hop" />);
+    const el = frame();
+    expect(el.getAttribute("data-behavior")).toBe("hop");
+    expect(el.querySelector("svg")?.classList.contains("rs-egg-b-hop")).toBe(true);
+    expect(el.querySelector("style")?.textContent).toContain(
+      ".rs-egg-b-hop .rs-egg-body{animation:rs-egg-hop ",
+    );
+  });
+
+  it("モルフを選ぶと、配色の差分が重なる（書いたトークンだけが変わる）", () => {
+    render(<EggSpinner morph="green" />);
+    const el = frame();
+    expect(el.getAttribute("data-morph")).toBe("green");
+    expect(el.style.getPropertyValue("--rs-shell")).toBe("#cfe8d5");
+    expect(el.style.getPropertyValue("--rs-speck")).toBe("#2d6a4f");
+  });
+
+  it("模様を消すモルフは、白黒でも斑を抜かない", () => {
+    const { unmount } = render(<EggSpinner morph="plain" />);
+    expect(frame().style.getPropertyValue("--rs-speck")).toBe("#f3ead7");
+    expect(frame().style.getPropertyValue("--rs-shade")).toBe("#d9c9a6");
+    unmount();
+    render(<EggSpinner morph="plain" variant="mono" />);
+    expect(frame().style.getPropertyValue("--rs-speck")).toBe("var(--rs-ink)");
+    expect(frame().style.getPropertyValue("--rs-shell")).toBe("var(--rs-ink)");
+  });
+
+  it("color の指定は、モルフの色より優先する", () => {
+    render(<EggSpinner morph="green" color="#123456" />);
+    expect(frame().style.getPropertyValue("--rs-shell")).toBe("#123456");
+    expect(frame().style.getPropertyValue("--rs-speck")).toBe("#2d6a4f");
+  });
+
+  it("実行時に知らないモルフ · 行動が来たら、既定にする", () => {
+    render(<EggSpinner morph={"purple" as never} behavior={"fly" as never} />);
+    const el = frame();
+    expect(el.getAttribute("data-morph")).toBe("cream");
+    expect(el.getAttribute("data-behavior")).toBe("wobble");
+    expect(el.style.getPropertyValue("--rs-shell")).toBe("#f3ead7");
+  });
+});
+
 describe("US5: 誰にでも「待っている」ことが伝わる", () => {
   it("状態を表す要素で、既定のラベルは Loading…", () => {
     render(<EggSpinner />);
