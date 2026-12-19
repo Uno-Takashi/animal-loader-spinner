@@ -33,7 +33,7 @@ JavaScript を毎フレーム動かさない。1 種だけ使うときに増え�
 **Constraints**: 実行時の依存ゼロ（React を除く）· CSS の import なし · hooks を使わない（サーバー描画との不一致を
 起こさないため）· tree-shaking できる（`sideEffects: false`）
 
-**Scale/Scope**: PoC。スピナー 6 種 × 2 通りの表示。公開する部品は 6 種 + 汎用 1 つ + メタデータ
+**Scale/Scope**: PoC。スピナー約 30 種 × 2 通りの表示。公開する部品は種ごとに 1 つ + 汎用 1 つ + メタデータ
 
 ## Constitution Check
 
@@ -75,10 +75,11 @@ src/
 │   ├── normalize.ts          # size · speedMultiplier の正規化
 │   ├── baseCss.ts            # 全種共通の CSS（動きを減らす設定 · 明暗の変化）
 │   └── SpinnerFrame.tsx      # 枠（span[role=status] > svg > style + 絵）
-├── species.ts                # 種のメタデータ（SPECIES · SpeciesId）
+├── species.ts                # 種の一覧（SPECIES · SpeciesId）。生成物
 ├── spinners/
 │   ├── <Species>.tsx         # 種ごとの絵と動き（種ごとの仕様で足す）
 │   ├── <Species>.stories.tsx # 種ごとの story（種ごとの仕様で足す）
+│   ├── registry.ts           # 種の識別子 → 部品。生成物
 │   └── ReptileSpinner.tsx    # 種の名前で選ぶ汎用の部品
 └── stories/
     ├── Gallery.stories.tsx   # 全種の一覧
@@ -90,6 +91,7 @@ tests/
 └── species.test.ts           # メタデータの完全性 · 公開名との対応
 
 scripts/
+├── gen-registry.mjs          # 種のファイルから、種の一覧 · 対応表 · 公開名を生成する
 ├── capture.mjs               # Storybook の story を録画 · 撮影する（PR に付ける）
 └── check-size.mjs            # 1 種だけ取り込んだときの圧縮後の大きさを測る（SC-005 · tree-shaking）
 

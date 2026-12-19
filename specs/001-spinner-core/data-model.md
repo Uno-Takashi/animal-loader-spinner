@@ -28,7 +28,8 @@
 | `spec` | `string` | 種ごとの仕様のディレクトリ名（`002-leopard-gecko` など） |
 
 - `SpeciesId` は、提供している種の識別子の合併型。種を足すたびに増える。
-- `SPECIES` は `SpeciesInfo` の読み取り専用の配列で、並びは仕様の番号順。
+- `SPECIES` は `SpeciesInfo` の読み取り専用の配列で、並びは仕様の番号順。各種のファイル（`src/spinners/<Species>.tsx`）が持つ
+  `<SPECIES>_INFO` から、`scripts/gen-registry.mjs` が生成する。
 - 関係: 種 1 つに、スピナーの部品 1 つ（`<PascalCase の種名>Spinner`）と、配色 1 つ。
 
 ## 配色（`Palette`）
