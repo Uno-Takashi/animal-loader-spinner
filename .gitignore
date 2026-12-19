@@ -1,4 +1,7 @@
 node_modules/
+# worktree（並行作業）と、撮った画像 · 動画の置き場
+.claude/worktrees/
+.captures/
 .pnpm-store/
 dist/
 storybook-static/
