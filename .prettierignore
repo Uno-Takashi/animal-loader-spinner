@@ -1,0 +1,15 @@
+# 生成物
+dist/
+storybook-static/
+coverage/
+pnpm-lock.yaml
+
+# Spec Kit とスキルの生成物（手で直さない）
+.specify/
+.claude/
+
+# ワークフローと Dependabot の設定は yamllint が見る（`uses:` の版のコメントの桁を崩さない）
+.github/
+
+# 文書は手で整える（表の桁揃えを崩さない）
+*.md

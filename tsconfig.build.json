@@ -1,0 +1,14 @@
+{
+  // 型定義だけを dist/ へ出す（JavaScript は vite build が出す）。story とテストは含めない。
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": []
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.stories.tsx", "src/stories"]
+}
