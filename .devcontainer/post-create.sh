@@ -13,9 +13,4 @@ if [[ "$extensions" != *gh-pr-artifact* ]]; then
     echo "warn: gh-pr-artifact を入れられなかった。後で gh extension install github/gh-pr-artifact を実行する" >&2
 fi
 
-# パッケージを置くまでは依存が無い。
-if [ -f package.json ]; then
-  pnpm install --frozen-lockfile
-  # 画面の確認と録画（Storybook のテスト · PR に添付する画像と動画）に使うヘッドレスの Chromium。
-  pnpm exec playwright install --with-deps --only-shell chromium
-fi
+pnpm install --frozen-lockfile

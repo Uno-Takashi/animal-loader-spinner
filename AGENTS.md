@@ -53,6 +53,22 @@ devcontainer exec --workspace-folder . <コマンド>           # 中で動か�
 - git のリモートは https。認証は gh に任せる（`credential.helper` は `post-create.sh` が設定する）。
 - Python の道具（Spec Kit の `specify` · yamllint · zizmor）はコンテナに入れず、`uvx` で使い捨てにする。
 
+## pnpm
+
+- 版は `package.json` の `packageManager` で固定する。corepack は使わない（Dev Container の node feature が pnpm を入れ、
+  pnpm 自身がピンの版に差し替える）。
+- 依存を足すときは `pnpm add -D <dep>`。**`dependencies` には何も入れない**（実行時の依存は React だけ。`peerDependencies`）。
+- `minimumReleaseAge` は 1 日（`pnpm-workspace.yaml`）。Dependabot の `cooldown` と揃えている。外さない。
+- ビルドスクリプトを持つ依存は `pnpm-workspace.yaml` の `allowBuilds` に書く。
+
+| スクリプト | すること |
+| --- | --- |
+| `pnpm run format:check` / `format` | Prettier（コードと設定。文書と `.github/` は対象外） |
+| `pnpm run lint` | ESLint |
+| `pnpm run typecheck` | `tsc --noEmit` |
+| `pnpm run test` | Vitest（jsdom） |
+| `pnpm run build` | `dist/` に ESM（Vite のライブラリモード）と型定義（tsc） |
+
 ## CI
 
 ワークフローは `.github/workflows/` に置く。`name` は `<Scope> / <Kind>`（`CI` は lint · 型 · テスト、

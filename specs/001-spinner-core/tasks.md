@@ -36,13 +36,13 @@ description: "Task list for 001-spinner-core"
 
 **Purpose**: パッケージとして組み上がり、検査が回る状態にする（PR A）
 
-- [ ] T001 `package.json` を作る（`name: reptiles-spinner` · `type: module` · `exports` · `sideEffects: false` · `peerDependencies: react >=18` · `packageManager` · scripts: `build` `typecheck` `lint` `format` `format:check` `test`）と、`pnpm-workspace.yaml`（`minimumReleaseAge: 1440` · `allowBuilds`）
-- [ ] T002 [P] TypeScript の設定を作る: `tsconfig.json`（strict · 開発用）と `tsconfig.build.json`（`src/` の型定義だけを `dist/` へ出す。story とテストを除く）
-- [ ] T003 [P] ESLint と Prettier の設定を作る: `eslint.config.js`（typescript-eslint · react-hooks）· `.prettierrc.json` · `.prettierignore`
-- [ ] T004 [P] Vite のライブラリモードと Vitest の設定を作る: `vite.config.ts`（入口 `src/index.ts` · ESM · React を外部化 · jsdom）と `tests/setup.ts`
-- [ ] T005 入口の雛形 `src/index.ts` を作る（まだ何も公開しない）と、ビルドが通ることを確かめる煙テスト `tests/package.test.ts`
-- [ ] T006 [P] Dev Container と検査を合わせる: `.devcontainer/post-create.sh`（`package.json` の有無の分岐を外す）· `.claude/skills/open-pull-request/scripts/gates.sh`（package の区分）· `.gitignore`
-- [ ] T007 [P] `AGENTS.md` に pnpm の約束（依存の入れ方 · `minimumReleaseAge` · scripts の一覧）を書く
+- [X] T001 `package.json` を作る（`name: reptiles-spinner` · `type: module` · `exports` · `sideEffects: false` · `peerDependencies: react >=18` · `packageManager` · scripts: `build` `typecheck` `lint` `format` `format:check` `test`）と、`pnpm-workspace.yaml`（`minimumReleaseAge: 1440` · `allowBuilds`）
+- [X] T002 [P] TypeScript の設定を作る: `tsconfig.json`（strict · 開発用）と `tsconfig.build.json`（`src/` の型定義だけを `dist/` へ出す。story とテストを除く）
+- [X] T003 [P] ESLint と Prettier の設定を作る: `eslint.config.js`（typescript-eslint · react-hooks）· `.prettierrc.json` · `.prettierignore`
+- [X] T004 [P] Vite のライブラリモードと Vitest の設定を作る: `vite.config.ts`（入口 `src/index.ts` · ESM · React を外部化 · jsdom）と `tests/setup.ts`
+- [X] T005 入口の雛形 `src/index.ts` を作る（まだ何も公開しない）と、ビルドが通ることを確かめる煙テスト `tests/package.test.ts`
+- [X] T006 [P] Dev Container と検査を合わせる: `.devcontainer/post-create.sh`（`package.json` の有無の分岐を外す）· `.claude/skills/open-pull-request/scripts/gates.sh`（package の区分）· `.gitignore`
+- [X] T007 [P] `AGENTS.md` に pnpm の約束（依存の入れ方 · `minimumReleaseAge` · scripts の一覧）を書く
 
 ---
 
