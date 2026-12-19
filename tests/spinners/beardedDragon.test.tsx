@@ -18,6 +18,14 @@ function brightness(hex: string): number {
   return [1, 3, 5].reduce((sum, i) => sum + Number.parseInt(hex.slice(i, i + 2), 16), 0);
 }
 
+/** path の d に並ぶ点（x, y）。この種の絵は、絶対座標の M · L · C · Z だけで描いている。 */
+function points(d: string | null | undefined): [number, number][] {
+  const values = (d ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
+  const result: [number, number][] = [];
+  for (let i = 0; i + 1 < values.length; i += 2) result.push([values[i] ?? 0, values[i + 1] ?? 0]);
+  return result;
+}
+
 /** 動きを止めたときの姿勢を決める、行動のクラスの無いルールの中身。 */
 function baseRule(css: string, name: string): string {
   return new RegExp(`\\n\\.${name}\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
@@ -66,6 +74,28 @@ describe("フトアゴヒゲトカゲ", () => {
       expect(frame.querySelector(".rs-bd-head .rs-bd-jaw .rs-bd-beard")).not.toBeNull();
       // 膨らませる中心は、下あごの下（頭の中）。首や胴の側には置かない
       expect(frame.querySelector(".rs-bd-torso .rs-bd-beard")).toBeNull();
+    });
+
+    it("FR-017: 尾は、頭と胴を合わせた長さとほぼ同じ（0.85 倍以上）で、長すぎない", () => {
+      const { frame } = setup();
+      expect(frame.querySelectorAll(".rs-bd-tail").length).toBe(1);
+      const tail = points(frame.querySelector(".rs-bd-tail")?.getAttribute("d"));
+      // 尾の付け根（腰）は、path の始点と終点の真ん中。尾の先は、いちばん左の点
+      const first = tail[0] ?? [0, 0];
+      const last = tail[tail.length - 1] ?? [0, 0];
+      const hip: [number, number] = [(first[0] + last[0]) / 2, (first[1] + last[1]) / 2];
+      const tip = tail.reduce((a, b) => (b[0] < a[0] ? b : a), first);
+      // 鼻先は、頭の部位のいちばん右の点
+      const snout = [...frame.querySelectorAll(".rs-bd-head path.rs-bd-body")]
+        .flatMap((path) => points(path.getAttribute("d")))
+        .reduce((a, b) => (b[0] > a[0] ? b : a), hip);
+      const tailLength = Math.hypot(hip[0] - tip[0], hip[1] - tip[1]);
+      const headAndBody = Math.hypot(snout[0] - hip[0], snout[1] - hip[1]);
+      // 枠（0〜100）の中に収まっている
+      expect(tip[0]).toBeGreaterThanOrEqual(0);
+      expect(snout[0]).toBeLessThanOrEqual(100);
+      expect(tailLength / headAndBody).toBeGreaterThanOrEqual(0.85);
+      expect(tailLength / headAndBody).toBeLessThanOrEqual(1.3);
     });
 
     it("FR-004: 肢は 4 本で、回すのは手前の前肢の 1 本だけ", () => {
