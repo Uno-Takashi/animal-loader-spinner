@@ -149,8 +149,8 @@ description: "Task list for 001-spinner-core"
 
 ### Implementation for User Story 4（PR E: 公開）
 
-- [ ] T037 [US4] `.github/workflows/storybook-deploy.yml`（`Storybook / Deploy`: `main` への push で Storybook をビルドし、GitHub Pages へ出す）を作る
-- [ ] T038 [US4] リポジトリの Pages のソースを GitHub Actions にする（`gh api -X POST repos/Uno-Takashi/reptiles-spinner/pages -f build_type=workflow`）と、その手順を `.github/AGENTS.md` に書く
+- [X] T037 [US4] `.github/workflows/storybook-deploy.yml`（`Storybook / Deploy`: `main` への push で Storybook をビルドし、GitHub Pages へ出す）を作る
+- [X] T038 [US4] リポジトリの Pages のソースを GitHub Actions にする（`gh api -X POST repos/Uno-Takashi/reptiles-spinner/pages -f build_type=workflow`）と、その手順を `.github/AGENTS.md` に書く
 - [ ] T039 [US4] マージ後に `Storybook / Deploy` が成功し、<https://uno-takashi.github.io/reptiles-spinner/> が開けることを確かめる
 
 **Checkpoint**: カタログが公開され、以降の種の PR はここに story を足す
