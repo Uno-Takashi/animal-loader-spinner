@@ -58,7 +58,9 @@ devcontainer exec --workspace-folder . <コマンド>           # 中で動か�
 1 種 = 仕様 1 つ（`specs/<NNN>-<id>/`）= 部品 1 つ（`src/spinners/<Species>.tsx`）= PR 1 本。手順は skill `add-species`
 （仕様と出典 → 計画とタスク → 実装 → story → テスト → 見て確かめる → 検査 → 登録 → PR）。絵と CSS の決まりもそこにある。
 
-- 種のメタデータ（和名 · 英名 · 学名 · 行動の説明）は、種のファイルが `<SPECIES>_INFO` として持つ。
+- 種のメタデータ（和名 · 英名 · 学名 · 選べる行動 · 選べるモルフ）は、種のファイルが `<SPECIES>_INFO` として持つ。
+- どの種も、行動（`behavior`）を 1 つ以上、モルフ（`morph`）を 1 つ以上持つ。**実在するモルフと、その種で観察される行動だけ**を、
+  出典つきで種ごとの仕様に書いてから足す。
 - `src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` は生成物。手で直さず、`pnpm run registry` で作り直す。
 - 複数の種を並行して作るときは、種ごとに worktree（`.claude/worktrees/<id>`）を切り、生成物と共有のファイルに触らない。
   登録は、種のブランチを `main` に取り込んだ後でまとめて行う。
