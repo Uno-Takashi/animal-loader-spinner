@@ -91,8 +91,6 @@ const PALETTE: Palette<"body" | "spot" | "beard" | "flare" | "eye" | "mouth"> = 
   },
 };
 
-const T = "var(--rs-speed)";
-
 // 前肢: 肩を中心に、肢ごと 1 回転させる（手先が円を描く）。上を通るあいだは、ひじを曲げる。
 // 下に太い線を敷いて、胴と重なっても見分けられる縁にする（上腕と前腕の縁を先に、肢を後に描く）。
 // ひげ: 既定では淡い色でしぼんでいる（アニメーション無しの絵 = 止まったときの姿勢）。ヘッドボビングのときだけ膨らんで黒くなる。
@@ -111,13 +109,13 @@ const CSS = `
 .rs-bd-fore{transform-origin:67.7px 64.4px}
 .rs-bd-head{transform-origin:75.9px 44.1px}
 .rs-bd-jaw{transform-origin:76.3px 43.3px}
-.rs-bd-torso{transform-origin:58.7px 68.3px;animation:rs-bd-breathe calc(2s / ${T}) ease-in-out infinite}
-.rs-bd-b-arm-wave .rs-bd-arm{animation:rs-bd-wave calc(4s / ${T}) ease-in-out infinite}
-.rs-bd-b-arm-wave .rs-bd-fore{animation:rs-bd-flex calc(4s / ${T}) ease-in-out infinite}
-.rs-bd-b-arm-wave .rs-bd-head{animation:rs-bd-bow calc(4s / ${T}) ease-in-out infinite}
-.rs-bd-b-head-bob .rs-bd-head{animation:rs-bd-bob calc(4s / ${T}) ease-in-out infinite}
-.rs-bd-b-head-bob .rs-bd-beard{animation:rs-bd-flare calc(2s / ${T}) ease-in-out infinite}
-.rs-bd-b-gaping .rs-bd-jaw{animation:rs-bd-gape calc(4s / ${T}) ease-in-out infinite}
+.rs-bd-torso{transform-origin:58.7px 68.3px;animation:rs-bd-breathe calc(2s / var(--rs-speed)) ease-in-out infinite}
+.rs-bd-b-arm-wave .rs-bd-arm{animation:rs-bd-wave calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-bd-b-arm-wave .rs-bd-fore{animation:rs-bd-flex calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-bd-b-arm-wave .rs-bd-head{animation:rs-bd-bow calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-bd-b-head-bob .rs-bd-head{animation:rs-bd-bob calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-bd-b-head-bob .rs-bd-beard{animation:rs-bd-flare calc(2s / var(--rs-speed)) ease-in-out infinite}
+.rs-bd-b-gaping .rs-bd-jaw{animation:rs-bd-gape calc(4s / var(--rs-speed)) ease-in-out infinite}
 @keyframes rs-bd-wave{0%{transform:rotate(0deg)}32%{transform:rotate(360deg)}64%,100%{transform:rotate(720deg)}}
 @keyframes rs-bd-flex{0%,32%,64%,100%{transform:rotate(0deg)}16%,48%{transform:rotate(-40deg)}}
 @keyframes rs-bd-bow{0%,68%,100%{transform:rotate(0deg)}80%,86%{transform:rotate(10deg)}}
