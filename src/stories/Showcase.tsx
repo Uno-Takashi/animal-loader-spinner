@@ -36,16 +36,26 @@ const CAPTION: CSSProperties = {
   opacity: 0.6,
 };
 
-export interface ShowcaseProps {
+export interface ShowcaseProps<Morph extends string, Behavior extends string> {
   /** 並べるスピナー。 */
-  Spinner: ComponentType<ReptileSpinnerProps>;
+  Spinner: ComponentType<ReptileSpinnerProps<Morph, Behavior>>;
   /** 1 つあたりの大きさ（px）。 */
   size?: number;
   /** 速さの倍率。 */
   speedMultiplier?: number;
+  /** モルフ。 */
+  morph?: Morph;
+  /** 行動。 */
+  behavior?: Behavior;
 }
 
-export function Showcase({ Spinner, size = 240, speedMultiplier }: ShowcaseProps) {
+export function Showcase<Morph extends string, Behavior extends string>({
+  Spinner,
+  size = 240,
+  speedMultiplier,
+  morph,
+  behavior,
+}: ShowcaseProps<Morph, Behavior>) {
   return (
     <div style={GRID} data-showcase="">
       {CELLS.map((cell) => (
@@ -65,6 +75,8 @@ export function Showcase({ Spinner, size = 240, speedMultiplier }: ShowcaseProps
             variant={cell.variant}
             size={size}
             speedMultiplier={speedMultiplier}
+            morph={morph}
+            behavior={behavior}
             // 抜きの色を、塗った背景の色に合わせる（Canvas はこの背景色そのものではないため）。
             secondaryColor={cell.variant === "mono" ? cell.background : undefined}
           />

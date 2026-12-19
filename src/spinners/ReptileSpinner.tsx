@@ -5,6 +5,10 @@ import { SPINNERS } from "./registry";
 export interface ReptileSpinnerByNameProps extends ReptileSpinnerProps {
   /** 種の識別子。`SPECIES` の `id`。 */
   species: SpeciesId;
+  /** モルフの識別子（`SPECIES` の `morphs` の `id`）。その種に無い名前なら、既定のモルフ。 */
+  morph?: string;
+  /** 行動の識別子（`SPECIES` の `behaviors` の `id`）。その種に無い名前なら、既定の行動。 */
+  behavior?: string;
 }
 
 /**

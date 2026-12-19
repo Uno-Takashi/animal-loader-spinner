@@ -4,7 +4,7 @@
 //   node scripts/gen-registry.mjs --check  書き出さずに、コミットされているものと同じかを確かめる
 //
 // 種のファイル（src/spinners/<Species>.tsx）は、次の 2 つを公開する。
-//   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviorJa, behaviorEn, spec } as const satisfies SpeciesInfo;
+//   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
 //   export function <Species>Spinner(props: ReptileSpinnerProps) { … }
 //
 // 生成するもの（手で直さない）:
@@ -34,6 +34,10 @@ const species = readdirSync(DIR)
     if (!spec) problems.push('`spec: "<NNN-id>"` が無い');
     if (!source.includes(`export function ${component}(`)) {
       problems.push(`\`export function ${component}(\` が無い`);
+    }
+    for (const type of [`${name}Morph`, `${name}Behavior`]) {
+      if (!source.includes(`export type ${type} =`))
+        problems.push(`\`export type ${type} =\` が無い`);
     }
     if (id && spec && spec.slice(4) !== id)
       problems.push(`spec（${spec}）と id（${id}）が合わない`);
@@ -69,21 +73,31 @@ import type { ReptileSpinnerProps } from "../core/types";
 import type { SpeciesId } from "../species";
 ${species.map((s) => `import { ${s.component} } from "./${s.name}";`).join("\n")}
 
+// 種ごとの部品は、モルフと行動の名前をその種のものに絞っている。汎用の部品は名前を文字列で受け、
+// 知らない名前は枠（SpinnerFrame）が既定に落とす。
+type AnySpinner = ComponentType<ReptileSpinnerProps>;
+
 /** 種の識別子 → 部品。汎用の部品（ReptileSpinner）が使う。 */
-export const SPINNERS: Record<SpeciesId, ComponentType<ReptileSpinnerProps>> = {
-${species.map((s) => `  ${JSON.stringify(s.id)}: ${s.component},`).join("\n")}
+export const SPINNERS: Record<SpeciesId, AnySpinner> = {
+${species.map((s) => `  ${JSON.stringify(s.id)}: ${s.component} as AnySpinner,`).join("\n")}
 };
 `,
   "src/index.ts": `${HEADER}
 // reptiles-spinner が公開する名前のすべて。
-export type { ReptileSpinnerProps, SpeciesInfo, SpinnerVariant } from "./core/types";
+export type {
+  BehaviorInfo,
+  MorphInfo,
+  ReptileSpinnerProps,
+  SpeciesInfo,
+  SpinnerVariant,
+} from "./core/types";
 export { SPECIES } from "./species";
 export type { SpeciesId } from "./species";
 export { ReptileSpinner } from "./spinners/ReptileSpinner";
 export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner";
 
 // 種ごとの部品（仕様の番号順）。
-${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}";`).join("\n")}
+${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}";\nexport type { ${s.name}Behavior, ${s.name}Morph } from "./spinners/${s.name}";`).join("\n")}
 `,
 };
 

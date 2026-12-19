@@ -2,21 +2,34 @@ import { SpinnerFrame } from "../../core/SpinnerFrame";
 import type { Palette, ReptileSpinnerProps } from "../../core/types";
 
 // 見本の絵（爬虫類の卵）。公開しない。共通の指定を、種に依らずに確かめる · 見せるために使う
-// （テストと、カタログの「共通の指定」の story）。
+// （テストと、カタログの「共通の指定」の story）。モルフと行動も、仕組みを確かめるための架空のもの。
+
+export const EGG_MORPHS = ["cream", "plain", "green"] as const;
+export const EGG_BEHAVIORS = ["wobble", "hop"] as const;
+export type EggMorph = (typeof EGG_MORPHS)[number];
+export type EggBehavior = (typeof EGG_BEHAVIORS)[number];
 
 const PALETTE: Palette<"shell" | "speck" | "shade"> = {
   color: { shell: "#f3ead7", speck: "#b89a6a", shade: "#d9c9a6" },
   mono: { shell: "ink", speck: "paper", shade: "ink" },
   primary: "shell",
   secondary: "speck",
+  morphs: {
+    // 斑の無い卵: 斑を殻と同じ色にして消す。
+    plain: { color: { speck: "#f3ead7" }, mono: { speck: "ink" } },
+    green: { color: { shell: "#cfe8d5", speck: "#2d6a4f", shade: "#a9d3b6" } },
+  },
 };
 
 const CSS = `
-.rs-egg-body{transform-origin:50px 88px;animation:rs-egg-wobble calc(1.6s / var(--rs-speed)) ease-in-out infinite}
+.rs-egg-body{transform-origin:50px 88px}
+.rs-egg-b-wobble .rs-egg-body{animation:rs-egg-wobble calc(1.6s / var(--rs-speed)) ease-in-out infinite}
+.rs-egg-b-hop .rs-egg-body{animation:rs-egg-hop calc(1.2s / var(--rs-speed)) ease-in-out infinite}
 .rs-egg-shell{fill:var(--rs-shell)}
 .rs-egg-shade{fill:var(--rs-shade)}
 .rs-egg-speck{fill:var(--rs-speck)}
 @keyframes rs-egg-wobble{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes rs-egg-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 `;
 
 const ART = (
@@ -36,9 +49,17 @@ const ART = (
   </g>
 );
 
-export function EggSpinner(props: ReptileSpinnerProps) {
+export function EggSpinner(props: ReptileSpinnerProps<EggMorph, EggBehavior>) {
   return (
-    <SpinnerFrame {...props} species="egg" palette={PALETTE} css={CSS}>
+    <SpinnerFrame
+      {...props}
+      species="egg"
+      prefix="egg"
+      morphs={EGG_MORPHS}
+      behaviors={EGG_BEHAVIORS}
+      palette={PALETTE}
+      css={CSS}
+    >
       {ART}
     </SpinnerFrame>
   );

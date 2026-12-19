@@ -49,7 +49,14 @@ function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: num
             <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.7 }}>
               {species.nameEn} · <i>{species.scientificName}</i>
             </p>
-            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{species.behaviorJa}</p>
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>
+              {species.behaviors[0].descriptionJa}
+            </p>
+            <p style={{ margin: "8px 0 0", fontSize: 12, opacity: 0.75, lineHeight: 1.6 }}>
+              行動 {species.behaviors.length}: {species.behaviors.map((b) => b.nameJa).join(" / ")}
+              <br />
+              モルフ {species.morphs.length}: {species.morphs.map((m) => m.nameJa).join(" / ")}
+            </p>
           </div>
         </section>
       ))}
