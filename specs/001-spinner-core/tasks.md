@@ -189,7 +189,7 @@ description: "Task list for 001-spinner-core"
 - [ ] T047 [P] `tests/species.test.ts` に、`specs/` にある種ごとの仕様のすべてが `SPECIES` に載っていることのテストを足す（FR-011）
 - [X] T048 [P] 種を足す手順（仕様 → 計画 → タスク → 実装 → story → テスト → 撮影 → 登録）を skill `add-species` にまとめ、`AGENTS.md` から指す
 
-- [X] T049 種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts`）を `scripts/gen-registry.mjs` で種のファイルから生成し、古くなっていないことを `tests/species.test.ts` で確かめる（種のメタデータは各種のファイルが `<SPECIES>_INFO` として持つ）
+- [X] T049 種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts`）を `scripts/gen-registry.mjs` で種のファイルから生成し、古くなっていないことを `tests/species.test.ts` で確かめる（種のメタデータは各種のファイルが `<SPECIES>_INFO` として持つ。まだ登録していない種のファイルがあっても、検査は通す）
 
 ---
 

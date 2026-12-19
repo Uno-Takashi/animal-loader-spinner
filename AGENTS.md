@@ -63,7 +63,7 @@ devcontainer exec --workspace-folder . <コマンド>           # 中で動か�
   出典つきで種ごとの仕様に書いてから足す。
 - `src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` は生成物。手で直さず、`pnpm run registry` で作り直す。
 - 複数の種を並行して作るときは、種ごとに worktree（`.claude/worktrees/<id>`）を切り、生成物と共有のファイルに触らない。
-  登録は、種のブランチを `main` に取り込んだ後でまとめて行う。
+  登録は、種のブランチを `main` に取り込んだ後でまとめて行う（`registry:check` は、まだ登録していない種のファイルがあっても通る）。
 
 ## pnpm
 
