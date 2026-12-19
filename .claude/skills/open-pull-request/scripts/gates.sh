@@ -53,7 +53,8 @@ pinned() {
 
 gate_repo() {
   local scripts
-  mapfile -t scripts < <(git ls-files '*.sh')
+  # .specify/ は Spec Kit の CLI が生成したスクリプトで、手で直さないので見ない。
+  mapfile -t scripts < <(git ls-files '*.sh' ':!.specify/')
   if [ "${#scripts[@]}" -gt 0 ]; then
     run repo shellcheck shellcheck "${scripts[@]}"
   else
