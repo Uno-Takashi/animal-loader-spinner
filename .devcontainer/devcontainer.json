@@ -1,0 +1,60 @@
+{
+  "name": "reptiles-spinner Dev Container",
+  // ベースイメージと apt の設定は Dockerfile にある。
+  "build": { "dockerfile": "Dockerfile" },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    // pnpm は node feature が入れ、package.json の packageManager の版に pnpm 自身が差し替える。
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "26"
+    },
+    // uvx で Spec Kit の CLI（specify）· yamllint · zizmor を使い捨てで動かす。
+    "ghcr.io/va-h/devcontainers-features/uv:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers-extra/features/actionlint:1": {},
+    "ghcr.io/devcontainers-extra/features/shellcheck:1": {}
+  },
+  "remoteEnv": {
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "github.vscode-pull-request-github",
+        "github.vscode-github-actions",
+        "redhat.vscode-yaml",
+        "editorconfig.editorconfig",
+        "oxc.oxc-vscode",
+        "vitest.explorer"
+      ]
+    }
+  },
+  "forwardPorts": [6006],
+  "portsAttributes": {
+    "6006": {
+      "label": "Storybook",
+      "onAutoForward": "silent"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  },
+  "remoteUser": "vscode",
+  // Claude Code と gh の設定 · 認証はホストのものを使う。
+  // ${localEnv:HOME}${localEnv:USERPROFILE} は、どちらか片方だけが定義される（Windows は USERPROFILE）。
+  "mounts": [
+    {
+      "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.claude",
+      "target": "/home/vscode/.claude",
+      "type": "bind"
+    },
+    {
+      "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.config/gh",
+      "target": "/home/vscode/.config/gh",
+      "type": "bind"
+    }
+  ]
+}

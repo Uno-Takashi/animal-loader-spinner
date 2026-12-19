@@ -1,0 +1,24 @@
+# yamllint の設定。Repo / CI と gates.sh がリポジトリ全体を対象に実行する。
+extends: default
+
+ignore: |
+  node_modules/
+  .pnpm-store/
+  dist/
+  storybook-static/
+  # Claude Code の worktree（未追跡）。
+  .claude/worktrees/
+  # pnpm が生成する。
+  pnpm-lock.yaml
+
+rules:
+  line-length:
+    max: 120
+    level: warning
+  # GitHub Actions の `on:` を真偽値と読ませない。
+  truthy:
+    check-keys: false
+  # Spec Kit が生成する YAML は文書の開始（---）を持たない。
+  document-start: disable
+  comments:
+    min-spaces-from-content: 1
