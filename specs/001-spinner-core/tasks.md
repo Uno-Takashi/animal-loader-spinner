@@ -71,15 +71,15 @@ description: "Task list for 001-spinner-core"
 
 ### Tests for User Story 1
 
-- [ ] T013 [P] [US1] `tests/frame.test.tsx` に、`loading`（偽なら何も描画しない）· `size`（`data-model.md` の `ReptileSpinnerProps.size`）· `speedMultiplier`（`data-model.md` の `ReptileSpinnerProps.speedMultiplier`）· `className` / `style` / `data-*` の受け渡しのテストを書く
-- [ ] T014 [P] [US1] `tests/ssr.test.tsx` に、`renderToString` がエラーにならないこと、`hydrateRoot` で不一致の警告が出ないことのテストを書く
+- [X] T013 [P] [US1] `tests/frame.test.tsx` に、`loading`（偽なら何も描画しない）· `size`（`data-model.md` の `ReptileSpinnerProps.size`）· `speedMultiplier`（`data-model.md` の `ReptileSpinnerProps.speedMultiplier`）· `className` / `style` / `data-*` の受け渡しのテストを書く
+- [X] T014 [P] [US1] `tests/ssr.test.tsx` に、`renderToString` がエラーにならないこと、`hydrateRoot` で不一致の警告が出ないことのテストを書く
 
 ### Implementation for User Story 1
 
-- [ ] T015 [P] [US1] `src/core/types.ts` に `ReptileSpinnerProps`（`contracts/public-api.md` の定義）を書く
-- [ ] T016 [P] [US1] `src/core/normalize.ts` に `normalizeSize`（`data-model.md` の `ReptileSpinnerProps.size` の不正な値の扱い）と `normalizeSpeed`（`ReptileSpinnerProps.speedMultiplier` の不正な値の扱い）を書く
-- [ ] T017 [US1] `src/core/SpinnerFrame.tsx` を書く（`loading` が偽なら `null`。`span.reptiles-spinner` に大きさと `--rs-speed` を渡し、`svg[viewBox="0 0 100 100"]` の中に `<style>` と絵を置く。hooks を使わない。`contracts/public-api.md`「描画される DOM」）
-- [ ] T018 [P] [US1] 見本の絵 `src/stories/fixtures/EggSpinner.tsx` を書く（公開しない。テストと「共通の指定」の story が使う）
+- [X] T015 [P] [US1] `src/core/types.ts` に `ReptileSpinnerProps`（`contracts/public-api.md` の定義）を書く
+- [X] T016 [P] [US1] `src/core/normalize.ts` に `normalizeSize`（`data-model.md` の `ReptileSpinnerProps.size` の不正な値の扱い）と `normalizeSpeed`（`ReptileSpinnerProps.speedMultiplier` の不正な値の扱い）を書く
+- [X] T017 [US1] `src/core/SpinnerFrame.tsx` を書く（`loading` が偽なら `null`。`span.reptiles-spinner` に大きさと `--rs-speed` を渡し、`svg[viewBox="0 0 100 100"]` の中に `<style>` と絵を置く。hooks を使わない。`contracts/public-api.md`「描画される DOM」）
+- [X] T018 [P] [US1] 見本の絵 `src/stories/fixtures/EggSpinner.tsx` を書く（公開しない。テストと「共通の指定」の story が使う）
 
 **Checkpoint**: 枠が単体で動き、US1 のテストが通る
 
@@ -93,12 +93,12 @@ description: "Task list for 001-spinner-core"
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] `tests/frame.test.tsx` に、`variant`（既定は `color`。`data-variant`）· 白黒の既定（インクは `currentColor`、紙は `var(--reptiles-spinner-paper, Canvas)`）· `color` / `secondaryColor` の置き換え（カラーと白黒のそれぞれ。`data-model.md` の `Palette.primary` · `Palette.secondary`）のテストを書く
+- [X] T019 [P] [US2] `tests/frame.test.tsx` に、`variant`（既定は `color`。`data-variant`）· 白黒の既定（インクは `currentColor`、紙は `var(--reptiles-spinner-paper, Canvas)`）· `color` / `secondaryColor` の置き換え（カラーと白黒のそれぞれ。`data-model.md` の `Palette.primary` · `Palette.secondary`）のテストを書く
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] `src/core/types.ts` に `SpinnerVariant` と `Palette`（`data-model.md` の `Palette`）を足す
-- [ ] T021 [US2] `src/core/palette.ts` に、`Palette` と指定（`variant` · `color` · `secondaryColor`）から CSS カスタムプロパティ（`--rs-<トークン>` · `--rs-ink` · `--rs-paper`）を作る関数を書き、`src/core/SpinnerFrame.tsx` から使う
+- [X] T020 [P] [US2] `src/core/types.ts` に `SpinnerVariant` と `Palette`（`data-model.md` の `Palette`）を足す
+- [X] T021 [US2] `src/core/palette.ts` に、`Palette` と指定（`variant` · `color` · `secondaryColor`）から CSS カスタムプロパティ（`--rs-<トークン>` · `--rs-ink` · `--rs-paper`）を作る関数を書き、`src/core/SpinnerFrame.tsx` から使う
 
 **Checkpoint**: US1 と US2 が、見本の絵で独立に確かめられる
 
@@ -112,23 +112,23 @@ description: "Task list for 001-spinner-core"
 
 ### Tests for User Story 5
 
-- [ ] T022 [P] [US5] `tests/frame.test.tsx` に、`role="status"` · ラベル（既定 `Loading…` と指定。`data-model.md` の `ReptileSpinnerProps.label`）· SVG の `aria-hidden` のテストを書く
-- [ ] T023 [P] [US5] `tests/baseCss.test.ts` に、共通の CSS が `prefers-reduced-motion: reduce` で絵の各部のアニメーションを止め、明暗の変化だけを残すことのテストを書く
+- [X] T022 [P] [US5] `tests/frame.test.tsx` に、`role="status"` · ラベル（既定 `Loading…` と指定。`data-model.md` の `ReptileSpinnerProps.label`）· SVG の `aria-hidden` のテストを書く
+- [X] T023 [P] [US5] `tests/baseCss.test.ts` に、共通の CSS が `prefers-reduced-motion: reduce` で絵の各部のアニメーションを止め、明暗の変化だけを残すことのテストを書く
 
 ### Implementation for User Story 5
 
-- [ ] T024 [P] [US5] `src/core/baseCss.ts` に全種共通の CSS を書く（`prefers-reduced-motion: reduce` の規則と、明暗の変化の keyframes。`research.md` §4）
-- [ ] T025 [US5] `src/core/SpinnerFrame.tsx` に、`role="status"` · 視覚的に隠したラベル · `aria-hidden` の SVG · 共通の CSS を足す
+- [X] T024 [P] [US5] `src/core/baseCss.ts` に全種共通の CSS を書く（`prefers-reduced-motion: reduce` の規則と、明暗の変化の keyframes。`research.md` §4）
+- [X] T025 [US5] `src/core/SpinnerFrame.tsx` に、`role="status"` · 視覚的に隠したラベル · `aria-hidden` の SVG · 共通の CSS を足す
 
 **Checkpoint**: 枠が、共通基盤の US1 · US2 · US5 を満たす
 
 ### PR C の仕上げ
 
-- [ ] T026 `src/index.ts` から型（`ReptileSpinnerProps` · `SpinnerVariant`）を公開する
-- [ ] T027 [P] `tests/frame.test.tsx` に、不正な値（`size` が負 · 単位なしの文字列、`speedMultiplier` が 0 以下 · `NaN`、実行時に来た知らない `variant`）のテストを足す
-- [ ] T028 [P] `tests/frame.test.tsx` に、同じ部品を 2 つ並べても互いの指定が混ざらないことのテストを足す
-- [ ] T029 `pnpm run build` と `pnpm run check:size` · `pnpm run check:package` が通ることを確かめる
-- [ ] T030 `.claude/skills/open-pull-request/scripts/gates.sh package` を回し、結果を PR の検証レポートにする
+- [X] T026 `src/index.ts` から型（`ReptileSpinnerProps` · `SpinnerVariant`）を公開する
+- [X] T027 [P] `tests/frame.test.tsx` に、不正な値（`size` が負 · 単位なしの文字列、`speedMultiplier` が 0 以下 · `NaN`、実行時に来た知らない `variant`）のテストを足す
+- [X] T028 [P] `tests/frame.test.tsx` に、同じ部品を 2 つ並べても互いの指定が混ざらないことのテストを足す
+- [X] T029 `pnpm run build` と `pnpm run check:size` · `pnpm run check:package` が通ることを確かめる
+- [X] T030 `.claude/skills/open-pull-request/scripts/gates.sh package` を回し、結果を PR の検証レポートにする
 
 ---
 
