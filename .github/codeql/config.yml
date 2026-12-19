@@ -1,0 +1,9 @@
+# CodeQL の設定（Repo / CI の analyze ジョブが読む）。
+name: reptiles-spinner
+
+paths-ignore:
+  # Spec Kit の CLI が生成したスクリプト（上流のコード）。
+  - .specify
+  - node_modules
+  - dist
+  - storybook-static
