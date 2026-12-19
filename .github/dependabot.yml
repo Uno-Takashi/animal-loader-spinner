@@ -1,0 +1,35 @@
+version: 2
+
+# cooldown: 公開から 1 日たつまで、その版を更新の候補にしない（公開直後に差し替えられた
+# 悪意ある版が PR になるのを遅らせる）。セキュリティ更新には効かない。
+updates:
+  # ── GitHub Actions ─────────────────────────────────────────────────────
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      timezone: "Asia/Tokyo"
+      time: "12:00"
+    target-branch: main
+    cooldown:
+      default-days: 1
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
+
+  # ── Dev Container の feature ───────────────────────────────────────────
+  - package-ecosystem: "devcontainers"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      timezone: "Asia/Tokyo"
+      time: "12:00"
+    target-branch: main
+    cooldown:
+      default-days: 1
+    commit-message:
+      prefix: "chore(deps)"
