@@ -1,0 +1,84 @@
+# パッケージの整形 · lint · 型 · テスト。出荷物は Package / Build が見る。
+name: Package / CI
+
+on:
+  push:
+    branches:
+      - main
+    # Actions は YAML アンカーを解釈しないので、push と pull_request に同じリストを書く。
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - ".storybook/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig*.json"
+      - "*.config.ts"
+      - "*.config.js"
+      - ".prettierrc.json"
+      - ".prettierignore"
+      # 種のメタデータのテストが、仕様のディレクトリの実在を確かめる。
+      - "specs/**"
+      - ".github/workflows/package-ci.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - ".storybook/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig*.json"
+      - "*.config.ts"
+      - "*.config.js"
+      - ".prettierrc.json"
+      - ".prettierignore"
+      - "specs/**"
+      - ".github/workflows/package-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, lint, typecheck & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm run format:check
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Test
+        run: pnpm run test
