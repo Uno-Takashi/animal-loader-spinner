@@ -14,3 +14,6 @@ if [[ "$extensions" != *gh-pr-artifact* ]]; then
 fi
 
 pnpm install --frozen-lockfile
+
+# 画面の確認と録画（PR に付ける画像と動画。scripts/capture.mjs）に使うヘッドレスの Chromium。
+pnpm exec playwright install --with-deps --only-shell chromium
