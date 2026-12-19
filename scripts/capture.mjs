@@ -14,7 +14,7 @@
 //   --no-video           録画しない（静止画だけ）
 //
 // 出力: <名前>.webm（動画）· <名前>.png（1 秒たった時点の静止画）
-/* global document -- page.evaluate に渡す関数はブラウザの中で動く */
+/* global document, requestAnimationFrame -- page.evaluate に渡す関数はブラウザの中で動く */
 import { createReadStream, existsSync, mkdirSync, renameSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
@@ -113,7 +113,11 @@ try {
 
   // 決まった時刻の姿を見る: すべてのアニメーションを止め、その時刻へ進めて撮る。
   if (times.length > 0) {
-    const still = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const still = await browser.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      reducedMotion: values["reduced-motion"] ? "reduce" : "no-preference",
+    });
     const stillPage = await still.newPage();
     await stillPage.goto(url);
     await stillPage
@@ -121,11 +125,13 @@ try {
       .first()
       .waitFor({ state: "visible", timeout: 30_000 });
     for (const t of times) {
-      await stillPage.evaluate((ms) => {
+      await stillPage.evaluate(async (ms) => {
         for (const animation of document.getAnimations()) {
           animation.pause();
           animation.currentTime = ms;
         }
+        // 止めた姿が描かれるのを待つ（待たないと、1 枚目に止める前の姿が写ることがある）。
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       }, t * 1000);
       await stillPage.screenshot({ path: join(out, `${name}-t${t}.png`) });
     }

@@ -8,7 +8,15 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     // .specify/ と .claude/ は Spec Kit とスキルの生成物。
-    ignores: ["dist/", "storybook-static/", "coverage/", "node_modules/", ".specify/", ".claude/"],
+    ignores: [
+      "dist/",
+      "storybook-static/",
+      "coverage/",
+      "node_modules/",
+      ".specify/",
+      ".claude/",
+      ".captures/",
+    ],
   },
   js.configs.recommended,
   tseslint.configs.strict,
