@@ -65,7 +65,7 @@ interface ReptileSpinnerProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
 - 外側は `span` で、`role="status"`。利用側の属性（`data-testid` · `id` · `aria-*` · イベントなど）は外側の `span` に付く。
 - クラス `reptiles-spinner` と、`data-species`（種の識別子）· `data-variant`（`color` / `mono`）。
 - 外側の大きさは `size` の正方形で、`display: inline-block`。利用側の `style` が優先する。
-- ラベルは外側の `span` の中の文字として存在する（`getByRole("status")` の `textContent` で読める）。
+- ラベルは外側の `span` の中の、視覚的に隠した `span` の文字として存在する（Testing Library なら `getByText("Loading…")` で引ける）。
 - `loading={false}` のときは何も描画しない。
 - 部品は hooks を使わない。サーバー描画 · React Server Components から使える。
 
