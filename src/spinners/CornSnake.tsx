@@ -104,9 +104,9 @@ const PALETTE: Palette<"body" | "blotch" | "edge" | "eye" | "tongue"> = {
   },
 };
 
-const T = "var(--rs-speed)";
-
 // 道筋: 4 つの山を持つ、左右にくねった閉じた輪（時計回り）。長さは pathLength で 100 に正規化する。
+// CSS の offset-path にも同じ道筋を、式の埋め込みではなく文字として書く（埋め込むと、利用側のバンドラーが
+// 使わない種の CSS を配布物から落とせない）。道筋を変えるときは、両方を変える（テストが一致を確かめる）。
 const TRACK =
   "M43.2 11.6C55.3 9.5 60.2 25.4 64.9 28.7S86.3 31.2 88.4 43.2S74.6 60.2 71.3 64.9S68.8 86.3 56.8 88.4S39.8 74.6 35.1 71.3S13.7 68.8 11.6 56.8S25.4 39.8 28.7 35.1S31.2 13.7 43.2 11.6Z";
 
@@ -141,7 +141,7 @@ const CSS = `
 .rs-cs-e{stroke:var(--rs-edge);stroke-width:6.8;stroke-dasharray:2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 62;--rs-cs-o:42.5px}
 .rs-cs-s{stroke:var(--rs-blotch);stroke-width:5.2;stroke-dasharray:1.3 2.7 1.3 2.7 1.3 2.7 1.3 2.7 1.3 2.7 1.3 2.7 1.3 2.7 1.3 2.7 1.3 2.7 1.3 62.7;--rs-cs-o:42.15px}
 .rs-cs-s2{stroke:var(--rs-blotch);stroke-width:3.2;stroke-dasharray:1.2 2.8 1.2 2.8 1.2 90.8;--rs-cs-o:54.5px}
-.rs-cs-on{offset-path:path("${TRACK}");offset-rotate:auto}
+.rs-cs-on{offset-path:path("M43.2 11.6C55.3 9.5 60.2 25.4 64.9 28.7S86.3 31.2 88.4 43.2S74.6 60.2 71.3 64.9S68.8 86.3 56.8 88.4S39.8 74.6 35.1 71.3S13.7 68.8 11.6 56.8S25.4 39.8 28.7 35.1S31.2 13.7 43.2 11.6Z");offset-rotate:auto}
 .rs-cs-head{offset-distance:0%}
 .rs-cs-tail{offset-distance:38%}
 .rs-cs-body{fill:var(--rs-body)}
@@ -149,14 +149,14 @@ const CSS = `
 .rs-cs-eye{fill:var(--rs-eye)}
 .rs-cs-tongue{fill:none;stroke:var(--rs-tongue);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;transform-origin:8px 0px;transform:scaleX(0)}
 .rs-cs-rt{opacity:0;transform-origin:65.7px 81.5px}
-.rs-cs-b-slither .rs-cs-ln{animation:rs-cs-go calc(4s / ${T}) linear infinite}
-.rs-cs-b-slither .rs-cs-on{animation:rs-cs-lead calc(4s / ${T}) linear infinite}
-.rs-cs-b-slither .rs-cs-tail{animation-delay:calc(-1.52s / ${T})}
-.rs-cs-b-slither .rs-cs-tongue{animation:rs-cs-flick calc(4s / ${T}) linear infinite}
+.rs-cs-b-slither .rs-cs-ln{animation:rs-cs-go calc(4s / var(--rs-speed)) linear infinite}
+.rs-cs-b-slither .rs-cs-on{animation:rs-cs-lead calc(4s / var(--rs-speed)) linear infinite}
+.rs-cs-b-slither .rs-cs-tail{animation-delay:calc(-1.52s / var(--rs-speed))}
+.rs-cs-b-slither .rs-cs-tongue{animation:rs-cs-flick calc(4s / var(--rs-speed)) linear infinite}
 .rs-cs-b-tail-rattle .rs-cs-a{opacity:0}
-.rs-cs-b-tail-rattle .rs-cs-rt{opacity:1;animation:rs-cs-rattle calc(.16s / ${T}) ease-in-out infinite}
-.rs-cs-b-tail-rattle .rs-cs-head{animation:rs-cs-strike calc(4s / ${T}) ease-out infinite}
-.rs-cs-b-tail-rattle .rs-cs-nk{animation:rs-cs-reach calc(4s / ${T}) ease-out infinite}
+.rs-cs-b-tail-rattle .rs-cs-rt{opacity:1;animation:rs-cs-rattle calc(.16s / var(--rs-speed)) ease-in-out infinite}
+.rs-cs-b-tail-rattle .rs-cs-head{animation:rs-cs-strike calc(4s / var(--rs-speed)) ease-out infinite}
+.rs-cs-b-tail-rattle .rs-cs-nk{animation:rs-cs-reach calc(4s / var(--rs-speed)) ease-out infinite}
 @keyframes rs-cs-go{0%{stroke-dashoffset:var(--rs-cs-o)}100%{stroke-dashoffset:calc(var(--rs-cs-o) - 100px)}}
 @keyframes rs-cs-lead{0%{offset-distance:0%}100%{offset-distance:100%}}
 @keyframes rs-cs-flick{0%,27%,39%,77%,89%,100%{transform:scaleX(0)}30%,36%,80%,86%{transform:scaleX(1)}33%,83%{transform:scaleX(.6)}}
