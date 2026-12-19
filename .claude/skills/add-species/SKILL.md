@@ -105,10 +105,9 @@ const PALETTE: Palette<"body" | "…"> = {
   color: {…}, mono: {…}, primary: "body", secondary: "…",
   morphs: { "…": { color: { body: "#…" } } },   // 既定以外のモルフの差分
 };
-const T = "var(--rs-speed)";
 const CSS = `
 .rs-bd-body{fill:var(--rs-body)}
-.rs-bd-b-arm-wave .rs-bd-arm{animation:rs-bd-wave calc(2s / ${T}) ease-in-out infinite}
+.rs-bd-b-arm-wave .rs-bd-arm{animation:rs-bd-wave calc(2s / var(--rs-speed)) ease-in-out infinite}
 …
 `;
 const ART = (<>…</>);
@@ -162,10 +161,12 @@ export function BeardedDragonSpinner(
 
 ### CSS の決まり（`tests/spinners/helpers.ts` が確かめる）
 
-- CSS は 1 つのテンプレートリテラルに書く（配列の `.join("")` にすると、使わない種の CSS が利用側の配布物に残る）。
+- CSS は 1 つのテンプレートリテラルに書き、**式を埋め込まない**（`${…}` を書かない。配列の `.join("")` もだめ）。式があると、利用側の
+  バンドラーが「副作用があるかもしれない」と見て、使わない種の CSS を配布物から落とせない（`check:size` と `tests/species.test.ts` が見る）。
 - クラス名と keyframes 名は、すべて `rs-<略号>-` で始める（SVG の中の `<style>` は文書全体に効く）。
 - `<` `>` `&` を書かない（HTML として解釈される位置に入る。子セレクタ `>` は使えない。子孫セレクタは使える）。
-- 動きの長さは必ず `animation:<名前> calc(<秒>s / ${T}) …` の形（速さの倍率で割る）。遅れも `animation-delay:calc(-<秒>s / ${T})`。
+- 動きの長さは必ず `animation:<名前> calc(<秒>s / var(--rs-speed)) …` の形（速さの倍率で割る）。遅れも
+  `animation-delay:calc(-<秒>s / var(--rs-speed))`。
   最初から動いているように、遅れは負の値にする。
 - **行動ごとに、すべての動きの周期を、その行動の 1 周期（`cycleSeconds`）の約数にする**（4 秒なら 4 · 2 · 1 · 0.5 秒）。こうすると
   周期の継ぎ目で姿が飛ばない。いちばん長い周期が 1 周期と同じであること。1 周期は 2〜6 秒。
