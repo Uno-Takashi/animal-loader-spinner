@@ -8,10 +8,14 @@
 仕様駆動開発。GitHub Spec Kit の流れ（憲章 → 仕様 → 計画 → タスク → 実装）で進め、仕様に無いものは
 作らない。仕様は `specs/<番号>-<名前>/` に、憲章は `.specify/memory/constitution.md` に置く。
 
+**仕様は種ごとに分ける。** すべての種に共通する振る舞い（置き方 · 指定 · カラーと白黒 · アクセシビリティ · カタログ）は
+`specs/001-spinner-core/` に、種ごとの姿 · 動き · 配色 · 描いてはいけないもの · 出典は `specs/<番号>-<種>/` に書く。
+種を足すときは、その種の仕様を先に書く。
+
 | 段階 | スキル | 出力 |
 | --- | --- | --- |
 | 憲章 | `/speckit-constitution` | `.specify/memory/constitution.md`（原則。ほかの文書より優先する） |
-| 仕様 | `/speckit-specify` | `specs/<番号>-<名前>/spec.md`（何を · なぜ） |
+| 仕様 | `/speckit-specify` | `specs/<番号>-<名前>/spec.md`（何を · なぜ。種ごとに 1 つ） |
 | 計画 | `/speckit-plan` | `plan.md` · `research.md` · `data-model.md` · `contracts/` · `quickstart.md`（どう作るか） |
 | タスク | `/speckit-tasks` | `tasks.md` |
 | 実装 | `/speckit-implement` | コード。終えたタスクは `tasks.md` で `[X]` にする |
