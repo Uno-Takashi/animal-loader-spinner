@@ -2,9 +2,11 @@
 
 ワークフローはすべて `workflows/` に置く。
 
-| ワークフロー | name | 内容 | いつ |
+| ワークフロー | name | 内容 | paths · いつ |
 | --- | --- | --- | --- |
-| `repo-ci.yml` | `Repo / CI` | actionlint · shellcheck · yamllint · zizmor（ワークフローの安全性）· gitleaks（チェックアウトしたコミットから辿れる履歴の全体）· CodeQL | PR · main · 毎週 |
+| `package-ci.yml` | `Package / CI` | format:check · lint · typecheck · test（Vitest） | `src/**` `tests/**` `scripts/**` `specs/**` + パッケージの設定 |
+| `package-build.yml` | `Package / Build` | build（ESM と型定義）· check:size（1 種の圧縮後の大きさ · tree-shaking）· check:package（publint） | `src/**` `scripts/**` + パッケージの設定 |
+| `repo-ci.yml` | `Repo / CI` | actionlint · shellcheck · yamllint · zizmor（ワークフローの安全性）· gitleaks（チェックアウトしたコミットから辿れる履歴の全体）· CodeQL（`actions` · `javascript-typescript` · `python`） | PR · main · 毎週 |
 
 - `name` は `<Scope> / <Kind>`、ファイル名は `<scope>-<kind>.yml`。`CI` は lint · 型 · テスト、`Build` は出荷物が
   組み上がって動くか、`Deploy` は公開。

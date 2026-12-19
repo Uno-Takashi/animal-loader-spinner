@@ -52,11 +52,11 @@ description: "Task list for 001-spinner-core"
 
 **⚠️ CRITICAL**: ユーザーストーリーの実装は、この CI が入ってから始める
 
-- [ ] T008 `.github/workflows/package-ci.yml`（`Package / CI`: format:check · lint · typecheck · test）を作る
-- [ ] T009 `scripts/check-size.mjs` を作る（ビルドした `dist/index.js` から 1 つの公開名だけを取り込む入口を束ね、圧縮後の大きさと、ほかの種の識別子が含まれないことを確かめる。公開名が無い間は成功で終わる）と、`package.json` に `check:size` · `check:package`（publint）を足す
-- [ ] T010 `.github/workflows/package-build.yml`（`Package / Build`: build · check:size · check:package）を作る
-- [ ] T011 [P] `.github/workflows/repo-ci.yml` の CodeQL に `javascript-typescript` を足し、`.github/dependabot.yml` に npm を足す
-- [ ] T012 [P] `.github/AGENTS.md` の表にワークフローを足す
+- [X] T008 `.github/workflows/package-ci.yml`（`Package / CI`: format:check · lint · typecheck · test）を作る
+- [X] T009 `scripts/check-size.mjs` を作る（ビルドした `dist/index.js` から 1 つの公開名だけを取り込む入口を束ね、圧縮後の大きさと、ほかの種の識別子が含まれないことを確かめる。公開名が無い間は成功で終わる）と、`package.json` に `check:size` · `check:package`（publint）を足す
+- [X] T010 `.github/workflows/package-build.yml`（`Package / Build`: build · check:size · check:package）を作る
+- [X] T011 [P] `.github/workflows/repo-ci.yml` の CodeQL に `javascript-typescript` を足し、`.github/dependabot.yml` に npm を足す
+- [X] T012 [P] `.github/AGENTS.md` の表にワークフローを足す
 
 **Checkpoint**: 土台と CI がそろい、ユーザーストーリーに入れる
 
