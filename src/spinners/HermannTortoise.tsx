@@ -21,9 +21,9 @@ export const HERMANN_TORTOISE_INFO = {
       nameJa: "甲羅に引き込む",
       nameEn: "Retreat into the shell",
       descriptionJa:
-        "危険を感じると、頭 · 四肢 · 尾を甲羅の中へ引き込んで身を守る。しばらくすると、まず頭を出して辺りをうかがい、それから四肢を出す。",
+        "頭 · 四肢 · 尾を甲羅の中へ引き込んで身を守る（おとなは、この守りのおかげで天敵が少ない）。首は横に折りたたまず、まっすぐ後ろへ引く。",
       descriptionEn:
-        "Tucks its head, limbs and tail into the shell to avoid predators, then puts its head out first to check its surroundings before the limbs follow.",
+        "Tucks its head, limbs and tail into the shell, which leaves adults with few predators. It pulls its head straight back rather than folding the neck sideways.",
       cycleSeconds: 6,
     },
     {
