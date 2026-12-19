@@ -45,6 +45,18 @@ description: "Task list for 002-leopard-gecko"
 - [X] T006 [P] [US2] `tests/spinners/leopardGecko.test.tsx` に、カラーの配色と、白黒の割り当て（体と尾がインク、斑と眼が抜き）のテストを書く（FR-009 · FR-010）
 - [X] T007 [US2] `src/spinners/LeopardGecko.tsx` の配色（体 · 尾 · 斑 · 眼）を決め、白い背景と暗い背景の両方で見分けられることを Showcase で確かめる
 
+## Phase 4b: User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+
+**Goal**: 行動 2 つ（尾を振る / 舌でにおいを確かめる）とモルフ 6 つを選べる
+
+**Independent Test**: story の `Behaviors` と `Morphs`（選べるものをすべて並べる）で、動きと配色の違いを確かめる
+
+- [X] T011 [P] [US3] `tests/spinners/leopardGecko.test.tsx` に、行動ごとの動き（舌の出し入れ · 尾の揺れ。FR-012 · FR-013）· モルフごとの配色 · ブリザードの模様（FR-014）· アルビノの色（FR-015）· 知らない名前の扱いのテストを書く
+- [X] T012 [US3] `src/spinners/LeopardGecko.tsx` のメタデータに行動とモルフを書き、動きのルールを行動のクラス（`rs-lg-b-<行動>`）の下へ移す
+- [X] T013 [US3] `src/spinners/LeopardGecko.tsx` に、舌（既定では隠す）と、行動「舌でにおいを確かめる」の動き（`rs-lg-flick` · `rs-lg-nod` · `rs-lg-sway`）を足す
+- [X] T014 [US3] `src/spinners/LeopardGecko.tsx` の配色に、モルフの差分（アルビノ · マックスノー · ブリザード · タンジェリン · ブラックナイト）を足す
+- [X] T015 [P] [US3] `src/spinners/LeopardGecko.stories.tsx` に、行動とモルフの操作と、`Behaviors` · `Morphs` の story を足す
+
 ## Phase 5: Polish
 
 - [X] T008 `src/species.ts` に種のメタデータ、`src/spinners/ReptileSpinner.tsx` に対応表、`src/index.ts` に公開を足す（共通基盤 001 の T042〜T044 と一緒に）
