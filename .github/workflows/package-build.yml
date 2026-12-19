@@ -70,3 +70,7 @@ jobs:
       # exports と型定義が、配る中身と合っているか。
       - name: Check the package (publint)
         run: pnpm run check:package
+
+      # カタログ（Storybook）が組み上がること。公開は Storybook / Deploy。
+      - name: Build Storybook
+        run: pnpm run build-storybook
