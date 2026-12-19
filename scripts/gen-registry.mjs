@@ -1,0 +1,114 @@
+// 種の登録（一覧 · 汎用の部品の対応表 · 公開名）を、src/spinners/ にある種のファイルから生成する。
+//
+//   node scripts/gen-registry.mjs          生成して書き出す
+//   node scripts/gen-registry.mjs --check  書き出さずに、コミットされているものと同じかを確かめる
+//
+// 種のファイル（src/spinners/<Species>.tsx）は、次の 2 つを公開する。
+//   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviorJa, behaviorEn, spec } as const satisfies SpeciesInfo;
+//   export function <Species>Spinner(props: ReptileSpinnerProps) { … }
+//
+// 生成するもの（手で直さない）:
+//   src/species.ts            SPECIES · SpeciesId
+//   src/spinners/registry.ts  SPINNERS（種の識別子 → 部品）
+//   src/index.ts              公開する名前のすべて
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import prettier from "prettier";
+
+const DIR = "src/spinners";
+const HEADER =
+  "// 生成物。手で直さない。種のファイル（src/spinners/）を足したら `pnpm run registry` で作り直す。\n";
+
+const species = readdirSync(DIR)
+  .filter((file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx")
+  .map((file) => {
+    const name = file.replace(/\.tsx$/, "");
+    const source = readFileSync(join(DIR, file), "utf8");
+    const info = /export const ([A-Z][A-Z0-9_]*_INFO) = \{/.exec(source)?.[1];
+    const id = /\bid: "([a-z]+(?:-[a-z]+)*)"/.exec(source)?.[1];
+    const spec = /\bspec: "(\d{3}-[a-z]+(?:-[a-z]+)*)"/.exec(source)?.[1];
+    const component = `${name}Spinner`;
+    const problems = [];
+    if (!info) problems.push("`export const <SPECIES>_INFO = {` が無い");
+    if (!id) problems.push('`id: "<kebab-case>"` が無い');
+    if (!spec) problems.push('`spec: "<NNN-id>"` が無い');
+    if (!source.includes(`export function ${component}(`)) {
+      problems.push(`\`export function ${component}(\` が無い`);
+    }
+    if (id && spec && spec.slice(4) !== id)
+      problems.push(`spec（${spec}）と id（${id}）が合わない`);
+    if (problems.length > 0) {
+      console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
+      process.exit(1);
+    }
+    return { name, info, id, spec, component };
+  })
+  // 並びは仕様の番号順。
+  .sort((a, b) => a.spec.localeCompare(b.spec));
+
+const duplicated = species.find((s, i) => species.findIndex((t) => t.id === s.id) !== i);
+if (duplicated) {
+  console.error(`種の識別子が重複している: ${duplicated.id}`);
+  process.exit(1);
+}
+
+const files = {
+  "src/species.ts": `${HEADER}
+import type { SpeciesInfo } from "./core/types";
+${species.map((s) => `import { ${s.info} } from "./spinners/${s.name}";`).join("\n")}
+
+/** 提供している種。並びは仕様の番号順。 */
+export const SPECIES = [${species.map((s) => s.info).join(", ")}] as const satisfies readonly SpeciesInfo[];
+
+/** 提供している種の識別子。 */
+export type SpeciesId = (typeof SPECIES)[number]["id"];
+`,
+  "src/spinners/registry.ts": `${HEADER}
+import type { ComponentType } from "react";
+import type { ReptileSpinnerProps } from "../core/types";
+import type { SpeciesId } from "../species";
+${species.map((s) => `import { ${s.component} } from "./${s.name}";`).join("\n")}
+
+/** 種の識別子 → 部品。汎用の部品（ReptileSpinner）が使う。 */
+export const SPINNERS: Record<SpeciesId, ComponentType<ReptileSpinnerProps>> = {
+${species.map((s) => `  ${JSON.stringify(s.id)}: ${s.component},`).join("\n")}
+};
+`,
+  "src/index.ts": `${HEADER}
+// reptiles-spinner が公開する名前のすべて。
+export type { ReptileSpinnerProps, SpeciesInfo, SpinnerVariant } from "./core/types";
+export { SPECIES } from "./species";
+export type { SpeciesId } from "./species";
+export { ReptileSpinner } from "./spinners/ReptileSpinner";
+export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner";
+
+// 種ごとの部品（仕様の番号順）。
+${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}";`).join("\n")}
+`,
+};
+
+const check = process.argv.includes("--check");
+let stale = false;
+for (const [path, raw] of Object.entries(files)) {
+  const config = await prettier.resolveConfig(path);
+  const content = await prettier.format(raw, { ...config, filepath: path });
+  if (check) {
+    let current = "";
+    try {
+      current = readFileSync(path, "utf8");
+    } catch {
+      // 無ければ古い扱い
+    }
+    if (current !== content) {
+      console.error(`${path} が古い。pnpm run registry で作り直す。`);
+      stale = true;
+    }
+  } else {
+    writeFileSync(path, content);
+  }
+}
+
+if (stale) process.exit(1);
+console.log(
+  `${check ? "確認" : "生成"}: ${species.length} 種（${species.map((s) => s.id).join(" · ")}）`,
+);

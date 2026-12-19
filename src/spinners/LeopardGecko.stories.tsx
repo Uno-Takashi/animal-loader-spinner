@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { spinnerArgs, spinnerArgTypes } from "../stories/argTypes";
 import { Showcase as ShowcaseGrid } from "../stories/Showcase";
 import { speciesDocs } from "../stories/speciesDocs";
-import { LeopardGeckoSpinner } from "./LeopardGecko";
+import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "./LeopardGecko";
 
 const meta = {
   title: "Spinners/LeopardGecko",
@@ -11,7 +11,7 @@ const meta = {
   argTypes: spinnerArgTypes,
   args: spinnerArgs,
   parameters: {
-    docs: { description: { component: speciesDocs("leopard-gecko") } },
+    docs: { description: { component: speciesDocs(LEOPARD_GECKO_INFO) } },
   },
 } satisfies Meta<typeof LeopardGeckoSpinner>;
 

@@ -43,3 +43,21 @@ export interface Palette<Token extends string = string> {
   /** カラーのとき、`secondaryColor` の指定が置き換えるトークン。 */
   secondary: Token;
 }
+
+/** 種のメタデータ。動きに取り込んだ行動の説明を持つ。各種のファイルが `<種>_INFO` として持つ。 */
+export interface SpeciesInfo {
+  /** 識別子（kebab-case）。`data-species` と `ReptileSpinner` の `species` に使う。 */
+  id: string;
+  /** 和名。 */
+  nameJa: string;
+  /** 英名。 */
+  nameEn: string;
+  /** 学名。 */
+  scientificName: string;
+  /** 動きに取り込んだ主題の行動（日本語）。 */
+  behaviorJa: string;
+  /** 動きに取り込んだ主題の行動（英語）。 */
+  behaviorEn: string;
+  /** 種ごとの仕様のディレクトリ名（`specs/` の下）。 */
+  spec: string;
+}

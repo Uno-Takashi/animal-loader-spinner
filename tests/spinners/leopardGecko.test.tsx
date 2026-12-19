@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LEOPARD_GECKO_CYCLE_SECONDS, LeopardGeckoSpinner } from "../../src/spinners/LeopardGecko";
+import {
+  LEOPARD_GECKO_CYCLE_SECONDS,
+  LEOPARD_GECKO_INFO,
+  LeopardGeckoSpinner,
+} from "../../src/spinners/LeopardGecko";
 import { expectSpinnerConventions, speciesCss } from "./helpers";
 
 // specs/002-leopard-gecko/spec.md の要件のうち、構造で確かめられるもの。
@@ -15,6 +19,8 @@ function setup(props = {}) {
 describe("ヒョウモントカゲモドキ", () => {
   it("種の識別子は leopard-gecko", () => {
     expect(setup().frame.getAttribute("data-species")).toBe("leopard-gecko");
+    expect(LEOPARD_GECKO_INFO.id).toBe("leopard-gecko");
+    expect(LEOPARD_GECKO_INFO.spec).toBe("002-leopard-gecko");
   });
 
   it("全種共通の書き方を守り、1 周期は 4 秒", () => {

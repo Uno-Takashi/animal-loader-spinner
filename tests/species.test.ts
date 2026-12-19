@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as api from "../src/index";
@@ -10,6 +11,13 @@ const pascal = (id: string) =>
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join("");
+
+describe("種の登録（生成物）", () => {
+  it("src/species.ts · src/spinners/registry.ts · src/index.ts が、種のファイルから作り直したものと同じ", () => {
+    // 古ければ、スクリプトが 0 以外で終わって例外になる（pnpm run registry で作り直す）
+    execFileSync("node", ["scripts/gen-registry.mjs", "--check"], { stdio: "pipe" });
+  });
+});
 
 describe("SPECIES", () => {
   it("1 種以上あり、識別子が重複しない", () => {

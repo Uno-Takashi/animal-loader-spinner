@@ -12,6 +12,7 @@ describe("全種共通の CSS", () => {
 
   it("絵の各部のアニメーションを止める", () => {
     expect(reduced).toContain(".rs-svg *{animation:none!important}");
+    expect(reduced.indexOf(".rs-svg *{animation:none")).toBeGreaterThan(0);
   });
 
   it("全体の明暗の変化だけを残す（2 秒以上の周期で、消えきらない）", () => {

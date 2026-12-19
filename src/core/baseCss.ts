@@ -6,11 +6,11 @@
  *
  * HTML として解釈される位置（SVG の中の style）に入るので、不等号とアンパサンドを書かない。
  */
-export const BASE_CSS = [
-  ".rs-svg{display:block}",
-  "@keyframes rs-pulse{0%,100%{opacity:1}50%{opacity:.55}}",
-  "@media (prefers-reduced-motion:reduce){",
-  ".rs-svg *{animation:none!important}",
-  ".rs-svg{animation:rs-pulse 2.4s ease-in-out infinite}",
-  "}",
-].join("");
+export const BASE_CSS = `
+.rs-svg{display:block}
+@keyframes rs-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){
+.rs-svg *{animation:none!important}
+.rs-svg{animation:rs-pulse 2.4s ease-in-out infinite}
+}
+`;
