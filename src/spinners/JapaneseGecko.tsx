@@ -66,8 +66,6 @@ const PALETTE: Palette<"body" | "spot" | "eye" | "tongue" | "prey"> = {
   secondary: "spot",
 };
 
-const T = "var(--rs-speed)";
-
 // 体は、中心（50, 50）· 半径 28 の円に沿って曲げて描く。歩くときは、この円を 1 周する（rs-jg-orbit）。
 // 歩み: 前半身と前肢、後半身と後肢を、逆向きに振る（rs-jg-step。振れ幅と向きは --rs-jg-a）。こうすると、
 //   対角の肢がそろって前後し、胴が左右にくねる。尾の節は、先ほど遅らせる（波が先へ伝わる）。
@@ -100,19 +98,19 @@ const CSS = `
 .rs-jg-t2{transform-origin:40.6px 76.4px;--rs-jg-a:-7deg}
 .rs-jg-t3{transform-origin:50.4px 78px;--rs-jg-a:-8deg}
 .rs-jg-b-wall-walk .rs-jg-pose{transform:translate(.9px,-10.5px) scale(1.15)}
-.rs-jg-b-wall-walk .rs-jg-orbit{animation:rs-jg-lap calc(4s / ${T}) linear infinite}
-.rs-jg-b-wall-walk .rs-jg-sw{animation:rs-jg-step calc(1s / ${T}) ease-in-out infinite}
-.rs-jg-b-wall-walk .rs-jg-t1{animation-delay:calc(-.85s / ${T})}
-.rs-jg-b-wall-walk .rs-jg-t2{animation-delay:calc(-.7s / ${T})}
-.rs-jg-b-wall-walk .rs-jg-t3{animation-delay:calc(-.55s / ${T})}
+.rs-jg-b-wall-walk .rs-jg-orbit{animation:rs-jg-lap calc(4s / var(--rs-speed)) linear infinite}
+.rs-jg-b-wall-walk .rs-jg-sw{animation:rs-jg-step calc(1s / var(--rs-speed)) ease-in-out infinite}
+.rs-jg-b-wall-walk .rs-jg-t1{animation-delay:calc(-.85s / var(--rs-speed))}
+.rs-jg-b-wall-walk .rs-jg-t2{animation-delay:calc(-.7s / var(--rs-speed))}
+.rs-jg-b-wall-walk .rs-jg-t3{animation-delay:calc(-.55s / var(--rs-speed))}
 .rs-jg-b-eye-lick .rs-jg-stage{transform:translate(19.7px,-11.2px) scale(1.35)}
-.rs-jg-b-eye-lick .rs-jg-tongue{animation:rs-jg-lick calc(4s / ${T}) linear infinite}
-.rs-jg-b-eye-lick .rs-jg-tongue-l{animation-delay:calc(-2s / ${T})}
-.rs-jg-b-eye-lick .rs-jg-head{animation:rs-jg-turn calc(4s / ${T}) ease-in-out infinite}
+.rs-jg-b-eye-lick .rs-jg-tongue{animation:rs-jg-lick calc(4s / var(--rs-speed)) linear infinite}
+.rs-jg-b-eye-lick .rs-jg-tongue-l{animation-delay:calc(-2s / var(--rs-speed))}
+.rs-jg-b-eye-lick .rs-jg-head{animation:rs-jg-turn calc(4s / var(--rs-speed)) ease-in-out infinite}
 .rs-jg-b-ambush .rs-jg-stage{transform:translate(18.5px,-3px) scale(1.3)}
-.rs-jg-b-ambush .rs-jg-orbit{animation:rs-jg-pounce calc(4s / ${T}) linear infinite}
-.rs-jg-b-ambush .rs-jg-moth{animation:rs-jg-flit calc(4s / ${T}) ease-in-out infinite}
-.rs-jg-b-ambush .rs-jg-wing{animation:rs-jg-flap calc(.25s / ${T}) ease-in-out infinite}
+.rs-jg-b-ambush .rs-jg-orbit{animation:rs-jg-pounce calc(4s / var(--rs-speed)) linear infinite}
+.rs-jg-b-ambush .rs-jg-moth{animation:rs-jg-flit calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-jg-b-ambush .rs-jg-wing{animation:rs-jg-flap calc(.25s / var(--rs-speed)) ease-in-out infinite}
 @keyframes rs-jg-lap{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 @keyframes rs-jg-step{0%,100%{transform:rotate(calc(var(--rs-jg-a) * -1))}50%{transform:rotate(var(--rs-jg-a))}}
 @keyframes rs-jg-lick{0%,12%,34%,100%{transform:scale(0)}17%,29%{transform:scale(1) rotate(-8deg)}23%{transform:scale(1) rotate(8deg)}}
