@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { SpeciesInfo } from "../src/core/types";
 import * as api from "../src/index";
@@ -19,6 +19,22 @@ describe("種の登録（生成物）", () => {
     // まだ登録していない種のファイルがあるのは構わない（種を足す PR と、登録する PR を分けるため）。
     execFileSync("node", ["scripts/gen-registry.mjs", "--check"], { stdio: "pipe" });
   });
+});
+
+describe("種のファイルの書き方", () => {
+  const files = readdirSync("src/spinners").filter(
+    (file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx",
+  );
+
+  it.each(files.map((file) => [file] as const))(
+    "%s: CSS のテンプレートリテラルに式を埋め込まない（使わない種の CSS を、利用側の配布物に残さない）",
+    (file) => {
+      const source = readFileSync(`src/spinners/${file}`, "utf8");
+      const css = /const CSS = `([^`]*)`/.exec(source)?.[1];
+      expect(css, "const CSS = `…` が無い").toBeDefined();
+      expect(css).not.toContain("${");
+    },
+  );
 });
 
 describe("SPECIES", () => {

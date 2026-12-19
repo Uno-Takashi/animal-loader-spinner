@@ -80,10 +80,9 @@ const PALETTE: Palette<"body" | "tail" | "spot" | "eye" | "tongue"> = {
   },
 };
 
-const T = "var(--rs-speed)";
-
 // 尾: 節を入れ子にして、同じ揺れを根元から先へ遅らせて重ねる（波が先へ伝わる）。
 // まばたき: まぶた（体の色）が眼を覆う。閉じている時間は周期のごく一部。
+// CSS には式を埋め込まない（`${…}` があると、利用側のバンドラーが使わない種の CSS を落とせない）。
 // 舌: 既定では引っ込めておき（アニメーション無しの絵 = 止まったときの姿勢）、行動「舌でにおいを確かめる」のときだけ出す。
 const CSS = `
 .rs-lg-body{fill:var(--rs-body)}
@@ -99,25 +98,25 @@ const CSS = `
 .rs-lg-s5{transform-origin:50px 86px;--rs-lg-a:13deg}
 .rs-lg-rattle{transform-origin:50px 81px}
 .rs-lg-tongue{fill:var(--rs-tongue);transform-origin:50px 9px;transform:scaleY(0)}
-.rs-lg-lid{transform:scaleX(0);animation:rs-lg-blink calc(4s / ${T}) linear infinite}
+.rs-lg-lid{transform:scaleX(0);animation:rs-lg-blink calc(4s / var(--rs-speed)) linear infinite}
 .rs-lg-lid ellipse{fill:var(--rs-body)}
 .rs-lg-lid path{fill:none;stroke:var(--rs-spot);stroke-width:.8;stroke-linecap:round}
 .rs-lg-lid-l{transform-origin:41.6px 19.5px}
 .rs-lg-lid-r{transform-origin:58.4px 19.5px}
-.rs-lg-torso{transform-origin:50px 46px;animation:rs-lg-breathe calc(2s / ${T}) ease-in-out infinite}
-.rs-lg-b-tail-wave .rs-lg-seg{animation:rs-lg-wag calc(2s / ${T}) ease-in-out infinite}
-.rs-lg-b-tail-wave .rs-lg-s2{animation-delay:calc(-1.75s / ${T})}
-.rs-lg-b-tail-wave .rs-lg-s3{animation-delay:calc(-1.5s / ${T})}
-.rs-lg-b-tail-wave .rs-lg-s4{animation-delay:calc(-1.25s / ${T})}
-.rs-lg-b-tail-wave .rs-lg-s5{animation-delay:calc(-1s / ${T})}
-.rs-lg-b-tail-wave .rs-lg-rattle{animation:rs-lg-rattle calc(4s / ${T}) linear infinite}
-.rs-lg-b-tongue-flick .rs-lg-seg{animation:rs-lg-sway calc(4s / ${T}) ease-in-out infinite}
-.rs-lg-b-tongue-flick .rs-lg-s2{animation-delay:calc(-3.6s / ${T})}
-.rs-lg-b-tongue-flick .rs-lg-s3{animation-delay:calc(-3.2s / ${T})}
-.rs-lg-b-tongue-flick .rs-lg-s4{animation-delay:calc(-2.8s / ${T})}
-.rs-lg-b-tongue-flick .rs-lg-s5{animation-delay:calc(-2.4s / ${T})}
-.rs-lg-b-tongue-flick .rs-lg-tongue{animation:rs-lg-flick calc(4s / ${T}) linear infinite}
-.rs-lg-b-tongue-flick .rs-lg-head{animation:rs-lg-nod calc(4s / ${T}) ease-in-out infinite}
+.rs-lg-torso{transform-origin:50px 46px;animation:rs-lg-breathe calc(2s / var(--rs-speed)) ease-in-out infinite}
+.rs-lg-b-tail-wave .rs-lg-seg{animation:rs-lg-wag calc(2s / var(--rs-speed)) ease-in-out infinite}
+.rs-lg-b-tail-wave .rs-lg-s2{animation-delay:calc(-1.75s / var(--rs-speed))}
+.rs-lg-b-tail-wave .rs-lg-s3{animation-delay:calc(-1.5s / var(--rs-speed))}
+.rs-lg-b-tail-wave .rs-lg-s4{animation-delay:calc(-1.25s / var(--rs-speed))}
+.rs-lg-b-tail-wave .rs-lg-s5{animation-delay:calc(-1s / var(--rs-speed))}
+.rs-lg-b-tail-wave .rs-lg-rattle{animation:rs-lg-rattle calc(4s / var(--rs-speed)) linear infinite}
+.rs-lg-b-tongue-flick .rs-lg-seg{animation:rs-lg-sway calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-lg-b-tongue-flick .rs-lg-s2{animation-delay:calc(-3.6s / var(--rs-speed))}
+.rs-lg-b-tongue-flick .rs-lg-s3{animation-delay:calc(-3.2s / var(--rs-speed))}
+.rs-lg-b-tongue-flick .rs-lg-s4{animation-delay:calc(-2.8s / var(--rs-speed))}
+.rs-lg-b-tongue-flick .rs-lg-s5{animation-delay:calc(-2.4s / var(--rs-speed))}
+.rs-lg-b-tongue-flick .rs-lg-tongue{animation:rs-lg-flick calc(4s / var(--rs-speed)) linear infinite}
+.rs-lg-b-tongue-flick .rs-lg-head{animation:rs-lg-nod calc(4s / var(--rs-speed)) ease-in-out infinite}
 @keyframes rs-lg-wag{0%,100%{transform:rotate(calc(var(--rs-lg-a) * -1))}50%{transform:rotate(var(--rs-lg-a))}}
 @keyframes rs-lg-sway{0%,100%{transform:rotate(calc(var(--rs-lg-a) * -.4))}50%{transform:rotate(calc(var(--rs-lg-a) * .4))}}
 @keyframes rs-lg-rattle{0%,78%,94%,100%{transform:rotate(0deg)}80%,84%,88%,92%{transform:rotate(7deg)}82%,86%,90%{transform:rotate(-7deg)}}
