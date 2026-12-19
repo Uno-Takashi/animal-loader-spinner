@@ -28,7 +28,8 @@ description: "Task list for 001-spinner-core"
 | D | カタログ（Storybook）と撮影スクリプト | T031〜T036 |
 | E | カタログの公開（`Storybook / Deploy`） | T037〜T039 |
 | 002 の PR | 種のメタデータと汎用の部品（最初の種と一緒に入れる） | T040〜T044 |
-| 最後 | README と仕上げ | T045〜T048 |
+| 準備 | 30 種に広げる準備（種の登録の生成 · skill `add-species`） | T048 · T049 |
+| 最後 | README と仕上げ | T045〜T047 |
 
 ---
 
@@ -183,9 +184,11 @@ description: "Task list for 001-spinner-core"
 **Purpose**: 6 種がそろった後の仕上げ
 
 - [ ] T045 [P] `README.md` に、導入 · 使い方 · 指定の表 · 種の一覧 · カタログへのリンク · 開発の手順を書く
-- [ ] T046 `quickstart.md` の手順を通しで実行し、6 種で成功基準 SC-001〜SC-008 を確かめる
-- [ ] T047 [P] `tests/species.test.ts` に、`SPECIES` が仕様の 6 種（002〜007）をすべて含むことのテストを足す（FR-011）
-- [ ] T048 [P] `AGENTS.md` に、種を足す手順（仕様 → 計画 → タスク → 実装 → story → メタデータ → 撮影）をまとめる
+- [ ] T046 `quickstart.md` の手順を通しで実行し、提供しているすべての種で成功基準 SC-001〜SC-008 を確かめる
+- [ ] T047 [P] `tests/species.test.ts` に、`specs/` にある種ごとの仕様のすべてが `SPECIES` に載っていることのテストを足す（FR-011）
+- [X] T048 [P] 種を足す手順（仕様 → 計画 → タスク → 実装 → story → テスト → 撮影 → 登録）を skill `add-species` にまとめ、`AGENTS.md` から指す
+
+- [X] T049 種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts`）を `scripts/gen-registry.mjs` で種のファイルから生成し、古くなっていないことを `tests/species.test.ts` で確かめる（種のメタデータは各種のファイルが `<SPECIES>_INFO` として持つ）
 
 ---
 
