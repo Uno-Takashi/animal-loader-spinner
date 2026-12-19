@@ -151,7 +151,7 @@ description: "Task list for 001-spinner-core"
 
 - [X] T037 [US4] `.github/workflows/storybook-deploy.yml`（`Storybook / Deploy`: `main` への push で Storybook をビルドし、GitHub Pages へ出す）を作る
 - [X] T038 [US4] リポジトリの Pages のソースを GitHub Actions にする（`gh api -X POST repos/Uno-Takashi/reptiles-spinner/pages -f build_type=workflow`）と、その手順を `.github/AGENTS.md` に書く
-- [ ] T039 [US4] マージ後に `Storybook / Deploy` が成功し、<https://uno-takashi.github.io/reptiles-spinner/> が開けることを確かめる
+- [X] T039 [US4] マージ後に `Storybook / Deploy` が成功し、<https://uno-takashi.github.io/reptiles-spinner/> が開けることを確かめる
 
 **Checkpoint**: カタログが公開され、以降の種の PR はここに story を足す
 
@@ -165,14 +165,14 @@ description: "Task list for 001-spinner-core"
 
 ### Tests for User Story 3
 
-- [ ] T040 [P] [US3] `tests/species.test.ts` に、`SPECIES` の各行が `data-model.md` の `SpeciesInfo` の全項目（`SpeciesInfo.id` · `SpeciesInfo.nameJa` · `SpeciesInfo.nameEn` · `SpeciesInfo.scientificName` · `SpeciesInfo.behaviorJa` · `SpeciesInfo.behaviorEn` · `SpeciesInfo.spec`）を持ち、`spec` のディレクトリが `specs/` に実在し、`id` が重複しないことのテストを書く
-- [ ] T041 [P] [US3] `tests/reptileSpinner.test.tsx` に、`ReptileSpinner` が `SPECIES` の全 `id` を描けること（`data-species`）、知らない `id` では何も描画しないこと、種ごとの部品と同じ指定が同じように効くこと（FR-023）のテストを書く
+- [X] T040 [P] [US3] `tests/species.test.ts` に、`SPECIES` の各行が `data-model.md` の `SpeciesInfo` の全項目（`SpeciesInfo.id` · `SpeciesInfo.nameJa` · `SpeciesInfo.nameEn` · `SpeciesInfo.scientificName` · `SpeciesInfo.behaviorJa` · `SpeciesInfo.behaviorEn` · `SpeciesInfo.spec`）を持ち、`spec` のディレクトリが `specs/` に実在し、`id` が重複しないことのテストを書く
+- [X] T041 [P] [US3] `tests/reptileSpinner.test.tsx` に、`ReptileSpinner` が `SPECIES` の全 `id` を描けること（`data-species`）、知らない `id` では何も描画しないこと、種ごとの部品と同じ指定が同じように効くこと（FR-023）のテストを書く
 
 ### Implementation for User Story 3
 
-- [ ] T042 [US3] `src/species.ts` に `SpeciesInfo` · `SpeciesId` · `SPECIES` を書く（`data-model.md` の `SpeciesInfo`。行は種ごとの仕様のタスクで足す）
-- [ ] T043 [US3] `src/spinners/ReptileSpinner.tsx` に、`species` で種ごとの部品を選ぶ汎用の部品を書く
-- [ ] T044 [US3] `src/index.ts` から `ReptileSpinner` · `SPECIES` · `SpeciesId` · `SpeciesInfo` を公開し、`src/stories/Gallery.stories.tsx`（`SPECIES` の全種をカラー · 白黒で並べ、種の説明を添える）を書く
+- [X] T042 [US3] `src/species.ts` に `SpeciesInfo` · `SpeciesId` · `SPECIES` を書く（`data-model.md` の `SpeciesInfo`。行は種ごとの仕様のタスクで足す）
+- [X] T043 [US3] `src/spinners/ReptileSpinner.tsx` に、`species` で種ごとの部品を選ぶ汎用の部品を書く
+- [X] T044 [US3] `src/index.ts` から `ReptileSpinner` · `SPECIES` · `SpeciesId` · `SpeciesInfo` を公開し、`src/stories/Gallery.stories.tsx`（`SPECIES` の全種をカラー · 白黒で並べ、種の説明を添える）を書く
 
 **Checkpoint**: 種を足すたびに、一覧 · 汎用の部品 · Gallery が自動で増える
 
