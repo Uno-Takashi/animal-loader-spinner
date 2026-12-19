@@ -2,3 +2,8 @@
 # cooldown（1 日）と揃える。1 日より新しい版をどうしても入れるとき（セキュリティ修正）は、
 # `minimumReleaseAgeExclude` に `name@version` の形で、その版だけを足す。
 minimumReleaseAge: 1440
+
+# ビルドスクリプトを実行してよい依存。宣言の無いものがスクリプトを持つと install が落ちる。
+allowBuilds:
+  # scripts/check-size.mjs が使う（プラットフォームごとのバイナリを postinstall で確かめる）。
+  esbuild: true
