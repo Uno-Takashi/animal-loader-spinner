@@ -7,7 +7,7 @@
 ## Summary
 
 すべての種に共通する土台を作る: 共通の指定（`loading` · `size` · `variant` · `color` · `secondaryColor` ·
-`speedMultiplier` · `label`）を受けて枠を描く部品、種のメタデータ、種の名前で選ぶ汎用の部品、公開カタログ（Storybook）、
+`speedMultiplier` · `label` · `morph` · `behavior`）を受けて枠を描く部品、種のメタデータ、種の名前で選ぶ汎用の部品、公開カタログ（Storybook）、
 CI。スピナーはインラインの SVG と、その SVG の中の `<style>` に書いた CSS アニメーションで描く。実行時の依存は React だけで、
 利用側は名前付き import だけで使える。種ごとの絵と動きは、種ごとの仕様（`specs/002-…` 以降）の計画で扱う。
 
@@ -74,7 +74,7 @@ src/
 │   ├── types.ts              # ReptileSpinnerProps · Variant · Palette
 │   ├── normalize.ts          # size · speedMultiplier の正規化
 │   ├── baseCss.ts            # 全種共通の CSS（動きを減らす設定 · 明暗の変化）
-│   └── SpinnerFrame.tsx      # 枠（span[role=status] > svg > style + 絵）
+│   └── SpinnerFrame.tsx      # 枠（span[role=status] > svg > style + 絵）。モルフと行動を SVG のクラスにする
 ├── species.ts                # 種の一覧（SPECIES · SpeciesId）。生成物
 ├── spinners/
 │   ├── <Species>.tsx         # 種ごとの絵と動き（種ごとの仕様で足す）

@@ -29,6 +29,7 @@ description: "Task list for 001-spinner-core"
 | E | カタログの公開（`Storybook / Deploy`） | T037〜T039 |
 | 002 の PR | 種のメタデータと汎用の部品（最初の種と一緒に入れる） | T040〜T044 |
 | 準備 | 30 種に広げる準備（種の登録の生成 · skill `add-species`） | T048 · T049 |
+| モルフと行動 | `morph` · `behavior` の指定と、メタデータ · カタログへの反映 | T050〜T058 |
 | 最後 | README と仕上げ | T045〜T047 |
 
 ---
@@ -189,6 +190,31 @@ description: "Task list for 001-spinner-core"
 - [X] T048 [P] 種を足す手順（仕様 → 計画 → タスク → 実装 → story → テスト → 撮影 → 登録）を skill `add-species` にまとめ、`AGENTS.md` から指す
 
 - [X] T049 種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts`）を `scripts/gen-registry.mjs` で種のファイルから生成し、古くなっていないことを `tests/species.test.ts` で確かめる（種のメタデータは各種のファイルが `<SPECIES>_INFO` として持つ）
+
+---
+
+## Phase 9: User Story 6 - モルフと行動を選ぶ (Priority: P3)
+
+**Goal**: 種ごとに、モルフ（品種の色と模様）と行動（動きの種類）を選べる
+
+**Independent Test**: 見本の絵（卵）と最初の種（002）で、モルフと行動を切り替え、既定 · 知らない名前の扱いを確かめる
+
+### Tests for User Story 6
+
+- [X] T050 [P] [US6] `tests/frame.test.tsx` に、既定のモルフ · 行動（`data-model.md` の `ReptileSpinnerProps.morph` · `ReptileSpinnerProps.behavior`）· SVG のクラス · モルフの配色の差分（`data-model.md` の `Palette.morphs`）· 模様を消すモルフの白黒 · `color` の優先 · 知らない名前の扱いのテストを書く
+- [X] T051 [P] [US6] `tests/species.test.ts` に、各種が行動とモルフを 1 つ以上持ち、項目がそろっていること（`data-model.md` の `SpeciesInfo.behaviors` · `SpeciesInfo.morphs` · `BehaviorInfo.cycleSeconds`）のテストを、`tests/reptileSpinner.test.tsx` に、汎用の部品から名前で選べることのテストを書く
+- [X] T052 [P] [US6] `tests/spinners/helpers.ts` の全種共通の検査を、行動ごとの 1 周期（`BehaviorInfo.cycleSeconds`）で確かめる形にする
+
+### Implementation for User Story 6
+
+- [X] T053 [US6] `src/core/types.ts` に `morph` · `behavior` の指定、`BehaviorInfo` · `MorphInfo`、`Palette.morphs` を足し、`SpeciesInfo` の行動の説明を `behaviors` · `morphs` に置き換える
+- [X] T054 [US6] `src/core/palette.ts` でモルフの配色の差分を重ね、`src/core/SpinnerFrame.tsx` でモルフと行動を `data-morph` · `data-behavior` と SVG のクラスにする（知らない名前は既定）
+- [X] T055 [US6] `scripts/gen-registry.mjs` で、種ごとの `<Species>Morph` · `<Species>Behavior` の型を公開し、汎用の部品（`src/spinners/ReptileSpinner.tsx`）が名前を文字列で受けるようにする
+- [X] T056 [P] [US6] `src/stories/Variations.tsx`（選べる行動 · モルフをすべて並べる）と、`src/stories/speciesDocs.ts` の操作と説明（行動とモルフの一覧）を書く
+- [X] T057 [P] [US6] `scripts/capture.mjs` に `--args`（story の指定。行動とモルフを変えて撮る）を足す
+- [X] T058 [US6] skill `add-species` と `AGENTS.md` に、モルフと行動の決まり（実在するものだけ · 最初が既定 · 行動ごとの 1 周期）を書く
+
+**Checkpoint**: 以降の種は、行動を 1 つ以上、モルフを 1 つ以上持つ形で足す
 
 ---
 
