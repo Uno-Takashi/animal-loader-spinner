@@ -53,6 +53,16 @@ devcontainer exec --workspace-folder . <コマンド>           # 中で動か�
 - git のリモートは https。認証は gh に任せる（`credential.helper` は `post-create.sh` が設定する）。
 - Python の道具（Spec Kit の `specify` · yamllint · zizmor）はコンテナに入れず、`uvx` で使い捨てにする。
 
+## 種を足す
+
+1 種 = 仕様 1 つ（`specs/<NNN>-<id>/`）= 部品 1 つ（`src/spinners/<Species>.tsx`）= PR 1 本。手順は skill `add-species`
+（仕様と出典 → 計画とタスク → 実装 → story → テスト → 見て確かめる → 検査 → 登録 → PR）。絵と CSS の決まりもそこにある。
+
+- 種のメタデータ（和名 · 英名 · 学名 · 行動の説明）は、種のファイルが `<SPECIES>_INFO` として持つ。
+- `src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` は生成物。手で直さず、`pnpm run registry` で作り直す。
+- 複数の種を並行して作るときは、種ごとに worktree（`.claude/worktrees/<id>`）を切り、生成物と共有のファイルに触らない。
+  登録は、種のブランチを `main` に取り込んだ後でまとめて行う。
+
 ## pnpm
 
 - 版は `package.json` の `packageManager` で固定する。corepack は使わない（Dev Container の node feature が pnpm を入れ、
@@ -70,6 +80,7 @@ devcontainer exec --workspace-folder . <コマンド>           # 中で動か�
 | `pnpm run build` | `dist/` に ESM（Vite のライブラリモード）と型定義（tsc） |
 | `pnpm run check:size` | ビルドした部品を 1 つずつ束ね、圧縮後 5 kB 以下で、ほかの種が混ざらないことを確かめる |
 | `pnpm run check:package` | publint（`exports` と型定義） |
+| `pnpm run registry` / `registry:check` | 種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts`）を種のファイルから作り直す / 古くないかを確かめる |
 | `pnpm run storybook` / `build-storybook` | カタログ（Storybook）を :6006 で動かす / `storybook-static/` に組む |
 | `pnpm run capture --story <id> --out <dir>` | ビルドした Storybook の story を録画 · 撮影する（webm と png） |
 
