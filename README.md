@@ -62,11 +62,16 @@ import { ReptileSpinner, SPECIES } from "reptiles-spinner";
 ## 種
 
 <!-- species:start -->
-提供している種: 1。行動とモルフは、最初のものが既定。
+提供している種: 6。行動とモルフは、最初のものが既定。
 
 | 種 | 学名 | 部品 | 行動（`behavior`） | モルフ（`morph`） |
 | --- | --- | --- | --- | --- |
 | [ヒョウモントカゲモドキ](specs/002-leopard-gecko/spec.md)<br>Leopard gecko | *Eublepharis macularius* | `LeopardGeckoSpinner`<br>`"leopard-gecko"` | `tail-wave`（尾を振る）<br>`tongue-flick`（舌でにおいを確かめる） | `normal`（ノーマル（ハイイエロー））<br>`albino`（アルビノ）<br>`mack-snow`（マックスノー）<br>`blizzard`（ブリザード）<br>`tangerine`（タンジェリン）<br>`black-night`（ブラックナイト） |
+| [フトアゴヒゲトカゲ](specs/003-bearded-dragon/spec.md)<br>Central bearded dragon | *Pogona vitticeps* | `BeardedDragonSpinner`<br>`"bearded-dragon"` | `arm-wave`（アームウェービング）<br>`head-bob`（ヘッドボビング）<br>`gaping`（口を開けて体温調節） | `normal`（ノーマル）<br>`hypo`（ハイポ）<br>`red`（レッド）<br>`citrus`（シトラス）<br>`zero`（ゼロ） |
+| [エボシカメレオン](specs/004-veiled-chameleon/spec.md)<br>Veiled chameleon | *Chamaeleo calyptratus* | `VeiledChameleonSpinner`<br>`"veiled-chameleon"` | `look-around`（見回す）<br>`tongue-strike`（舌を撃ち出す）<br>`display`（体色で誇示する） | `normal`（ノーマル）<br>`translucent`（トランスルーセント） |
+| [コーンスネーク](specs/005-corn-snake/spec.md)<br>Corn snake | *Pantherophis guttatus* | `CornSnakeSpinner`<br>`"corn-snake"` | `slither`（蛇行して進む）<br>`tail-rattle`（尾を震わせて威嚇する） | `normal`（ノーマル）<br>`amelanistic`（アメラニスティック（アルビノ））<br>`anerythristic`（アネリスリスティック）<br>`caramel`（キャラメル）<br>`lavender`（ラベンダー） |
+| [ヘルマンリクガメ](specs/006-hermann-tortoise/spec.md)<br>Hermann's tortoise | *Testudo hermanni* | `HermannTortoiseSpinner`<br>`"hermann-tortoise"` | `retreat`（甲羅に引き込む）<br>`walk`（歩く） | `normal`（ノーマル（野生型）） |
+| [ニホンヤモリ](specs/007-japanese-gecko/spec.md)<br>Schlegel's Japanese gecko | *Gekko japonicus* | `JapaneseGeckoSpinner`<br>`"japanese-gecko"` | `wall-walk`（壁を歩く）<br>`eye-lick`（舌で眼を舐める）<br>`ambush`（虫を待ち伏せる） | `normal`（ノーマル（野生型）） |
 <!-- species:end -->
 
 どの種も、取り込んだ行動 · 形態で守ること · **描いてはいけないもの** · 出典を、種ごとの仕様（`specs/<番号>-<種>/spec.md`）に書いている。
