@@ -13,7 +13,7 @@ CI。スピナーはインラインの SVG と、その SVG の中の `<style>` 
 
 ## Technical Context
 
-**Language/Version**: TypeScript 7（strict）· React 18 以上（開発と検証は React 19）
+**Language/Version**: TypeScript 6（strict。typescript-eslint が対応している版）· React 18 以上（開発と検証は React 19）
 
 **Primary Dependencies**: 実行時は React だけ（`peerDependencies`）。開発は Vite 8（ライブラリモード）· Storybook 11
 （`@storybook/react-vite`）· ESLint 10 + typescript-eslint · Prettier 3
