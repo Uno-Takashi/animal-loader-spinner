@@ -140,12 +140,12 @@ description: "Task list for 001-spinner-core"
 
 ### Implementation for User Story 4（PR D: カタログと撮影）
 
-- [ ] T031 [US4] Storybook を入れる: `.storybook/main.ts`（`@storybook/react-vite` · `src/**/*.stories.tsx` · docs）· `.storybook/preview.tsx`、`package.json` に `storybook` · `build-storybook`
-- [ ] T032 [P] [US4] `src/stories/Showcase.tsx` を書く（1 つのスピナーを、カラー · 白黒 × 明るい背景 · 暗い背景で並べる。種の story と撮影が使う）
-- [ ] T033 [P] [US4] `src/stories/argTypes.ts` に、共通の指定の操作（controls）の定義を書く
-- [ ] T034 [US4] `src/stories/Core.stories.tsx` に「共通の指定」の story（見本の絵で、すべての指定を操作できる）と Showcase の story を書く
-- [ ] T035 [US4] `scripts/capture.mjs` を書く（`storybook-static/` を配信し、Playwright で story の iframe を録画 · 撮影する。`--story` · `--out` · `--seconds` · `--reduced-motion`）と、`package.json` に `capture`、`.devcontainer/post-create.sh` に Chromium の導入
-- [ ] T036 [US4] `.github/workflows/package-build.yml` に Storybook のビルドを足し、`gates.sh` の package 区分に `build-storybook` を足す
+- [X] T031 [US4] Storybook を入れる: `.storybook/main.ts`（`@storybook/react-vite` · `src/**/*.stories.tsx` · docs）· `.storybook/preview.tsx`、`package.json` に `storybook` · `build-storybook`
+- [X] T032 [P] [US4] `src/stories/Showcase.tsx` を書く（1 つのスピナーを、カラー · 白黒 × 明るい背景 · 暗い背景で並べる。種の story と撮影が使う）
+- [X] T033 [P] [US4] `src/stories/argTypes.ts` に、共通の指定の操作（controls）の定義を書く
+- [X] T034 [US4] `src/stories/Core.stories.tsx` に「共通の指定」の story（見本の絵で、すべての指定を操作できる）と Showcase の story を書く
+- [X] T035 [US4] `scripts/capture.mjs` を書く（`storybook-static/` を配信し、Playwright で story の iframe を録画 · 撮影する。`--story` · `--out` · `--seconds` · `--reduced-motion`）と、`package.json` に `capture`、`.devcontainer/post-create.sh` に Chromium の導入
+- [X] T036 [US4] `.github/workflows/package-build.yml` に Storybook のビルドを足し、`gates.sh` の package 区分に `build-storybook` を足す
 
 ### Implementation for User Story 4（PR E: 公開）
 

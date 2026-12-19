@@ -45,7 +45,8 @@ pnpm run build-storybook  # storybook-static/
 
 ```bash
 pnpm run build-storybook
-pnpm run capture -- --story spinners-leopardgecko--showcase --out /tmp/shots   # webm と png
+pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots   # webm と png
+pnpm run capture --story core-common-props--showcase --out /tmp/shots        # 見本の絵（種が無い間）
 ```
 
 期待: カラー · 白黒 × 明るい背景 · 暗い背景の 4 つが並んだ動画と静止画ができる。PR のアーティファクト「スクリーンショット」に上げる。
@@ -53,7 +54,7 @@ pnpm run capture -- --story spinners-leopardgecko--showcase --out /tmp/shots   #
 ## 5. 動きを減らす設定（US5 · SC-007）
 
 ```bash
-pnpm run capture -- --story spinners-leopardgecko--showcase --out /tmp/shots --reduced-motion
+pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots --name reduced --reduced-motion
 ```
 
 期待: 絵の各部が止まり、全体の明暗だけがゆるやかに変わる動画になる。

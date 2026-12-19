@@ -70,6 +70,25 @@ devcontainer exec --workspace-folder . <コマンド>           # 中で動か�
 | `pnpm run build` | `dist/` に ESM（Vite のライブラリモード）と型定義（tsc） |
 | `pnpm run check:size` | ビルドした部品を 1 つずつ束ね、圧縮後 5 kB 以下で、ほかの種が混ざらないことを確かめる |
 | `pnpm run check:package` | publint（`exports` と型定義） |
+| `pnpm run storybook` / `build-storybook` | カタログ（Storybook）を :6006 で動かす / `storybook-static/` に組む |
+| `pnpm run capture --story <id> --out <dir>` | ビルドした Storybook の story を録画 · 撮影する（webm と png） |
+
+## 画面の確認と、PR に付ける画像 · 動画
+
+Dev Container にはヘッドレスの Chromium が入っている（devDependency の `playwright` と、`post-create.sh` の
+`playwright install`）。スピナーを足す · 変えたら、実際に描画して確かめる。
+
+```bash
+W=<scratchpad>/pr                       # 撮ったものはリポジトリの外に置く（コミットしない）
+pnpm run build-storybook
+pnpm run capture --story spinners-leopardgecko--showcase --out "$W"          # webm と png
+pnpm run capture --story spinners-leopardgecko--showcase --out "$W" --no-video --at 0,1,2,3   # 決まった時刻の姿
+pnpm run capture --story spinners-leopardgecko--showcase --out "$W" --name reduced --reduced-motion
+```
+
+- 各種の story には `Showcase`（カラー · 白黒 × 明るい背景 · 暗い背景）がある。PR にはこの構図の動画と静止画を付ける。
+- `--at` は、すべてのアニメーションをその時刻で止めて撮る。周期の継ぎ目や、動きの途中の姿を確かめるのに使う。
+- 確認できるのは Chromium だけ。Safari · Firefox でしか出ない崩れは、ここで写らなくても直ったとは言えない。
 
 ## CI
 
