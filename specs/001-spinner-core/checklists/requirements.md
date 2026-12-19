@@ -1,4 +1,4 @@
-# Specification Quality Checklist: 爬虫類スピナー（PoC）
+# Specification Quality Checklist: スピナーの共通基盤（PoC）
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-19
@@ -34,5 +34,5 @@
 - 「React 向け」は依頼そのものが定める製品の範囲なので、実装の詳細ではなく対象の利用者として書いた（Assumptions）。
 - 既存のライブラリの指定の名前（`loading` など）は、FR-010 の「合わせる相手」を示すために Assumptions にだけ書いた。
   具体的な API は計画（`contracts/`）で決める。
-- 「日本で人気」は定性的な判断であることを Assumptions に明記した。種の選定を変える場合は、表の行を差し替える。
+- 「日本で人気」は定性的な判断であることを Assumptions に明記した。種の選定を変える場合は、種ごとの仕様を足す · 外す。
 - 確認が要る点（[NEEDS CLARIFICATION]）は残していない。種の数（6）と選定は、妥当な既定として決めた。
