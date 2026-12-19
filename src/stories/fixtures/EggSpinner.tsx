@@ -11,13 +11,13 @@ const PALETTE: Palette<"shell" | "speck" | "shade"> = {
   secondary: "speck",
 };
 
-const CSS = [
-  ".rs-egg-body{transform-origin:50px 88px;animation:rs-egg-wobble calc(1.6s / var(--rs-speed)) ease-in-out infinite}",
-  ".rs-egg-shell{fill:var(--rs-shell)}",
-  ".rs-egg-shade{fill:var(--rs-shade)}",
-  ".rs-egg-speck{fill:var(--rs-speck)}",
-  "@keyframes rs-egg-wobble{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}",
-].join("");
+const CSS = `
+.rs-egg-body{transform-origin:50px 88px;animation:rs-egg-wobble calc(1.6s / var(--rs-speed)) ease-in-out infinite}
+.rs-egg-shell{fill:var(--rs-shell)}
+.rs-egg-shade{fill:var(--rs-shade)}
+.rs-egg-speck{fill:var(--rs-speck)}
+@keyframes rs-egg-wobble{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+`;
 
 const ART = (
   <g className="rs-egg-body">

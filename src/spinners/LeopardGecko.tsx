@@ -1,11 +1,24 @@
 import { SpinnerFrame } from "../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps } from "../core/types";
+import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
 // ヒョウモントカゲモドキ（Eublepharis macularius）。仕様: specs/002-leopard-gecko/spec.md
 //
 // 真上から見た姿（頭が上）。主題の行動は、尾の波打ち（根元から先へ波が伝わる）· まばたき
 // （ヤモリの仲間では例外的に、可動のまぶたを持つ）· 尾先の小刻みな震え。
 // 指は細く描く（趾下薄板を持たないので、指先を広げない）。
+
+/** 種のメタデータ。 */
+export const LEOPARD_GECKO_INFO = {
+  id: "leopard-gecko",
+  nameJa: "ヒョウモントカゲモドキ",
+  nameEn: "Leopard gecko",
+  scientificName: "Eublepharis macularius",
+  behaviorJa:
+    "獲物を狙うときのように尾をゆっくり波打たせ、尾先を小刻みに震わせる。ヤモリの仲間では例外的にまぶたがあり、まばたきをする。",
+  behaviorEn:
+    "Slowly waves its raised tail, as it does when stalking prey, then rattles the tip. Unlike most geckos it has movable eyelids, so it blinks.",
+  spec: "002-leopard-gecko",
+} as const satisfies SpeciesInfo;
 
 /** 1 周期の長さ（秒。等倍のとき）。すべての動きの周期は、この約数にする（継ぎ目で飛ばさない）。 */
 export const LEOPARD_GECKO_CYCLE_SECONDS = 4;
@@ -19,35 +32,35 @@ const PALETTE: Palette<"body" | "tail" | "spot" | "eye"> = {
 
 const T = "var(--rs-speed)";
 
-const CSS = [
-  ".rs-lg-body{fill:var(--rs-body)}",
-  ".rs-lg-tail{fill:var(--rs-tail)}",
-  ".rs-lg-spot{fill:var(--rs-spot)}",
-  ".rs-lg-eye{fill:var(--rs-eye)}",
-  ".rs-lg-limb{fill:none;stroke:var(--rs-body);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}",
-  ".rs-lg-toe{fill:none;stroke:var(--rs-body);stroke-width:1.5;stroke-linecap:round}",
-  // 尾: 節を入れ子にして、同じ揺れを根元から先へ遅らせて重ねる（波が先へ伝わる）。
-  `.rs-lg-seg{animation:rs-lg-wag calc(2s / ${T}) ease-in-out infinite}`,
-  ".rs-lg-s1{transform-origin:50px 61px;--rs-lg-a:7deg}",
-  `.rs-lg-s2{transform-origin:50px 68px;--rs-lg-a:10deg;animation-delay:calc(-1.75s / ${T})}`,
-  `.rs-lg-s3{transform-origin:50px 75px;--rs-lg-a:12deg;animation-delay:calc(-1.5s / ${T})}`,
-  `.rs-lg-s4{transform-origin:50px 81px;--rs-lg-a:13deg;animation-delay:calc(-1.25s / ${T})}`,
-  `.rs-lg-s5{transform-origin:50px 86px;--rs-lg-a:13deg;animation-delay:calc(-1s / ${T})}`,
-  "@keyframes rs-lg-wag{0%,100%{transform:rotate(calc(var(--rs-lg-a) * -1))}50%{transform:rotate(var(--rs-lg-a))}}",
-  // 尾先の震え: 周期の終わり近くに、短い間だけ。
-  `.rs-lg-rattle{transform-origin:50px 81px;animation:rs-lg-rattle calc(4s / ${T}) linear infinite}`,
-  "@keyframes rs-lg-rattle{0%,78%,94%,100%{transform:rotate(0deg)}80%,84%,88%,92%{transform:rotate(7deg)}82%,86%,90%{transform:rotate(-7deg)}}",
-  // まばたき: まぶた（体の色）が眼を覆う。閉じている時間は周期のごく一部。
-  `.rs-lg-lid{transform:scaleX(0);animation:rs-lg-blink calc(4s / ${T}) linear infinite}`,
-  ".rs-lg-lid ellipse{fill:var(--rs-body)}",
-  ".rs-lg-lid path{fill:none;stroke:var(--rs-spot);stroke-width:.8;stroke-linecap:round}",
-  ".rs-lg-lid-l{transform-origin:41.6px 19.5px}",
-  ".rs-lg-lid-r{transform-origin:58.4px 19.5px}",
-  "@keyframes rs-lg-blink{0%,43%,52%,100%{transform:scaleX(0)}46%,49%{transform:scaleX(1)}}",
-  // 呼吸: 胴がわずかに膨らむ。
-  `.rs-lg-torso{transform-origin:50px 46px;animation:rs-lg-breathe calc(2s / ${T}) ease-in-out infinite}`,
-  "@keyframes rs-lg-breathe{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.04)}}",
-].join("");
+// 尾: 節を入れ子にして、同じ揺れを根元から先へ遅らせて重ねる（波が先へ伝わる）。
+// 尾先の震え: 周期の終わり近くに、短い間だけ。
+// まばたき: まぶた（体の色）が眼を覆う。閉じている時間は周期のごく一部。
+// 呼吸: 胴がわずかに膨らむ。
+const CSS = `
+.rs-lg-body{fill:var(--rs-body)}
+.rs-lg-tail{fill:var(--rs-tail)}
+.rs-lg-spot{fill:var(--rs-spot)}
+.rs-lg-eye{fill:var(--rs-eye)}
+.rs-lg-limb{fill:none;stroke:var(--rs-body);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.rs-lg-toe{fill:none;stroke:var(--rs-body);stroke-width:1.5;stroke-linecap:round}
+.rs-lg-seg{animation:rs-lg-wag calc(2s / ${T}) ease-in-out infinite}
+.rs-lg-s1{transform-origin:50px 61px;--rs-lg-a:7deg}
+.rs-lg-s2{transform-origin:50px 68px;--rs-lg-a:10deg;animation-delay:calc(-1.75s / ${T})}
+.rs-lg-s3{transform-origin:50px 75px;--rs-lg-a:12deg;animation-delay:calc(-1.5s / ${T})}
+.rs-lg-s4{transform-origin:50px 81px;--rs-lg-a:13deg;animation-delay:calc(-1.25s / ${T})}
+.rs-lg-s5{transform-origin:50px 86px;--rs-lg-a:13deg;animation-delay:calc(-1s / ${T})}
+@keyframes rs-lg-wag{0%,100%{transform:rotate(calc(var(--rs-lg-a) * -1))}50%{transform:rotate(var(--rs-lg-a))}}
+.rs-lg-rattle{transform-origin:50px 81px;animation:rs-lg-rattle calc(4s / ${T}) linear infinite}
+@keyframes rs-lg-rattle{0%,78%,94%,100%{transform:rotate(0deg)}80%,84%,88%,92%{transform:rotate(7deg)}82%,86%,90%{transform:rotate(-7deg)}}
+.rs-lg-lid{transform:scaleX(0);animation:rs-lg-blink calc(4s / ${T}) linear infinite}
+.rs-lg-lid ellipse{fill:var(--rs-body)}
+.rs-lg-lid path{fill:none;stroke:var(--rs-spot);stroke-width:.8;stroke-linecap:round}
+.rs-lg-lid-l{transform-origin:41.6px 19.5px}
+.rs-lg-lid-r{transform-origin:58.4px 19.5px}
+@keyframes rs-lg-blink{0%,43%,52%,100%{transform:scaleX(0)}46%,49%{transform:scaleX(1)}}
+.rs-lg-torso{transform-origin:50px 46px;animation:rs-lg-breathe calc(2s / ${T}) ease-in-out infinite}
+@keyframes rs-lg-breathe{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.04)}}
+`;
 
 const ART = (
   <>
@@ -146,6 +159,7 @@ const ART = (
 /** ヒョウモントカゲモドキのスピナー。尾をゆっくり波打たせ、ときどきまばたきをする。 */
 export function LeopardGeckoSpinner(props: ReptileSpinnerProps) {
   return (
+    // 識別子は文字列で書く（メタデータを参照すると、説明文まで利用側の配布物に入る）。
     <SpinnerFrame {...props} species="leopard-gecko" palette={PALETTE} css={CSS}>
       {ART}
     </SpinnerFrame>

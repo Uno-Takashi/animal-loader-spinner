@@ -41,7 +41,9 @@
     "check:package": "publint --strict",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "registry": "node scripts/gen-registry.mjs",
+    "registry:check": "node scripts/gen-registry.mjs --check"
   },
   "peerDependencies": {
     "react": ">=18"

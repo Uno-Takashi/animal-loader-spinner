@@ -1,11 +1,6 @@
-import type { ComponentType } from "react";
 import type { ReptileSpinnerProps } from "../core/types";
 import type { SpeciesId } from "../species";
-import { LeopardGeckoSpinner } from "./LeopardGecko";
-
-const SPINNERS: Record<SpeciesId, ComponentType<ReptileSpinnerProps>> = {
-  "leopard-gecko": LeopardGeckoSpinner,
-};
+import { SPINNERS } from "./registry";
 
 export interface ReptileSpinnerByNameProps extends ReptileSpinnerProps {
   /** 種の識別子。`SPECIES` の `id`。 */

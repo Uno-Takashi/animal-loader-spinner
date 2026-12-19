@@ -22,8 +22,6 @@ if (!existsSync(dist)) {
 
 const mod = await import(pathToFileURL(dist).href);
 const spinners = Object.keys(mod).filter((name) => name.endsWith("Spinner"));
-// 種ごとの部品が外側の要素に付ける data-species の値。ほかの種の値が束に入っていたら、tree-shaking が効いていない。
-const speciesIds = (mod.SPECIES ?? []).map((s) => s.id);
 
 if (spinners.length === 0) {
   console.log("公開している部品がまだ無い。測るものが無いので成功とする。");
@@ -58,11 +56,11 @@ for (const name of spinners) {
       notes.push(`上限 ${LIMIT_BYTES} B を超えている`);
       failed = true;
     }
-    const own = code.match(/"data-species":\s*"([a-z-]+)"|species:\s*"([a-z-]+)"/);
-    const ownId = own?.[1] ?? own?.[2];
-    const leaked = speciesIds.filter((id) => id !== ownId && code.includes(`"${id}"`));
-    if (leaked.length > 0) {
-      notes.push(`ほかの種が混ざっている: ${leaked.join(", ")}`);
+    // 種ごとの CSS は、keyframes 名に種ごとの接頭辞（rs-<略号>-）を持つ。2 種類以上あれば、ほかの種が
+    // 束に混ざっている（tree-shaking が効いていない）。
+    const prefixes = [...new Set([...code.matchAll(/@keyframes rs-([a-z]+)-/g)].map((m) => m[1]))];
+    if (prefixes.length !== 1) {
+      notes.push(`種の CSS が ${prefixes.length} 種類ある（${prefixes.join(", ")}）。1 種類のはず`);
       failed = true;
     }
   } else {
