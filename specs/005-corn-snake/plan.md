@@ -1,86 +1,93 @@
-# Implementation Plan: コーンスネークのスピナー
+# Implementation Plan: Corn snake spinner
 
-**Branch**: `005-corn-snake`（仕様のディレクトリ名。git のブランチは `feature/005-corn-snake`） | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
+**Branch**: `005-corn-snake` (the name of the spec directory; the git branch is `feature/005-corn-snake`) | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
-真上から見たコーンスネークを、共通基盤の枠（`SpinnerFrame`）の中に SVG で描く。体は、左右にくねった閉じた道筋の上の「線」で
-描く（`stroke-dasharray` で体の長さの線を作る）。太さの違う線を重ねて、尾へ向かって細くする。斑は、同じ道筋に重ねた短い破線。
-頭と尾の先は、`offset-path` で同じ道筋に載せる。行動は 2 つ（蛇行して進む / 尾を震わせて威嚇する）で、どちらも 1 周期は 4 秒。
-モルフは 5 つで、配色の差分だけで表す。
+Draw a corn snake seen from directly above, in SVG, inside the spinner core's frame (`SpinnerFrame`). The body
+is drawn as a "line" on a closed track that winds left and right (`stroke-dasharray` makes a line the length
+of the body). Lines of different widths are stacked so that it narrows toward the tail. The blotches are short
+dashes laid over the same track. The head and the tail tip ride the same track with `offset-path`. There are
+two behaviors (Slither / Tail rattle), each with a 4-second cycle. There are five morphs, expressed only as
+palette overrides.
 
 ## Technical Context
 
-共通基盤（[001-spinner-core/plan.md](../001-spinner-core/plan.md)）と同じ。追加の依存は無い。
+Same as the spinner core ([001-spinner-core/plan.md](../001-spinner-core/plan.md)). No additional dependencies.
 
-**Constraints**: 動かすのは CSS の `stroke-dashoffset` · `offset-distance` · `transform` だけ。クラス名と keyframes 名の接頭辞は
-`rs-cs-`。すべての動きの周期は 1 周期（4 秒）の約数にする（継ぎ目で飛ばさない）。アニメーション無しの絵が「止まったときの姿勢」
-（輪の上で止まり、舌は引っ込め、尾は道筋に沿う）。
+**Constraints**: Only the CSS properties `stroke-dashoffset`, `offset-distance` and `transform` are animated.
+The prefix for class names and keyframes names is `rs-cs-`. The period of every motion is a divisor of one
+cycle (4 seconds), so nothing jumps at the cycle boundary. The artwork without animation is the rest pose
+(stopped on the loop, tongue retracted, tail along the track).
 
 ## Constitution Check
 
-| 原則 | 確認 | 結果 |
+| Principle | Check | Result |
 | --- | --- | --- |
-| I. 仕様駆動 | 種ごとの仕様（005）がある。共通の振る舞いは 001 に任せ、ここでは繰り返さない | PASS |
-| II. 生態の正確さ | 蛇行運動（体が頭の道筋をなぞる）· 二叉の舌 · 尾を震わせる威嚇を動きにする。まばたき · ガラガラ · 縦に細い瞳 · 牙を描かない。移動と威嚇を 1 つの行動に混ぜない | PASS |
-| III. スピナーとしての標準性 | 枠を使うだけで、共通の指定がそのまま効く。依存を足さない | PASS |
-| IV. カラーと白黒 | 配色のトークン（体 · 斑 · 斑の縁 · 眼 · 舌）。白黒は体と縁がインク、斑と眼が抜き。モルフは実在する単独のものだけ | PASS |
-| V. アクセシビリティ | 枠が受け持つ。点滅を使わない（震えるのは細い尾の先だけで、明るさは変わらない） | PASS |
-| VI. 小さく、確かめられる変更 | 1 種 1 PR。カラーと白黒の動画と静止画を付け、構造のテストを足す | PASS |
+| I. Spec-first | A per-species spec (005) exists. Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological accuracy | Lateral undulation (the body follows the head's path), the forked tongue and the tail-vibrating threat display become the motion. No blinking, rattle, vertical slit pupils or fangs are drawn. Locomotion and threat display are not mixed in one behavior | PASS |
+| III. Drop-in spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and mono | Palette tokens (body, blotch, blotch border, eye, tongue). In mono, the body and the border are ink, and the blotches and the eyes are paper. Only real morphs that stand on their own | PASS |
+| V. Accessibility | Handled by the frame. No flashing (only the thin tail tip vibrates; the brightness does not change) | PASS |
+| VI. Small, verifiable changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
 
-## 絵の設計（`viewBox="0 0 100 100"`、真上から）
+## Artwork design (`viewBox="0 0 100 100"`, from directly above)
 
-道筋（`TRACK`）は、4 つの山を持つ、左右にくねった閉じた輪（時計回り。x · y とも 11.4〜88.6。全長は約 234）。`pathLength={100}` で
-長さを 100 に正規化する。頭の中心を 0 として、後ろへ 62 までが体。
+The track (`TRACK`) is a closed loop with four lobes that winds left and right (clockwise; both x and y span
+11.4–88.6; the total length is about 234). `pathLength={100}` normalizes the length to 100. With the center of
+the head at 0, the body extends back to 62.
 
-| 部位 | 位置 | 描き方 |
+| Part | Position | How it is drawn |
 | --- | --- | --- |
-| 体 | 道筋の上。頭から後ろへ 0〜43 | 太さ 8.4 の線（丸い端）。道筋の全長の 6 割強を占め、輪を閉じない |
-| 尾 | 頭から後ろへ 43〜62 | 太さ 7.8 → 1.4 の線を 15 本重ね、先ほど長く伸ばして、小さな段（太さの差は 0.6 以下）で細くする。先端は、道筋に載せた小さな三角（長さ 4）。ガラガラ · 節は無い |
-| 斑 | 頭から後ろへ 4.5〜42.5（10 個）と、尾に 3 個 | 同じ道筋に重ねた短い破線（端は切り落とし）。暗色の縁（太さ 6.8 · 長さ 2）の上に、赤褐色の斑（太さ 5.2 · 長さ 1.3）。尾の 3 個は縁なしで小さい |
-| 頭 | 道筋の上（進む向きが +x）。長さ 17.5 · 幅 11.4 | 後ろが少し広い卵形。首（体の太さ 8.4）よりわずかに広いだけで、三角形に張り出させない |
-| 頭の斑 | 頭の上 | 槍の穂先の形（前を向いた矢じり） |
-| 眼 | 頭の両側の前寄り | 半径 1.3 の暗色の円（丸い瞳。まぶたは描かない） |
-| 舌 | 鼻先から前へ 8.3 | 太さ 1.3 の線で、先が 2 つに分かれる。既定では横に潰して隠し（`scaleX(0)`）、行動「蛇行して進む」のときだけ伸ばす |
-| 首（伸びる分） | 頭のすぐ後ろ。体の下 | 太さ 8.4 · 長さ 6 の線。ふだんは体に重なって見えない。頭を突き出すときだけ、頭と体の間を埋める |
-| 震わせる尾 | 頭から後ろへ 55 より先 | 線で描いた尾と同じ位置 · 同じ形の 1 つの塗り。既定では隠し（`opacity:0`）、行動「尾を震わせて威嚇する」のときだけ、線の尾（細い 7 本と先端）と差し替える |
+| Body | On the track. 0–43 behind the head | A line of width 8.4 (round caps). It occupies a little over 60% of the track's length and does not close the loop |
+| Tail | 43–62 behind the head | 15 stacked lines of width 7.8 → 1.4, the thinner ones reaching further toward the tip, so that it narrows in small steps (a width difference of 0.6 or less). The tip is a small triangle (length 4) riding the track. No rattle and no segments |
+| Blotches | 4.5–42.5 behind the head (10 of them), and 3 on the tail | Short dashes laid over the same track (butt caps). A reddish-brown blotch (width 5.2, length 1.3) on top of a dark border (width 6.8, length 2). The 3 on the tail are small and have no border |
+| Head | On the track (the direction of travel is +x). Length 17.5, width 11.4 | An egg shape slightly wider at the back. It is only slightly wider than the neck (body width 8.4) and does not flare into a triangle |
+| Head mark | On top of the head | A spearhead shape (an arrowhead pointing forward) |
+| Eyes | On both sides of the head, toward the front | Dark circles of radius 1.3 (round pupils; no eyelids are drawn) |
+| Tongue | 8.3 forward from the snout | A line of width 1.3 that splits in two at the tip. Hidden by default by collapsing it horizontally (`scaleX(0)`); extended only in the behavior "Slither" |
+| Neck (the part that extends) | Just behind the head, under the body | A line of width 8.4 and length 6. Normally it overlaps the body and cannot be seen. Only when the head strikes does it fill the gap between the head and the body |
+| Vibrating tail | From 55 behind the head onward | A single filled shape at the same position and with the same shape as the tail drawn with lines. Hidden by default (`opacity:0`); only in the behavior "Tail rattle" does it replace the line tail (the 7 thin lines and the tip) |
 
-## 動きの設計（等倍の速さ）
+## Motion design (at 1× speed)
 
-行動は、SVG のクラス `rs-cs-b-<行動>` の下のルールで切り替える。絵は 1 つ。行動に依らない動きは無い（まばたきも呼吸も描かない）。
+Behaviors are switched by rules under the SVG class `rs-cs-b-<behavior>`. There is one artwork. No motion is
+independent of the behavior (neither blinking nor breathing is drawn).
 
-| 行動 | 動き | 対象 | keyframes | 周期 | 中身 |
+| Behavior | Motion | Target | keyframes | Period | What it does |
 | --- | --- | --- | --- | --- | --- |
-| 蛇行して進む | 体と斑が進む | 道筋の上の線すべて | `rs-cs-go` | 4 秒 | `stroke-dashoffset` を、一定の速さで 100（道筋 1 周）だけ進める |
-| 蛇行して進む | 頭と尾の先が進む | 頭 · 尾の先 | `rs-cs-lead` | 4 秒 | `offset-distance` を 0 → 100 %。尾の先は 1.52 秒ぶん遅らせる（頭から後ろへ 62 の位置） |
-| 蛇行して進む | 舌の出し入れ | 舌 | `rs-cs-flick` | 4 秒 | 周期の 27〜39 % と 77〜89 % に、伸ばして少し引いてまた伸ばし、引っ込める。どちらも頭が輪の内側へ向かう間（舌先が枠の端に寄らない） |
-| 尾を震わせて威嚇する | 尾の震え | 震わせる尾 | `rs-cs-rattle` | 0.16 秒 | 尾の根元を中心に ±11° |
-| 尾を震わせて威嚇する | 頭の突き出し | 頭 | `rs-cs-strike` | 4 秒 | 周期の 50〜56 % で道筋に沿って 4.5 % 前へ出て、82 % までにゆっくり戻る |
-| 尾を震わせて威嚇する | 首が伸びる | 首（伸びる分） | `rs-cs-reach` | 4 秒 | 頭の突き出しと同じ割り振りで、線を前へ 4.5 ずらす |
+| Slither | The body and blotches advance | Every line on the track | `rs-cs-go` | 4 s | Advances `stroke-dashoffset` by 100 (one lap of the track) at a constant speed |
+| Slither | The head and tail tip advance | Head, tail tip | `rs-cs-lead` | 4 s | `offset-distance` from 0 → 100%. The tail tip is delayed by 1.52 s (the position 62 behind the head) |
+| Slither | Tongue flick | Tongue | `rs-cs-flick` | 4 s | At 27–39% and 77–89% of the cycle, it extends, pulls back a little, extends again and retracts. Both happen while the head is heading toward the inside of the loop (the tongue tip does not come near the edge of the frame) |
+| Tail rattle | Tail vibration | Vibrating tail | `rs-cs-rattle` | 0.16 s | ±11° about the base of the tail |
+| Tail rattle | Head strike | Head | `rs-cs-strike` | 4 s | Moves 4.5% forward along the track at 50–56% of the cycle and slowly returns by 82% |
+| Tail rattle | The neck extends | Neck (the part that extends) | `rs-cs-reach` | 4 s | Shifts the line forward by 4.5 with the same timing as the head strike |
 
-## モルフの設計
+## Morph design
 
-配色のトークンは `body` · `blotch` · `edge` · `eye` · `tongue`。モルフは `Palette.morphs` の差分で表す。斑の並びは変えない。
-白黒は、どのモルフも体と縁と舌がインク、斑と眼が抜き。
+The palette tokens are `body`, `blotch`, `edge`, `eye` and `tongue`. Morphs are expressed as overrides in
+`Palette.morphs`. The blotch layout does not change. In mono, for every morph, the body, the border and the
+tongue are ink, and the blotches and the eyes are paper.
 
-| モルフ | 体 | 斑 | 斑の縁 | 眼 | 舌 |
+| Morph | Body | Blotch | Blotch border | Eye | Tongue |
 | --- | --- | --- | --- | --- | --- |
-| `normal` | 橙 `#e8872b` | 赤褐色 `#b3361c` | 暗褐色 `#3a1c14` | `#2a1610` | `#b5304a` |
-| `amelanistic` | 明るい橙 `#f5a65b` | 赤 `#e04a26` | 白っぽい `#fff1e2` | 赤み `#d6455c` | `#e2708b` |
-| `anerythristic` | 灰 `#aaa49d` | 暗い灰褐色 `#5c5550` | 黒に近い `#27211f` | `#1d1a19` | `#6b5a5e` |
-| `caramel` | 黄褐色 `#dcb264` | キャラメル色 `#a36b31` | 茶 `#5a3a1e` | `#2a1d12` | `#a2524c` |
-| `lavender` | 淡い桃色 `#e0b2be` | 紫がかった灰 `#9c88a6` | 灰紫 `#77648a` | ルビー色 `#7a2238` | `#b0607a` |
+| `normal` | Orange `#e8872b` | Reddish brown `#b3361c` | Dark brown `#3a1c14` | `#2a1610` | `#b5304a` |
+| `amelanistic` | Bright orange `#f5a65b` | Red `#e04a26` | Whitish `#fff1e2` | Reddish `#d6455c` | `#e2708b` |
+| `anerythristic` | Gray `#aaa49d` | Dark gray-brown `#5c5550` | Near black `#27211f` | `#1d1a19` | `#6b5a5e` |
+| `caramel` | Yellow-brown `#dcb264` | Caramel `#a36b31` | Brown `#5a3a1e` | `#2a1d12` | `#a2524c` |
+| `lavender` | Pale pink `#e0b2be` | Purplish gray `#9c88a6` | Gray-purple `#77648a` | Ruby `#7a2238` | `#b0607a` |
 
 ## Project Structure
 
 ```text
-src/spinners/CornSnake.tsx          # メタデータ · 配色 · CSS · 絵 · 部品（CornSnakeSpinner）
-src/spinners/CornSnake.stories.tsx  # Playground · Mono · Showcase · Behaviors · Morphs
-tests/spinners/cornSnake.test.tsx   # 仕様の要件のうち、構造で確かめられるもの
+src/spinners/CornSnake.tsx          # metadata, palette, CSS, artwork, component (CornSnakeSpinner)
+src/spinners/CornSnake.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/spinners/cornSnake.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` · README の種の表）は生成物で、種のブランチをまとめる人が作り直す。
+The registry (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in the README)
+consists of generated files; whoever integrates the species branches regenerates them.
 
 ## Complexity Tracking
 
-違反なし。
+No violations.

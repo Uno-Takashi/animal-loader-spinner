@@ -2,70 +2,70 @@
 description: "Task list for 005-corn-snake"
 ---
 
-# Tasks: コーンスネークのスピナー
+# Tasks: Corn snake spinner
 
-**Input**: Design documents from `/specs/005-corn-snake/`（plan.md · spec.md）と、共通基盤 `/specs/001-spinner-core/`
+**Input**: Design documents from `/specs/005-corn-snake/` (plan.md, spec.md) and the spinner core `/specs/001-spinner-core/`
 
-**Tests**: 憲章 VI に従い、テストのタスクを含める。見た目は PR に付ける動画と静止画で確かめる。
+**Tests**: Test tasks are included, following Constitution VI. The look is checked with the videos and stills attached to the PR.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-共通基盤（001）の枠 · カタログ · 撮影スクリプト · 全種が守る書き方の検査（`tests/spinners/helpers.ts`）を使う。追加の準備は無い。
+Uses the spinner core's (001) frame, catalog, capture script and the authoring-rule checks that every species must pass (`tests/spinners/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
-無し。
+None.
 
-## Phase 3: User Story 1 - 蛇行して回り続ける「ヘビ」だと分かる (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Recognizable as a snake that keeps slithering around a loop (Priority: P1) 🎯 MVP
 
-**Goal**: 頭が、くねった輪を一定の速さで回り、体 · 尾 · 斑が同じ道筋をなぞる。二叉の舌が 1 周期に 2 回出入りする
+**Goal**: The head circles the winding loop at a constant speed, and the body, tail and blotches follow the same track. The forked tongue flicks in and out twice per cycle
 
-**Independent Test**: Showcase の story を `--at` で止めて撮り、頭の位置 · 体が道筋の上にあること · 舌の出入り · 継ぎ目（0 秒と 4 秒が同じ絵）を確かめる
+**Independent Test**: Capture the Showcase story frozen with `--at`, and check the head position, that the body is on the track, the tongue flicking in and out, and the cycle boundary (0 s and 4 s are the same picture)
 
 ### Tests for User Story 1
 
-- [X] T001 [P] [US1] `tests/spinners/cornSnake.test.tsx` に、体 · 斑 · 頭 · 尾の先が 1 つの道筋を共有すること（FR-004）· 体と斑が同じ keyframes で同じ速さで進むこと（FR-003 · FR-005）· 舌が二叉で 1 周期に 2 回だけ出ること（FR-006）· まぶた · まばたきが無いこと（FR-007）· 体が輪を閉じないこと（FR-008）のテストを書く
+- [X] T001 [P] [US1] In `tests/spinners/cornSnake.test.tsx`, write tests that the body, blotches, head and tail tip share a single track (FR-004); that the body and blotches advance at the same speed with the same keyframes (FR-003, FR-005); that the tongue is forked and comes out only twice per cycle (FR-006); that there are no eyelids and no blinking (FR-007); and that the body does not close the loop (FR-008)
 
 ### Implementation for User Story 1
 
-- [X] T002 [US1] `src/spinners/CornSnake.tsx` に、道筋（`TRACK`）と、その上の体（太さの違う線を重ねて尾を細くする）· 斑 · 頭 · 眼 · 頭の斑 · 尾の先を描く（FR-001 · FR-002 · FR-008 · FR-014 · FR-015）
-- [X] T003 [US1] `src/spinners/CornSnake.tsx` に、体と斑が進む動き（`rs-cs-go`）· 頭と尾の先が進む動き（`rs-cs-lead`）· 舌の出し入れ（`rs-cs-flick`）の CSS を書く（FR-003〜FR-006 · FR-011）
-- [X] T004 [P] [US1] `src/spinners/CornSnake.stories.tsx` に、Playground · Mono · Showcase の story を書く
+- [X] T002 [US1] In `src/spinners/CornSnake.tsx`, draw the track (`TRACK`) and, on it, the body (lines of different widths are stacked to narrow the tail), blotches, head, eyes, head mark and tail tip (FR-001, FR-002, FR-008, FR-014, FR-015)
+- [X] T003 [US1] In `src/spinners/CornSnake.tsx`, write the CSS for the body and blotches advancing (`rs-cs-go`), the head and tail tip advancing (`rs-cs-lead`) and the tongue flick (`rs-cs-flick`) (FR-003–FR-006, FR-011)
+- [X] T004 [P] [US1] In `src/spinners/CornSnake.stories.tsx`, write the Playground, Mono and Showcase stories
 
-**Checkpoint**: 動きが 4 秒で継ぎ目なく繰り返される
+**Checkpoint**: The motion repeats seamlessly every 4 seconds
 
-## Phase 4: User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+## Phase 4: User Story 2 - Looks like the same species in color and in mono (Priority: P2)
 
-**Goal**: 橙に、黒く縁取った赤褐色の斑のカラーと、1 色の体に抜きの斑の白黒
+**Goal**: Color with reddish-brown blotches outlined in black on orange, and mono with paper (cut-out) blotches on a single-color body
 
-**Independent Test**: Showcase（カラー · 白黒 × 明るい背景 · 暗い背景）で、輪郭と動きが見えること
+**Independent Test**: In Showcase (color and mono × light and dark backgrounds), the outline and the motion are visible
 
-- [X] T005 [P] [US2] `tests/spinners/cornSnake.test.tsx` に、カラーの配色と、白黒の割り当て（体と縁がインク、斑と眼が抜き）のテストを書く（FR-009 · FR-010）
-- [X] T006 [US2] `src/spinners/CornSnake.tsx` の配色（体 · 斑 · 斑の縁 · 眼 · 舌）を決め、白い背景と暗い背景の両方で見分けられることを Showcase で確かめる
+- [X] T005 [P] [US2] In `tests/spinners/cornSnake.test.tsx`, write tests for the color palette and the mono assignment (the body and the border are ink, the blotches and the eyes are paper) (FR-009, FR-010)
+- [X] T006 [US2] Decide the palette in `src/spinners/CornSnake.tsx` (body, blotch, blotch border, eye, tongue) and confirm in Showcase that it is distinguishable on both a white and a dark background
 
-## Phase 5: User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+## Phase 5: User Story 3 - Choose the behavior and the morph (Priority: P3)
 
-**Goal**: 行動 2 つ（蛇行して進む / 尾を震わせて威嚇する）とモルフ 5 つを選べる
+**Goal**: Two behaviors (Slither / Tail rattle) and five morphs can be chosen
 
-**Independent Test**: story の `Behaviors` と `Morphs`（選べるものをすべて並べる）で、動きと配色の違いを確かめる
+**Independent Test**: With the `Behaviors` and `Morphs` stories (which line up everything that can be chosen), check the differences in motion and colors
 
-- [X] T007 [P] [US3] `tests/spinners/cornSnake.test.tsx` に、行動ごとの動き（尾の震え · 頭の突き出し。FR-012 · FR-013）· 尾の先にガラガラが無いこと（FR-014）· モルフごとの配色 · アメラニスティックの色（FR-016）· アネリスリスティックの色（FR-017）· 知らない名前の扱いのテストを書く
-- [X] T008 [US3] `src/spinners/CornSnake.tsx` のメタデータに行動とモルフを書き、動きのルールを行動のクラス（`rs-cs-b-<行動>`）の下に置く
-- [X] T009 [US3] `src/spinners/CornSnake.tsx` に、震わせる尾（既定では隠す）· 首の伸びる分と、行動「尾を震わせて威嚇する」の動き（`rs-cs-rattle` · `rs-cs-strike` · `rs-cs-reach`）を足す
-- [X] T010 [US3] `src/spinners/CornSnake.tsx` の配色に、モルフの差分（アメラニスティック · アネリスリスティック · キャラメル · ラベンダー）を足す
-- [X] T011 [P] [US3] `src/spinners/CornSnake.stories.tsx` に、行動とモルフの操作と、`Behaviors` · `Morphs` の story を足す
+- [X] T007 [P] [US3] In `tests/spinners/cornSnake.test.tsx`, write tests for the motion of each behavior (tail vibration, head strike; FR-012, FR-013); that there is no rattle at the tail tip (FR-014); the palette of each morph; the Amelanistic colors (FR-016); the Anerythristic colors (FR-017); and the handling of unknown names
+- [X] T008 [US3] Write the behaviors and morphs into the metadata in `src/spinners/CornSnake.tsx`, and put the motion rules under the behavior classes (`rs-cs-b-<behavior>`)
+- [X] T009 [US3] In `src/spinners/CornSnake.tsx`, add the vibrating tail (hidden by default), the part of the neck that extends, and the motion of the behavior "Tail rattle" (`rs-cs-rattle`, `rs-cs-strike`, `rs-cs-reach`)
+- [X] T010 [US3] Add the morph overrides (Amelanistic, Anerythristic, Caramel, Lavender) to the palette in `src/spinners/CornSnake.tsx`
+- [X] T011 [P] [US3] In `src/spinners/CornSnake.stories.tsx`, add the behavior and morph controls and the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 
-- [X] T012 Showcase を止めて撮り、画像を見て直す（尾の細り方をなめらかにする · 舌を出す時刻を、頭が輪の内側へ向かう間に移す · 尾の震えを速く小さくする）
-- [X] T013 `pnpm run build && pnpm run check:size` で、圧縮後 5 kB 以下であることを確かめる（共通基盤 SC-005）
-- [X] T014 Showcase · Behaviors · Morphs の動画と静止画、動きを減らす設定での動画を撮る（PR のアーティファクト用）
-- [ ] T015 登録（`pnpm run registry`）。種のブランチをまとめる人がやる
+- [X] T012 Capture Showcase frozen, look at the images and fix them (make the tail taper smoothly; move the times the tongue comes out to while the head is heading toward the inside of the loop; make the tail vibration faster and smaller)
+- [X] T013 Confirm with `pnpm run build && pnpm run check:size` that it is 5 kB or less after compression (spinner core SC-005)
+- [X] T014 Capture videos and stills of Showcase, Behaviors and Morphs, and a video under reduced motion (for the PR artifacts)
+- [ ] T015 Register (`pnpm run registry`). Done by whoever integrates the species branches
 
 ## Dependencies & Execution Order
 
-- T002 → T003 → T006 → T008〜T010（同じファイル）
-- T001 · T005 · T007 は同じテストのファイル
-- T012〜T014 は最後。T015 は main に取り込んだ後
+- T002 → T003 → T006 → T008–T010 (same file)
+- T001, T005 and T007 are in the same test file
+- T012–T014 come last. T015 comes after merging into main
