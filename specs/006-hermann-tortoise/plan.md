@@ -1,83 +1,91 @@
-# Implementation Plan: ヘルマンリクガメのスピナー
+# Implementation Plan: Hermann's tortoise spinner
 
-**Branch**: `006-hermann-tortoise`（仕様のディレクトリ名。git のブランチは `feature/006-hermann-tortoise`） | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
+**Branch**: `006-hermann-tortoise` (the name of the spec directory; the git branch is `feature/006-hermann-tortoise`) | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
-真上から見たヘルマンリクガメを、共通基盤の枠（`SpinnerFrame`）の中に SVG で描く。頭 · 四肢 · 尾を先に描き、その上に甲羅を
-重ねる（甲羅の下へ平行移動すれば隠れる。透けない）。行動は 2 つ。「甲羅に引き込む」（既定。1 周期 6 秒）は、頭 · 四肢 · 尾を
-甲羅の下から順に出し、一瞬で引き込む。「歩く」（1 周期 3 秒）は、肢を付け根で前後に回し、着く時刻を肢ごとにずらす。
-モルフは野生型の 1 つだけ。
+Draw a Hermann's tortoise seen from directly above, in SVG, inside the spinner core's frame (`SpinnerFrame`).
+The head, limbs and tail are drawn first, and the shell is laid on top of them (translating them under the
+shell hides them; nothing shows through). There are two behaviors. "Retreat into the shell" (the default; a
+6-second cycle) brings the head, limbs and tail out from under the shell in order and pulls them in in an
+instant. "Walk" (a 3-second cycle) rotates the limbs back and forth at their bases and staggers the touchdown
+time of each limb. There is only the one wild-type morph.
 
 ## Technical Context
 
-共通基盤（[001-spinner-core/plan.md](../001-spinner-core/plan.md)）と同じ。追加の依存は無い。
+Same as the spinner core ([001-spinner-core/plan.md](../001-spinner-core/plan.md)). No additional dependencies.
 
-**Constraints**: 動きは CSS の `transform` だけ（`opacity` と `scale` は使わない。甲羅が透けない · 伸び縮みしないことを、
-書き方で保つ）。クラス名と keyframes 名の接頭辞は `rs-ht-`。行動ごとに、すべての動きの周期を 1 周期（6 秒 / 3 秒）と同じにする
-（継ぎ目で飛ばさない）。アニメーション無しの絵が「止まったときの姿勢」（頭 · 四肢 · 尾をすべて出す）。
+**Constraints**: Motion uses only the CSS `transform` property (`opacity` and `scale` are not used; the way
+the CSS is written keeps the shell from showing through or stretching and shrinking). The prefix for class
+names and keyframes names is `rs-ht-`. For each behavior, the period of every motion equals one cycle (6
+seconds / 3 seconds), so nothing jumps at the cycle boundary. The artwork without animation is the rest pose
+(the head, limbs and tail all out).
 
 ## Constitution Check
 
-| 原則 | 確認 | 結果 |
+| Principle | Check | Result |
 | --- | --- | --- |
-| I. 仕様駆動 | 種ごとの仕様（006）がある。共通の振る舞いは 001 に任せ、ここでは繰り返さない | PASS |
-| II. 生態の正確さ | 甲羅への引き込み（首はまっすぐ）と、側対の順で対角の 2 本が組になる歩き方を動きにする。臀甲板を 2 枚に分け、腿の突起 · 水かきを描かない。甲羅を透かさず、伸び縮みさせない。確かめられなかったこと（出す順と緩急 · 後肢の爪の本数）は仕様の出典に書いた | PASS |
-| III. スピナーとしての標準性 | 枠を使うだけで、共通の指定がそのまま効く。依存を足さない | PASS |
-| IV. カラーと白黒 | 配色のトークン（甲羅 · 模様 · 継ぎ目 · 肌 · 眼）。白黒は甲羅 · 模様 · 肌がインク、継ぎ目と眼が抜き。モルフは野生型だけ | PASS |
-| V. アクセシビリティ | 枠が受け持つ。点滅を使わない（引き込みは、甲羅の下への平行移動） | PASS |
-| VI. 小さく、確かめられる変更 | 1 種 1 PR。カラーと白黒の動画と静止画を付け、構造のテストを足す | PASS |
+| I. Spec-first | A per-species spec (006) exists. Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological accuracy | Retreating into the shell (with the neck straight) and a walk in lateral sequence with the two diagonal limbs paired become the motion. The supracaudal scute is divided in two, and thigh spurs and webbing are not drawn. The shell does not show through and does not stretch or shrink. What could not be confirmed (the order and pace of coming out, the number of claws on the hind limbs) is written in the Sources of the spec | PASS |
+| III. Drop-in spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and mono | Palette tokens (shell, marking, seam, skin, eye). In mono, the shell, the markings and the skin are ink, and the seams and the eyes are paper. Only the wild-type morph | PASS |
+| V. Accessibility | Handled by the frame. No flashing (the withdrawal is a translation under the shell) | PASS |
+| VI. Small, verifiable changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
 
-## 絵の設計（`viewBox="0 0 100 100"`、頭が上）
+## Artwork design (`viewBox="0 0 100 100"`, head at the top)
 
-描く順は、尾 → 四肢 → 頭と首 → 甲羅（上に重ねる）。全体を 1 つの `<g>`（`rs-ht-all`）に入れる。
+The drawing order is tail → limbs → head and neck → shell (laid on top). Everything goes into a single `<g>`
+(`rs-ht-all`).
 
-| 部位 | 位置 | 描き方 |
+| Part | Position | How it is drawn |
 | --- | --- | --- |
-| 甲羅 | 中心 (50, 53)。幅 54 · 高さ 66（y 20〜86） | 楕円。頭 · 四肢 · 尾の上に重ねる。動かさない |
-| 縁の輪 | 甲羅の内側、幅 5.5 の帯 | 楕円の線を破線にして、周を 25 等分する継ぎ目（太さ 1）。破線の始まりをずらして、尾の真上に継ぎ目、頭の真上に板の中央を置く。帯の内側に、継ぎ目の楕円 |
-| 椎甲板 · 肋甲板 | 中央の列（幅 11〜18）に 5 枚、その両側に 4 枚ずつ | 継ぎ目の折れ線（太さ 1）。六角形の列になるよう、列の境をジグザグにする |
-| 黒い模様 | 甲板 13 枚に 1 つずつ | 楕円（半径 3〜5） |
-| 頭と首 | 頭 y 5.5〜20（幅 12.4）· 首 y 20〜34（幅 8） | 1 つの path。頭は丸く、首は同じ幅でまっすぐ後ろへ伸びる（甲羅の下まで）。眼は半径 1.3 の円 2 つ |
-| 前肢 | 付け根 (39, 35) · (61, 35) から、斜め前へ | 太さ 10.5 の線（丸い端）。先に、太さ 2 の短い爪 5 本 |
-| 後肢 | 付け根 (39, 73) · (61, 73) から、斜め後ろへ | 太さ 10.5 の線（丸い端）。先に、太さ 2 の短い爪 4 本 |
-| 尾 | y 83〜93.5 | 先のとがった三角 |
+| Shell | Center (50, 53). Width 54, height 66 (y 20–86) | An ellipse. Laid on top of the head, limbs and tail. It does not move |
+| Rim ring | Inside the shell, a band of width 5.5 | An elliptical line turned into dashes, giving seams (width 1) that divide the perimeter into 25 equal parts. The start of the dashes is offset so that a seam sits directly above the tail and the middle of a plate sits directly above the head. On the inner side of the band, an ellipse for the seam |
+| Vertebral and costal scutes | 5 in the central column (width 11–18), 4 on each side of it | Polylines for the seams (width 1). The column boundaries zigzag so that the columns are made of hexagons |
+| Black markings | One on each of the 13 scutes | Ellipses (radius 3–5) |
+| Head and neck | Head y 5.5–20 (width 12.4), neck y 20–34 (width 8) | A single path. The head is round, and the neck runs straight back at the same width (to under the shell). The eyes are 2 circles of radius 1.3 |
+| Forelimbs | From the bases (39, 35) and (61, 35), diagonally forward | A line of width 10.5 (round caps). At the end, 5 short claws of width 2 |
+| Hind limbs | From the bases (39, 73) and (61, 73), diagonally backward | A line of width 10.5 (round caps). At the end, 4 short claws of width 2 |
+| Tail | y 83–93.5 | A pointed triangle |
 
-## 動きの設計（等倍の速さ）
+## Motion design (at 1× speed)
 
-行動は、SVG のクラス `rs-ht-b-<行動>` の下のルールで切り替える。絵は 1 つ。行動のクラスの無いルールに、動きは無い。
+Behaviors are switched by rules under the SVG class `rs-ht-b-<behavior>`. There is one artwork. Rules without
+a behavior class contain no motion.
 
-| 行動 | 動き | 対象 | keyframes | 周期 | 中身 |
+| Behavior | Motion | Target | keyframes | Period | What it does |
 | --- | --- | --- | --- | --- | --- |
-| 甲羅に引き込む | 首の出入り | 首（頭ごと） | `rs-ht-peek` | 6 秒 | 0〜6 % 隠れる（後ろへ 17）→ 16〜26 % 途中（後ろへ 7）で止まる → 38〜92 % 出しきる → 96 % までに引き込む。前後の平行移動だけ |
-| 甲羅に引き込む | 四肢と尾の出入り | 四肢 4 本 · 尾 | `rs-ht-tuck` | 6 秒 | 0〜40 % 隠れる（甲羅の中心へ向けて平行移動。量は部位ごとの変数）→ 54〜92 % 出しきる → 96 % までに引き込む |
-| 甲羅に引き込む | 辺りをうかがう | 頭 | `rs-ht-look` | 6 秒 | 56〜86 % の間に、左へ 16°、右へ 16° 振って戻る（首を出しきっている間だけ） |
-| 歩く | 肢の前後の振り | 四肢 4 本 | `rs-ht-step` | 3 秒 | 付け根を中心に、前（18〜20°）から後ろ（18〜20°）へ等速で 75 %（着いている）、残りの 25 % で前へ戻す（浮いている）。着く時刻は、左前 0 · 右後 0.1 · 右前 0.5 · 左後 0.6（周期を 1 として） |
-| 歩く | 体の揺れ | 全体 | `rs-ht-yaw` | 3 秒 | 甲羅の中心を軸に ±3° |
-| 歩く | 頭を進む向きに保つ | 頭 | `rs-ht-steady` | 3 秒 | 体の揺れと逆向きに ±3° |
+| Retreat into the shell | The neck moves in and out | Neck (together with the head) | `rs-ht-peek` | 6 s | 0–6% hidden (17 back) → 16–26% paused partway (7 back) → 38–92% fully out → withdrawn by 96%. Front-to-back translation only |
+| Retreat into the shell | The limbs and tail move in and out | The 4 limbs, tail | `rs-ht-tuck` | 6 s | 0–40% hidden (translated toward the center of the shell; the amount is a per-part variable) → 54–92% fully out → withdrawn by 96% |
+| Retreat into the shell | Looking around | Head | `rs-ht-look` | 6 s | Between 56% and 86%, it swings 16° to the left, 16° to the right, and back (only while the neck is fully out) |
+| Walk | The limbs swing back and forth | The 4 limbs | `rs-ht-step` | 3 s | About the base, it moves at a constant speed from forward (18–20°) to backward (18–20°) over 75% (on the ground), and returns forward over the remaining 25% (off the ground). The touchdown times are left fore 0, right hind 0.1, right fore 0.5, left hind 0.6 (taking the cycle as 1) |
+| Walk | Body sway | Everything | `rs-ht-yaw` | 3 s | ±3° about the center of the shell |
+| Walk | Keeps the head pointing in the direction of travel | Head | `rs-ht-steady` | 3 s | ±3° in the opposite direction to the body sway |
 
-出すのに掛かる時間は 6 %（頭が出はじめる）〜 54 %（四肢と尾が出しきる）の 48 %、引き込みは 92〜96 % の 4 %（12 分の 1）。
-すべてが隠れている時間は、周期の 10 %。
+Coming out takes 48%, from 6% (the head starts to come out) to 54% (the limbs and tail are fully out); the
+withdrawal takes 4%, from 92% to 96% (one twelfth). Everything is hidden for 10% of the cycle.
 
-## モルフの設計
+## Morph design
 
-配色のトークンは `shell` · `mark` · `seam` · `skin` · `eye`。モルフは野生型だけなので、差分は無い。
+The palette tokens are `shell`, `mark`, `seam`, `skin` and `eye`. There is only the wild-type morph, so there
+are no overrides.
 
-| モルフ | 甲羅 | 模様 | 継ぎ目 | 肌 | 眼 | 白黒 |
+| Morph | Shell | Marking | Seam | Skin | Eye | Mono |
 | --- | --- | --- | --- | --- | --- | --- |
-| `normal` | 黄 `#e2b23a` | 暗褐色 `#33271b` | 黄土色 `#8f6a1f` | 灰色がかった黄褐色 `#a8975c` | `#2a2116` | 甲羅 · 模様 · 肌がインク、継ぎ目と眼が抜き（模様は甲羅に溶かす） |
+| `normal` | Yellow `#e2b23a` | Dark brown `#33271b` | Ochre `#8f6a1f` | Grayish yellow-brown `#a8975c` | `#2a2116` | The shell, the markings and the skin are ink; the seams and the eyes are paper (the markings blend into the shell) |
 
 ## Project Structure
 
 ```text
-src/spinners/HermannTortoise.tsx          # メタデータ · 配色 · CSS · 絵 · 部品（HermannTortoiseSpinner）
-src/spinners/HermannTortoise.stories.tsx  # Playground · Mono · Showcase · Behaviors（モルフが 1 つなので Morphs は無い）
-tests/spinners/hermannTortoise.test.tsx   # 仕様の要件のうち、構造で確かめられるもの
+src/spinners/HermannTortoise.tsx          # metadata, palette, CSS, artwork, component (HermannTortoiseSpinner)
+src/spinners/HermannTortoise.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
+tests/spinners/hermannTortoise.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` · README の種の表）は、この PR には入れない
-（並行作業のため、まとめる人が後で `pnpm run registry` を走らせる）。
+Registering the species (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+the README) is not part of this PR (because the work runs in parallel, whoever integrates the branches runs
+`pnpm run registry` later).
 
 ## Complexity Tracking
 
-違反なし。
+No violations.

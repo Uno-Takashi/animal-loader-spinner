@@ -2,73 +2,73 @@
 description: "Task list for 006-hermann-tortoise"
 ---
 
-# Tasks: ヘルマンリクガメのスピナー
+# Tasks: Hermann's tortoise spinner
 
-**Input**: Design documents from `/specs/006-hermann-tortoise/`（plan.md · spec.md）と、共通基盤 `/specs/001-spinner-core/`
+**Input**: Design documents from `/specs/006-hermann-tortoise/` (plan.md, spec.md) and the spinner core `/specs/001-spinner-core/`
 
-**Tests**: 憲章 VI に従い、テストのタスクを含める。見た目は PR に付ける動画と静止画で確かめる。
+**Tests**: Test tasks are included, following Constitution VI. The look is checked with the videos and stills attached to the PR.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-共通基盤（001）の枠 · カタログ · 撮影スクリプト · 全種共通の検査（`tests/spinners/helpers.ts`）を使う。追加の準備は無い。
+Uses the spinner core's (001) frame, catalog, capture script and the checks shared by all species (`tests/spinners/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
-追加は無い。
+Nothing to add.
 
-## Phase 3: User Story 1 - 引き込んで、おそるおそる出す「カメ」だと分かる (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Recognizable as a tortoise that withdraws and cautiously comes out (Priority: P1) 🎯 MVP
 
-**Goal**: 隠れる → 頭を出す → 四肢と尾を出す → うかがう → 一瞬で引き込む、が途切れずに繰り返される
+**Goal**: Hides → brings out the head → brings out the limbs and tail → looks around → withdraws in an instant, repeating without a break
 
-**Independent Test**: Showcase の story を `--at` で止めて撮り、隠れた姿 · 頭だけ途中まで出た姿 · すべて出た姿 · 引き込む途中を確かめる
+**Independent Test**: Capture the Showcase story frozen with `--at`, and check the hidden pose, the pose with only the head partway out, the pose with everything out, and the middle of the withdrawal
 
 ### Tests for User Story 1
 
-- [X] T001 [P] [US1] `tests/spinners/hermannTortoise.test.tsx` に、頭が先に途中で止まりながら出て、その後で四肢と尾が出ること（FR-003 · FR-004）· 引き込みが同時で、出す時間の 4 分の 1 以下であること（FR-005）· 首の出入りが前後の平行移動だけで、首を振るのは出しきっている間だけであること（FR-006）· 隠れきっている時間が周期の 15 % 以下であることのテストを書く
-- [X] T002 [P] [US1] `tests/spinners/hermannTortoise.test.tsx` に、甲板の並び（椎甲板 5 · 肋甲板 4 対 · 縁 25 枚で、尾の真上に継ぎ目があり頭の真上に無い。FR-002）· 肢が線と爪だけで、前肢の爪が 5 本であること（FR-007）· 甲羅が上に重なり、透けず、伸び縮みしないこと（FR-008）· アニメーション無しの絵がすべて出した姿勢であること（FR-016）のテストを書く
+- [X] T001 [P] [US1] In `tests/spinners/hermannTortoise.test.tsx`, write tests that the head comes out first, pausing partway, and the limbs and tail come out after it (FR-003, FR-004); that the withdrawal is simultaneous and takes no more than a quarter of the time it takes to come out (FR-005); that the neck moves in and out by front-to-back translation only, and the head swings only while the neck is fully out (FR-006); and that the time it is fully hidden is 15% of the cycle or less
+- [X] T002 [P] [US1] In `tests/spinners/hermannTortoise.test.tsx`, write tests for the scute layout (5 vertebral scutes, 4 pairs of costal scutes and 25 plates on the rim, with a seam directly above the tail and none directly above the head; FR-002); that the limbs are only lines and claws, with 5 claws on each forelimb (FR-007); that the shell lies on top, does not show through and does not stretch or shrink (FR-008); and that the artwork without animation is the pose with everything out (FR-016)
 
 ### Implementation for User Story 1
 
-- [X] T003 [US1] `src/spinners/HermannTortoise.tsx` に、真上から見た絵（尾 · 四肢 · 頭と首 · その上に重ねる甲羅 · 甲板の継ぎ目 · 黒い模様）を描く（FR-001 · FR-002 · FR-007 · FR-008 · FR-016）
-- [X] T004 [US1] `src/spinners/HermannTortoise.tsx` に、首の出入り（`rs-ht-peek`）· 四肢と尾の出入り（`rs-ht-tuck`）· 辺りをうかがう（`rs-ht-look`）の CSS を書く（FR-003〜FR-006 · FR-011）
-- [X] T005 [P] [US1] `src/spinners/HermannTortoise.stories.tsx` に、Playground · Mono · Showcase の story を書く
+- [X] T003 [US1] In `src/spinners/HermannTortoise.tsx`, draw the artwork seen from directly above (tail, limbs, head and neck, the shell laid on top of them, scute seams, black markings) (FR-001, FR-002, FR-007, FR-008, FR-016)
+- [X] T004 [US1] In `src/spinners/HermannTortoise.tsx`, write the CSS for the neck moving in and out (`rs-ht-peek`), the limbs and tail moving in and out (`rs-ht-tuck`) and looking around (`rs-ht-look`) (FR-003–FR-006, FR-011)
+- [X] T005 [P] [US1] In `src/spinners/HermannTortoise.stories.tsx`, write the Playground, Mono and Showcase stories
 
-**Checkpoint**: 動きが 6 秒で継ぎ目なく繰り返される
+**Checkpoint**: The motion repeats seamlessly every 6 seconds
 
-## Phase 4: User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+## Phase 4: User Story 2 - Looks like the same species in color and in mono (Priority: P2)
 
-**Goal**: 黄色の甲羅に黒い模様のカラーと、1 色の甲羅に抜きの継ぎ目の白黒
+**Goal**: Color with black markings on a yellow shell, and mono with paper (cut-out) seams on a single-color shell
 
-**Independent Test**: Showcase（カラー · 白黒 × 明るい背景 · 暗い背景）で、甲羅の輪郭 · 甲板の並び · 出入りが見えること
+**Independent Test**: In Showcase (color and mono × light and dark backgrounds), the shell outline, the scute layout and the in-and-out motion are visible
 
-- [X] T006 [P] [US2] `tests/spinners/hermannTortoise.test.tsx` に、カラーの配色（FR-009）と、白黒の割り当て（甲羅 · 模様 · 肌がインク、継ぎ目と眼が抜き。FR-010）のテストを書く
-- [X] T007 [US2] `src/spinners/HermannTortoise.tsx` の配色（甲羅 · 模様 · 継ぎ目 · 肌 · 眼）を決め、白い背景と暗い背景の両方で見分けられることを Showcase で確かめる
+- [X] T006 [P] [US2] In `tests/spinners/hermannTortoise.test.tsx`, write tests for the color palette (FR-009) and the mono assignment (the shell, the markings and the skin are ink, the seams and the eyes are paper; FR-010)
+- [X] T007 [US2] Decide the palette in `src/spinners/HermannTortoise.tsx` (shell, marking, seam, skin, eye) and confirm in Showcase that it is distinguishable on both a white and a dark background
 
-## Phase 4b: User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+## Phase 4b: User Story 3 - Choose the behavior and the morph (Priority: P3)
 
-**Goal**: 行動 2 つ（甲羅に引き込む / 歩く）を選べる。モルフは野生型の 1 つ
+**Goal**: Two behaviors (Retreat into the shell / Walk) can be chosen. There is one wild-type morph
 
-**Independent Test**: story の `Behaviors`（選べる行動をすべて並べる）と、Showcase の `behavior:walk` で、動きの違いを確かめる
+**Independent Test**: With the `Behaviors` story (which lines up every behavior that can be chosen) and Showcase with `behavior:walk`, check the difference in motion
 
-- [X] T008 [P] [US3] `tests/spinners/hermannTortoise.test.tsx` に、歩くときの肢が着く順と対角の組 · 着いている時間が長いこと（FR-012）· 歩くときに引き込まないこと（FR-013）· 引き込むときに歩く動きを混ぜないこと（FR-014）· モルフが野生型だけであること（FR-015）· 知らない名前の扱いのテストを書く
-- [X] T009 [US3] `src/spinners/HermannTortoise.tsx` のメタデータに行動とモルフを書き、動きのルールを行動のクラス（`rs-ht-b-<行動>`）の下に書く
-- [X] T010 [US3] `src/spinners/HermannTortoise.tsx` に、行動「歩く」の動き（`rs-ht-step` と肢ごとの遅れ · `rs-ht-yaw` · `rs-ht-steady`）を足す（FR-012 · FR-013）
-- [X] T011 [P] [US3] `src/spinners/HermannTortoise.stories.tsx` に、行動の操作と、`Behaviors` の story を足す（モルフが 1 つなので `Morphs` は作らない）
+- [X] T008 [P] [US3] In `tests/spinners/hermannTortoise.test.tsx`, write tests for the touchdown order of the limbs and the diagonal pairs when walking, and the longer time on the ground (FR-012); that it does not withdraw when walking (FR-013); that walking motion is not mixed in when retreating (FR-014); that the wild type is the only morph (FR-015); and the handling of unknown names
+- [X] T009 [US3] Write the behaviors and morphs into the metadata in `src/spinners/HermannTortoise.tsx`, and write the motion rules under the behavior classes (`rs-ht-b-<behavior>`)
+- [X] T010 [US3] In `src/spinners/HermannTortoise.tsx`, add the motion of the behavior "Walk" (`rs-ht-step` with a per-limb delay, `rs-ht-yaw`, `rs-ht-steady`) (FR-012, FR-013)
+- [X] T011 [P] [US3] In `src/spinners/HermannTortoise.stories.tsx`, add the behavior control and the `Behaviors` story (no `Morphs` story, because there is only one morph)
 
 ## Phase 5: Polish
 
-- [X] T012 Showcase を行動ごとに止めて撮り（`--at`）、種に見えるか · 描いてはいけないものが無いか · はみ出さないか · 継ぎ目で飛ばないか · 行動どうしが見分けられるかを、画像を見て確かめる。おかしければ直して撮り直す（3 回以上）
-- [X] T013 `pnpm run registry`（手元だけ。コミットしない）の後、`pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build` を通し、`pnpm run check:size` で圧縮後 5 kB 以下であることを確かめる（共通基盤 SC-005。3.27 kB）
-- [ ] T015 `pnpm run check:size` が通ること（共通基盤 FR-019: ほかの種が混ざらない）。いまは、この種だけを取り込んだ束に `LeopardGecko.tsx` の CSS が残るので落ちる（CSS のテンプレートリテラルに `${T}` を差し込んでいると、esbuild が使わない CSS を消せない。この種のファイルは、速さの倍率を CSS に直接書いて避けた）。`LeopardGecko.tsx` は共有の手本なので、ここでは直さない。まとめる人が直した後で確かめる
-- [X] T014 Showcase の動画と静止画 · `Behaviors` の動画と静止画 · 動きを減らす設定での動画を撮る（PR のアーティファクト用）
+- [X] T012 Capture Showcase frozen (`--at`) for each behavior, and check by looking at the images whether it reads as the species, whether anything that must not be drawn is present, whether anything overflows, whether it jumps at the cycle boundary, and whether the behaviors can be told apart. If something is off, fix it and capture again (3 times or more)
+- [X] T013 After `pnpm run registry` (locally only; do not commit), get `pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build` to pass, and confirm with `pnpm run check:size` that it is 5 kB or less after compression (spinner core SC-005; 3.27 kB)
+- [ ] T015 `pnpm run check:size` passes (spinner core FR-019: no other species mixed in). For now it fails, because the CSS of `LeopardGecko.tsx` remains in the bundle that imports only this species (when `${T}` is interpolated into a CSS template literal, esbuild cannot remove the unused CSS; this species' file avoids that by writing the speed multiplier directly in the CSS). `LeopardGecko.tsx` is the shared reference example, so it is not fixed here. Check after whoever integrates the branches has fixed it
+- [X] T014 Capture a video and stills of Showcase, a video and stills of `Behaviors`, and a video under reduced motion (for the PR artifacts)
 
 ## Dependencies & Execution Order
 
-- T003 → T004 → T007 → T009 → T010（同じファイル）
-- T001 · T002 · T006 · T008 は同じテストのファイル。実装と並べて書ける
-- T005 → T011（同じファイル）
-- T012 → T013 → T014（最後）
-- T015 は、共有のファイル（`src/spinners/LeopardGecko.tsx` と、skill add-species の「CSS の決まり」）を直した後
-- 種の登録（`src/species.ts` など）は、このタスクに含めない。種のブランチを `main` に取り込んだ後で、まとめる人がやる
+- T003 → T004 → T007 → T009 → T010 (same file)
+- T001, T002, T006 and T008 are in the same test file. They can be written alongside the implementation
+- T005 → T011 (same file)
+- T012 → T013 → T014 (last)
+- T015 comes after the shared files (`src/spinners/LeopardGecko.tsx` and the "CSS rules" in the add-species skill) have been fixed
+- Registering the species (`src/species.ts` and so on) is not included in these tasks. Whoever integrates the branches does it after the species branches are merged into `main`
