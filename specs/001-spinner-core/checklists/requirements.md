@@ -1,4 +1,4 @@
-# Specification Quality Checklist: スピナーの共通基盤（PoC）
+# Specification Quality Checklist: Spinner core (PoC)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-19
@@ -31,8 +31,11 @@
 
 ## Notes
 
-- 「React 向け」は依頼そのものが定める製品の範囲なので、実装の詳細ではなく対象の利用者として書いた（Assumptions）。
-- 既存のライブラリの指定の名前（`loading` など）は、FR-010 の「合わせる相手」を示すために Assumptions にだけ書いた。
-  具体的な API は計画（`contracts/`）で決める。
-- 「日本で人気」は定性的な判断であることを Assumptions に明記した。種の選定を変える場合は、種ごとの仕様を足す · 外す。
-- 確認が要る点（[NEEDS CLARIFICATION]）は残していない。種の数（6）と選定は、妥当な既定として決めた。
+- "For React" is the product scope set by the request itself, so it is written as the target users rather
+  than as an implementation detail (Assumptions).
+- The prop names of existing libraries (`loading` and so on) are written only in Assumptions, to show "what
+  to match" for FR-010. The concrete API is decided in the plan (`contracts/`).
+- Assumptions states explicitly that "popular in Japan" is a qualitative judgment. When the selection of
+  species changes, per-species specs are added or removed.
+- No points needing clarification ([NEEDS CLARIFICATION]) remain. The number of species (6) and the selection
+  were decided as reasonable defaults.
