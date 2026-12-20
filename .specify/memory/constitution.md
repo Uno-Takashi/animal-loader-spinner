@@ -2,97 +2,115 @@
 
 ## Core Principles
 
-### I. 仕様駆動（Spec-First）
+### I. Spec-First
 
-実装は `specs/` の仕様 · 計画 · タスクから始める。
+Implementation starts from the spec, plan and tasks in `specs/`.
 
-- 機能を足す · 変えるときは、先に仕様（`spec.md`）を書き、計画（`plan.md`）とタスク（`tasks.md`）を経てから実装する（MUST）。
-- 仕様に無いものは作らない（MUST NOT）。実装の途中で仕様を変える必要が出たら、同じ PR で仕様も直す。
-- 仕様は「何を · なぜ」を書き、「どう作るか」は計画に書く。
-- 仕様は種ごとに 1 つ書く（`specs/<番号>-<種>/`。MUST）。すべての種に共通する振る舞いは共通基盤の仕様に書き、
-  種ごとの仕様では繰り返さない。種を足すときは、その種の仕様を先に書く。
+- When adding or changing a feature, write the spec (`spec.md`) first, then go through the plan (`plan.md`)
+  and tasks (`tasks.md`) before implementing (MUST).
+- Do not build anything that is not in a spec (MUST NOT). If the spec needs to change partway through
+  implementation, update the spec in the same PR.
+- The spec says what and why; how to build it goes in the plan.
+- Write one spec per species (`specs/<number>-<species>/`. MUST). Behavior common to every species goes in
+  the spinner core spec and is not repeated in the per-species specs. When adding a species, write its spec
+  first.
 
-理由: 何を作るかの合意を、コードより先に · コードより読みやすい形で残すため。
+Rationale: to record the agreement on what to build before the code, and in a form easier to read than code.
 
-### II. 生態の正確さ（NON-NEGOTIABLE）
+### II. Biological Accuracy (NON-NEGOTIABLE)
 
-スピナーの動きと姿は、その種で実際に観察される行動と形態に基づく。
+A spinner's motion and look are based on behavior and morphology actually observed in that species.
 
-- 各スピナーは、その種に特徴的な行動を少なくとも 1 つ、動きの主題として取り込む（MUST）。
-- 取り込んだ行動と形態は、種のメタデータ（和名 · 学名 · 行動の説明）と仕様に書き、根拠を示せること（MUST）。
-- その種に無い特徴を描かない（MUST NOT）。例: ヒョウモントカゲモドキに趾下薄板を描かない。
-  まぶたの無いヤモリにまばたきをさせない。
-- 省略と単純化はしてよい。ただし、単純化の結果が事実と逆になってはならない。
+- Each spinner builds in at least one behavior characteristic of its species as the signature of its motion
+  (MUST).
+- The behaviors and morphology that were built in are written in the species metadata (Japanese name,
+  scientific name, behavior descriptions) and in the spec, and their basis can be shown (MUST).
+- Do not draw traits the species does not have (MUST NOT). Example: do not draw adhesive toe pads (lamellae)
+  on a leopard gecko. Do not make a gecko without eyelids blink.
+- Omission and simplification are allowed. However, the result of a simplification must not be the opposite
+  of the facts.
 
-理由: このライブラリの価値は「爬虫類らしさ」にある。見た目だけ借りた動きは、詳しい人ほど違和感を持つ。
+Rationale: the value of this library lies in being true to reptiles. Motion that borrows only the look feels
+wrong, and the more someone knows, the more wrong it feels.
 
-### III. スピナーとしての標準性（Drop-in）
+### III. A Standard Spinner (Drop-in)
 
-広く使われているスピナーのライブラリと同じ使い勝手にする。
+It is as easy to use as the widely used spinner libraries.
 
-- 名前付き import だけで動く（MUST）。CSS の import · Provider · 設定を要求しない。
-- 実行時の依存は React だけ（MUST）。ほかのパッケージを `dependencies` に入れない。
-- 共通の props（表示の切り替え · 大きさ · 色 · 速さ）は、既存の標準的なライブラリの名前と意味に合わせる（MUST）。
-- サーバーでの描画（SSR）でエラーにならず、ハイドレーションの不一致を起こさない（MUST）。
-- 使わないスピナーはバンドルから落とせる（tree-shaking。MUST）。
+- It works with a named import alone (MUST). It requires no CSS import, Provider or configuration.
+- The only runtime dependency is React (MUST). No other package goes in `dependencies`.
+- The common props (toggling display, size, color, speed) match the names and meanings of existing standard
+  libraries (MUST).
+- Server-side rendering (SSR) raises no error and causes no hydration mismatch (MUST).
+- Unused spinners can be dropped from the bundle (tree-shaking. MUST).
 
-理由: スピナーは置き換えやすい部品であり、導入の手間が増えると使われない。
+Rationale: a spinner is an easily replaced component, and it will not be used if adopting it takes more
+effort.
 
-### IV. カラーと白黒
+### IV. Color and Mono
 
-すべてのスピナーは、カラーと白黒の 2 通りの表示を持つ。
+Every spinner renders in two ways: color and mono.
 
-- カラーは種の自然な体色に基づく（MUST）。
-- 白黒は文字色（`currentColor`）を既定とし、明るい背景でも暗い背景でも読める（MUST）。
-- どちらの表示でも、主題の行動が見て分かる（MUST）。色だけで動きを伝えない。
+- Color is based on the species' natural body colors (MUST).
+- Mono defaults to the text color (`currentColor`) and is legible on both light and dark backgrounds (MUST).
+- In either rendering, the signature behavior can be recognized by looking (MUST). Motion is not conveyed by
+  color alone.
 
-理由: カラーは種の魅力を、白黒は既存の UI への馴染みやすさを受け持つ。
+Rationale: color carries the appeal of the species; mono carries the fit with an existing UI.
 
-### V. アクセシビリティ
+### V. Accessibility
 
-- 読み込み中であることを支援技術に伝える（`role="status"` とラベル。MUST）。
-- `prefers-reduced-motion: reduce` を尊重し、大きな動きを止める（MUST）。
-- 光の点滅 · 急な明滅を使わない（MUST NOT）。
+- Tell assistive technology that loading is in progress (`role="status"` and a label. MUST).
+- Respect `prefers-reduced-motion: reduce` and stop large motion (MUST).
+- Do not use flashing light or sudden flicker (MUST NOT).
 
-理由: ローディング表示は、すべての利用者に同じ情報（待っていること）を伝えるためのもの。
+Rationale: a loading indicator exists to convey the same information (that we are waiting) to every user.
 
-### VI. 小さく、確かめられる変更
+### VI. Small, Verifiable Changes
 
-- GitHub Flow。`main` からブランチを切り、PR でマージする。`main` へ直接コミットしない（MUST）。
-- コミットは Conventional Commits（MUST）。PR は 1 つのことだけをする（MUST）。
-- すべての PR に画像か動画を添付する（MUST）。置き場は PR のアーティファクトで、要のものは本文にも貼る。
-- CI が通っていない PR をマージしない（MUST NOT）。
-- 振る舞いを足す · 変える PR は、テストも足す · 直す（MUST）。
+- GitHub Flow. Branch off `main` and merge through a PR. Never commit directly to `main` (MUST).
+- Commits follow Conventional Commits (MUST). A PR does one thing only (MUST).
+- Attach an image or a video to every PR (MUST). They go in the PR's artifacts, and the key ones are also
+  pasted into the body.
+- Do not merge a PR whose CI has not passed (MUST NOT).
+- A PR that adds or changes behavior also adds or updates tests (MUST).
 
-理由: 小さな変更は読みやすく、戻しやすい。見た目の部品は、動いているところを見ないと判断できない。
+Rationale: small changes are easy to read and easy to revert. A visual component cannot be judged without
+seeing it move.
 
-## 技術的な制約
+## Technical Constraints
 
-- パッケージマネージャーは pnpm。版は `package.json` の `packageManager` で固定する。
-- 言語は TypeScript（strict）。型定義を同梱する。
-- 対応する React は 18 以上。
-- 開発は Dev Container の中で行う。道具をホストに入れることを前提にしない。
-- Storybook を GitHub Pages で公開し、すべてのスピナーのカラー · 白黒と、種の説明を見られるようにする。
-- CI のワークフローの `name` は `<Scope> / <Kind>`、ファイル名は `<scope>-<kind>.yml`。
-  `uses:` はコミット SHA で固定する。
+- The package manager is pnpm. The version is pinned by `packageManager` in `package.json`.
+- The language is TypeScript (strict). Type definitions are bundled.
+- Supported React is 18 or later.
+- Development happens inside the Dev Container. Do not assume tools are installed on the host.
+- The README, code comments, documentation, specs and Storybook text are written in English, and so are
+  commit message summaries. Species metadata keeps `nameJa` / `descriptionJa` as data.
+- Storybook is published on GitHub Pages so that every spinner's color and mono renderings and the species
+  descriptions can be seen.
+- A CI workflow's `name` is `<Scope> / <Kind>`, and its file name is `<scope>-<kind>.yml`. `uses:` is pinned
+  to a commit SHA.
 
-## 開発ワークフローと品質ゲート
+## Development Workflow and Quality Gates
 
-1. `/speckit-specify` で仕様を書く → `/speckit-plan` で計画 → `/speckit-tasks` でタスク → `/speckit-implement` で実装。
-2. 計画の Constitution Check で、この憲章の原則に反していないかを確かめる。反するなら計画を直すか、
-   Complexity Tracking に理由を書く。
-3. PR を出す前に `.claude/skills/open-pull-request/scripts/gates.sh` を回す（CI と同じ検査）。
-4. スピナーを足す · 変える PR は、カラーと白黒の動画と静止画を添付する。種のメタデータと Storybook の
-   story も同じ PR で足す。
-5. マージは CI が通ってから。
+1. Write the spec with `/speckit-specify` → the plan with `/speckit-plan` → the tasks with `/speckit-tasks`
+   → implement with `/speckit-implement`.
+2. In the plan's Constitution Check, confirm that nothing violates the principles of this constitution. If
+   something does, fix the plan or write the reason under Complexity Tracking.
+3. Before opening a PR, run `.claude/skills/open-pull-request/scripts/gates.sh` (the same checks as CI).
+4. A PR that adds or changes a spinner attaches videos and stills in color and mono. The species metadata
+   and the Storybook stories are added in the same PR.
+5. Merge only after CI passes.
 
 ## Governance
 
-- この憲章は、ほかの文書（`AGENTS.md` · スキル · README）より優先する。食い違ったら憲章に合わせて直す。
-- 改正は PR で行う。本文に、何をなぜ変えるかと、既存の仕様 · 実装への影響を書く。
-- 版はセマンティックバージョニング。原則の削除 · 意味の変更は MAJOR、原則や節の追加は MINOR、
-  言い回しの修正は PATCH。
-- すべての PR で、この憲章に沿っているかを確かめる（PR テンプレートのチェック）。
-- 日々の手順は `AGENTS.md` と `.claude/skills/` に書く。
+- This constitution takes precedence over every other document (`AGENTS.md`, skills, README). Where they
+  disagree, fix them to match the constitution.
+- Amendments are made through a PR. The body states what changes and why, and the impact on existing specs
+  and implementation.
+- Versions follow semantic versioning. Removing a principle or changing its meaning is MAJOR; adding a
+  principle or a section is MINOR; wording fixes are PATCH.
+- Every PR is checked for compliance with this constitution (the check in the PR template).
+- Day-to-day procedures are written in `AGENTS.md` and `.claude/skills/`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-19
+**Version**: 1.2.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-20
