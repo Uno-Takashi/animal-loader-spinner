@@ -1,173 +1,223 @@
-# Feature Specification: ヒョウモントカゲモドキのスピナー
+# Feature Specification: Leopard gecko spinner
 
-**Feature Branch**: `002-leopard-gecko`（仕様のディレクトリ名。git のブランチは GitHub Flow で切る）
+**Feature Branch**: `002-leopard-gecko` (the spec directory name; git branches follow GitHub Flow)
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
-**Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。"
+**Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。" (Spinners modeled on
+reptiles that are popular in Japan. Build their characteristic biology in accurately. Color and mono. Split
+the specs per reptile.)
 
-**Depends on**: [001-spinner-core](../001-spinner-core/spec.md)（共通の指定 · カラーと白黒 · アクセシビリティ）
+**Depends on**: [001-spinner-core](../001-spinner-core/spec.md) (shared options, color and mono,
+accessibility)
 
-## 種のプロフィール
+## Species profile
 
 | | |
 | --- | --- |
-| 和名 / 英名 | ヒョウモントカゲモドキ / Leopard gecko（通称「レオパ」） |
-| 学名 | *Eublepharis macularius* |
-| 分類 | 有鱗目 · トカゲモドキ科 |
-| 分布 | アフガニスタン · パキスタン · インド北西部などの乾いた岩場や草地 |
-| 選んだ理由 | 日本の爬虫類飼育の定番で、最も広く親しまれているトカゲのひとつ |
+| English name / Japanese name | Leopard gecko / ヒョウモントカゲモドキ (nicknamed "レオパ", "Leopa") |
+| Scientific name | *Eublepharis macularius* |
+| Classification | Squamata, Eublepharidae |
+| Distribution | Dry rocky areas and grasslands of Afghanistan, Pakistan, northwestern India and nearby regions |
+| Why chosen | A staple of reptile keeping in Japan and one of the most widely loved lizards |
 
-この種らしさ（動きと姿に取り込むもの）:
+What makes this species distinctive (what the motion and the shape take in):
 
-- **尾を振る**: 獲物に近づくとき、尾を持ち上げてゆっくり波打たせ、飛びかかる直前に尾先を小刻みに震わせる。
-- **まばたきをする**: ヤモリの仲間の多くはまぶたが無いが、トカゲモドキ科は可動のまぶたを持つ（和名の「トカゲモドキ」の由来）。
-- **太い尾**: 尾に栄養（脂肪）を蓄える。健康な個体の尾は、根元が胴と同じくらい太い。
-- **壁を登らない指**: 指は細く、爪がある。趾下薄板（壁に貼り付くための指の裏のひだ）を持たない。
-- **豹紋**: 成体は黄色の地に黒い斑点が散る。
+- **Waves its tail**: when approaching prey, it raises its tail and waves it slowly, then rattles the tip
+  rapidly just before it pounces.
+- **Blinks**: most geckos have no eyelids, but the family Eublepharidae has movable eyelids (the origin of
+  "トカゲモドキ", "lizard look-alike", in the Japanese name).
+- **Thick tail**: it stores nutrients (fat) in the tail. In a healthy animal the base of the tail is about as
+  thick as the torso.
+- **Toes that do not climb walls**: the toes are slender and have claws. It has no adhesive toe pads
+  (lamellae, the folds under the toes used for sticking to walls).
+- **Leopard spots**: adults have black spots scattered over a yellow ground.
 
-## 行動（`behavior`）の選択肢
+## Behavior options (`behavior`)
 
-| 識別子 | 名前 | 中身 | 既定 |
+| ID | Name | Description | Default |
 | --- | --- | --- | --- |
-| `tail-wave` | 尾を振る | 獲物を狙うときのように、尾をゆっくり波打たせ、周期の終わりに尾先を小刻みに震わせる | ✔ |
-| `tongue-flick` | 舌でにおいを確かめる | 舌を出し入れして、周りのにおいを確かめる。尾はゆったり揺らす（波打たせない · 震わせない） | |
+| `tail-wave` | Tail wave | Waves the tail slowly, as when stalking prey, and rattles the tail tip rapidly at the end of the cycle | ✔ |
+| `tongue-flick` | Tongue flick | Flicks the tongue in and out to sample the scents around it. The tail sways gently (no wave, no rattle) | |
 
-どちらの行動でも、1 周期に 1 回まばたきをする。
+In either behavior, it blinks once per cycle.
 
-## モルフ（`morph`）の選択肢
+## Morph options (`morph`)
 
-飼育下で固定された品種のうち、流通名として広く通っているものを選んだ。配色と模様だけが違い、形と動きは同じ。
+These were chosen from the morphs fixed in captive breeding whose trade names are widely used. Only the colors
+and the pattern differ; the shape and the motion are the same.
 
-| 識別子 | 名前 | 見た目 | 既定 |
+| ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
-| `normal` | ノーマル（ハイイエロー） | 黄色の地に黒い斑。尾は白っぽい地に黒い帯 | ✔ |
-| `albino` | アルビノ | 黒い色素（メラニン）を作らない。淡い橙色の地に茶色の斑、眼は赤みを帯びる | |
-| `mack-snow` | マックスノー | 黄色が抜け、白っぽい地に黒い斑 | |
-| `blizzard` | ブリザード | 模様が無い。全身が灰色がかった淡い色で、眼は黒い | |
-| `tangerine` | タンジェリン | 橙色が強い。尾も橙色（キャロットテール） | |
-| `black-night` | ブラックナイト | 黒い色素が多く、全身が黒に近い | |
+| `normal` | Normal (High Yellow) | Black spots on a yellow ground. The tail has black bands on a whitish ground | ✔ |
+| `albino` | Albino | Produces no black pigment (melanin). Brown spots on a pale orange ground, and reddish eyes | |
+| `mack-snow` | Mack Snow | The yellow is gone: black spots on a whitish ground | |
+| `blizzard` | Blizzard | No pattern. The whole body is a pale grayish color, and the eyes are black | |
+| `tangerine` | Tangerine | Strongly orange. The tail is orange too (carrot tail) | |
+| `black-night` | Black Night | Heavy black pigment; the whole body is close to black | |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - 尾の動きとまばたきで「レオパ」だと分かる (Priority: P1)
+### User Story 1 - Recognizable as a leopard gecko by its tail motion and blink (Priority: P1)
 
-スピナーを見た人が、真上から見たヒョウモントカゲモドキが、尾をゆっくり波打たせ、ときどきまばたきをしているのを見る。
-動きは途切れずに繰り返され、読み込み中であることが伝わる。
+A person looking at the spinner sees a leopard gecko from directly above, slowly waving its tail and blinking
+now and then. The motion repeats without a break and conveys that something is loading.
 
-**Why this priority**: 尾の波打ちとまばたきは、この種を他のヤモリから見分ける行動であり、このスピナーの主題。
+**Why this priority**: The tail wave and the blink are the behaviors that tell this species apart from other
+geckos, and they are the subject of this spinner.
 
-**Independent Test**: スピナーを表示して 1 周期を見て、尾の波が根元から先へ伝わること、まばたきが 1 回あること、
-周期の継ぎ目で姿が飛ばないことを確かめる。
+**Independent Test**: Show the spinner, watch one cycle, and confirm that the wave travels along the tail from
+base to tip, that there is one blink, and that the pose does not jump at the seam of the cycle.
 
 **Acceptance Scenarios**:
 
-1. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 尾が、根元から先へ波が伝わる形で、左右にゆっくり波打ち続ける。
-2. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 両眼のまぶたが 1 回閉じて開く（まばたき）。
-3. **Given** 表示中のスピナー, **When** 周期の終わり近くを見る, **Then** 尾先が短い間だけ小刻みに震える。
-4. **Given** 表示中のスピナー, **When** 周期をまたいで見る, **Then** 継ぎ目で尾や体の位置が飛ばない。
+1. **Given** a spinner on screen, **When** one cycle is watched, **Then** the tail keeps waving slowly from
+   side to side, with the wave traveling from base to tip.
+2. **Given** a spinner on screen, **When** one cycle is watched, **Then** the eyelids of both eyes close and
+   open once (a blink).
+3. **Given** a spinner on screen, **When** the end of the cycle is watched, **Then** the tail tip rattles for
+   a short moment.
+4. **Given** a spinner on screen, **When** it is watched across cycles, **Then** the tail and the body do not
+   jump at the seam.
 
 ---
 
-### User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+### User Story 2 - Reads as the same species in color and in mono (Priority: P2)
 
-カラーでは黄色の地に黒い斑点の体色で、白黒では 1 色のシルエットと抜きの斑点 · 眼で描かれる。どちらでも、
-太い尾 · 幅の広い頭 · 細い指という輪郭で、ヒョウモントカゲモドキだと分かる。
+In color it is drawn with a yellow ground and black spots; in mono it is drawn as a single-color silhouette
+with the spots and the eyes cut out. In both, the outline (thick tail, wide head, slender toes) identifies it
+as a leopard gecko.
 
-**Why this priority**: 共通基盤が求める 2 通りの表示を、この種で成り立たせる。
+**Why this priority**: It makes the two variants required by the spinner core work for this species.
 
-**Independent Test**: カラーと白黒を、明るい背景と暗い背景で並べ、輪郭と尾の動き · まばたきが見えることを確かめる。
+**Independent Test**: Put color and mono side by side on a light and a dark background, and confirm that the
+outline, the tail motion and the blink are visible.
 
 **Acceptance Scenarios**:
 
-1. **Given** カラーの表示, **When** 見る, **Then** 体は黄色、斑点は黒に近い暗色、尾は白っぽい地に暗色の帯で描かれる。
-2. **Given** 白黒の表示, **When** 明るい背景と暗い背景で見る, **Then** どちらでもシルエットが背景から見分けられ、尾の波打ちとまばたきが分かる。
+1. **Given** the color variant, **When** it is viewed, **Then** the body is yellow, the spots are a dark
+   near-black color, and the tail has dark bands on a whitish ground.
+2. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the silhouette
+   stands out from the background on both, and the tail wave and the blink can be seen.
 
 ---
 
-### User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+### User Story 3 - Choose a behavior and a morph (Priority: P3)
 
-開発者が、行動（尾を振る / 舌でにおいを確かめる）とモルフ（ノーマル · アルビノ · マックスノー · ブリザード · タンジェリン ·
-ブラックナイト）を選ぶ。指定しなければ、「尾を振る」のノーマルになる。
+A developer chooses a behavior (tail wave / tongue flick) and a morph (Normal, Albino, Mack Snow, Blizzard,
+Tangerine, Black Night). With nothing specified, it is the Normal morph doing the tail wave.
 
-**Why this priority**: 飼育者は自分の個体のモルフに近いものを選びたい。行動の選択肢は、場面に合わせた使い分けになる。
+**Why this priority**: Keepers want to pick the morph closest to their own animal. The behavior options let
+the spinner be matched to the situation.
 
-**Independent Test**: 行動とモルフをそれぞれ切り替えて、動きと配色が変わること、形は変わらないことを確かめる。
+**Independent Test**: Switch the behavior and the morph in turn, and confirm that the motion and the colors
+change and that the shape does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** 行動に「舌でにおいを確かめる」を指定したスピナー, **When** 1 周期を見る, **Then** 舌が 2 回、短く出て引っ込み、尾はゆったり揺れる。
-2. **Given** 行動に「舌でにおいを確かめる」を指定したスピナー, **When** 尾を見る, **Then** 尾は波打たず、尾先も震えない。
-3. **Given** モルフを指定したスピナー, **When** 見る, **Then** 上の表の見た目で表示され、形と動きは変わらない。
-4. **Given** モルフに「ブリザード」を指定したスピナー, **When** 見る, **Then** 斑と尾の帯が無い（白黒でも、斑を抜かない）。
-5. **Given** モルフに「アルビノ」を指定したスピナー, **When** 見る, **Then** 黒に近い色がどこにも使われていない。
+1. **Given** a spinner with the "tongue flick" behavior, **When** one cycle is watched, **Then** the tongue
+   comes out briefly and goes back in twice, and the tail sways gently.
+2. **Given** a spinner with the "tongue flick" behavior, **When** the tail is watched, **Then** the tail does
+   not wave and the tail tip does not rattle.
+3. **Given** a spinner with a morph specified, **When** it is viewed, **Then** it has the appearance given in
+   the table above, and the shape and the motion are unchanged.
+4. **Given** a spinner with the "Blizzard" morph, **When** it is viewed, **Then** there are no spots and no
+   tail bands (in mono too, no spots are cut out).
+5. **Given** a spinner with the "Albino" morph, **When** it is viewed, **Then** no near-black color is used
+   anywhere.
 
 ---
 
 ### Edge Cases
 
-- 小さい表示（16 ピクセル程度）では斑点と指はつぶれてよい。太い尾を持つトカゲのシルエットと、尾の動きが残ること。
-- 動きを減らす設定では、尾をまっすぐ伸ばし、眼を開けた姿勢で止まる。
-- 速さの倍率を上げても、まばたきが「閉じたまま」に見えないこと（閉じている時間は周期のごく一部）。
+- At small sizes (around 16 pixels) the spots and the toes may blur together. The silhouette of a lizard with
+  a thick tail, and the tail motion, must remain.
+- With reduced motion (prefers-reduced-motion), it stops in a pose with the tail straight and the eyes open.
+- Even with a higher speed multiplier, the blink must not look like "eyes kept shut" (the closed time is a
+  very small part of the cycle).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: スピナーは、ヒョウモントカゲモドキを真上から見た姿（頭が上）で描かなければならない。
-- **FR-002**: 尾は、根元が胴に近い太さで、先に向かって細くならなければならない。
-- **FR-003**: 頭は首より幅が広く、両側に眼がなければならない。
-- **FR-004**: 四肢の指は細く描かなければならない。指先を扇形や吸盤状に広げてはならない（趾下薄板を持たないため）。
-- **FR-005**: 行動「尾を振る」では、尾は、根元から先へ波が伝わる形で、左右に波打ち続けなければならない（主題の行動）。
-- **FR-006**: どの行動でも、1 周期に 1 回、両眼のまぶたを閉じて開かなければならない（主題の行動）。
-- **FR-007**: 行動「尾を振る」では、周期の終わり近くに、尾先を短い間だけ小刻みに震わせなければならない。
-- **FR-008**: 壁や天井に貼り付いている表現（影 · 逆さの姿など）をしてはならない。
-- **FR-009**: カラーの既定（ノーマル）は、黄色の地に暗色の斑点（頭 · 胴）、白っぽい地に暗色の帯（尾）で描かなければならない。
-- **FR-010**: 白黒は、体を 1 色で塗り、斑点 · 尾の帯 · 眼を抜きの色で描かなければならない。
-- **FR-011**: どの行動も、1 周期は等倍の速さで 2〜6 秒でなければならない。
-- **FR-012**: 行動「舌でにおいを確かめる」では、舌を 1 周期に 2 回、短く出して引っ込めなければならない。舌を出したままにしてはならない。
-  尾はゆったり揺らし、波打たせたり、尾先を震わせたりしてはならない（尾を振るのは、獲物を狙うときの行動のため）。
-- **FR-013**: 行動「尾を振る」では、舌を出してはならない。
-- **FR-014**: モルフ「ブリザード」は、斑と尾の帯を描いてはならない（白黒でも、斑を抜いてはならない）。
-- **FR-015**: モルフ「アルビノ」は、黒に近い色を使ってはならない（黒い色素を作らないため）。眼は赤みのある色で描かなければならない。
-- **FR-016**: モルフは配色と模様だけを変え、形と動きを変えてはならない。上の表に無いモルフを足すときは、実在を確かめて仕様に書く。
+- **FR-001**: The spinner MUST draw the leopard gecko as seen from directly above (head at the top).
+- **FR-002**: The tail MUST be about as thick as the torso at its base and taper toward the tip.
+- **FR-003**: The head MUST be wider than the neck and have an eye on each side.
+- **FR-004**: The toes of the four limbs MUST be drawn slender. The toe tips MUST NOT be spread into fans or
+  suction-cup shapes (it has no adhesive toe pads).
+- **FR-005**: In the "tail wave" behavior, the tail MUST keep waving from side to side, with the wave
+  traveling from base to tip (signature behavior).
+- **FR-006**: In every behavior, the eyelids of both eyes MUST close and open once per cycle (signature
+  behavior).
+- **FR-007**: In the "tail wave" behavior, the tail tip MUST rattle for a short moment near the end of the
+  cycle.
+- **FR-008**: It MUST NOT be shown clinging to a wall or a ceiling (a shadow, an upside-down pose and the
+  like).
+- **FR-009**: The color default (Normal) MUST be drawn with dark spots on a yellow ground (head and torso) and
+  dark bands on a whitish ground (tail).
+- **FR-010**: Mono MUST fill the body with a single color and draw the spots, the tail bands and the eyes in
+  the paper (cut-out) color.
+- **FR-011**: In every behavior, one cycle MUST last 2–6 seconds at 1× speed.
+- **FR-012**: In the "tongue flick" behavior, the tongue MUST come out briefly and go back in twice per cycle.
+  The tongue MUST NOT stay out. The tail MUST sway gently and MUST NOT wave or rattle at the tip (waving the
+  tail is a behavior for stalking prey).
+- **FR-013**: In the "tail wave" behavior, the tongue MUST NOT come out.
+- **FR-014**: The "Blizzard" morph MUST NOT draw the spots or the tail bands (in mono too, the spots MUST NOT
+  be cut out).
+- **FR-015**: The "Albino" morph MUST NOT use near-black colors (it produces no black pigment). The eyes MUST
+  be drawn in a reddish color.
+- **FR-016**: A morph MUST change only the colors and the pattern, and MUST NOT change the shape or the
+  motion. When adding a morph that is not in the table above, confirm that it really exists and write it into
+  the spec.
 
 ### Key Entities
 
-- **ヒョウモントカゲモドキのスピナー**: 共通基盤の「スピナー」の 1 つ。種の識別子は `leopard-gecko`。
-- **配色**: 体（黄）· 斑点（暗色）· 尾の地（白っぽい色）· 眼（暗色）。
+- **Leopard gecko spinner**: one of the "spinners" of the spinner core. Its species ID is `leopard-gecko`.
+- **Palette**: body (yellow), spots (dark), tail ground (whitish), eyes (dark).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 1 周期の中に、尾の波打ち（途切れなく）· まばたき 1 回 · 尾先の震え 1 回が含まれる。
-- **SC-002**: 周期の始めと終わりで、すべての部位の位置が一致する（継ぎ目で飛ばない）。
-- **SC-003**: 絵の中に、趾下薄板 · 壁面への貼り付きの表現が無い。
-- **SC-004**: 白黒の表示が、白い背景と黒い背景の両方で、シルエットとして見分けられる。
-- **SC-005**: 共通基盤の成功基準（大きさ · 動きを減らす設定 · 転送量）を、この種でも満たす。
-- **SC-006**: 2 つの行動 × 6 つのモルフのどの組み合わせでも表示でき、行動を変えると動きが、モルフを変えると配色と模様が変わる。
+- **SC-001**: One cycle contains the tail wave (without a break), one blink and one tail-tip rattle.
+- **SC-002**: Every part is in the same position at the start and the end of the cycle (no jump at the seam).
+- **SC-003**: The artwork contains no adhesive toe pads and nothing that shows it clinging to a wall.
+- **SC-004**: The mono variant is recognizable as a silhouette on both a white and a black background.
+- **SC-005**: The spinner core's success criteria (size, reduced motion, transfer size) are met for this
+  species too.
+- **SC-006**: Every combination of the 2 behaviors × 6 morphs can be displayed; changing the behavior changes
+  the motion, and changing the morph changes the colors and the pattern.
 
 ## Assumptions
 
-- 既定の配色は、流通の多い「ノーマル（ハイイエロー）」の成体に基づく。幼体の帯模様は扱わない。
-- モルフは単独のものを 5 つ選んだ。組み合わせのモルフ（コンボ）、眼の変異（エクリプスなど）、アルビノの系統の違い
-  （トレンパー · ベル · レインウォーター）は扱わない。色は図案としての代表色で、個体差の再現ではない。
-- 舌の出し入れの頻度と速さは図案としての表現で、実際の再現ではない。
-- 尾を振る行動の頻度と速さは図案としての表現で、実際の再現ではない。
-- 獲物（コオロギなど）は描かない。
+- The default palette is based on an adult of the widely traded "Normal (High Yellow)". The banded pattern of
+  juveniles is out of scope.
+- Five single morphs were chosen. Combination morphs (combos), eye mutations (Eclipse and others) and the
+  different albino strains (Tremper, Bell, Rainwater) are out of scope. The colors are representative colors
+  for the design, not a reproduction of individual variation.
+- The frequency and speed of the tongue flicks are a stylization for the design, not a reproduction of the
+  real thing.
+- The frequency and speed of the tail waving are a stylization for the design, not a reproduction of the real
+  thing.
+- Prey (crickets and the like) is not drawn.
 
-## 出典
+## Sources
 
-- 可動のまぶた · 趾下薄板が無いこと · 尾への脂肪の蓄え: [Leopard gecko — Wikipedia](https://en.wikipedia.org/wiki/Leopard_gecko)、
+- Movable eyelids, the absence of adhesive toe pads, fat storage in the tail:
+  [Leopard gecko — Wikipedia](https://en.wikipedia.org/wiki/Leopard_gecko),
   [Eublepharidae — Wikipedia](https://en.wikipedia.org/wiki/Eublepharidae)
-- 獲物に近づくときに尾を持ち上げて振る · 震わせる: [Leopard Gecko — San Diego Zoo](https://animals.sandiegozoo.org/animals/leopard-gecko)
-  （動物園の解説。行動学の一次文献では確認していない）
-- 舌を出し入れして化学物質（におい）を確かめること: Cooper, W. E. Jr. (1995) "Prey Chemical Discrimination and Foraging Mode in
-  Gekkonoid Lizards." *Herpetological Monographs* 9, 120–129. [doi:10.2307/1467000](https://doi.org/10.2307/1467000)
-  （書誌は Crossref で確認。本文は読めておらず、ヒョウモントカゲモドキが対象に含まれるかは未確認。ヤモリ下目のトカゲ一般の知見として引いた）
-- モルフ（アルビノはメラニンを作らない · マックスノーは白と黒 · ブリザードは模様が無く灰色で眼が黒い · ブラックナイトは黒化）:
-  [Leopard Gecko Genetics Unmasked — Reptiles Magazine](https://reptilesmagazine.com/leopard-gecko-genetics-unmasked/)、
-  [Types of Leopard Geckos — PetMD](https://www.petmd.com/reptile/types-leopard-geckos)（飼育者向けの解説。遺伝の詳細は扱っていない）
+- Raising the tail and waving and rattling it when approaching prey:
+  [Leopard Gecko — San Diego Zoo](https://animals.sandiegozoo.org/animals/leopard-gecko) (a zoo's explainer;
+  not confirmed in the primary ethology literature)
+- Flicking the tongue in and out to sample chemicals (scents): Cooper, W. E. Jr. (1995) "Prey Chemical
+  Discrimination and Foraging Mode in Gekkonoid Lizards." *Herpetological Monographs* 9, 120–129.
+  [doi:10.2307/1467000](https://doi.org/10.2307/1467000) (bibliographic details confirmed with Crossref. The
+  full text could not be read, and whether the leopard gecko is among the species covered is unconfirmed.
+  Cited as a finding about lizards of the infraorder Gekkota in general)
+- Morphs (Albino produces no melanin; Mack Snow is white and black; Blizzard has no pattern, is gray and has
+  black eyes; Black Night is melanistic):
+  [Leopard Gecko Genetics Unmasked — Reptiles Magazine](https://reptilesmagazine.com/leopard-gecko-genetics-unmasked/),
+  [Types of Leopard Geckos — PetMD](https://www.petmd.com/reptile/types-leopard-geckos) (explainers for
+  keepers; they do not cover the details of the genetics)

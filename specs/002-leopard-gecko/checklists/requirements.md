@@ -1,4 +1,4 @@
-# Specification Quality Checklist: ヒョウモントカゲモドキのスピナー
+# Specification Quality Checklist: Leopard gecko spinner
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-19
@@ -29,13 +29,17 @@
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
-## 生態の正確さ（憲章 II）
+## Biological accuracy (constitution II)
 
-- [x] 主題の行動が、その種で観察される行動として出典つきで書かれている
-- [x] 描いてはいけないもの（その種に無い特徴 · 意味を取り違える表現）が要件になっている
-- [x] 一次文献で確認できていない記述は、出典の節でそう明記している
+- [x] The signature behavior is written, with sources, as a behavior observed in that species
+- [x] What must not be drawn (features the species does not have, depictions that get the meaning wrong) is
+  stated as requirements
+- [x] Statements that could not be confirmed in the primary literature are marked as such in the Sources
+  section
 
 ## Notes
 
-- 共通の指定（大きさ · 速さ · 表示の種類 · ラベル）は [001-spinner-core](../../001-spinner-core/spec.md) に書き、ここでは繰り返さない。
-- 視点（真上 · 真横）と動きの順序は、利用者に見えるもの（何を描くか）として仕様に含めた。描き方は計画で決める。
+- The shared options (size, speed, variant, label) are written in
+  [001-spinner-core](../../001-spinner-core/spec.md) and not repeated here.
+- The viewpoint (directly above, directly from the side) and the order of the motions are included in the spec
+  as things the user sees (what is drawn). How it is drawn is decided in the plan.
