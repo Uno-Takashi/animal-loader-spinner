@@ -1,6 +1,6 @@
-// 生成物。手で直さない。種のファイル（src/spinners/）を足したら `pnpm run registry` で作り直す。
+// Generated file. Do not edit by hand. After adding a species file (src/spinners/), regenerate it with `pnpm run registry`.
 
-// reptiles-spinner が公開する名前のすべて。
+// Every name reptiles-spinner exports.
 export type {
   BehaviorInfo,
   MorphInfo,
@@ -13,7 +13,7 @@ export type { SpeciesId } from "./species";
 export { ReptileSpinner } from "./spinners/ReptileSpinner";
 export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner";
 
-// 種ごとの部品（仕様の番号順）。
+// Per-species components (in spec number order).
 export { LeopardGeckoSpinner } from "./spinners/LeopardGecko";
 export type { LeopardGeckoBehavior, LeopardGeckoMorph } from "./spinners/LeopardGecko";
 export { BeardedDragonSpinner } from "./spinners/BeardedDragon";

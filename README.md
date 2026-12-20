@@ -1,15 +1,14 @@
 # reptiles-spinner
 
-爬虫類をモチーフにした、React 向けのスピナー（ローディング表示）。日本で人気のある種を選び、**その種に特徴的な行動**を
-動きとして取り込んでいる。表示はカラーと白黒の 2 通りで、種ごとにモルフ（品種の色と模様）と行動（動きの種類）を選べる。
+Reptile-themed spinners (loading indicators) for React. The species are ones that are popular in Japan, and
+each spinner takes **a behavior characteristic of that species** as its motion. There are two variants, color
+and mono, and for each species you can pick a morph (a color and pattern variety) and a behavior (the kind of
+motion).
 
-Reptile-themed loading spinners for React. Each spinner moves the way the species really behaves, comes in color and
-monochrome, and lets you pick a morph and a behavior.
+- Catalog (Storybook): <https://uno-takashi.github.io/reptiles-spinner/>
+- Status: PoC (`0.x`). Not published to npm yet.
 
-- カタログ（Storybook）: <https://uno-takashi.github.io/reptiles-spinner/>
-- 状態: PoC（`0.x`）。npm にはまだ公開していない。
-
-## 使い方
+## Usage
 
 ```tsx
 import { LeopardGeckoSpinner } from "reptiles-spinner";
@@ -17,80 +16,91 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
 export const Loading = () => <LeopardGeckoSpinner />;
 ```
 
-CSS の import · Provider · 初期化は要らない。実行時の依存は React（18 以上）だけ。hooks を使っていないので、サーバーでの描画や
-React Server Components からもそのまま使える。使わない種は、利用側のバンドラーが配布物から落とす。
+No CSS import, provider, or initialization is needed. The only runtime dependency is React (18 or later). It
+uses no hooks, so it works as is with server rendering and from React Server Components. The consumer's
+bundler drops the species you do not use from the bundle.
 
 ```tsx
-// 白黒（周りの文字色で描く）· 大きさ · 速さ
+// Mono (drawn in the surrounding text color), size, speed
 <LeopardGeckoSpinner variant="mono" size={32} speedMultiplier={1.5} />
 
-// モルフと行動を選ぶ
+// Pick a morph and a behavior
 <LeopardGeckoSpinner morph="albino" behavior="tongue-flick" />
 
-// 読み込みが終わったら消す
-<LeopardGeckoSpinner loading={isLoading} label="読み込み中" />
+// Remove it when loading finishes
+<LeopardGeckoSpinner loading={isLoading} label="Loading data" />
 
-// 種の名前で選ぶ（全種を取り込むので、配布物は大きくなる）
+// Pick the species by name (this imports every species, so the bundle gets larger)
 import { ReptileSpinner, SPECIES } from "reptiles-spinner";
 <ReptileSpinner species="leopard-gecko" morph="blizzard" />
 ```
 
-### 指定
+### Props
 
-`loading` · `color` · `size` · `speedMultiplier` は [react-spinners](https://github.com/davidhu2000/react-spinners) と、
-`secondaryColor` は [react-loader-spinner](https://github.com/mhnpd/react-loader-spinner) と同じ名前 · 同じ意味。
+`loading`, `color`, `size`, and `speedMultiplier` have the same names and meanings as in
+[react-spinners](https://github.com/davidhu2000/react-spinners), and `secondaryColor` as in
+[react-loader-spinner](https://github.com/mhnpd/react-loader-spinner).
 
-| 指定 | 型 | 既定 | 意味 |
+| Prop | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `loading` | `boolean` | `true` | 偽なら何も描画しない |
-| `size` | `number \| string` | `64` | 正方形の 1 辺。数値は px、文字列は CSS の長さ |
-| `variant` | `"color" \| "mono"` | `"color"` | カラー（種の自然な体色）か、白黒（1 色のシルエットと抜き） |
-| `morph` | 種ごとの名前 | その種の最初のモルフ | モルフ（品種の色と模様）。その種に無い名前なら既定 |
-| `behavior` | 種ごとの名前 | その種の最初の行動 | 行動（動きの種類）。その種に無い名前なら既定 |
-| `color` | `string` | — | 白黒: 描く色（既定は文字色）。カラー: 体の主な色を置き換える |
-| `secondaryColor` | `string` | — | 白黒: 抜きの色（既定は `Canvas`）。カラー: 2 つ目の色（斑紋など）を置き換える |
-| `speedMultiplier` | `number` | `1` | 動きの速さの倍率 |
-| `label` | `string` | `"Loading…"` | 支援技術が読むラベル |
-| そのほか | `span` の属性 | — | `className` · `style` · `data-*` · `aria-*` などは外側の `span` に渡る |
+| `loading` | `boolean` | `true` | Renders nothing when false |
+| `size` | `number \| string` | `64` | Side of the square. Numbers are px; strings are CSS lengths |
+| `variant` | `"color" \| "mono"` | `"color"` | Color (the species' natural body colors) or mono (a one-color silhouette with cut-outs) |
+| `morph` | Per-species names | The species' first morph | Morph (a color and pattern variety). A name the species does not have gives the default |
+| `behavior` | Per-species names | The species' first behavior | Behavior (the kind of motion). A name the species does not have gives the default |
+| `color` | `string` | — | Mono: the drawing color (defaults to the text color). Color: replaces the main body color |
+| `secondaryColor` | `string` | — | Mono: the cut-out color (defaults to `Canvas`). Color: replaces the second color (markings and the like) |
+| `speedMultiplier` | `number` | `1` | Speed multiplier for the motion |
+| `label` | `string` | `"Loading…"` | Label read by assistive technology |
+| Others | `span` attributes | — | `className`, `style`, `data-*`, `aria-*` and so on are passed to the outer `span` |
 
-- **白黒**は、既定では周りの文字色 1 色で描く。斑や眼は「抜きの色」で描き、その既定は `Canvas`（ページの `color-scheme` に従う
-  背景色）。背景を独自の色で塗っているなら、`secondaryColor` に背景色を渡すか、CSS で `--reptiles-spinner-paper` を指定する。
-- **アクセシビリティ**: 外側は `role="status"` で、ラベルを視覚的に隠した文字として持つ。`prefers-reduced-motion: reduce` では、
-  体の各部の動きを止め、ゆるやかな明暗の変化だけを残す。
-- 種のメタデータ（和名 · 英名 · 学名 · 選べる行動とモルフ）は `SPECIES` から読める。
+- **Mono** draws, by default, in a single color: the surrounding text color. Spots and eyes are drawn in the
+  "cut-out color", which defaults to `Canvas` (the background color that follows the page's `color-scheme`).
+  If you paint the background in a color of your own, pass that color as `secondaryColor` or set
+  `--reptiles-spinner-paper` in CSS.
+- **Accessibility**: the outer element is `role="status"` and holds the label as visually hidden text. Under
+  `prefers-reduced-motion: reduce`, the motion of each body part stops and only a gentle pulse in brightness
+  remains.
+- The species metadata (Japanese name, English name, scientific name, and the available behaviors and morphs)
+  can be read from `SPECIES`.
 
-## 種
+## Species
 
 <!-- species:start -->
-提供している種: 6。行動とモルフは、最初のものが既定。
+Species available: 6. For behaviors and morphs, the first one is the default.
 
-| 種 | 学名 | 部品 | 行動（`behavior`） | モルフ（`morph`） |
+| Species | Scientific name | Component | Behaviors (`behavior`) | Morphs (`morph`) |
 | --- | --- | --- | --- | --- |
-| [ヒョウモントカゲモドキ](specs/002-leopard-gecko/spec.md)<br>Leopard gecko | *Eublepharis macularius* | `LeopardGeckoSpinner`<br>`"leopard-gecko"` | `tail-wave`（尾を振る）<br>`tongue-flick`（舌でにおいを確かめる） | `normal`（ノーマル（ハイイエロー））<br>`albino`（アルビノ）<br>`mack-snow`（マックスノー）<br>`blizzard`（ブリザード）<br>`tangerine`（タンジェリン）<br>`black-night`（ブラックナイト） |
-| [フトアゴヒゲトカゲ](specs/003-bearded-dragon/spec.md)<br>Central bearded dragon | *Pogona vitticeps* | `BeardedDragonSpinner`<br>`"bearded-dragon"` | `arm-wave`（アームウェービング）<br>`head-bob`（ヘッドボビング）<br>`gaping`（口を開けて体温調節） | `normal`（ノーマル）<br>`hypo`（ハイポ）<br>`red`（レッド）<br>`citrus`（シトラス）<br>`zero`（ゼロ） |
-| [エボシカメレオン](specs/004-veiled-chameleon/spec.md)<br>Veiled chameleon | *Chamaeleo calyptratus* | `VeiledChameleonSpinner`<br>`"veiled-chameleon"` | `look-around`（見回す）<br>`tongue-strike`（舌を撃ち出す）<br>`display`（体色で誇示する） | `normal`（ノーマル）<br>`translucent`（トランスルーセント） |
-| [コーンスネーク](specs/005-corn-snake/spec.md)<br>Corn snake | *Pantherophis guttatus* | `CornSnakeSpinner`<br>`"corn-snake"` | `slither`（蛇行して進む）<br>`tail-rattle`（尾を震わせて威嚇する） | `normal`（ノーマル）<br>`amelanistic`（アメラニスティック（アルビノ））<br>`anerythristic`（アネリスリスティック）<br>`caramel`（キャラメル）<br>`lavender`（ラベンダー） |
-| [ヘルマンリクガメ](specs/006-hermann-tortoise/spec.md)<br>Hermann's tortoise | *Testudo hermanni* | `HermannTortoiseSpinner`<br>`"hermann-tortoise"` | `retreat`（甲羅に引き込む）<br>`walk`（歩く） | `normal`（ノーマル（野生型）） |
-| [ニホンヤモリ](specs/007-japanese-gecko/spec.md)<br>Schlegel's Japanese gecko | *Gekko japonicus* | `JapaneseGeckoSpinner`<br>`"japanese-gecko"` | `wall-walk`（壁を歩く）<br>`eye-lick`（舌で眼を舐める）<br>`ambush`（虫を待ち伏せる） | `normal`（ノーマル（野生型）） |
+| [Leopard gecko](specs/002-leopard-gecko/spec.md)<br>ヒョウモントカゲモドキ | *Eublepharis macularius* | `LeopardGeckoSpinner`<br>`"leopard-gecko"` | `tail-wave` (Tail wave)<br>`tongue-flick` (Tongue flick) | `normal` (Normal (High Yellow))<br>`albino` (Albino)<br>`mack-snow` (Mack Snow)<br>`blizzard` (Blizzard)<br>`tangerine` (Tangerine)<br>`black-night` (Black Night) |
+| [Central bearded dragon](specs/003-bearded-dragon/spec.md)<br>フトアゴヒゲトカゲ | *Pogona vitticeps* | `BeardedDragonSpinner`<br>`"bearded-dragon"` | `arm-wave` (Arm wave)<br>`head-bob` (Head bob)<br>`gaping` (Gaping) | `normal` (Normal)<br>`hypo` (Hypo)<br>`red` (Red)<br>`citrus` (Citrus)<br>`zero` (Zero) |
+| [Veiled chameleon](specs/004-veiled-chameleon/spec.md)<br>エボシカメレオン | *Chamaeleo calyptratus* | `VeiledChameleonSpinner`<br>`"veiled-chameleon"` | `look-around` (Look around)<br>`tongue-strike` (Tongue strike)<br>`display` (Colour display) | `normal` (Normal)<br>`translucent` (Translucent) |
+| [Corn snake](specs/005-corn-snake/spec.md)<br>コーンスネーク | *Pantherophis guttatus* | `CornSnakeSpinner`<br>`"corn-snake"` | `slither` (Slither)<br>`tail-rattle` (Tail rattle) | `normal` (Normal)<br>`amelanistic` (Amelanistic)<br>`anerythristic` (Anerythristic)<br>`caramel` (Caramel)<br>`lavender` (Lavender) |
+| [Hermann's tortoise](specs/006-hermann-tortoise/spec.md)<br>ヘルマンリクガメ | *Testudo hermanni* | `HermannTortoiseSpinner`<br>`"hermann-tortoise"` | `retreat` (Retreat into the shell)<br>`walk` (Walk) | `normal` (Normal (wild type)) |
+| [Schlegel's Japanese gecko](specs/007-japanese-gecko/spec.md)<br>ニホンヤモリ | *Gekko japonicus* | `JapaneseGeckoSpinner`<br>`"japanese-gecko"` | `wall-walk` (Wall walk)<br>`eye-lick` (Eye lick)<br>`ambush` (Ambush) | `normal` (Normal (wild type)) |
 <!-- species:end -->
 
-どの種も、取り込んだ行動 · 形態で守ること · **描いてはいけないもの** · 出典を、種ごとの仕様（`specs/<番号>-<種>/spec.md`）に書いている。
+For every species, the per-species spec (`specs/<number>-<species>/spec.md`) records the behaviors it takes
+in, the morphology to respect, **what must not be drawn**, and the sources.
 
-## 開発
+## Development
 
-仕様駆動開発（[GitHub Spec Kit](https://github.com/github/spec-kit)）。憲章は [`.specify/memory/constitution.md`](.specify/memory/constitution.md)、
-共通の仕様は [`specs/001-spinner-core/`](specs/001-spinner-core/)、種ごとの仕様は `specs/<番号>-<種>/`。手順と約束は [`AGENTS.md`](AGENTS.md)。
+Spec-driven development ([GitHub Spec Kit](https://github.com/github/spec-kit)). The constitution is
+[`.specify/memory/constitution.md`](.specify/memory/constitution.md), the spinner core spec is
+[`specs/001-spinner-core/`](specs/001-spinner-core/), and the per-species specs are in
+`specs/<number>-<species>/`. The steps and conventions are in [`AGENTS.md`](AGENTS.md).
 
 ```bash
-devcontainer up --workspace-folder .                # 道具は Dev Container の中にある
+devcontainer up --workspace-folder .                # the tools live inside the Dev Container
 devcontainer exec --workspace-folder . pnpm install --frozen-lockfile
-devcontainer exec --workspace-folder . pnpm run storybook        # カタログを :6006 で動かす
+devcontainer exec --workspace-folder . pnpm run storybook        # runs the catalog on :6006
 devcontainer exec --workspace-folder . pnpm run test
 ```
 
-- 種を足す手順は skill [`add-species`](.claude/skills/add-species/SKILL.md)（仕様と出典 → 計画とタスク → 実装 → story → テスト → 見て確かめる → 登録 → PR）。
-- PR は GitHub Flow で小さく分け、必ず画像か動画を付ける（skill [`open-pull-request`](.claude/skills/open-pull-request/SKILL.md)）。
+- The steps for adding a species are in the skill [`add-species`](.claude/skills/add-species/SKILL.md) (spec
+  and sources → plan and tasks → implementation → stories → tests → check by eye → register → PR).
+- PRs follow GitHub Flow, are kept small, and always come with images or videos (skill
+  [`open-pull-request`](.claude/skills/open-pull-request/SKILL.md)).
 
-## ライセンス
+## License
 
 [MIT](LICENSE)
