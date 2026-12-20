@@ -1,270 +1,366 @@
-# Feature Specification: スピナーの共通基盤（PoC）
+# Feature Specification: Spinner core (PoC)
 
-**Feature Branch**: `001-spinner-core`（仕様のディレクトリ名。git のブランチは GitHub Flow で、タスクのまとまりごとに切る）
+**Feature Branch**: `001-spinner-core` (the spec directory name; git branches follow GitHub Flow and are cut
+per group of tasks)
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
-**Scope**: すべての種に共通する振る舞い（置き方 · 指定 · カラーと白黒 · アクセシビリティ · カタログ）。
-種ごとの姿と動きは、種ごとの仕様（`specs/002-…` 以降。下の「種ごとの仕様」の表）に書く。
+**Scope**: Behavior common to every species (placement, options, color and mono, accessibility, catalog).
+The look and motion of each species are written in the per-species specs (`specs/002-…` onward; see the
+"Per-species specs" table below).
 
 **Input**: User description: "爬虫類をモチーフとして、React 向けの spinner（ローディング画面で出すぐるぐる）を作成する。爬虫類は日本で人気なものを中心に種類を適切に選定する。アニメーションには特徴的な生態を正しく取り込む。アニメーションはカラーと白黒を想定する。spinner として読み込むために既存のスタンダードなリポジトリを調査して実装する。Storybook を公開する。PoC となるバージョンを作成する。出来れば 30 種類くらいはほしい。レオパードゲッコーなどはモルフがあるため変更できるようにしてほしい。同じ種類でもいくつかのアニメーションの選択肢があるのが良い。"
+(Create a spinner for React — the spinning indicator shown on loading screens — with reptiles as the motif.
+Choose the species appropriately, centered on those popular in Japan. Build their characteristic natural
+behavior into the animations accurately. The animations should come in color and in monochrome. Research the
+existing standard repositories so that it can be imported as a spinner, and implement it. Publish a
+Storybook. Build a PoC version. About 30 species if possible. Species such as the leopard gecko have morphs,
+so make the morph selectable. It would be good to have several animation options for the same species.)
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - 1 行でスピナーを置く (Priority: P1)
+### User Story 1 - Place a spinner in one line (Priority: P1)
 
-アプリの開発者が、読み込み中の画面に爬虫類のスピナーを置きたい。パッケージを入れ、スピナーを 1 つ import して
-画面に置くだけで、動くスピナーが表示される。読み込みが終わったら、フラグ 1 つで消える。大きさと速さは指定できる。
+An app developer wants to put a reptile spinner on a loading screen. Installing the package, importing one
+spinner and placing it on the screen is enough to show a moving spinner. When loading finishes, a single flag
+makes it disappear. The size and speed can be set.
 
-**Why this priority**: これが無いとライブラリとして使えない。1 種でもこの形で動けば、PoC として価値を示せる。
+**Why this priority**: Without this, the library cannot be used. If even one species works this way, the PoC
+shows its value.
 
-**Independent Test**: 1 種（ヒョウモントカゲモドキ）のスピナーだけを import して画面に置き、表示 · 非表示 · 大きさ · 速さが
-指定どおりになることを確かめる。
+**Independent Test**: Import only one species' spinner (the leopard gecko), place it on the screen, and
+confirm that showing, hiding, size and speed all follow the options.
 
 **Acceptance Scenarios**:
 
-1. **Given** パッケージを入れたアプリ, **When** スピナーを 1 つ import して画面に置く, **Then** 追加のスタイルの読み込みや
-   設定なしに、動いているスピナーが表示される。
-2. **Given** 表示中のスピナー, **When** 「読み込み中」のフラグを偽にする, **Then** スピナーは画面から消え、場所も取らない。
-3. **Given** スピナー, **When** 大きさを数値（ピクセル）または長さの文字列で指定する, **Then** その大きさの正方形に収まって表示される。
-4. **Given** スピナー, **When** 速さの倍率に 2 を指定する, **Then** 動きが 2 倍の速さになる（0.5 なら半分の速さ）。
-5. **Given** サーバーで先に描画するアプリ, **When** スピナーを含むページを描画する, **Then** エラーにならず、ブラウザでの
-   表示開始時に見た目が切り替わらない。
+1. **Given** an app with the package installed, **When** one spinner is imported and placed on the screen,
+   **Then** a moving spinner is shown without loading any extra styles or doing any setup.
+2. **Given** a visible spinner, **When** the "loading" flag is set to false, **Then** the spinner disappears
+   from the screen and takes up no space.
+3. **Given** a spinner, **When** the size is given as a number (pixels) or a length string, **Then** it is
+   shown fitted inside a square of that size.
+4. **Given** a spinner, **When** the speed multiplier is set to 2, **Then** the motion runs twice as fast
+   (0.5 makes it half as fast).
+5. **Given** an app that renders on the server first, **When** a page containing a spinner is rendered,
+   **Then** no error occurs and the appearance does not switch when the browser starts displaying it.
 
 ---
 
-### User Story 2 - カラーと白黒を選ぶ (Priority: P2)
+### User Story 2 - Choose color or mono (Priority: P2)
 
-開発者が、アプリの雰囲気に合わせて表示を選ぶ。種の体色を楽しめるカラーと、既存の UI に馴染む白黒（単色）がある。
-白黒は周りの文字色に合わせて描かれ、色を指定することもできる。
+A developer picks the display that suits the app's look. There is color, which shows off the species' body
+colors, and mono (a single color), which blends into an existing UI. Mono is drawn in the surrounding text
+color, and a color can also be specified.
 
-**Why this priority**: カラーだけでは使える場面が限られる。白黒があることで、普通のスピナーの置き換えとして使える。
+**Why this priority**: Color alone limits where the spinner can be used. With mono, it can replace an
+ordinary spinner.
 
-**Independent Test**: 同じスピナーをカラーと白黒で並べ、明るい背景と暗い背景のそれぞれで見分けられることを確かめる。
+**Independent Test**: Put the same spinner side by side in color and in mono, and confirm that it can be
+made out on both a light background and a dark background.
 
 **Acceptance Scenarios**:
 
-1. **Given** スピナー, **When** 表示の種類を指定しない, **Then** カラー（種の自然な体色）で表示される。
-2. **Given** スピナー, **When** 白黒を指定する, **Then** 周りの文字色 1 色で描かれ、明るい背景でも暗い背景でも輪郭と動きが分かる。
-3. **Given** 白黒のスピナー, **When** 色を指定する, **Then** その色で描かれる。
-4. **Given** カラーのスピナー, **When** 色を指定する, **Then** 体の主な色がその色に置き換わる。
+1. **Given** a spinner, **When** no display variant is specified, **Then** it is shown in color (the species'
+   natural body colors).
+2. **Given** a spinner, **When** mono is specified, **Then** it is drawn in the single surrounding text
+   color, and its outline and motion are clear on both light and dark backgrounds.
+3. **Given** a mono spinner, **When** a color is specified, **Then** it is drawn in that color.
+4. **Given** a color spinner, **When** a color is specified, **Then** the main body color is replaced with
+   that color.
 
 ---
 
-### User Story 3 - 種を選ぶ (Priority: P3)
+### User Story 3 - Choose a species (Priority: P3)
 
-開発者が、好きな爬虫類を選ぶ。日本で人気のある種がそろっていて、どの種も同じ指定（読み込み中 · 大きさ · 表示の種類 ·
-色 · 速さ · ラベル）で使える。種の名前を文字列で渡して選ぶこともでき、種の一覧と説明を参照できる。
+A developer picks a favorite reptile. The species popular in Japan are all there, and every species takes the
+same options (loading, size, display variant, color, speed, label). A species can also be chosen by passing
+its name as a string, and the list of species with their descriptions can be looked up.
 
-**Why this priority**: 「爬虫類らしさ」がこのライブラリの個性。ただし 1 種でも成り立つので、US1 · US2 の後でよい。
+**Why this priority**: Being reptile-like is what gives this library its character. But it works with a
+single species, so this can come after US1 and US2.
 
-**Independent Test**: 提供している種をそれぞれ同じ指定で表示し、どれも同じように振る舞うこと、種の一覧に全種が載っていることを
-確かめる。姿と動きの正しさは、種ごとの仕様で確かめる。
+**Independent Test**: Show each provided species with the same options, and confirm that they all behave the
+same way and that every species appears in the species list. Whether the look and motion are correct is
+checked in the per-species specs.
 
 **Acceptance Scenarios**:
 
-1. **Given** 提供している全種のスピナー, **When** 同じ指定（大きさ · 表示の種類 · 速さ）で表示する, **Then** どの種も同じ大きさの
-   正方形に収まり、指定が同じように効く。
-2. **Given** 種の名前を文字列で受け取るアプリ, **When** 種の名前を渡してスピナーを表示する, **Then** その種のスピナーが表示される。
-3. **Given** 種の一覧が欲しい開発者, **When** 種のメタデータを参照する, **Then** 各種の和名 · 英名 · 学名 · 主題の行動の説明が得られる。
+1. **Given** the spinners of every provided species, **When** they are shown with the same options (size,
+   display variant, speed), **Then** every species fits inside a square of the same size and the options take
+   effect in the same way.
+2. **Given** an app that receives a species name as a string, **When** it passes the species name to show a
+   spinner, **Then** the spinner of that species is shown.
+3. **Given** a developer who wants the list of species, **When** they look up the species metadata, **Then**
+   they get each species' Japanese name, English name, scientific name and a description of its signature
+   behavior.
 
-#### 種ごとの仕様
+#### Per-species specs
 
-日本の飼育者に人気が高い種（専門店での流通と飼育書の定番）、日本で身近な種、日本でよく知られた種から、行動に特徴があり、
-動きとして見分けやすいものを選ぶ。PoC では約 30 種をそろえる。姿 · 動き · 配色 · 描いてはいけないものは、種ごとの仕様に書く。
+Species are chosen from those popular with keepers in Japan (regularly sold in specialist shops and standard
+in care guides), those familiar in Japan, and those well known in Japan, picking ones with distinctive
+behavior that is easy to tell apart as motion. The PoC provides about 30 species. The look, motion, palette
+and what must not be drawn are written in the per-species specs.
 
-「予定」の種は、種ごとの仕様を書くときに文献を調べ、主題の行動がその種で確かめられなければ、確かめられる行動に変えるか、
-種を差し替える（憲章 II）。
+For a "planned" species, the literature is checked when its per-species spec is written. If the signature
+behavior cannot be confirmed for that species, it is changed to a behavior that can be confirmed, or the
+species is swapped out (constitution II).
 
-| 仕様 | 種 | 学名 | 主題の行動（候補） | 状態 |
+| Spec | Species | Scientific name | Signature behavior (candidate) | Status |
 | --- | --- | --- | --- | --- |
-| [002-leopard-gecko](../002-leopard-gecko/spec.md) | ヒョウモントカゲモドキ | *Eublepharis macularius* | 尾をゆっくり波打たせる · まばたき | 仕様あり |
-| [003-bearded-dragon](../003-bearded-dragon/spec.md) | フトアゴヒゲトカゲ | *Pogona vitticeps* | アームウェービング | 仕様あり |
-| [004-veiled-chameleon](../004-veiled-chameleon/spec.md) | エボシカメレオン | *Chamaeleo calyptratus* | 眼で見回す · 尾を巻く · 体を揺らす · 体色の変化 | 仕様あり |
-| [005-corn-snake](../005-corn-snake/spec.md) | コーンスネーク | *Pantherophis guttatus* | 蛇行運動 · 舌の出し入れ | 仕様あり |
-| [006-hermann-tortoise](../006-hermann-tortoise/spec.md) | ヘルマンリクガメ | *Testudo hermanni* | 頭と四肢を甲羅に引き込む · おそるおそる出す | 仕様あり |
-| [007-japanese-gecko](../007-japanese-gecko/spec.md) | ニホンヤモリ | *Gekko japonicus* | 壁を歩く（対角の肢 · 体のくねり） | 仕様あり |
-| `008-crested-gecko` | クレステッドゲッコー | *Correlophus ciliatus* | まぶたが無いので、舌で眼を舐めて掃除する | 予定 |
-| `009-ball-python` | ボールパイソン | *Python regius* | 身を守るとき、頭を中に入れて球のように丸くなる | 予定 |
-| `010-western-hognose-snake` | セイブシシバナヘビ | *Heterodon nasicus* | 仰向けになって口を開け、死んだふりをする | 予定 |
-| `011-blue-tongued-skink` | アオジタトカゲ | *Tiliqua scincoides* | 口を開けて青い舌を出し、威嚇する | 予定 |
-| `012-frilled-lizard` | エリマキトカゲ | *Chlamydosaurus kingii* | 口を開けて襟を広げる | 予定 |
-| `013-green-iguana` | グリーンイグアナ | *Iguana iguana* | 頭を上下に振り、喉の垂れ（デュラップ）を広げる | 予定 |
-| `014-panther-chameleon` | パンサーカメレオン | *Furcifer pardalis* | 舌を撃ち出して獲物を捕る | 予定 |
-| `015-armadillo-lizard` | アルマジロトカゲ | *Ouroborus cataphractus* | 尾をくわえて輪になり、腹を守る | 予定 |
-| `016-japanese-grass-lizard` | ニホンカナヘビ | *Takydromus tachydromoides* | 体を平たく広げて日光浴をする · 長い尾 | 予定 |
-| `017-japanese-skink` | ニホントカゲ | *Plestiodon japonicus* | 青い尾を切って逃げる（自切）。切れた尾が跳ねる | 予定 |
-| `018-japanese-rat-snake` | アオダイショウ | *Elaphe climacophora* | 腹の角を引っ掛けて、幹をまっすぐ登る | 予定 |
-| `019-japanese-pond-turtle` | ニホンイシガメ | *Mauremys japonica* | 四肢を伸ばして甲羅干しをする | 予定 |
-| `020-chinese-softshell-turtle` | ニホンスッポン | *Pelodiscus sinensis* | 砂に潜り、長い首を伸ばして鼻先だけを水面に出す | 予定 |
-| `021-loggerhead-sea-turtle` | アカウミガメ | *Caretta caretta* | 前肢を翼のように羽ばたかせて泳ぐ | 予定 |
-| `022-green-basilisk` | グリーンバシリスク | *Basiliscus plumifrons* | 後肢で立ち、水面を走る | 予定 |
-| `023-uromastyx` | トゲオアガマ | *Uromastyx geyri* | トゲのある尾を振って身を守る | 予定 |
-| `024-savannah-monitor` | サバンナモニター | *Varanus exanthematicus* | 二叉の舌を出し入れしながら、体をくねらせて歩く | 予定 |
-| `025-green-tree-python` | ミドリニシキヘビ | *Morelia viridis* | 枝にとぐろを掛けて休み、頭を中央に載せる | 予定 |
-| `026-saltwater-crocodile` | イリエワニ | *Crocodylus porosus* | 体の軸を中心に回転する（デスロール） | 予定 |
-| `027-aldabra-giant-tortoise` | アルダブラゾウガメ | *Aldabrachelys gigantea* | 重い甲羅を持ち上げて、ゆっくり歩く · 首を伸ばす | 予定 |
-| `028-japanese-mamushi` | ニホンマムシ | *Gloydius blomhoffii* | とぐろを巻いて頭を上げ、尾先を震わせる | 予定 |
-| `029-alligator-snapping-turtle` | ワニガメ | *Macrochelys temminckii* | 口を開け、舌の突起を虫のように動かして魚を誘う | 予定 |
-| `030-water-monitor` | ミズオオトカゲ | *Varanus salvator* | 四肢を体に付け、尾を左右に振って泳ぐ | 予定 |
-| `031-tokay-gecko` | トッケイヤモリ | *Gekko gecko* | 口を大きく開けて威嚇する · 鳴く | 予定 |
+| [002-leopard-gecko](../002-leopard-gecko/spec.md) | Leopard gecko (ヒョウモントカゲモドキ) | *Eublepharis macularius* | Slowly waves its tail, blinks | spec written |
+| [003-bearded-dragon](../003-bearded-dragon/spec.md) | Central bearded dragon (フトアゴヒゲトカゲ) | *Pogona vitticeps* | Arm waving | spec written |
+| [004-veiled-chameleon](../004-veiled-chameleon/spec.md) | Veiled chameleon (エボシカメレオン) | *Chamaeleo calyptratus* | Looks around with its eyes, curls its tail, rocks its body, changes body color | spec written |
+| [005-corn-snake](../005-corn-snake/spec.md) | Corn snake (コーンスネーク) | *Pantherophis guttatus* | Serpentine locomotion, tongue flicking | spec written |
+| [006-hermann-tortoise](../006-hermann-tortoise/spec.md) | Hermann's tortoise (ヘルマンリクガメ) | *Testudo hermanni* | Pulls its head and limbs into the shell, cautiously brings them back out | spec written |
+| [007-japanese-gecko](../007-japanese-gecko/spec.md) | Schlegel's Japanese gecko (ニホンヤモリ) | *Gekko japonicus* | Walks on a wall (diagonal limbs, body undulation) | spec written |
+| `008-crested-gecko` | Crested gecko (クレステッドゲッコー) | *Correlophus ciliatus* | Having no eyelids, licks its eyes clean with its tongue | planned |
+| `009-ball-python` | Ball python (ボールパイソン) | *Python regius* | When defending itself, curls into a ball with its head tucked inside | planned |
+| `010-western-hognose-snake` | Western hognose snake (セイブシシバナヘビ) | *Heterodon nasicus* | Rolls onto its back, opens its mouth and plays dead | planned |
+| `011-blue-tongued-skink` | Blue-tongued skink (アオジタトカゲ) | *Tiliqua scincoides* | Opens its mouth and sticks out its blue tongue as a threat display | planned |
+| `012-frilled-lizard` | Frilled lizard (エリマキトカゲ) | *Chlamydosaurus kingii* | Opens its mouth and spreads its frill | planned |
+| `013-green-iguana` | Green iguana (グリーンイグアナ) | *Iguana iguana* | Bobs its head up and down and extends the flap under its throat (dewlap) | planned |
+| `014-panther-chameleon` | Panther chameleon (パンサーカメレオン) | *Furcifer pardalis* | Shoots out its tongue to catch prey | planned |
+| `015-armadillo-lizard` | Armadillo lizard (アルマジロトカゲ) | *Ouroborus cataphractus* | Bites its tail to form a ring, protecting its belly | planned |
+| `016-japanese-grass-lizard` | Japanese grass lizard (ニホンカナヘビ) | *Takydromus tachydromoides* | Flattens and spreads its body to bask in the sun, long tail | planned |
+| `017-japanese-skink` | Japanese skink (ニホントカゲ) | *Plestiodon japonicus* | Sheds its blue tail to escape (autotomy). The severed tail thrashes about | planned |
+| `018-japanese-rat-snake` | Japanese rat snake (アオダイショウ) | *Elaphe climacophora* | Hooks the keeled edges of its belly onto a trunk and climbs straight up | planned |
+| `019-japanese-pond-turtle` | Japanese pond turtle (ニホンイシガメ) | *Mauremys japonica* | Basks with its limbs stretched out | planned |
+| `020-chinese-softshell-turtle` | Chinese softshell turtle (ニホンスッポン) | *Pelodiscus sinensis* | Buries itself in sand and stretches its long neck so that only the tip of its snout breaks the water surface | planned |
+| `021-loggerhead-sea-turtle` | Loggerhead sea turtle (アカウミガメ) | *Caretta caretta* | Swims by flapping its forelimbs like wings | planned |
+| `022-green-basilisk` | Green basilisk (グリーンバシリスク) | *Basiliscus plumifrons* | Stands on its hind limbs and runs across the water surface | planned |
+| `023-uromastyx` | Uromastyx (トゲオアガマ) | *Uromastyx geyri* | Swings its spiny tail to defend itself | planned |
+| `024-savannah-monitor` | Savannah monitor (サバンナモニター) | *Varanus exanthematicus* | Walks with a sinuous body while flicking its forked tongue in and out | planned |
+| `025-green-tree-python` | Green tree python (ミドリニシキヘビ) | *Morelia viridis* | Rests with its coils draped over a branch and its head placed in the center | planned |
+| `026-saltwater-crocodile` | Saltwater crocodile (イリエワニ) | *Crocodylus porosus* | Spins around its body axis (death roll) | planned |
+| `027-aldabra-giant-tortoise` | Aldabra giant tortoise (アルダブラゾウガメ) | *Aldabrachelys gigantea* | Lifts its heavy shell and walks slowly, stretches its neck | planned |
+| `028-japanese-mamushi` | Japanese mamushi (ニホンマムシ) | *Gloydius blomhoffii* | Coils up, raises its head and vibrates the tip of its tail | planned |
+| `029-alligator-snapping-turtle` | Alligator snapping turtle (ワニガメ) | *Macrochelys temminckii* | Opens its mouth and wiggles the projection on its tongue like a worm to lure fish | planned |
+| `030-water-monitor` | Water monitor (ミズオオトカゲ) | *Varanus salvator* | Swims with its limbs held against its body, sweeping its tail from side to side | planned |
+| `031-tokay-gecko` | Tokay gecko (トッケイヤモリ) | *Gekko gecko* | Opens its mouth wide as a threat display, calls | planned |
 
 ---
 
-### User Story 4 - カタログで見比べる (Priority: P4)
+### User Story 4 - Compare in the catalog (Priority: P4)
 
-導入を検討する人が、公開されたカタログ（Web ページ）で全種のスピナーを見比べる。カラーと白黒、大きさ、速さを
-その場で変えて確かめられ、種ごとの説明（和名 · 学名 · 取り込んだ行動）を読める。
+Someone considering adoption compares the spinners of every species in the published catalog (a web page).
+They can switch between color and mono and change the size and speed on the spot, and read the description
+of each species (Japanese name, scientific name, the behavior built in).
 
-**Why this priority**: 見た目の部品は、動いているところを見ないと選べない。ただし、ライブラリ自体が動いた後でよい。
+**Why this priority**: A visual component cannot be chosen without seeing it move. But this can come after
+the library itself works.
 
-**Independent Test**: 公開された URL を開き、6 種すべてをカラーと白黒で見られること、種の説明が載っていることを確かめる。
+**Independent Test**: Open the published URL and confirm that all 6 species can be seen in color and in mono,
+and that the species descriptions are there.
 
 **Acceptance Scenarios**:
 
-1. **Given** 公開されたカタログ, **When** 開く, **Then** 全種のスピナーが動いている状態で一覧できる。
-2. **Given** カタログの 1 種のページ, **When** 表示の種類 · 大きさ · 速さ · 色を変える, **Then** その場でスピナーに反映される。
-3. **Given** カタログの 1 種のページ, **When** 説明を読む, **Then** 和名 · 学名 · 取り込んだ行動が書かれている。
-4. **Given** `main` に変更が入ったとき, **When** しばらく待つ, **Then** 公開されたカタログが新しい内容になっている。
+1. **Given** the published catalog, **When** it is opened, **Then** the spinners of every species are listed
+   in motion.
+2. **Given** one species' page in the catalog, **When** the display variant, size, speed or color is changed,
+   **Then** the spinner reflects it on the spot.
+3. **Given** one species' page in the catalog, **When** the description is read, **Then** it gives the
+   Japanese name, the scientific name and the behavior built in.
+4. **Given** a change has landed on `main`, **When** a little time passes, **Then** the published catalog
+   shows the new content.
 
 ---
 
-### User Story 6 - モルフと行動を選ぶ (Priority: P3)
+### User Story 6 - Choose a morph and a behavior (Priority: P3)
 
-開発者が、同じ種の中で見た目と動きを選ぶ。飼育下で作られた品種（モルフ）がある種は、モルフを選べる（例: ヒョウモントカゲモドキの
-ノーマル · アルビノ · マックスノー）。どの種も、動き（行動）を 1 つ以上の中から選べる（例: 「尾を振る」「舌でにおいを確かめる」）。
-選べるものは、どれも実在するモルフと、その種で観察される行動に限る。
+A developer chooses the look and motion within the same species. For species that have captive-bred varieties
+(morphs), a morph can be chosen (e.g. the leopard gecko's Normal, Albino and Mack Snow). For every species,
+the motion (behavior) can be chosen from one or more options (e.g. "tail wave", "tongue flick"). Everything
+that can be chosen is limited to morphs that really exist and behaviors observed in that species.
 
-**Why this priority**: 同じ種でも個体の見た目はモルフで大きく違い、飼育者は自分の個体に近いものを選びたい。行動の選択肢は、
-アプリの場面（待ち時間の長さ · 雰囲気）に合わせた使い分けを可能にする。1 種 · 1 通りでも成り立つので、US1 · US2 の後でよい。
+**Why this priority**: Even within one species, individuals look very different depending on the morph, and
+keepers want to pick the one closest to their own animal. Behavior options make it possible to match the
+spinner to the situation in the app (length of the wait, mood). It works with one species and one option, so
+this can come after US1 and US2.
 
-**Independent Test**: モルフと行動を複数持つ種で、それぞれを切り替え、見た目と動きが変わること、指定しなければ既定になること、
-その種に無い名前を渡しても既定で表示されることを確かめる。
+**Independent Test**: With a species that has several morphs and behaviors, switch between each of them and
+confirm that the look and motion change, that the default is used when nothing is specified, and that the
+default is shown even when a name the species does not have is passed.
 
 **Acceptance Scenarios**:
 
-1. **Given** モルフを持つ種のスピナー, **When** モルフを指定する, **Then** そのモルフの配色と模様で表示される。
-2. **Given** スピナー, **When** モルフを指定しない, **Then** その種の既定のモルフ（野生型か、最も一般的なもの）で表示される。
-3. **Given** 行動を複数持つ種のスピナー, **When** 行動を指定する, **Then** その行動の動きで表示される。
-4. **Given** スピナー, **When** 行動を指定しない, **Then** その種の既定の行動で表示される。
-5. **Given** スピナー, **When** その種に無いモルフや行動の名前を渡す, **Then** 既定のモルフ · 行動で表示される（エラーにならない）。
-6. **Given** 白黒の表示, **When** モルフを指定する, **Then** 色は白黒のままで、模様の有無だけがモルフに従う。
-7. **Given** 種のメタデータ, **When** 参照する, **Then** その種で選べる行動（名前と説明）とモルフ（名前）の一覧が得られる。
+1. **Given** the spinner of a species that has morphs, **When** a morph is specified, **Then** it is shown
+   with that morph's palette and pattern.
+2. **Given** a spinner, **When** no morph is specified, **Then** it is shown in the species' default morph
+   (the wild type, or the most common one).
+3. **Given** the spinner of a species that has several behaviors, **When** a behavior is specified, **Then**
+   it is shown with that behavior's motion.
+4. **Given** a spinner, **When** no behavior is specified, **Then** it is shown with the species' default
+   behavior.
+5. **Given** a spinner, **When** a morph or behavior name the species does not have is passed, **Then** it is
+   shown with the default morph and behavior (no error).
+6. **Given** the mono display, **When** a morph is specified, **Then** the colors stay mono and only the
+   presence or absence of the pattern follows the morph.
+7. **Given** the species metadata, **When** it is looked up, **Then** it gives the list of behaviors (name
+   and description) and morphs (name) that can be chosen for that species.
 
 ---
 
-### User Story 5 - 誰にでも「待っている」ことが伝わる (Priority: P3)
+### User Story 5 - Everyone can tell that it is "waiting" (Priority: P3)
 
-スクリーンリーダーの利用者にも、読み込み中であることが伝わる。動きを減らす設定にしている利用者には、
-大きな動きを見せない。
+Screen reader users are also told that something is loading. Users who have turned on reduced motion are not
+shown large movements.
 
-**Why this priority**: ローディング表示の役目は、待っていることを全員に伝えること。標準的なスピナーが備える性質。
+**Why this priority**: The job of a loading indicator is to tell everyone that they are waiting. It is a
+property that standard spinners have.
 
-**Independent Test**: 支援技術から見た役割とラベルを確かめる。動きを減らす設定を有効にして、動きが止まる（か、ごく弱く
-なる）ことを確かめる。
+**Independent Test**: Check the role and label as seen by assistive technology. Turn on reduced motion and
+confirm that the motion stops (or becomes very faint).
 
 **Acceptance Scenarios**:
 
-1. **Given** 表示中のスピナー, **When** 支援技術が読み取る, **Then** 「状態」を表す要素として、ラベル（既定は「Loading…」）が読まれる。
-2. **Given** スピナー, **When** ラベルを指定する, **Then** そのラベルが読まれる。
-3. **Given** 動きを減らす設定の利用者, **When** スピナーが表示される, **Then** 体の各部の動きは止まり、表示中であることは
-   ゆるやかな明暗の変化だけで示される。
+1. **Given** a visible spinner, **When** assistive technology reads it, **Then** the label (default
+   "Loading…") is read as an element that represents a "status".
+2. **Given** a spinner, **When** a label is specified, **Then** that label is read.
+3. **Given** a user with reduced motion turned on, **When** a spinner is shown, **Then** the movement of each
+   body part stops, and the fact that it is showing is conveyed only by a gentle change in brightness.
 
 ---
 
 ### Edge Cases
 
-- 「読み込み中」のフラグが偽のときは、何も描画しない（空の要素も残さない）。
-- その種に無いモルフ · 行動の名前が渡されたら、既定のモルフ · 行動で表示する。
-- 大きさに単位の無い文字列や負の値が渡されたら、既定の大きさで表示する。
-- 速さの倍率に 0 以下や数でない値が渡されたら、等倍（1）として扱う。
-- 同じ種のスピナーを 1 画面に複数置いても、互いの動きや色が干渉しない。
-- 16 ピクセル程度の小さな表示でも、輪郭がつぶれず、動いていることが分かる（細部は見えなくてよい）。
-- 白黒で、周りの文字色と背景色が同じ（見えない）場合は、利用側の責任とする。
-- 種の名前を文字列で渡す使い方で、知らない名前が渡されたら、型で防ぐ。実行時に来た場合は何も描画しない。
-- 利用側が幅 · 高さ · 余白などのスタイルやクラスを上書きしたら、それを優先する。
+- When the "loading" flag is false, nothing is rendered (not even an empty element is left).
+- When a morph or behavior name the species does not have is passed, the default morph and behavior are
+  shown.
+- When a unitless string or a negative value is passed as the size, the default size is used.
+- When zero or less, or a non-number, is passed as the speed multiplier, it is treated as normal speed (1).
+- Placing several spinners of the same species on one screen does not make their motion or colors interfere
+  with each other.
+- Even at a small size of around 16 pixels, the outline does not collapse and it is clear that it is moving
+  (details need not be visible).
+- In mono, the case where the surrounding text color and the background color are the same (invisible) is the
+  consumer's responsibility.
+- When the species name is passed as a string, unknown names are prevented by the types. If one arrives at
+  runtime, nothing is rendered.
+- When the consumer overrides styles or classes such as width, height or margins, those take precedence.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: ライブラリは、種ごとのスピナーを、名前付きで個別に取り込める部品として提供しなければならない。
-- **FR-002**: スピナーは、取り込んで置くだけで動かなければならない。スタイルの読み込み · 初期化 · 設定を要求してはならない。
-- **FR-003**: スピナーは「読み込み中」のフラグを持ち、既定は真、偽のときは何も描画してはならない。
-- **FR-004**: スピナーは大きさの指定を受け、指定した大きさの正方形に収まらなければならない。数値はピクセルとして扱う。
-- **FR-005**: スピナーは速さの倍率の指定を受け、動き全体の速さをその倍率に変えなければならない。既定は 1。
-- **FR-006**: スピナーは表示の種類（カラー / 白黒）の指定を受けなければならない。既定はカラー。
-- **FR-007**: カラーは、その種の自然な体色で描かなければならない。
-- **FR-008**: 白黒は、既定で周りの文字色 1 色を使い、明るい背景でも暗い背景でも輪郭と主題の行動が分からなければならない。
-- **FR-009**: スピナーは色の指定を受け、白黒では描く色を、カラーでは体の主な色を置き換えなければならない。
-  細部（斑紋 · 眼）を塗り分ける 2 つ目の色も指定できなければならない。
-- **FR-010**: 共通の指定（読み込み中 · 大きさ · 色 · 速さ）の名前と意味は、広く使われている既存のスピナーのライブラリに
-  合わせなければならない。
-- **FR-011**: PoC では、「種ごとの仕様」の表の種（約 30 種）を提供しなければならない。種を足すときは、種ごとの仕様を先に書く。
-- **FR-012**: 各スピナーの動きは、種ごとの仕様が定める主題の行動を 1 周期の中に含み、周期の継ぎ目で姿が飛ばずに
-  繰り返さなければならない。
-- **FR-013**: 各スピナーは、種ごとの仕様が定める形態と、描いてはいけないものを守らなければならない。
-- **FR-023**: どの種のスピナーも、同じ座標系の正方形の中に描き、共通の指定が同じ意味で効かなければならない。
-- **FR-024**: スピナーは行動（動きの種類）の指定を受けなければならない。各種は行動を 1 つ以上持ち、指定が無ければその種の既定の
-  行動で動かなければならない。行動は、その種で観察されるものに限る（種ごとの仕様が、出典つきで定める）。
-- **FR-025**: スピナーはモルフ（品種の色と模様）の指定を受けなければならない。各種はモルフを 1 つ以上持ち、指定が無ければその種の
-  既定のモルフ（野生型か、最も一般的なもの）で表示しなければならない。モルフは、実在するものに限る（種ごとの仕様が定める）。
-- **FR-026**: その種に無いモルフ · 行動の名前が渡されたら、既定のモルフ · 行動で表示しなければならない。
-- **FR-027**: モルフが変えるのは配色と模様だけで、形と動きを変えてはならない。白黒の表示では、モルフは模様の有無だけを変える。
-- **FR-028**: 色の指定（FR-009）は、モルフの配色より優先しなければならない。
-- **FR-029**: 行動ごとに、動きは 1 周期の中で完結し、周期の継ぎ目で姿が飛ばずに繰り返さなければならない（FR-012 を行動ごとに満たす）。
-- **FR-014**: ライブラリは、種の名前を指定して表示する汎用の部品と、種のメタデータ（識別子 · 和名 · 英名 · 学名 ·
-  選べる行動の名前と説明 · 選べるモルフの名前）の一覧を提供しなければならない。
-- **FR-015**: スピナーは、支援技術に対して「状態」を表す要素として振る舞い、ラベルを持たなければならない。
-  ラベルは指定でき、既定は「Loading…」。
-- **FR-016**: 動きを減らす設定が有効なとき、スピナーは体の各部の動きを止め、ゆるやかな明暗の変化だけを残さなければならない。
-- **FR-017**: スピナーは、サーバーでの描画でエラーにならず、ブラウザでの表示開始時に不一致を起こしてはならない。
-- **FR-018**: 利用側は、スピナーにクラス · スタイル · そのほかの属性（テスト用の識別子など）を渡せなければならない。
-- **FR-019**: 使っていない種のスピナーは、利用側のアプリの配布物に含まれてはならない。
-- **FR-020**: ライブラリは、React 以外の実行時の依存を持ってはならない。
-- **FR-021**: 全種のスピナーをカラー · 白黒で見比べ、指定を変えて試せ、種の説明を読めるカタログを、誰でも開ける URL で
-  公開しなければならない。`main` が更新されたら、カタログも自動で更新されなければならない。
-- **FR-022**: 型の情報（指定できる項目と値）を同梱しなければならない。
+- **FR-001**: The library MUST provide each species' spinner as a named component that can be imported
+  individually.
+- **FR-002**: A spinner MUST move just by being imported and placed. It MUST NOT require loading styles,
+  initialization or configuration.
+- **FR-003**: A spinner MUST have a "loading" flag that defaults to true, and MUST NOT render anything when
+  it is false.
+- **FR-004**: A spinner MUST accept a size and fit inside a square of that size. Numbers are treated as
+  pixels.
+- **FR-005**: A spinner MUST accept a speed multiplier and change the speed of the whole motion by that
+  factor. The default is 1.
+- **FR-006**: A spinner MUST accept a display variant (color / mono). The default is color.
+- **FR-007**: Color MUST be drawn in the species' natural body colors.
+- **FR-008**: Mono MUST use the single surrounding text color by default, and the outline and signature
+  behavior MUST be clear on both light and dark backgrounds.
+- **FR-009**: A spinner MUST accept a color that replaces the drawing color in mono and the main body color
+  in color. It MUST also be possible to specify a second color that fills the details (markings, eyes).
+- **FR-010**: The names and meanings of the common options (loading, size, color, speed) MUST match those of
+  widely used existing spinner libraries.
+- **FR-011**: The PoC MUST provide the species in the "Per-species specs" table (about 30 species). When a
+  species is added, its per-species spec is written first.
+- **FR-012**: The motion of each spinner MUST contain the signature behavior defined by its per-species spec
+  within one cycle, and MUST repeat without the pose jumping at the seam of the cycle.
+- **FR-013**: Each spinner MUST respect the morphology and what must not be drawn as defined by its
+  per-species spec.
+- **FR-023**: The spinner of every species MUST be drawn inside a square with the same coordinate system,
+  and the common options MUST take effect with the same meaning.
+- **FR-024**: A spinner MUST accept a behavior (the kind of motion). Each species MUST have one or more
+  behaviors and MUST move with its default behavior when none is specified. Behaviors are limited to those
+  observed in that species (the per-species spec defines them, with sources).
+- **FR-025**: A spinner MUST accept a morph (the color and pattern of a variety). Each species MUST have one
+  or more morphs and MUST be shown in its default morph (the wild type, or the most common one) when none is
+  specified. Morphs are limited to those that really exist (the per-species spec defines them).
+- **FR-026**: When a morph or behavior name the species does not have is passed, the spinner MUST be shown
+  with the default morph and behavior.
+- **FR-027**: A morph MUST change only the palette and pattern, and MUST NOT change the shape or motion. In
+  the mono display, a morph changes only the presence or absence of the pattern.
+- **FR-028**: A specified color (FR-009) MUST take precedence over the morph's palette.
+- **FR-029**: For each behavior, the motion MUST complete within one cycle and MUST repeat without the pose
+  jumping at the seam of the cycle (FR-012 is satisfied per behavior).
+- **FR-014**: The library MUST provide a generic component that shows a species specified by name, and a
+  list of species metadata (identifier, Japanese name, English name, scientific name, the names and
+  descriptions of the behaviors that can be chosen, the names of the morphs that can be chosen).
+- **FR-015**: A spinner MUST act as an element that represents a "status" to assistive technology, and MUST
+  have a label. The label can be specified, and the default is "Loading…".
+- **FR-016**: When reduced motion is turned on, a spinner MUST stop the movement of each body part and keep
+  only a gentle change in brightness.
+- **FR-017**: A spinner MUST NOT cause an error when rendered on the server, and MUST NOT cause a mismatch
+  when the browser starts displaying it.
+- **FR-018**: The consumer MUST be able to pass a class, styles and other attributes (such as a test
+  identifier) to a spinner.
+- **FR-019**: Spinners of unused species MUST NOT be included in the consumer app's bundle.
+- **FR-020**: The library MUST NOT have any runtime dependency other than React.
+- **FR-021**: A catalog where the spinners of every species can be compared in color and mono, tried with
+  different options, and read about in the species descriptions MUST be published at a URL anyone can open.
+  When `main` is updated, the catalog MUST also be updated automatically.
+- **FR-022**: Type information (the options that can be specified and their values) MUST be bundled.
 
 ### Key Entities
 
-- **スピナー**: 1 つの種を描く部品。指定（読み込み中 · 大きさ · 表示の種類 · モルフ · 行動 · 色 · 2 つ目の色 · 速さ · ラベル）を受ける。
-- **種（Species）**: スピナーの対象。識別子 · 和名 · 英名 · 学名 · 選べる行動 · 選べるモルフ · 選んだ理由を持つ。スピナーと 1 対 1。
-- **行動（Behavior）**: その種で観察される行動を、1 周期の動きにしたもの。識別子 · 名前 · 説明 · 1 周期の長さを持つ。種ごとに 1 つ以上。
-- **モルフ（Morph）**: 飼育下で固定された品種（色と模様の変異）。識別子と名前を持つ。種ごとに 1 つ以上（野生型だけの種もある）。
-- **表示の種類（Variant）**: カラーか白黒。種ごとに、カラーの配色（体 · 斑紋 · 眼など）を持つ。
-- **カタログ**: 全種のスピナーと種の説明を載せた公開ページ。
+- **Spinner**: A component that draws one species. It takes options (loading, size, display variant, morph,
+  behavior, color, second color, speed, label).
+- **Species**: The subject of a spinner. It has an identifier, Japanese name, English name, scientific name,
+  the behaviors that can be chosen, the morphs that can be chosen, and the reason it was selected. One-to-one
+  with a spinner.
+- **Behavior**: A behavior observed in the species, turned into one cycle of motion. It has an identifier,
+  name, description and the length of one cycle. One or more per species.
+- **Morph**: A variety fixed in captivity (a color and pattern mutation). It has an identifier and a name.
+  One or more per species (some species have only the wild type).
+- **Display variant (Variant)**: Color or mono. Each species has a color palette (body, markings, eyes and so
+  on).
+- **Catalog**: The published page that carries the spinners of every species and the species descriptions.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 開発者は、パッケージを入れた後、3 行以内の追加（取り込み 1 行と配置 1 行）でスピナーを表示できる。
-- **SC-002**: 提供しているすべての種が、カラーと白黒の両方で表示できる。白黒は、白い背景と黒い背景の両方で、輪郭が背景と見分けられる。
-- **SC-003**: 提供しているすべての種について、種ごとの仕様の成功基準を満たす（主題の行動が、動きの 1 周期（6 秒以内）の中に 1 回以上現れる）。
-- **SC-004**: 提供しているすべての種について、種ごとの仕様の「描いてはいけないもの」が 1 つも描かれていない。
-- **SC-005**: 1 種だけを使うアプリで、スピナーのために増える転送量は、圧縮後 5 kB 以下。
-- **SC-006**: 公開されたカタログで、提供しているすべての種を、カラーと白黒の両方で、動いている状態で見られる。
-- **SC-007**: 動きを減らす設定を有効にすると、提供しているすべての種で体の各部の動きが止まる。
-- **SC-008**: 16 ピクセルから 256 ピクセルまでのどの大きさでも、はみ出さず、指定の正方形に収まる。
-- **SC-009**: 提供しているすべての種について、選べるすべての行動とすべてのモルフの組み合わせで表示でき、どの行動も 1 周期
-  （6 秒以内）で継ぎ目なく繰り返す。
-- **SC-010**: 公開されたカタログで、種ごとに、選べる行動とモルフをすべて並べて見られる。
+- **SC-001**: After installing the package, a developer can show a spinner by adding no more than 3 lines
+  (1 line to import and 1 line to place it).
+- **SC-002**: Every provided species can be shown in both color and mono. In mono, the outline can be told
+  apart from the background on both a white background and a black background.
+- **SC-003**: Every provided species meets the success criteria of its per-species spec (the signature
+  behavior appears at least once within one cycle of motion (6 seconds or less)).
+- **SC-004**: For every provided species, nothing listed under "what must not be drawn" in its per-species
+  spec is drawn.
+- **SC-005**: In an app that uses only one species, the transfer size added for the spinner is 5 kB or less
+  after compression.
+- **SC-006**: In the published catalog, every provided species can be seen in motion in both color and mono.
+- **SC-007**: With reduced motion turned on, the movement of each body part stops for every provided species.
+- **SC-008**: At any size from 16 pixels to 256 pixels, the spinner does not overflow and fits inside the
+  specified square.
+- **SC-009**: Every provided species can be shown in every combination of all the behaviors and all the
+  morphs that can be chosen, and every behavior repeats seamlessly in one cycle (6 seconds or less).
+- **SC-010**: In the published catalog, all the behaviors and morphs that can be chosen are shown side by
+  side for each species.
 
 ## Assumptions
 
-- 対象の利用者は、React でアプリを作る開発者。React 以外（Vue · Web Components など）は PoC の対象外。
-- 「日本で人気」は、国内の専門店での流通と飼育書での扱い、動物園などでの知名度に基づく定性的な判断で、統計に基づく順位ではない。
-  飼育が規制されている種（特定動物 · 外来生物法の対象など）も、よく知られた種として図案にすることがある。飼育を勧める意図は無い。
-- PoC の種は約 30 種（「種ごとの仕様」の表）。表の「予定」の種は候補で、調べた結果によって差し替えることがある。
-- 絵は単純化した図案で、写実的な描写ではない。モルフは配色と模様の違いとして図案にし、形の違い（体格 · 鱗の変異など）は扱わない。
-- モルフは、流通名として広く通っているものを数個選ぶ。組み合わせのモルフ（コンボ）を網羅することは目指さない。
-- 野生の種や、モルフが流通していない種は、モルフを 1 つ（野生型）だけ持つ。
-- 動きは行動の「らしさ」を図案として見せるもので、実際の速さ · 頻度の再現ではない（速さは倍率で変えられる）。
-- 進み具合（何 % 終わったか）は示さない。示すのは「読み込み中」であることだけ。
-- npm への公開は PoC の対象外（パッケージとして組み上がり、取り込めるところまで）。カタログの公開は対象。
-- 対応するブラウザは、主要なブラウザ（Chrome · Edge · Firefox · Safari）の現行版。
-- 既存の標準的なライブラリとして、react-spinners（`loading` · `color` · `size` · `speedMultiplier`）と
-  react-loader-spinner（`secondaryColor` · `ariaLabel`）の指定を調べ、名前と意味を合わせる。
+- The target users are developers who build apps with React. Anything other than React (Vue, Web Components
+  and so on) is out of scope for the PoC.
+- "Popular in Japan" is a qualitative judgment based on what is sold in specialist shops in Japan, how the
+  species is covered in care guides, and how well known it is from zoos and the like; it is not a ranking
+  based on statistics. Species whose keeping is regulated (such as designated dangerous animals and those
+  covered by the Invasive Alien Species Act) may also be drawn as well-known species. There is no intention
+  to recommend keeping them.
+- The PoC covers about 30 species (the "Per-species specs" table). The "planned" species in the table are
+  candidates and may be swapped out depending on what the research finds.
+- The artwork is a simplified design, not a realistic depiction. Morphs are drawn as differences in palette
+  and pattern; differences in shape (build, scale mutations and so on) are not handled.
+- A few morphs that are widely known by their trade names are chosen. Covering combination morphs (combos)
+  exhaustively is not a goal.
+- Wild species and species with no morphs on the market have only one morph (the wild type).
+- The motion shows what is characteristic of the behavior as a design; it does not reproduce the actual speed
+  or frequency (the speed can be changed with the multiplier).
+- Progress (what percentage is done) is not shown. The only thing shown is that something is "loading".
+- Publishing to npm is out of scope for the PoC (it goes as far as building as a package that can be
+  imported). Publishing the catalog is in scope.
+- The supported browsers are the current versions of the major browsers (Chrome, Edge, Firefox, Safari).
+- As existing standard libraries, the props of react-spinners (`loading`, `color`, `size`,
+  `speedMultiplier`) and react-loader-spinner (`secondaryColor`, `ariaLabel`) are studied, and the names and
+  meanings are matched to them.
