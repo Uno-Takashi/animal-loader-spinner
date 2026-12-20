@@ -2,17 +2,17 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   build: {
-    // ライブラリモード。ESM だけを出す（型定義は tsc が出す）。
+    // Library mode. Emits ESM only (type declarations come from tsc).
     lib: {
       entry: "src/index.ts",
       formats: ["es"],
       fileName: "index",
     },
     rolldownOptions: {
-      // 実行時の依存は React だけ。束ねずに利用側のものを使う。
+      // React is the only runtime dependency. It is not bundled; the consumer's copy is used.
       external: ["react", "react/jsx-runtime"],
     },
-    // 利用側のバンドラーが縮めるので、読める形のまま出す。
+    // The consumer's bundler minifies, so the output stays readable.
     minify: false,
     sourcemap: true,
   },

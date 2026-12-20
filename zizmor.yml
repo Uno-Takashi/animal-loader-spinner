@@ -1,9 +1,9 @@
-# zizmor の設定（Repo / CI の zizmor と gates.sh repo が読む）。
-# 指摘は直すのが原則。基準を変える · 指摘を外すときは、何をなぜそうするかをここに書く。
+# zizmor configuration (read by zizmor in Repo / CI and by gates.sh repo).
+# Findings are fixed as a rule. When changing a threshold or suppressing a finding, write what and why here.
 
 rules:
-  # Dependabot の cooldown は 1 日（pnpm の minimumReleaseAge と揃える）。
-  # zizmor の既定は 7 日なので、基準をこちらに合わせる。1 日より短くしたら指摘される。
+  # The Dependabot cooldown is 1 day (kept in line with pnpm's minimumReleaseAge).
+  # zizmor defaults to 7 days, so the threshold is set to match ours. Anything shorter than 1 day is flagged.
   dependabot-cooldown:
     config:
       days: 1
