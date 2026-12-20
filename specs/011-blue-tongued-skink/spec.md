@@ -43,7 +43,7 @@ What makes this species distinctive (what the motion and the shape take in):
 | ID | Name | Description | Default |
 | --- | --- | --- | --- |
 | `tongue-display` | Tongue display | Raises the head, opens the mouth wide, pushes the broad blue tongue out and keeps showing it while the body inflates. After a while it retracts the tongue and closes the mouth | ✔ |
-| `tongue-flick` | Tongue flick | With the mouth closed, flicks the tongue tip out and back twice per cycle. The mouth does not gape and the body does not inflate | |
+| `tongue-flick` | Tongue flick | Flicks only the tongue tip out and back twice per cycle. The mouth does not gape (the jaw is drawn still) and the body does not inflate | |
 | `walk` | Belly walk | Walks slowly with the belly close to the ground, moving the short limbs alternately in diagonal pairs. The mouth does not open and the tongue does not come out | |
 
 In every behavior the trunk breathes slowly. The threat (`tongue-display`) and the scent sampling
@@ -125,7 +125,7 @@ change and that the shape does not.
 **Acceptance Scenarios**:
 
 1. **Given** a spinner with the "tongue flick" behavior, **When** one cycle is watched, **Then** the tongue
-   tip comes out briefly and goes back in twice, with the mouth closed.
+   tip comes out briefly and goes back in twice, without the mouth gaping.
 2. **Given** a spinner with the "tongue flick" or the "belly walk" behavior, **When** it is viewed, **Then**
    the mouth does not gape, the threat tongue does not come out and the trunk does not inflate.
 3. **Given** a spinner with the "belly walk" behavior, **When** one cycle is watched, **Then** the four short
@@ -170,7 +170,7 @@ change and that the shape does not.
 - **FR-009**: The mouth MUST NOT be held wide open without the tongue out (so that it is not mistaken for
   gaping to regulate body temperature; in this species the gape is a threat made to show the tongue).
 - **FR-010**: In the "tongue flick" behavior, the tongue tip MUST come out briefly and go back in twice per
-  cycle, with the mouth closed. The mouth MUST NOT gape, the threat tongue MUST NOT come out and the trunk
+  cycle, with the jaw drawn still. The mouth MUST NOT gape, the threat tongue MUST NOT come out and the trunk
   MUST NOT inflate.
 - **FR-011**: In the "belly walk" behavior, the four limbs MUST swing back and forth alternately in diagonal
   pairs (near forelimb with far hind limb, far forelimb with near hind limb). The trunk MUST NOT be lifted
@@ -227,6 +227,9 @@ change and that the shape does not.
 - The frequency of the tongue flicks, the walking speed and the length of the threat display are a
   stylization for the design, not a reproduction of the real thing. The sideways bending of the body while
   walking cannot be seen from directly side-on, so it is not drawn.
+- During a tongue flick the jaw is drawn still. Whether the lips stay shut or part slightly to let the tongue
+  out could not be confirmed from a source, and a slight parting could not be seen at this size. The behavior's
+  description therefore says only that the mouth does not gape; it does not say that the mouth is closed.
 - The target of the threat (a predator) is not drawn.
 
 ## Sources
@@ -288,4 +291,5 @@ change and that the shape does not.
 - **What could not be confirmed**: the tongue color of the Hypermelanistic morph (the retailer's explainer
   describes only the body and the eyes; it is drawn blue, as in the default), the tongue color of T+ Albino
   (so that morph is left out), whether the tail is used in any signal (none was found, so the tail does not
-  move), and the limb coordination of this species while walking (see the *Ichnos* entry above).
+  move), the limb coordination of this species while walking (see the *Ichnos* entry above), and whether the
+  lips part during a scent-sampling tongue flick (no source describes the jaw position; see Assumptions).
