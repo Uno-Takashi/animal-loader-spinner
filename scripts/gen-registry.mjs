@@ -1,28 +1,32 @@
-// 種の登録（一覧 · 汎用の部品の対応表 · 公開名）を、src/spinners/ にある種のファイルから生成する。
+// Generates the species registry (the list, the lookup table for the generic component, and the
+// public names) from the species files in src/spinners/.
 //
-//   node scripts/gen-registry.mjs          生成して書き出す
-//   node scripts/gen-registry.mjs --check  書き出さずに、登録されている種について、コミットされているものと同じかを確かめる
+//   node scripts/gen-registry.mjs          generate and write
+//   node scripts/gen-registry.mjs --check  without writing, check that the output for the
+//                                          registered species matches what is committed
 //
-// --check は、まだ登録していない種のファイル（src/spinners/ にあるが、生成物に載っていないもの）があっても通る。
-// 種のファイルを足す PR と、それを登録して公開する PR を分けられるようにするため（並行して種を足しても、
-// 生成物がぶつからない）。登録されているのにファイルが無い種があれば落ちる。
+// --check passes even when there are species files that are not registered yet (present in
+// src/spinners/ but not listed in the generated files). This lets the PR that adds a species file
+// be separate from the PR that registers and publishes it (the generated files do not collide
+// even when species are added in parallel). It fails if a registered species has no file.
 //
-// 種のファイル（src/spinners/<Species>.tsx）は、次の 2 つを公開する。
+// A species file (src/spinners/<Species>.tsx) exports these two:
 //   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
 //   export function <Species>Spinner(props: ReptileSpinnerProps) { … }
 //
-// 生成するもの（手で直さない）:
-//   src/species.ts            SPECIES · SpeciesId
-//   src/spinners/registry.ts  SPINNERS（種の識別子 → 部品）
-//   src/index.ts              公開する名前のすべて
-//   README.md                 「種」の表（<!-- species:start --> と <!-- species:end --> の間）
+// What it generates (do not edit by hand):
+//   src/species.ts            SPECIES, SpeciesId
+//   src/spinners/registry.ts  SPINNERS (species ID → component)
+//   src/index.ts              every public name
+//   README.md                 the "Species" table (between <!-- species:start --> and
+//                             <!-- species:end -->)
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import prettier from "prettier";
 
 const DIR = "src/spinners";
 const HEADER =
-  "// 生成物。手で直さない。種のファイル（src/spinners/）を足したら `pnpm run registry` で作り直す。\n";
+  "// Generated file. Do not edit by hand. After adding a species file (src/spinners/), regenerate it with `pnpm run registry`.\n";
 
 const all = readdirSync(DIR)
   .filter((file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx")
@@ -34,37 +38,42 @@ const all = readdirSync(DIR)
     const spec = /\bspec: "(\d{3}-[a-z]+(?:-[a-z]+)*)"/.exec(source)?.[1];
     const component = `${name}Spinner`;
     const problems = [];
-    if (!info) problems.push("`export const <SPECIES>_INFO = {` が無い");
-    if (!id) problems.push('`id: "<kebab-case>"` が無い');
-    if (!spec) problems.push('`spec: "<NNN-id>"` が無い');
+    if (!info) problems.push("missing `export const <SPECIES>_INFO = {`");
+    if (!id) problems.push('missing `id: "<kebab-case>"`');
+    if (!spec) problems.push('missing `spec: "<NNN-id>"`');
     if (!source.includes(`export function ${component}(`)) {
-      problems.push(`\`export function ${component}(\` が無い`);
+      problems.push(`missing \`export function ${component}(\``);
     }
     for (const type of [`${name}Morph`, `${name}Behavior`]) {
       if (!source.includes(`export type ${type} =`))
-        problems.push(`\`export type ${type} =\` が無い`);
+        problems.push(`missing \`export type ${type} =\``);
     }
     if (id && spec && spec.slice(4) !== id)
-      problems.push(`spec（${spec}）と id（${id}）が合わない`);
+      problems.push(`spec (${spec}) and id (${id}) do not match`);
     if (problems.length > 0) {
       console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
       process.exit(1);
     }
-    // 種の表（README）のために、和名 · 英名 · 学名 · 行動とモルフの名前を読む（文字列として。評価はしない）。
+    // For the species table (README), read the Japanese name, the English name, the scientific
+    // name, and the names of the behaviors and morphs (as text; nothing is evaluated).
     const text = (key) => new RegExp(`\\b${key}:\\s*"([^"]+)"`).exec(source)?.[1] ?? "";
     const names = (from, to) => {
       const start = source.indexOf(from);
       const end = source.indexOf(to, start);
       const block = start >= 0 && end > start ? source.slice(start, end) : "";
-      return [...block.matchAll(/\bid:\s*"([a-z-]+)",\s*nameJa:\s*"([^"]+)"/g)].map((m) => ({
-        id: m[1],
-        nameJa: m[2],
-      }));
+      return [
+        ...block.matchAll(
+          /\bid:\s*"([a-z-]+)",\s*nameJa:\s*"([^"]+)"(?:,\s*nameEn:\s*"([^"]+)")?/g,
+        ),
+      ].map((m) => ({ id: m[1], nameJa: m[2], nameEn: m[3] ?? "" }));
     };
     const behaviors = names("behaviors: [", "morphs: [");
     const morphs = names("morphs: [", "spec:");
-    if (behaviors.length === 0) problems.push("`behaviors` に行動が 1 つも無い");
-    if (morphs.length === 0) problems.push("`morphs` にモルフが 1 つも無い");
+    if (behaviors.length === 0) problems.push("`behaviors` has no behavior");
+    if (morphs.length === 0) problems.push("`morphs` has no morph");
+    for (const item of [...behaviors, ...morphs]) {
+      if (!item.nameEn) problems.push(`\`${item.id}\` has no \`nameEn\` right after \`nameJa\``);
+    }
     if (problems.length > 0) {
       console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
       process.exit(1);
@@ -82,32 +91,33 @@ const all = readdirSync(DIR)
       morphs,
     };
   })
-  // 並びは仕様の番号順。
+  // Ordered by spec number.
   .sort((a, b) => a.spec.localeCompare(b.spec));
 
 const duplicated = all.find((s, i) => all.findIndex((t) => t.id === s.id) !== i);
 if (duplicated) {
-  console.error(`種の識別子が重複している: ${duplicated.id}`);
+  console.error(`Duplicate species ID: ${duplicated.id}`);
   process.exit(1);
 }
 
 const check = process.argv.includes("--check");
 
-// --check のときは、いま登録されている種（コミットされている src/species.ts が取り込んでいるもの）だけで作り直して比べる。
+// With --check, regenerate from only the species registered now (those imported by the committed
+// src/species.ts) and compare.
 let unregistered = [];
 if (check) {
   let current = "";
   try {
     current = readFileSync("src/species.ts", "utf8");
   } catch {
-    // 無ければ、何も登録されていない扱い
+    // If it does not exist, treat it as nothing registered
   }
   const registered = new Set(
     [...current.matchAll(/from "\.\/spinners\/(\w+)"/g)].map((match) => match[1]),
   );
   const missing = [...registered].filter((name) => !all.some((s) => s.name === name));
   if (missing.length > 0) {
-    console.error(`登録されているのに、種のファイルが無い: ${missing.join(", ")}`);
+    console.error(`Registered, but the species file is missing: ${missing.join(", ")}`);
     process.exit(1);
   }
   unregistered = all.filter((s) => !registered.has(s.name));
@@ -119,10 +129,10 @@ const files = {
 import type { SpeciesInfo } from "./core/types";
 ${species.map((s) => `import { ${s.info} } from "./spinners/${s.name}";`).join("\n")}
 
-/** 提供している種。並びは仕様の番号順。 */
+/** The available species, ordered by spec number. */
 export const SPECIES = [${species.map((s) => s.info).join(", ")}] as const satisfies readonly SpeciesInfo[];
 
-/** 提供している種の識別子。 */
+/** IDs of the available species. */
 export type SpeciesId = (typeof SPECIES)[number]["id"];
 `,
   "src/spinners/registry.ts": `${HEADER}
@@ -131,17 +141,18 @@ import type { ReptileSpinnerProps } from "../core/types";
 import type { SpeciesId } from "../species";
 ${species.map((s) => `import { ${s.component} } from "./${s.name}";`).join("\n")}
 
-// 種ごとの部品は、モルフと行動の名前をその種のものに絞っている。汎用の部品は名前を文字列で受け、
-// 知らない名前は枠（SpinnerFrame）が既定に落とす。
+// Each per-species component narrows the morph and behavior names to those of its species. The
+// generic component takes the names as strings, and the frame (SpinnerFrame) falls back to the
+// default for unknown names.
 type AnySpinner = ComponentType<ReptileSpinnerProps>;
 
-/** 種の識別子 → 部品。汎用の部品（ReptileSpinner）が使う。 */
+/** Species ID → component. Used by the generic component (ReptileSpinner). */
 export const SPINNERS: Record<SpeciesId, AnySpinner> = {
 ${species.map((s) => `  ${JSON.stringify(s.id)}: ${s.component} as AnySpinner,`).join("\n")}
 };
 `,
   "src/index.ts": `${HEADER}
-// reptiles-spinner が公開する名前のすべて。
+// Every name reptiles-spinner exports.
 export type {
   BehaviorInfo,
   MorphInfo,
@@ -154,31 +165,31 @@ export type { SpeciesId } from "./species";
 export { ReptileSpinner } from "./spinners/ReptileSpinner";
 export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner";
 
-// 種ごとの部品（仕様の番号順）。
+// Per-species components (in spec number order).
 ${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}";\nexport type { ${s.name}Behavior, ${s.name}Morph } from "./spinners/${s.name}";`).join("\n")}
 `,
 };
 
-// README の「種」の表。目印の間だけを差し替える。
+// The "Species" table in the README. Only the part between the markers is replaced.
 const README = "README.md";
 const START = "<!-- species:start -->";
 const END = "<!-- species:end -->";
-const list = (items) => items.map((item) => `\`${item.id}\`（${item.nameJa}）`).join("<br>");
+const list = (items) => items.map((item) => `\`${item.id}\` (${item.nameEn})`).join("<br>");
 const table = [
-  `提供している種: ${species.length}。行動とモルフは、最初のものが既定。`,
+  `Species available: ${species.length}. For behaviors and morphs, the first one is the default.`,
   "",
-  "| 種 | 学名 | 部品 | 行動（`behavior`） | モルフ（`morph`） |",
+  "| Species | Scientific name | Component | Behaviors (`behavior`) | Morphs (`morph`) |",
   "| --- | --- | --- | --- | --- |",
   ...species.map(
     (s) =>
-      `| [${s.nameJa}](specs/${s.spec}/spec.md)<br>${s.nameEn} | *${s.scientificName}* | \`${s.component}\`<br>\`"${s.id}"\` | ${list(s.behaviors)} | ${list(s.morphs)} |`,
+      `| [${s.nameEn}](specs/${s.spec}/spec.md)<br>${s.nameJa} | *${s.scientificName}* | \`${s.component}\`<br>\`"${s.id}"\` | ${list(s.behaviors)} | ${list(s.morphs)} |`,
   ),
 ].join("\n");
 let readme = "";
 try {
   readme = readFileSync(README, "utf8");
 } catch {
-  // README が無ければ、表は作らない
+  // Without a README, no table is generated
 }
 const from = readme.indexOf(START);
 const to = readme.indexOf(END);
@@ -190,7 +201,7 @@ const nextReadme =
 let stale = false;
 if (nextReadme !== readme) {
   if (check) {
-    console.error(`${README} の種の表が古い。pnpm run registry で作り直す。`);
+    console.error(`The species table in ${README} is stale. Regenerate it with pnpm run registry.`);
     stale = true;
   } else {
     writeFileSync(README, nextReadme);
@@ -204,10 +215,10 @@ for (const [path, raw] of Object.entries(files)) {
     try {
       current = readFileSync(path, "utf8");
     } catch {
-      // 無ければ古い扱い
+      // If it does not exist, treat it as stale
     }
     if (current !== content) {
-      console.error(`${path} が古い。pnpm run registry で作り直す。`);
+      console.error(`${path} is stale. Regenerate it with pnpm run registry.`);
       stale = true;
     }
   } else {
@@ -217,10 +228,10 @@ for (const [path, raw] of Object.entries(files)) {
 
 if (stale) process.exit(1);
 console.log(
-  `${check ? "確認" : "生成"}: ${species.length} 種（${species.map((s) => s.id).join(" · ")}）`,
+  `${check ? "Checked" : "Generated"}: ${species.length} species (${species.map((s) => s.id).join(", ")})`,
 );
 if (unregistered.length > 0) {
   console.log(
-    `まだ登録していない種: ${unregistered.map((s) => s.id).join(" · ")}（pnpm run registry で登録する）`,
+    `Species not registered yet: ${unregistered.map((s) => s.id).join(", ")} (register them with pnpm run registry)`,
   );
 }

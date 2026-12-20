@@ -1,4 +1,4 @@
-// 生成物。手で直さない。種のファイル（src/spinners/）を足したら `pnpm run registry` で作り直す。
+// Generated file. Do not edit by hand. After adding a species file (src/spinners/), regenerate it with `pnpm run registry`.
 
 import type { ComponentType } from "react";
 import type { ReptileSpinnerProps } from "../core/types";
@@ -10,11 +10,12 @@ import { CornSnakeSpinner } from "./CornSnake";
 import { HermannTortoiseSpinner } from "./HermannTortoise";
 import { JapaneseGeckoSpinner } from "./JapaneseGecko";
 
-// 種ごとの部品は、モルフと行動の名前をその種のものに絞っている。汎用の部品は名前を文字列で受け、
-// 知らない名前は枠（SpinnerFrame）が既定に落とす。
+// Each per-species component narrows the morph and behavior names to those of its species. The
+// generic component takes the names as strings, and the frame (SpinnerFrame) falls back to the
+// default for unknown names.
 type AnySpinner = ComponentType<ReptileSpinnerProps>;
 
-/** 種の識別子 → 部品。汎用の部品（ReptileSpinner）が使う。 */
+/** Species ID → component. Used by the generic component (ReptileSpinner). */
 export const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "leopard-gecko": LeopardGeckoSpinner as AnySpinner,
   "bearded-dragon": BeardedDragonSpinner as AnySpinner,
