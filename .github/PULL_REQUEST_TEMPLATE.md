@@ -1,24 +1,25 @@
-## これはなに？
+## What is this?
 
-- この Pull request の概要、目的、できるようになること等を記載してください
+- Describe the overview and purpose of this pull request, what it makes possible, and so on
 
-## やったこと
+## What changed
 
-- やったことを具体的に書きます
+- Write what you did, concretely
 
-## 画像 · 動画
+## Images and videos
 
-<!-- 必須。PR のアーティファクト「スクリーンショット」に上げ、要の 1〜3 枚をここにも貼る。
-     スピナーを足す · 変える PR はカラーと白黒の両方。画面を変えない PR は、確認した結果が分かる画像。 -->
+<!-- Required. Upload to the PR artifact "Screenshots" and also paste the 1–3 key ones here.
+     A PR that adds or changes a spinner shows both color and mono. A PR that changes nothing on screen
+     gets an image that shows what was verified. -->
 
-## テスト・動作確認
+## Testing
 
-- 確認の結論:（`gates.sh` の結果などを 1 行で）
-- [ ] 画像か動画を PR のアーティファクトに上げ、本文にも貼った
-- [ ] コードや CI を変えた場合、検証レポート（`gates.sh` の結果）を PR のアーティファクトに上げ、本文からリンクした
-- [ ] 仕様（`specs/`）に沿っている。仕様を変える場合は、仕様も同じ PR で直した
+- Verification conclusion: (one line, such as the result of `gates.sh`)
+- [ ] Uploaded an image or a video to the PR's artifacts and also pasted it into the body
+- [ ] If code or CI changed, uploaded the Verification report (the result of `gates.sh`) to the PR's artifacts and linked it from the body
+- [ ] Follows the specs (`specs/`). If the spec changes, the spec is updated in the same PR
 
-## その他・備考
+## Notes
 
-- 確かめていないこと:
-- （レビュワーへの申し送り事項等があれば書いてください）
+- Not verified:
+- (Write anything to hand over to reviewers here, if there is any)

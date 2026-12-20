@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""PR のアーティファクト（GitHub の pull request artifacts）を gh pr-artifact で扱う補助。
+"""Helper for handling PR artifacts (GitHub's pull request artifacts) with gh pr-artifact.
 
-  artifact.py publish <PR> <名前> <file.md> [--commit OID | --no-commit]
-      Markdown の中の ./ から始まる画像 · 動画を添付して、<名前> のアーティファクトとして上げる
-      （同じ名前なら新しい版）。最後にアーティファクトの URL と、ファイル → 添付の URL の対応を JSON で出す。
-  artifact.py retag <PR> [<名前>...]
-      自分のアーティファクトのうち、最新の版が PR の head に結び付いていないものを、中身はそのまま
-      head に結び付け直す（push の後、中身が変わらないもの）。検証レポート（本文のコミットが head と違う）は
-      結び付け直さない（回し直して publish する）。
+  artifact.py publish <PR> <name> <file.md> [--commit OID | --no-commit]
+      Attaches the images and videos in the Markdown that start with ./ and uploads it as the artifact
+      <name> (a new version if the name already exists). Finally prints, as JSON, the artifact's URL and
+      the mapping from file to attachment URL.
+  artifact.py retag <PR> [<name>...]
+      For your own artifacts whose latest version is not tied to the PR's head, ties them to the head
+      again with the content unchanged (after a push, for content that did not change). A Verification
+      report (whose commit in the body differs from the head) is not retied (rerun the checks and publish).
   artifact.py links <PR>
-      PR のアーティファクトを、本文に貼る Markdown のリンクの行で出す。
+      Prints the PR's artifacts as Markdown link lines to paste into the body.
 
-gh pr-artifact が添付の URL に書き換えるのは Markdown の画像記法 · リンク · 参照定義だけで、<img src> や
-HTML のブロックの中のパスは残す。どこが書き換わるかを当てにしないよう、本文の ./ のパスをいったん gh が
-触らないアンカー（#ATTACH-<k>）にして上げる。添付はすべて参照されていない扱いになり、本文の末尾に添付の順で
-足される（画像は alt が ATTACH-<k>、動画は URL だけの段落）。その URL で本文のパスを埋め、同じコミットを
-指定して edit する（1 回の publish で版が 2 つできる。1 つ目は埋める前のもの）。
+gh pr-artifact rewrites only Markdown image syntax, links and reference definitions to attachment URLs; it
+leaves <img src> and paths inside HTML blocks alone. So as not to rely on what gets rewritten, the ./ paths
+in the body are first turned into anchors that gh does not touch (#ATTACH-<k>) and uploaded. Every
+attachment then counts as unreferenced and is appended to the end of the body in attachment order (an image
+has the alt ATTACH-<k>; a video is a paragraph with only the URL). The paths in the body are filled in with
+those URLs, and the artifact is edited with the same commit (one publish creates two versions; the first is
+the one before filling in).
 """
 
 import argparse
@@ -33,20 +36,20 @@ EXT = "|".join(IMAGE_EXT + VIDEO_EXT)
 ANGLE = re.compile(rf"<(\./[^<>\n]+?\.(?:{EXT}))>", re.IGNORECASE)  # ![a](<./my shot.png>)
 QUOTED_SRC = re.compile(rf"\bsrc=[\"'](\./[^\"'\n]+?\.(?:{EXT}))[\"']", re.IGNORECASE)  # <img src="./my shot.png">
 PLAIN = re.compile(rf"(?<![<\w./])(\./[^\s()\"'<>\[\]]+?\.(?:{EXT}))(?![\w.\-])", re.IGNORECASE)
-LINK_TARGET = re.compile(  # リンク先: ](…) · 参照定義 · href= / src=（引用符の中は空白を含んでよい）
+LINK_TARGET = re.compile(  # link targets: ](…), reference definitions, href= / src= (spaces allowed inside quotes)
     r"\]\(\s*(<[^>\n]*>|[^)\s]+)"
     r"|^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]*>|\S+)"
     r"|\b(?:href|src)=(?:\"([^\"\n]*)\"|'([^'\n]*)'|([^\s>]+))",
     re.MULTILINE,
 )
-REMOTE = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)", re.IGNORECASE)  # https: · mailto: · #anchor
+REMOTE = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)", re.IGNORECASE)  # https:, mailto:, #anchor
 VIDEO_TAG = re.compile(r"<video\b", re.IGNORECASE)
-REPORT_COMMIT = re.compile(r"コミット: `([0-9a-f]{40})`")
-REPORT_DIRTY = "作業ツリー: 未コミットの変更あり"
+REPORT_COMMIT = re.compile(r"Commit: `([0-9a-f]{40})`")
+REPORT_DIRTY = "Working tree: uncommitted changes"
 ASSET = re.compile(r"https://github\.com/user-attachments/assets/[0-9a-f-]{36}")
 FENCE_OPEN = re.compile(r"^[ \t]*(?:>[ \t]?)*[ \t]*(`{3,}|~{3,})")
 
-# git と gh はこのスクリプトがあるチェックアウトで呼ぶ（Markdown は scratchpad に置いてよい）
+# git and gh are called in the checkout that contains this script (the Markdown may live in the scratchpad)
 ROOT = subprocess.run(
     ["git", "-C", str(Path(__file__).resolve().parent), "rev-parse", "--show-toplevel"],
     capture_output=True,
@@ -71,8 +74,8 @@ def blank(s):
 
 
 def mask_code(text):
-    """コード（フェンス · インラインコード）と HTML コメントを空白に置き換えた写し（位置は保つ）。
-    この中のパスは添付しない。字下げだけのコードブロックは見分けない。"""
+    """A copy with code (fences, inline code) and HTML comments replaced by spaces (positions are kept).
+    Paths inside them are not attached. Indent-only code blocks are not recognized."""
     out, fence = [], None
     for line in text.split("\n"):
         m = FENCE_OPEN.match(line)
@@ -86,13 +89,13 @@ def mask_code(text):
             out.append(blank(line))
             continue
         out.append(line)
-    masked = "\n".join(out)  # 閉じていないフェンスは末尾まで
+    masked = "\n".join(out)  # an unclosed fence runs to the end
     masked = re.sub(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", lambda m: blank(m.group(0)), masked)
     return re.sub(r"<!--.*?-->", lambda m: blank(m.group(0)), masked, flags=re.DOTALL)
 
 
 def local_refs(text):
-    """コードの外にある ./ の画像 · 動画を (位置, 書かれた形) で返す（%20 や <> の中身もそのまま）。"""
+    """Returns the ./ images and videos outside code as (position, as written) (%20 and <> contents kept as is)."""
     masked = mask_code(text)
     hits = {}
     for pattern in (ANGLE, QUOTED_SRC, PLAIN):
@@ -111,7 +114,8 @@ def is_video(path):
 
 
 def video_paragraph(masked, start, written):
-    """動画の参照が ![説明](./x.webm) だけの段落か（前後が空行。HTML の中では Markdown として読まれない）。"""
+    """Whether the video reference is a paragraph with only ![description](./x.webm) (blank lines before and
+    after; inside HTML it is not read as Markdown)."""
     lines = masked.split("\n")
     i = masked.count("\n", 0, start)
     alone = re.fullmatch(rf"!\[[^\]\n]*\]\(<?{re.escape(written)}>?\)[ \t]*", lines[i])
@@ -121,7 +125,8 @@ def video_paragraph(masked, start, written):
 
 
 def preflight(text, base, oid):
-    """上げる前に止めるもの。上げてから気づくと、壊れた版が残る。添付するファイルの一覧を返す。"""
+    """What to stop before uploading. Noticing after uploading leaves a broken version behind.
+    Returns the list of files to attach."""
     masked = mask_code(text)
     errors = []
     refs = local_refs(text)
@@ -129,30 +134,35 @@ def preflight(text, base, oid):
         target = next(g for g in m.groups() if g is not None).strip("<>")
         if REMOTE.match(target) or (target.startswith("./") and re.search(rf"\.(?:{EXT})$", target, re.I)):
             continue
-        errors.append(f"リンク先 {target} は解決されない（絶対 URL にする。添付できるのは ./ の画像 · 動画だけ）")
+        errors.append(
+            f"link target {target} will not resolve (use an absolute URL; only ./ images and videos can be attached)"
+        )
     if VIDEO_TAG.search(masked):
-        errors.append("<video> タグは使えない。動画は ![説明](./x.webm) を単独の段落に書く")
+        errors.append(
+            "the <video> tag cannot be used; write a video as ![description](./x.webm) in a paragraph of its own"
+        )
     files = list(dict.fromkeys(file_of(p) for _, p in refs))
     for f in files:
         if not (base / f).is_file():
-            errors.append(f"ファイルが無い: {f}")
+            errors.append(f"file not found: {f}")
     for start, written in refs:
         if is_video(written) and not video_paragraph(masked, start, written):
             errors.append(
-                f"動画 {written} は ![説明]({written}) だけの段落に書く（前後を空行にする。プレーヤーになる）"
+                f"write video {written} as a paragraph with only ![description]({written})"
+                " (blank lines before and after; it becomes a player)"
             )
     if len(files) > 50:
-        errors.append(f"添付は 1 回に 50 個まで（{len(files)} 個）。アーティファクトを分ける")
-    for sha in REPORT_COMMIT.findall(text):  # バッククォートの中なので、消す前の本文で見る
+        errors.append(f"up to 50 attachments per upload ({len(files)} given); split the artifact")
+    for sha in REPORT_COMMIT.findall(text):  # it is inside backticks, so look at the body before masking
         if oid and sha != oid:
             errors.append(
-                f"本文のコミット {sha[:7]} が結び付けるコミット {oid[:7]} と違う"
-                "（コミットして push してから検査を回し直し、その summary.md を貼る）"
+                f"commit {sha[:7]} in the body differs from the commit to tie to, {oid[:7]}"
+                " (commit and push, rerun the checks, then paste that summary.md)"
             )
     if REPORT_DIRTY in text:
-        errors.append("検査を作業ツリーがクリーンな状態で回し直す（summary.md が未コミットの変更ありと言っている）")
+        errors.append("rerun the checks on a clean working tree (summary.md says there are uncommitted changes)")
     if errors:
-        sys.exit("上げる前に直す:\n- " + "\n- ".join(dict.fromkeys(errors)))
+        sys.exit("fix before uploading:\n- " + "\n- ".join(dict.fromkeys(errors)))
     return files
 
 
@@ -179,19 +189,26 @@ def pr_head(pr, repo):
 
 
 def target_commit(a, exists):
-    """版を結び付けるコミット（--no-commit なら None）。既定は PR の head で、手元の HEAD と同じであること。"""
+    """The commit to tie the version to (None with --no-commit). Defaults to the PR's head, which must equal
+    the local HEAD."""
     if a.no_commit:
         if exists:
-            sys.exit("--no-commit は新しいアーティファクトにだけ使える（既にある版の結び付きは外せない）")
+            sys.exit("--no-commit works only for a new artifact (an existing version cannot be untied)")
         return None
     if a.commit:
         return a.commit
     head = pr_head(a.pr, a.repo)
     local = run("git", "rev-parse", "HEAD").strip()
     if head != local:
-        sys.exit(f"PR の head（{head[:7]}）と手元の HEAD（{local[:7]}）が違う。push してから上げるか、--commit で渡す")
+        sys.exit(
+            f"the PR's head ({head[:7]}) differs from the local HEAD ({local[:7]});"
+            " push before uploading, or pass --commit"
+        )
     if run("git", "status", "--porcelain").strip():
-        print("注意: 作業ツリーに未コミットの変更がある（版は head のコミットに結び付く）", file=sys.stderr)
+        print(
+            "warning: the working tree has uncommitted changes (the version is tied to the head commit)",
+            file=sys.stderr,
+        )
     return head
 
 
@@ -202,13 +219,14 @@ def write_temp(body, directory=None):
 
 
 def read_appended(published, upload, files):
-    """末尾に足された添付の URL を、添付の順に読む。画像は alt の番号と順が合うことを確かめる。"""
+    """Reads the attachment URLs appended to the end, in attachment order. For images, checks that the number
+    in the alt matches the order."""
     _, sep, tail = published.partition(upload.rstrip("\n"))
     if not sep:
-        sys.exit("上げた本文が見つからない（gh の書き方が変わったかもしれない）。gh pr-artifact view で確かめる")
+        sys.exit("uploaded body not found (gh may have changed how it writes it); check with gh pr-artifact view")
     appended = [p.strip() for p in re.split(r"\n\s*\n", tail.strip()) if p.strip()]
     if len(appended) != len(files):
-        sys.exit(f"末尾に足された添付の数が合わない（{len(appended)} / {len(files)}）")
+        sys.exit(f"the number of attachments appended to the end does not match ({len(appended)} / {len(files)})")
     urls = {}
     for k, (f, para) in enumerate(zip(files, appended, strict=True)):
         image = re.fullmatch(rf"!\[ATTACH-(\d+)\]\(({ASSET.pattern})\)", para)
@@ -217,12 +235,12 @@ def read_appended(published, upload, files):
         elif not is_video(f) and image and int(image.group(1)) == k:
             urls[f] = image.group(2)
         else:
-            sys.exit(f"{k} 番目の添付（{f}）が末尾に見当たらない: {para[:80]}")
+            sys.exit(f"attachment #{k} ({f}) not found at the end: {para[:80]}")
     return urls
 
 
 def fill(text, refs, urls):
-    """本文のパスを URL で埋める。動画は段落ごと URL だけにする（プレーヤーになる）。"""
+    """Fills the paths in the body with URLs. A video's whole paragraph becomes just the URL (it becomes a player)."""
     body = text
     for start, written in reversed(refs):
         url = urls[file_of(written)]
@@ -244,7 +262,8 @@ def publish(a):
     files = preflight(text, base, oid)
     refs = local_refs(text)
 
-    # 本文の ./ のパスを #ATTACH-<k> にして上げる（gh はアンカーを書き換えないので、添付はすべて末尾に並ぶ）
+    # Upload with the body's ./ paths turned into #ATTACH-<k> (gh does not rewrite anchors, so every
+    # attachment lines up at the end)
     index = {f: k for k, f in enumerate(files)}
     upload = text
     for start, written in reversed(refs):
@@ -252,7 +271,7 @@ def publish(a):
     tmp = write_temp(upload, base)
     try:
         cmd = ["gh", "pr-artifact", "publish", str(a.pr), *repo_args(a.repo), "--name", a.name, "--body-file", tmp.name]
-        cmd += ["--commit", oid or ""]  # 空文字はコミットに結び付けない
+        cmd += ["--commit", oid or ""]  # an empty string ties it to no commit
         for k, f in enumerate(files):
             cmd += ["--attach", f if is_video(f) else f"{f}#ATTACH-{k}"]
         print(run(*cmd, cwd=base).strip(), file=sys.stderr)
@@ -261,18 +280,19 @@ def publish(a):
 
     mine = [x for x in my_artifacts(a.pr, a.repo) if x["name"] == a.name]
     if len(mine) != 1:
-        sys.exit(f"アーティファクト「{a.name}」が見つからない（{len(mine)} 件）")
+        sys.exit(f'artifact "{a.name}" not found ({len(mine)} matches)')
     art = mine[0]
     view = ["gh", "pr-artifact", "view", str(a.pr), str(art["number"]), *repo_args(a.repo), "--json", "body"]
-    if not files:  # 添付が無ければ、上げたままでよい
+    if not files:  # with no attachments, the upload is fine as is
         print(json.dumps({"artifact": art["url"], "name": a.name, "assets": {}}, ensure_ascii=False, indent=2))
         return
     urls = read_appended(json.loads(run(*view))["body"], upload, files)
     body = fill(text, refs, urls)
     fixed = write_temp(body)
     try:
-        # edit は --commit を省くと、ヘルプの説明と違って新しい版の結び付きを外す（null になる）。
-        # 既定の一覧は head に結び付いた版を出すので、外れると埋める前の版が表に出る
+        # When --commit is omitted, edit unties the new version (it becomes null), contrary to its help text.
+        # The default listing shows the version tied to the head, so an untied one surfaces the version from
+        # before filling in
         commit = ["--commit", oid] if oid else []
         edit = ["gh", "pr-artifact", "edit", str(a.pr), str(art["number"]), *repo_args(a.repo)]
         run(*edit, "--body-file", str(fixed), *commit)
@@ -280,7 +300,7 @@ def publish(a):
         fixed.unlink(missing_ok=True)
     final = json.loads(run(*view))["body"]
     if final.rstrip("\n") != body.rstrip("\n"):
-        sys.exit("埋めた本文と、保存された本文が違う。gh pr-artifact view で確かめる")
+        sys.exit("the filled-in body differs from the saved body; check with gh pr-artifact view")
     print(json.dumps({"artifact": art["url"], "name": a.name, "assets": urls}, ensure_ascii=False, indent=2))
 
 
@@ -289,18 +309,18 @@ def retag(a):
     arts = my_artifacts(a.pr, a.repo)
     unknown = [n for n in a.names if n not in {x["name"] for x in arts}]
     if unknown:
-        sys.exit(f"アーティファクトが無い: {', '.join(unknown)}")
+        sys.exit(f"no such artifact: {', '.join(unknown)}")
     for art in arts:
         if a.names and art["name"] not in a.names:
             continue
         view = ["gh", "pr-artifact", "view", str(a.pr), str(art["number"]), *repo_args(a.repo)]
         cur = json.loads(run(*view, "--json", "commitOid,body"))
         if cur["commitOid"] == head:
-            print(f"{art['name']}: head のまま")
+            print(f"{art['name']}: already at head")
             continue
         stale = [s for s in REPORT_COMMIT.findall(cur["body"]) if s != head]
         if stale:
-            print(f"{art['name']}: 本文のコミット {stale[0][:7]} が head と違う。回し直して publish する")
+            print(f"{art['name']}: commit {stale[0][:7]} in the body differs from head; rerun the checks and publish")
             continue
         run("gh", "pr-artifact", "edit", str(a.pr), str(art["number"]), *repo_args(a.repo), "--commit", head)
         print(f"{art['name']}: {str(cur['commitOid'])[:7]} → {head[:7]}")
@@ -316,15 +336,18 @@ def links(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("-R", "--repo", help="OWNER/REPO（省略時はこのチェックアウトのリポジトリ）")
+    p.add_argument("-R", "--repo", help="OWNER/REPO (defaults to this checkout's repository)")
     sub = p.add_subparsers(dest="cmd", required=True)
     pp = sub.add_parser("publish")
     pp.add_argument("pr", type=int)
     pp.add_argument("name")
     pp.add_argument("file")
     g = pp.add_mutually_exclusive_group()
-    g.add_argument("--commit", help="結び付けるコミット（40 桁）。省略時は PR の head（手元の HEAD と同じであること）")
-    g.add_argument("--no-commit", action="store_true", help="コミットに結び付けない（新しいアーティファクトだけ）")
+    g.add_argument(
+        "--commit",
+        help="commit to tie to (40 characters); defaults to the PR's head (which must equal the local HEAD)",
+    )
+    g.add_argument("--no-commit", action="store_true", help="tie to no commit (new artifacts only)")
     pr = sub.add_parser("retag")
     pr.add_argument("pr", type=int)
     pr.add_argument("names", nargs="*")
