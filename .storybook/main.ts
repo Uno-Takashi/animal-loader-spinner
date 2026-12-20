@@ -6,8 +6,8 @@ const config: StorybookConfig = {
   framework: {
     name: "@storybook/react-vite",
     options: {
-      // ルートの vite.config.ts はライブラリモード（入口が src/index.ts で、React を外部化する）。
-      // カタログはアプリとして組むので、別の設定を読ませる。
+      // The root vite.config.ts is in library mode (the entry is src/index.ts and React is
+      // externalized). The catalog is built as an app, so it loads a separate config.
       builder: { viteConfigPath: ".storybook/vite.config.ts" },
     },
   },

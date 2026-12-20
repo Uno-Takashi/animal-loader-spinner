@@ -5,23 +5,26 @@ import { paletteVars } from "./palette";
 import type { Palette, ReptileSpinnerProps } from "./types";
 
 export interface SpinnerFrameProps extends ReptileSpinnerProps {
-  /** 種の識別子。`data-species` に出る。 */
+  /** Species ID. Appears in `data-species`. */
   species: string;
-  /** 種の CSS の接頭辞の略号（`rs-<略号>-` の `<略号>`）。モルフと行動のクラスを作るのに使う。 */
+  /**
+   * Short code in the species' CSS prefix (the `<code>` in `rs-<code>-`). Used to build the morph
+   * and behavior classes.
+   */
   prefix: string;
-  /** 選べるモルフの識別子。最初が既定。 */
+  /** IDs of the available morphs. The first is the default. */
   morphs: readonly string[];
-  /** 選べる行動の識別子。最初が既定。 */
+  /** IDs of the available behaviors. The first is the default. */
   behaviors: readonly string[];
-  /** 種の配色。 */
+  /** The species' palette. */
   palette: Palette;
-  /** 種の CSS（クラスと keyframes）。名前には種ごとの接頭辞を付ける。 */
+  /** The species' CSS (classes and keyframes). Names carry the per-species prefix. */
   css: string;
-  /** 絵。`viewBox="0 0 100 100"` の中に描く SVG の要素。 */
+  /** The artwork: SVG elements drawn inside `viewBox="0 0 100 100"`. */
   children: ReactNode;
 }
 
-/** 視覚的に隠し、支援技術にだけ読ませる。 */
+/** Visually hidden; read only by assistive technology. */
 const VISUALLY_HIDDEN: CSSProperties = {
   position: "absolute",
   width: 1,
@@ -34,18 +37,20 @@ const VISUALLY_HIDDEN: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-/** 選べる名前の中にあればそれを、無ければ最初（既定）を返す。 */
+/** Returns the value if it is one of the available names, otherwise the first (the default). */
 function pick(options: readonly string[], value: string | undefined): string {
   return value !== undefined && options.includes(value) ? value : (options[0] ?? "");
 }
 
 /**
- * すべてのスピナーの枠。共通の指定を受け、状態を表す要素（`role="status"`）の中に絵を置く。
+ * The frame of every spinner. Takes the common props and places the artwork inside a status
+ * element (`role="status"`).
  *
- * モルフと行動は、SVG に `rs-<略号>-m-<モルフ>` · `rs-<略号>-b-<行動>` のクラスとして付く。種の CSS は、
- * このクラスの下で動きや模様を切り替える。
+ * The morph and behavior are added to the SVG as the classes `rs-<code>-m-<morph>` and
+ * `rs-<code>-b-<behavior>`. The species' CSS switches motion and pattern under these classes.
  *
- * hooks を使わない（サーバーでの描画とブラウザでの描画が同じになり、Server Components からも使える）。
+ * Uses no hooks (server rendering and browser rendering come out the same, and it also works
+ * from Server Components).
  */
 export function SpinnerFrame({
   species,
@@ -70,7 +75,7 @@ export function SpinnerFrame({
 }: SpinnerFrameProps) {
   if (!loading) return null;
 
-  // 型で防いでいるが、実行時に知らない値が来たら既定にする。
+  // The types prevent this, but if an unknown value arrives at runtime, fall back to the default.
   const resolvedVariant = variant === "mono" ? "mono" : "color";
   const resolvedMorph = pick(morphs, morph);
   const resolvedBehavior = pick(behaviors, behavior);

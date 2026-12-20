@@ -1,14 +1,16 @@
 import { SpinnerFrame } from "../core/SpinnerFrame";
 import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
-// ニホンヤモリ（Gekko japonicus）。仕様: specs/007-japanese-gecko/spec.md
+// Schlegel's Japanese gecko (Gekko japonicus). Spec: specs/007-japanese-gecko/spec.md
 //
-// 壁に貼り付いた姿を、背中側から見る。指先は扇形に広げ（趾下薄板）、尾は細く、眼は頭の両側に大きく張り出す。
-// まぶたが無いので、まぶたの要素も、まばたきの動きも持たない。
-// 行動: 壁を歩く（円を 1 周。対角の肢 · 体のくねり）/ 舌で眼を舐める / 明かりに集まる虫を待ち伏せる。
-// モルフ: 野生型だけ（品種として流通していない）。
+// Clinging to a wall, seen from the back. The toe tips fan out (adhesive toe pads), the tail is
+// thin, and the eyes bulge widely on both sides of the head.
+// It has no eyelids, so there are no eyelid elements and no blinking motion.
+// Behaviors: wall walk (one lap of a circle; diagonal limbs, the body bending from side to side)
+// / eye lick / ambush of insects drawn to a light.
+// Morphs: the wild type only (it is not traded as bred varieties).
 
-/** 種のメタデータ。 */
+/** Species metadata. */
 export const JAPANESE_GECKO_INFO = {
   id: "japanese-gecko",
   nameJa: "ニホンヤモリ",
@@ -50,12 +52,13 @@ export const JAPANESE_GECKO_INFO = {
   spec: "007-japanese-gecko",
 } as const satisfies SpeciesInfo;
 
-/** 選べるモルフ。 */
+/** Available morphs. */
 export type JapaneseGeckoMorph = (typeof JAPANESE_GECKO_INFO)["morphs"][number]["id"];
-/** 選べる行動。 */
+/** Available behaviors. */
 export type JapaneseGeckoBehavior = (typeof JAPANESE_GECKO_INFO)["behaviors"][number]["id"];
 
-// 識別子だけを別に持つ（メタデータを部品から参照すると、説明文まで利用側の配布物に入る）。
+// Keep just the IDs separately (if the component referenced the metadata, even the descriptions
+// would end up in the consumer's bundle).
 const MORPHS = ["normal"] as const;
 const BEHAVIORS = ["wall-walk", "eye-lick", "ambush"] as const;
 
@@ -66,14 +69,22 @@ const PALETTE: Palette<"body" | "spot" | "eye" | "tongue" | "prey"> = {
   secondary: "spot",
 };
 
-// 体は、中心（50, 50）· 半径 28 の円に沿って曲げて描く。歩くときは、この円を 1 周する（rs-jg-orbit）。
-// 歩み: 前半身と前肢、後半身と後肢を、逆向きに振る（rs-jg-step。振れ幅と向きは --rs-jg-a）。こうすると、
-//   対角の肢がそろって前後し、胴が左右にくねる。尾の節は、先ほど遅らせる（波が先へ伝わる）。
-// 舌と獲物は、既定では隠しておき（アニメーション無しの絵 = 止まったときの姿勢）、その行動のときだけ出す。
-// 眼を舐めるときは、首から先だけを舐める側へ向ける（rs-jg-turn）。肢は壁に付けたままで、動かさない。
-// 歩かない行動では、体を枠の中央へ寄せて大きく見せる（rs-jg-stage。動きではなく、置き場所）。
-// 歩く行動では、体を 1.15 倍にして円の内側へ寄せる（rs-jg-pose。小さい表示でも輪郭が残るように。枠の 91 % を使う）。
-// 飛びつき（rs-jg-pounce）は、体を円に沿って 22° 進める。ガは、その鼻先が届く所へ寄ってから消える。
+// The body is drawn bent along a circle with center (50, 50) and radius 28. When walking, it goes
+// once around this circle (rs-jg-orbit).
+// Gait: the front half with the forelimbs and the rear half with the hind limbs swing in opposite
+//   directions (rs-jg-step; the amplitude and direction come from --rs-jg-a). This makes the
+//   diagonal limbs move back and forth together and the torso bend from side to side. The tail
+//   segments are delayed more toward the tip (the wave travels toward the tip).
+// The tongue and the prey are hidden by default (the artwork without animation = the rest pose)
+// and shown only in their behavior.
+// When licking an eye, only the part from the neck forward turns toward the side being licked
+// (rs-jg-turn). The limbs stay on the wall and do not move.
+// In the behaviors without walking, the body is moved toward the center of the frame and shown
+// larger (rs-jg-stage; a placement, not a motion).
+// In the walking behavior, the body is scaled 1.15× and moved toward the inside of the circle
+// (rs-jg-pose; so that the outline survives at small sizes; it uses 91 % of the frame).
+// The pounce (rs-jg-pounce) advances the body 22° along the circle. The moth moves to where the
+// snout will reach, then disappears.
 const CSS = `
 .rs-jg-body{fill:var(--rs-body)}
 .rs-jg-eye{fill:var(--rs-eye)}
@@ -124,7 +135,7 @@ const ART = (
   <g className="rs-jg-stage">
     <g className="rs-jg-orbit">
       <g className="rs-jg-pose">
-        {/* 後半身: 後肢 · 尾 · 腰。尾は細く、先へ細くなる */}
+        {/* Rear half: hind limbs, tail, hips. The tail is thin and tapers toward the tip */}
         <g className="rs-jg-sw rs-jg-rear">
           <g className="rs-jg-sw rs-jg-hl">
             <path className="rs-jg-leg" d="M27 72L20.5 73.5L21.8 80.1" />
@@ -168,7 +179,7 @@ const ART = (
           <path className="rs-jg-band" d="M25.7 69L27 66L30.1 65.5M30.2 72.2L30.5 70.1L32.5 69.6" />
         </g>
 
-        {/* 前半身: 前肢 · 胸 · 頭。指先は扇形に広げる（趾下薄板） */}
+        {/* Front half: forelimbs, chest, head. The toe tips fan out (adhesive toe pads) */}
         <g className="rs-jg-sw rs-jg-front">
           <g className="rs-jg-sw rs-jg-fl">
             <path className="rs-jg-leg" d="M17.8 50.4L12.2 52.1L9.4 47" />
@@ -193,7 +204,7 @@ const ART = (
             d="M19.9 51.1L22 49.4L24.1 50.9M19.6 57.6L22.5 55.1L26 56M21.9 63.7L24.1 60.6L27.8 60.8"
           />
 
-          {/* 頭。首より幅が広く、両側に大きな眼が張り出す。まぶたは無い */}
+          {/* Head. Wider than the neck, with a large eye bulging on each side. No eyelids */}
           <g className="rs-jg-sw rs-jg-head">
             <circle className="rs-jg-body" cx="19.2" cy="38.5" r="2.7" />
             <circle className="rs-jg-body" cx="28.4" cy="41.9" r="2.7" />
@@ -204,7 +215,8 @@ const ART = (
             <path className="rs-jg-band" d="M21.1 44.2L22.8 43.2L24 44.8" />
             <circle className="rs-jg-eye" cx="19.2" cy="38.5" r="1.9" />
             <circle className="rs-jg-eye" cx="28.4" cy="41.9" r="1.9" />
-            {/* 舌。口の先から出て、眼の上へ届く（行動「舌で眼を舐める」のときだけ出す） */}
+            {/* Tongue. Comes out of the tip of the mouth and reaches over the eye (shown only in
+                the "eye lick" behavior) */}
             <path className="rs-jg-tongue rs-jg-tongue-l" d="M24.8 34Q21.7 30 18.9 37.9" />
             <path className="rs-jg-tongue rs-jg-tongue-r" d="M27.9 36Q32.5 37.7 28.9 41.8" />
           </g>
@@ -212,7 +224,7 @@ const ART = (
       </g>
     </g>
 
-    {/* 獲物（明かりに集まる小さなガ）。行動「虫を待ち伏せる」のときだけ出す */}
+    {/* Prey (a small moth drawn to a light). Shown only in the "ambush" behavior */}
     <g className="rs-jg-moth">
       <path
         className="rs-jg-wing"
@@ -222,7 +234,7 @@ const ART = (
   </g>
 );
 
-/** ニホンヤモリのスピナー。行動（壁を歩く / 舌で眼を舐める / 虫を待ち伏せる）を選べる。 */
+/** Schlegel's Japanese gecko spinner. You can pick a behavior (wall walk / eye lick / ambush). */
 export function JapaneseGeckoSpinner(
   props: ReptileSpinnerProps<JapaneseGeckoMorph, JapaneseGeckoBehavior>,
 ) {

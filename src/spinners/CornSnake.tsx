@@ -1,14 +1,18 @@
 import { SpinnerFrame } from "../core/SpinnerFrame";
 import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
-// コーンスネーク（Pantherophis guttatus）。仕様: specs/005-corn-snake/spec.md
+// Corn snake (Pantherophis guttatus). Spec: specs/005-corn-snake/spec.md
 //
-// 真上から見た姿。体は、左右にくねった閉じた道筋の上の「線」で描く（体のどこも、頭が通った道筋をなぞる）。
-// 行動: 蛇行して進む（道筋を 1 周 · 舌の出し入れ）/ 尾を震わせて威嚇する（その場で尾の先を震わせ、頭を短く突き出す）。
-// まぶたが無いので、まばたきをしない。尾の先にガラガラ（発音器）は無い。
-// モルフ: 配色の差分だけで表す（アメラニスティックは、斑の縁が黒ではなく白）。
+// Seen from directly above. The body is drawn as a "line" on a closed path that winds left and
+// right (every part of the body follows the path the head has taken).
+// Behaviors: slither (one lap of the path, the tongue going in and out) / tail rattle (the tail
+// tip vibrates in place and the head makes a short strike).
+// It has no eyelids, so it does not blink. There is no rattle (sound-producing organ) at the tip
+// of the tail.
+// Morphs: expressed only as palette overrides (in Amelanistic the blotch borders are white
+// instead of black).
 
-/** 種のメタデータ。 */
+/** Species metadata. */
 export const CORN_SNAKE_INFO = {
   id: "corn-snake",
   nameJa: "コーンスネーク",
@@ -46,12 +50,13 @@ export const CORN_SNAKE_INFO = {
   spec: "005-corn-snake",
 } as const satisfies SpeciesInfo;
 
-/** 選べるモルフ。 */
+/** Available morphs. */
 export type CornSnakeMorph = (typeof CORN_SNAKE_INFO)["morphs"][number]["id"];
-/** 選べる行動。 */
+/** Available behaviors. */
 export type CornSnakeBehavior = (typeof CORN_SNAKE_INFO)["behaviors"][number]["id"];
 
-// 識別子だけを別に持つ（メタデータを部品から参照すると、説明文まで利用側の配布物に入る）。
+// Keep just the IDs separately (if the component referenced the metadata, even the descriptions
+// would end up in the consumer's bundle).
 const MORPHS = ["normal", "amelanistic", "anerythristic", "caramel", "lavender"] as const;
 const BEHAVIORS = ["slither", "tail-rattle"] as const;
 
@@ -61,7 +66,8 @@ const PALETTE: Palette<"body" | "blotch" | "edge" | "eye" | "tongue"> = {
   primary: "body",
   secondary: "blotch",
   morphs: {
-    // 黒い色素（メラニン）を作らない。斑の縁は黒ではなく白く、眼は赤い。
+    // Produces no black pigment (melanin). The blotch borders are white instead of black, and the
+    // eyes are red.
     amelanistic: {
       color: {
         body: "#f5a65b",
@@ -71,7 +77,7 @@ const PALETTE: Palette<"body" | "blotch" | "edge" | "eye" | "tongue"> = {
         tongue: "#e2708b",
       },
     },
-    // 赤 · 橙の色素を欠く。灰色の地に、黒く縁取られた暗い灰褐色の斑。
+    // Lacks red and orange pigment. Dark gray-brown blotches bordered in black on a gray ground.
     anerythristic: {
       color: {
         body: "#aaa49d",
@@ -81,7 +87,7 @@ const PALETTE: Palette<"body" | "blotch" | "edge" | "eye" | "tongue"> = {
         tongue: "#6b5a5e",
       },
     },
-    // 赤みが抜け、黄色〜黄褐色の地に、キャラメル色の斑。
+    // The red is gone: caramel blotches on a yellow to yellow-brown ground.
     caramel: {
       color: {
         body: "#dcb264",
@@ -91,7 +97,7 @@ const PALETTE: Palette<"body" | "blotch" | "edge" | "eye" | "tongue"> = {
         tongue: "#a2524c",
       },
     },
-    // 桃色の地に、紫がかった灰色の斑。眼はルビー色。
+    // Purplish gray blotches on a pink ground. The eyes are ruby.
     lavender: {
       color: {
         body: "#e0b2be",
@@ -104,20 +110,27 @@ const PALETTE: Palette<"body" | "blotch" | "edge" | "eye" | "tongue"> = {
   },
 };
 
-// 道筋: 4 つの山を持つ、左右にくねった閉じた輪（時計回り）。長さは pathLength で 100 に正規化する。
-// CSS の offset-path にも同じ道筋を、式の埋め込みではなく文字として書く（埋め込むと、利用側のバンドラーが
-// 使わない種の CSS を配布物から落とせない）。道筋を変えるときは、両方を変える（テストが一致を確かめる）。
+// Path: a closed loop with four crests that winds left and right (clockwise). Its length is
+// normalized to 100 with pathLength.
+// The same path is also written into the CSS offset-path as text, not as an embedded expression
+// (embedding it would stop the consumer's bundler from dropping the CSS of unused species from
+// the bundle). When you change the path, change both (a test checks that they match).
 const TRACK =
   "M43.2 11.6C55.3 9.5 60.2 25.4 64.9 28.7S86.3 31.2 88.4 43.2S74.6 60.2 71.3 64.9S68.8 86.3 56.8 88.4S39.8 74.6 35.1 71.3S13.7 68.8 11.6 56.8S25.4 39.8 28.7 35.1S31.2 13.7 43.2 11.6Z";
 
-// 体: 同じ道筋に、太さと長さの違う線を重ねる（尾へ向かって細くなる）。線の位置は --rs-cs-o（破線のずれ）で決まり、
-// 「蛇行して進む」では、すべての線のずれを同じ速さで 100 だけ進める（頭と尾の先は offset-path で同じ道筋を進む）。
-// 斑: 同じ道筋に、短い破線（縁 → 斑）を重ねる。体と一緒に進む。
-// 舌: 既定では引っ込めておく（アニメーション無しの絵 = 止まったときの姿勢）。出すのは、頭が輪の内側へ向かう間だけ
-// （外側へ向かう間に出すと、舌先が枠の端に寄る）。
-// 首（rs-cs-nk）: ふだんは体の下に重なっていて、「尾を震わせて威嚇する」で頭を突き出すときだけ前へ伸びる。
-// 尾: 「尾を震わせて威嚇する」では体が進まないので、止まった位置の尾を 1 つの形（rs-cs-rt）に差し替えて、根元から震わせる
-// （線で描いた尾 rs-cs-a と同じ位置 · 同じ形。動きを止めても、姿は変わらない）。
+// Body: lines of different widths and lengths are layered on the same path (tapering toward the
+// tail). The position of a line is set by --rs-cs-o (the dash offset), and in "slither" the
+// offset of every line advances by 100 at the same speed (the head and the tail tip travel the
+// same path with offset-path).
+// Blotches: short dashes (border → blotch) layered on the same path. They travel with the body.
+// Tongue: retracted by default (the artwork without animation = the rest pose). It comes out only
+// while the head is heading toward the inside of the loop (if it came out while heading outward,
+// the tongue tip would get close to the edge of the frame).
+// Neck (rs-cs-nk): normally it lies under the body, and it stretches forward only when the head
+// strikes in "tail rattle".
+// Tail: the body does not travel in "tail rattle", so the tail at its resting position is swapped
+// for a single shape (rs-cs-rt) that vibrates from the base (the same position and the same shape
+// as the line-drawn tail rs-cs-a; stopping the motion does not change the pose).
 const CSS = `
 .rs-cs-ln{fill:none;stroke:var(--rs-body);stroke-linecap:round;stroke-dasharray:var(--rs-cs-o) calc(100px - var(--rs-cs-o));stroke-dashoffset:var(--rs-cs-o)}
 .rs-cs-t0{stroke-width:1.4;--rs-cs-o:62px}
@@ -167,7 +180,7 @@ const CSS = `
 
 const ART = (
   <>
-    {/* 尾の先。細く尖る。ガラガラ（発音器）は無い */}
+    {/* Tail tip. Thin and pointed. There is no rattle (sound-producing organ) */}
     <g className="rs-cs-on rs-cs-tail rs-cs-a">
       <path className="rs-cs-body" d="M.7 -.7L-4 0L.7 .7Z" />
     </g>
@@ -176,7 +189,8 @@ const ART = (
       d="M63.9 80.6L65.5 77.7L66.7 74.6L67.9 71.2L69 67.9L70.1 65.6L72.4 62.3L71.4 66.2L70.8 68.4L70.1 71.8L69.5 75.4L68.7 78.9L67.5 82.4Z"
     />
 
-    {/* 体。尾へ向かって細くなる（細い線から順に重ねる。尾の先の 7 本は、震わせる尾と差し替わる） */}
+    {/* Body. Tapers toward the tail (layered starting from the thinnest line; the 7 lines at the
+        tail tip are swapped for the vibrating tail) */}
     <path className="rs-cs-ln rs-cs-t0 rs-cs-a" d={TRACK} pathLength={100} />
     <path className="rs-cs-ln rs-cs-t1 rs-cs-a" d={TRACK} pathLength={100} />
     <path className="rs-cs-ln rs-cs-t2 rs-cs-a" d={TRACK} pathLength={100} />
@@ -195,12 +209,13 @@ const ART = (
     <path className="rs-cs-ln rs-cs-nk" d={TRACK} pathLength={100} />
     <path className="rs-cs-ln rs-cs-t15" d={TRACK} pathLength={100} />
 
-    {/* 背の斑。暗色の縁の中に、赤褐色の斑 */}
+    {/* Dorsal blotches. Red-brown blotches inside dark borders */}
     <path className="rs-cs-ln rs-cs-mk rs-cs-e" d={TRACK} pathLength={100} />
     <path className="rs-cs-ln rs-cs-mk rs-cs-s" d={TRACK} pathLength={100} />
     <path className="rs-cs-ln rs-cs-mk rs-cs-s2" d={TRACK} pathLength={100} />
 
-    {/* 頭（進む向きが +x）。首よりわずかに広い。丸い眼が両側にあり、まぶたは無い。頭の上に、槍の穂先の形の斑 */}
+    {/* Head (the direction of travel is +x). Slightly wider than the neck. A round eye on each
+        side, no eyelids. A spearhead-shaped mark on top of the head */}
     <g className="rs-cs-on rs-cs-head">
       <path className="rs-cs-tongue" d="M8 0L13.5 0L16.3 -1.9M13.5 0L16.3 1.9" />
       <path
@@ -214,7 +229,7 @@ const ART = (
   </>
 );
 
-/** コーンスネークのスピナー。行動（蛇行して進む / 尾を震わせて威嚇する）とモルフを選べる。 */
+/** Corn snake spinner. You can pick a behavior (slither / tail rattle) and a morph. */
 export function CornSnakeSpinner(props: ReptileSpinnerProps<CornSnakeMorph, CornSnakeBehavior>) {
   return (
     <SpinnerFrame

@@ -1,12 +1,12 @@
-/** 大きさの既定（px）。 */
+/** Default size (px). */
 export const DEFAULT_SIZE = 64;
 
 const CSS_LENGTH = /^(\d*\.?\d+)(px|em|rem|%|vw|vh|vmin|vmax|ch|ex|cm|mm|in|pt|pc)$/;
 const CSS_FUNCTION = /^(calc|min|max|clamp|var)\(.+\)$/;
 
 /**
- * `size` を CSS の長さにする。数値は px。
- * 負 · 0 · 数でない値 · 単位の無い文字列は、既定の大きさにする。
+ * Turns `size` into a CSS length. Numbers are px.
+ * Negative values, 0, non-numbers, and unitless strings become the default size.
  */
 export function normalizeSize(size: unknown): string {
   if (typeof size === "number") {
@@ -21,7 +21,10 @@ export function normalizeSize(size: unknown): string {
   return `${DEFAULT_SIZE}px`;
 }
 
-/** `speedMultiplier` を正の有限の数にする。0 以下 · 数でない値は等倍（1）。 */
+/**
+ * Turns `speedMultiplier` into a positive finite number. Values of 0 or less and non-numbers
+ * become normal speed (1).
+ */
 export function normalizeSpeed(speed: unknown): number {
   return typeof speed === "number" && Number.isFinite(speed) && speed > 0 ? speed : 1;
 }

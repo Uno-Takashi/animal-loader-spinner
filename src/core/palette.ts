@@ -1,15 +1,18 @@
 import type { Palette, SpinnerVariant } from "./types";
 
-/** 白黒の抜きの色の既定。ページの `color-scheme` に従う背景色。CSS で上書きできる。 */
+/**
+ * Default cut-out color for mono. The background color that follows the page's `color-scheme`.
+ * Can be overridden in CSS.
+ */
 export const DEFAULT_PAPER = "var(--reptiles-spinner-paper, Canvas)";
 
 /**
- * 配色と指定から、外側の要素に渡す CSS カスタムプロパティを作る。
+ * Builds the CSS custom properties passed to the outer element from the palette and the props.
  *
- * - カラー: 各トークンに種の体色を入れ、モルフの差分を重ねる。`color` は主なトークンを、
- *   `secondaryColor` は 2 つ目のトークンを置き換える。
- * - 白黒: `--rs-ink`（既定は文字色）と `--rs-paper` を置き、各トークンをそのどちらかに向ける
- *   （モルフが模様を消すなら、その割り当ても重ねる）。
+ * - Color: fills each token with the species' body color and layers the morph's overrides on top.
+ *   `color` replaces the primary token and `secondaryColor` replaces the secondary token.
+ * - Mono: sets `--rs-ink` (the text color by default) and `--rs-paper`, and points each token at
+ *   one of the two (if the morph removes the pattern, that assignment is layered on as well).
  */
 export function paletteVars(
   palette: Palette,
