@@ -26,3 +26,19 @@ export { HermannTortoiseSpinner } from "./spinners/HermannTortoise";
 export type { HermannTortoiseBehavior, HermannTortoiseMorph } from "./spinners/HermannTortoise";
 export { JapaneseGeckoSpinner } from "./spinners/JapaneseGecko";
 export type { JapaneseGeckoBehavior, JapaneseGeckoMorph } from "./spinners/JapaneseGecko";
+export { CrestedGeckoSpinner } from "./spinners/CrestedGecko";
+export type { CrestedGeckoBehavior, CrestedGeckoMorph } from "./spinners/CrestedGecko";
+export { WesternHognoseSnakeSpinner } from "./spinners/WesternHognoseSnake";
+export type {
+  WesternHognoseSnakeBehavior,
+  WesternHognoseSnakeMorph,
+} from "./spinners/WesternHognoseSnake";
+export { BlueTonguedSkinkSpinner } from "./spinners/BlueTonguedSkink";
+export type { BlueTonguedSkinkBehavior, BlueTonguedSkinkMorph } from "./spinners/BlueTonguedSkink";
+export { GreenIguanaSpinner } from "./spinners/GreenIguana";
+export type { GreenIguanaBehavior, GreenIguanaMorph } from "./spinners/GreenIguana";
+export { JapanesePondTurtleSpinner } from "./spinners/JapanesePondTurtle";
+export type {
+  JapanesePondTurtleBehavior,
+  JapanesePondTurtleMorph,
+} from "./spinners/JapanesePondTurtle";

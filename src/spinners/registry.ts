@@ -9,6 +9,11 @@ import { VeiledChameleonSpinner } from "./VeiledChameleon";
 import { CornSnakeSpinner } from "./CornSnake";
 import { HermannTortoiseSpinner } from "./HermannTortoise";
 import { JapaneseGeckoSpinner } from "./JapaneseGecko";
+import { CrestedGeckoSpinner } from "./CrestedGecko";
+import { WesternHognoseSnakeSpinner } from "./WesternHognoseSnake";
+import { BlueTonguedSkinkSpinner } from "./BlueTonguedSkink";
+import { GreenIguanaSpinner } from "./GreenIguana";
+import { JapanesePondTurtleSpinner } from "./JapanesePondTurtle";
 
 // Each per-species component narrows the morph and behavior names to those of its species. The
 // generic component takes the names as strings, and the frame (SpinnerFrame) falls back to the
@@ -23,4 +28,9 @@ export const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "corn-snake": CornSnakeSpinner as AnySpinner,
   "hermann-tortoise": HermannTortoiseSpinner as AnySpinner,
   "japanese-gecko": JapaneseGeckoSpinner as AnySpinner,
+  "crested-gecko": CrestedGeckoSpinner as AnySpinner,
+  "western-hognose-snake": WesternHognoseSnakeSpinner as AnySpinner,
+  "blue-tongued-skink": BlueTonguedSkinkSpinner as AnySpinner,
+  "green-iguana": GreenIguanaSpinner as AnySpinner,
+  "japanese-pond-turtle": JapanesePondTurtleSpinner as AnySpinner,
 };

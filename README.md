@@ -67,7 +67,7 @@ import { ReptileSpinner, SPECIES } from "reptiles-spinner";
 ## Species
 
 <!-- species:start -->
-Species available: 6. For behaviors and morphs, the first one is the default.
+Species available: 11. For behaviors and morphs, the first one is the default.
 
 | Species | Scientific name | Component | Behaviors (`behavior`) | Morphs (`morph`) |
 | --- | --- | --- | --- | --- |
@@ -77,6 +77,11 @@ Species available: 6. For behaviors and morphs, the first one is the default.
 | [Corn snake](specs/005-corn-snake/spec.md)<br>コーンスネーク | *Pantherophis guttatus* | `CornSnakeSpinner`<br>`"corn-snake"` | `slither` (Slither)<br>`tail-rattle` (Tail rattle) | `normal` (Normal)<br>`amelanistic` (Amelanistic)<br>`anerythristic` (Anerythristic)<br>`caramel` (Caramel)<br>`lavender` (Lavender) |
 | [Hermann's tortoise](specs/006-hermann-tortoise/spec.md)<br>ヘルマンリクガメ | *Testudo hermanni* | `HermannTortoiseSpinner`<br>`"hermann-tortoise"` | `retreat` (Retreat into the shell)<br>`walk` (Walk) | `normal` (Normal (wild type)) |
 | [Schlegel's Japanese gecko](specs/007-japanese-gecko/spec.md)<br>ニホンヤモリ | *Gekko japonicus* | `JapaneseGeckoSpinner`<br>`"japanese-gecko"` | `wall-walk` (Wall walk)<br>`eye-lick` (Eye lick)<br>`ambush` (Ambush) | `normal` (Normal (wild type)) |
+| [Crested gecko](specs/008-crested-gecko/spec.md)<br>クレステッドゲッコー | *Correlophus ciliatus* | `CrestedGeckoSpinner`<br>`"crested-gecko"` | `eye-lick` (Eye lick)<br>`leap` (Leap) | `normal` (Normal (Patternless))<br>`tiger` (Tiger)<br>`flame` (Flame)<br>`harlequin` (Harlequin)<br>`pinstripe` (Pinstripe)<br>`dalmatian` (Dalmatian) |
+| [Western hognose snake](specs/010-western-hognose-snake/spec.md)<br>セイブシシバナヘビ | *Heterodon nasicus* | `WesternHognoseSnakeSpinner`<br>`"western-hognose-snake"` | `play-dead` (Play dead)<br>`hood-bluff` (Hood bluff)<br>`dig` (Dig with the snout) | `normal` (Normal)<br>`albino` (Albino)<br>`anaconda` (Anaconda (Conda))<br>`arctic` (Arctic)<br>`axanthic` (Axanthic) |
+| [Blue-tongued skink](specs/011-blue-tongued-skink/spec.md)<br>アオジタトカゲ | *Tiliqua scincoides* | `BlueTonguedSkinkSpinner`<br>`"blue-tongued-skink"` | `tongue-display` (Tongue display)<br>`tongue-flick` (Tongue flick)<br>`walk` (Belly walk) | `normal` (Normal)<br>`albino` (Albino)<br>`hypermelanistic` (Hypermelanistic) |
+| [Green iguana](specs/013-green-iguana/spec.md)<br>グリーンイグアナ | *Iguana iguana* | `GreenIguanaSpinner`<br>`"green-iguana"` | `head-bob` (Head bob)<br>`tail-whip` (Tail whip)<br>`bask` (Basking) | `normal` (Normal (Green))<br>`red` (Red)<br>`blue` (Blue (Axanthic))<br>`albino` (Albino) |
+| [Japanese pond turtle](specs/019-japanese-pond-turtle/spec.md)<br>ニホンイシガメ | *Mauremys japonica* | `JapanesePondTurtleSpinner`<br>`"japanese-pond-turtle"` | `bask` (Bask)<br>`swim` (Swim) | `normal` (Normal (wild type)) |
 <!-- species:end -->
 
 For every species, the per-species spec (`specs/<number>-<species>/spec.md`) records the behaviors it takes
