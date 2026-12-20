@@ -1,20 +1,22 @@
-// Storybook の story を録画 · 撮影する（PR に付ける画像と動画。見た目の確認）。
+// Records and screenshots a Storybook story (images and videos attached to PRs; a visual check).
 //
 //   pnpm run build-storybook
 //   pnpm run capture --story core-common-props--showcase --out /tmp/shots
 //
-//   --story <id>         story の id（必須）。Storybook の URL の ?path=/story/<id>
-//   --out <dir>          出力先（必須）。リポジトリの外に置く（撮ったものはコミットしない）
-//   --name <名前>        ファイル名（既定は story の id）
-//   --seconds <秒>       録画の長さ（既定 6）
-//   --viewport <WxH>     画角（既定 640x640。Showcase の大きさ）
-//   --at <秒,秒,…>       アニメーションをその時刻で止めた静止画も撮る（<名前>-t<秒>.png）
-//   --args <k:v;k:v>     story の指定（Storybook の URL の args。例: behavior:tongue-flick;morph:albino）
-//   --reduced-motion     動きを減らす設定を有効にして撮る
-//   --no-video           録画しない（静止画だけ）
+//   --story <id>         Story id (required). The <id> in ?path=/story/<id> of the Storybook URL
+//   --out <dir>          Output directory (required). Keep it outside the repository (captures are
+//                        not committed)
+//   --name <name>        File name (defaults to the story id)
+//   --seconds <s>        Length of the recording (default 6)
+//   --viewport <WxH>     Viewport (default 640x640, the size of the Showcase)
+//   --at <s,s,…>         Also take stills with the animation paused at each time (<name>-t<s>.png)
+//   --args <k:v;k:v>     Story args (the args of the Storybook URL, e.g.
+//                        behavior:tongue-flick;morph:albino)
+//   --reduced-motion     Capture with reduced motion (prefers-reduced-motion) enabled
+//   --no-video           Do not record (stills only)
 //
-// 出力: <名前>.webm（動画）· <名前>.png（1 秒たった時点の静止画）
-/* global document, requestAnimationFrame -- page.evaluate に渡す関数はブラウザの中で動く */
+// Output: <name>.webm (video) · <name>.png (a still taken 1 second in)
+/* global document, requestAnimationFrame -- functions passed to page.evaluate run in the browser */
 import { createReadStream, existsSync, mkdirSync, renameSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
@@ -22,7 +24,8 @@ import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 
 const { values } = parseArgs({
-  // pnpm は `pnpm run capture --story …` の `--` をそのまま渡してくるので、先頭にあれば捨てる。
+  // pnpm passes the `--` of `pnpm run capture --story …` through as is, so drop it when it comes
+  // first.
   args: process.argv.slice(2).filter((arg, i) => !(i === 0 && arg === "--")),
   options: {
     story: { type: "string" },
@@ -40,14 +43,14 @@ const { values } = parseArgs({
 
 if (!values.story || !values.out) {
   console.error(
-    "使い方: node scripts/capture.mjs --story <id> --out <dir> [--seconds 6] [--at 0.5,1.5]",
+    "Usage: node scripts/capture.mjs --story <id> --out <dir> [--seconds 6] [--at 0.5,1.5]",
   );
   process.exit(2);
 }
 
 const root = resolve(values.static);
 if (!existsSync(join(root, "iframe.html"))) {
-  console.error(`${values.static}/iframe.html が無い。先に pnpm run build-storybook を実行する。`);
+  console.error(`${values.static}/iframe.html is missing. Run pnpm run build-storybook first.`);
   process.exit(1);
 }
 
@@ -70,7 +73,7 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-// ビルドした Storybook を、この場かぎりのサーバーで配る。
+// Serve the built Storybook from a one-off server.
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
   let file = join(root, path);
@@ -111,7 +114,7 @@ try {
   await context.close();
   if (video) renameSync(await video.path(), join(out, `${name}.webm`));
 
-  // 決まった時刻の姿を見る: すべてのアニメーションを止め、その時刻へ進めて撮る。
+  // To see the pose at a fixed time: pause every animation, seek to that time and take the shot.
   if (times.length > 0) {
     const still = await browser.newContext({
       viewport: { width, height },
@@ -130,7 +133,8 @@ try {
           animation.pause();
           animation.currentTime = ms;
         }
-        // 止めた姿が描かれるのを待つ（待たないと、1 枚目に止める前の姿が写ることがある）。
+        // Wait for the paused pose to be painted (otherwise the first shot can show the pose from
+        // before the pause).
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       }, t * 1000);
       await stillPage.screenshot({ path: join(out, `${name}-t${t}.png`) });
