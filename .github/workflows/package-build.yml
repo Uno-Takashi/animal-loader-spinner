@@ -1,4 +1,4 @@
-# 出荷するパッケージを組み、中身を確かめる。
+# Builds the package that ships and checks its contents.
 name: Package / Build
 
 on:
@@ -59,18 +59,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # dist/ に ESM（vite）と型定義（tsc）。
+      # ESM (vite) and type declarations (tsc) into dist/.
       - name: Build
         run: pnpm run build
 
-      # 1 種だけ取り込んだときの圧縮後の大きさ（5 kB 以下）と、ほかの種が混ざらないこと。
+      # The compressed size when only one species is imported (5 kB or less), and that no other species
+      # gets mixed in.
       - name: Check the size of each spinner
         run: pnpm run check:size
 
-      # exports と型定義が、配る中身と合っているか。
+      # Whether exports and the type declarations match the contents that are distributed.
       - name: Check the package (publint)
         run: pnpm run check:package
 
-      # カタログ（Storybook）が組み上がること。公開は Storybook / Deploy。
+      # That the catalog (Storybook) builds. Publishing is done by Storybook / Deploy.
       - name: Build Storybook
         run: pnpm run build-storybook

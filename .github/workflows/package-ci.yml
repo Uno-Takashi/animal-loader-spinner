@@ -1,11 +1,11 @@
-# パッケージの整形 · lint · 型 · テスト。出荷物は Package / Build が見る。
+# Formatting, lint, types and tests for the package. What ships is checked by Package / Build.
 name: Package / CI
 
 on:
   push:
     branches:
       - main
-    # Actions は YAML アンカーを解釈しないので、push と pull_request に同じリストを書く。
+    # Actions does not interpret YAML anchors, so the same list is written for push and pull_request.
     paths:
       - "src/**"
       - "tests/**"
@@ -19,7 +19,7 @@ on:
       - "*.config.js"
       - ".prettierrc.json"
       - ".prettierignore"
-      # 種のメタデータのテストが、仕様のディレクトリの実在を確かめる。
+      # The species metadata tests verify that the spec directories exist.
       - "specs/**"
       - ".github/workflows/package-ci.yml"
   pull_request:

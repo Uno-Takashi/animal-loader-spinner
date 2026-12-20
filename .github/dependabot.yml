@@ -1,7 +1,7 @@
 version: 2
 
-# cooldown: 公開から 1 日たつまで、その版を更新の候補にしない（公開直後に差し替えられた
-# 悪意ある版が PR になるのを遅らせる）。セキュリティ更新には効かない。
+# cooldown: do not consider a version for an update until 1 day after it is published (delays a malicious
+# version, swapped in right after publishing, from becoming a PR). It does not apply to security updates.
 updates:
   # ── GitHub Actions ─────────────────────────────────────────────────────
   - package-ecosystem: "github-actions"
@@ -21,8 +21,8 @@ updates:
         patterns:
           - "*"
 
-  # ── パッケージの依存（pnpm）────────────────────────────────────────────
-  # npm は pnpm-workspace.yaml の minimumReleaseAge（同じ 1 日）とも揃えている。
+  # ── Package dependencies (pnpm) ────────────────────────────────────────
+  # npm is also kept in line with minimumReleaseAge in pnpm-workspace.yaml (the same 1 day).
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -37,14 +37,14 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
     groups:
-      # まとめるのは定期更新だけ。セキュリティ更新は 1 件ずつ見る。
+      # Only scheduled updates are grouped. Security updates are reviewed one at a time.
       npm-minor-patch:
         applies-to: version-updates
         update-types:
           - "minor"
           - "patch"
 
-  # ── Dev Container の feature ───────────────────────────────────────────
+  # ── Dev Container features ─────────────────────────────────────────────
   - package-ecosystem: "devcontainers"
     directory: "/"
     schedule:
