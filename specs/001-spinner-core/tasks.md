@@ -2,219 +2,220 @@
 description: "Task list for 001-spinner-core"
 ---
 
-# Tasks: スピナーの共通基盤（PoC）
+# Tasks: Spinner core (PoC)
 
 **Input**: Design documents from `/specs/001-spinner-core/`
 
-**Prerequisites**: plan.md · spec.md · research.md · data-model.md · contracts/public-api.md · quickstart.md
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/public-api.md, quickstart.md
 
-**Tests**: 憲章 VI（振る舞いを足す PR はテストも足す）に従い、テストのタスクを含める。
+**Tests**: Following constitution VI (a PR that adds behavior also adds tests), test tasks are included.
 
-**Organization**: タスクはユーザーストーリーごとにまとめる。あわせて、GitHub Flow の小さな PR の単位（下の「PR の単位」）を示す。
-種ごとの絵と動きは、種ごとの仕様（`specs/002-…`〜`007-…`）のタスクで扱う。
+**Organization**: Tasks are grouped by user story. Alongside that, the small GitHub Flow PR units ("PR units"
+below) are shown. The artwork and motion of each species are handled in the tasks of the per-species specs
+(`specs/002-…` to `007-…`).
 
 ## Format: `[ID] [P?] [Story] Description`
 
-- **[P]**: 並行してできる（別のファイルで、未完了のタスクに依存しない）
-- **[Story]**: どのユーザーストーリーのタスクか（US1〜US5）
+- **[P]**: Can run in parallel (a different file, with no dependency on an unfinished task)
+- **[Story]**: Which user story the task belongs to (US1–US5)
 
-## PR の単位
+## PR units
 
-| PR | 中身 | タスク |
+| PR | Contents | Tasks |
 | --- | --- | --- |
-| A | パッケージの土台（pnpm · TypeScript · lint · ビルド · テストの設定） | T001〜T007 |
-| B | パッケージの CI（`Package / CI` · `Package / Build`） | T008〜T012 |
-| C | 枠（共通の指定 · カラーと白黒 · アクセシビリティ）とテスト | T013〜T030 |
-| D | カタログ（Storybook）と撮影スクリプト | T031〜T036 |
-| E | カタログの公開（`Storybook / Deploy`） | T037〜T039 |
-| 002 の PR | 種のメタデータと汎用の部品（最初の種と一緒に入れる） | T040〜T044 |
-| 準備 | 30 種に広げる準備（種の登録の生成 · skill `add-species`） | T048 · T049 |
-| モルフと行動 | `morph` · `behavior` の指定と、メタデータ · カタログへの反映 | T050〜T058 |
-| 最後 | README と仕上げ | T045〜T047 |
+| A | Package foundation (pnpm, TypeScript, lint, build, test configuration) | T001–T007 |
+| B | Package CI (`Package / CI`, `Package / Build`) | T008–T012 |
+| C | The frame (common props, color and mono, accessibility) and tests | T013–T030 |
+| D | Catalog (Storybook) and the capture script | T031–T036 |
+| E | Publishing the catalog (`Storybook / Deploy`) | T037–T039 |
+| The 002 PR | Species metadata and the generic component (landed together with the first species) | T040–T044 |
+| Preparation | Preparing to scale to 30 species (generating the species registry, the `add-species` skill) | T048, T049 |
+| Morphs and behaviors | The `morph` and `behavior` props, and reflecting them in the metadata and catalog | T050–T058 |
+| Last | README and polish | T045–T047 |
 
 ---
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: パッケージとして組み上がり、検査が回る状態にする（PR A）
+**Purpose**: Get to a state where it builds as a package and the checks run (PR A)
 
-- [X] T001 `package.json` を作る（`name: reptiles-spinner` · `type: module` · `exports` · `sideEffects: false` · `peerDependencies: react >=18` · `packageManager` · scripts: `build` `typecheck` `lint` `format` `format:check` `test`）と、`pnpm-workspace.yaml`（`minimumReleaseAge: 1440` · `allowBuilds`）
-- [X] T002 [P] TypeScript の設定を作る: `tsconfig.json`（strict · 開発用）と `tsconfig.build.json`（`src/` の型定義だけを `dist/` へ出す。story とテストを除く）
-- [X] T003 [P] ESLint と Prettier の設定を作る: `eslint.config.js`（typescript-eslint · react-hooks）· `.prettierrc.json` · `.prettierignore`
-- [X] T004 [P] Vite のライブラリモードと Vitest の設定を作る: `vite.config.ts`（入口 `src/index.ts` · ESM · React を外部化 · jsdom）と `tests/setup.ts`
-- [X] T005 入口の雛形 `src/index.ts` を作る（まだ何も公開しない）と、ビルドが通ることを確かめる煙テスト `tests/package.test.ts`
-- [X] T006 [P] Dev Container と検査を合わせる: `.devcontainer/post-create.sh`（`package.json` の有無の分岐を外す）· `.claude/skills/open-pull-request/scripts/gates.sh`（package の区分）· `.gitignore`
-- [X] T007 [P] `AGENTS.md` に pnpm の約束（依存の入れ方 · `minimumReleaseAge` · scripts の一覧）を書く
+- [X] T001 Create `package.json` (`name: reptiles-spinner`, `type: module`, `exports`, `sideEffects: false`, `peerDependencies: react >=18`, `packageManager`, scripts: `build` `typecheck` `lint` `format` `format:check` `test`) and `pnpm-workspace.yaml` (`minimumReleaseAge: 1440`, `allowBuilds`)
+- [X] T002 [P] Create the TypeScript configuration: `tsconfig.json` (strict, for development) and `tsconfig.build.json` (emits only the type definitions of `src/` to `dist/`; excludes stories and tests)
+- [X] T003 [P] Create the ESLint and Prettier configuration: `eslint.config.js` (typescript-eslint, react-hooks), `.prettierrc.json`, `.prettierignore`
+- [X] T004 [P] Create the Vite library mode and Vitest configuration: `vite.config.ts` (entry `src/index.ts`, ESM, React externalized, jsdom) and `tests/setup.ts`
+- [X] T005 Create the entry skeleton `src/index.ts` (nothing is public yet) and the smoke test `tests/package.test.ts` that confirms the build passes
+- [X] T006 [P] Align the Dev Container and the checks: `.devcontainer/post-create.sh` (remove the branch on whether `package.json` exists), `.claude/skills/open-pull-request/scripts/gates.sh` (the package category), `.gitignore`
+- [X] T007 [P] Write the pnpm conventions (how to add dependencies, `minimumReleaseAge`, the list of scripts) in `AGENTS.md`
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: これ以降の PR を CI で守る（PR B）
+**Purpose**: Guard the PRs from here on with CI (PR B)
 
-**⚠️ CRITICAL**: ユーザーストーリーの実装は、この CI が入ってから始める
+**⚠️ CRITICAL**: Implementation of the user stories starts after this CI has landed
 
-- [X] T008 `.github/workflows/package-ci.yml`（`Package / CI`: format:check · lint · typecheck · test）を作る
-- [X] T009 `scripts/check-size.mjs` を作る（ビルドした `dist/index.js` から 1 つの公開名だけを取り込む入口を束ね、圧縮後の大きさと、ほかの種の識別子が含まれないことを確かめる。公開名が無い間は成功で終わる）と、`package.json` に `check:size` · `check:package`（publint）を足す
-- [X] T010 `.github/workflows/package-build.yml`（`Package / Build`: build · check:size · check:package）を作る
-- [X] T011 [P] `.github/workflows/repo-ci.yml` の CodeQL に `javascript-typescript` を足し、`.github/dependabot.yml` に npm を足す
-- [X] T012 [P] `.github/AGENTS.md` の表にワークフローを足す
+- [X] T008 Create `.github/workflows/package-ci.yml` (`Package / CI`: format:check, lint, typecheck, test)
+- [X] T009 Create `scripts/check-size.mjs` (bundles an entry that imports only one public name from the built `dist/index.js`, and checks the compressed size and that the identifiers of other species are not included; ends in success while there are no public names) and add `check:size` and `check:package` (publint) to `package.json`
+- [X] T010 Create `.github/workflows/package-build.yml` (`Package / Build`: build, check:size, check:package)
+- [X] T011 [P] Add `javascript-typescript` to CodeQL in `.github/workflows/repo-ci.yml`, and add npm to `.github/dependabot.yml`
+- [X] T012 [P] Add the workflows to the table in `.github/AGENTS.md`
 
-**Checkpoint**: 土台と CI がそろい、ユーザーストーリーに入れる
+**Checkpoint**: The foundation and CI are in place, and the user stories can begin
 
 ---
 
-## Phase 3: User Story 1 - 1 行でスピナーを置く (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Place a spinner in one line (Priority: P1) 🎯 MVP
 
-**Goal**: 部品を import して置くだけで動き、`loading` · `size` · `speedMultiplier` が効く（PR C）
+**Goal**: A component moves just by being imported and placed, and `loading`, `size` and `speedMultiplier` take effect (PR C)
 
-**Independent Test**: 見本の絵（卵）を枠に入れた部品で、表示 · 非表示 · 大きさ · 速さ · 属性の受け渡し · サーバー描画を確かめる。
-実際の種での確認は、[002-leopard-gecko](../002-leopard-gecko/spec.md) のタスクで行う
+**Independent Test**: With a component that puts the sample artwork (an egg) in the frame, check showing, hiding, size, speed, attribute passthrough and server rendering.
+Checking with a real species is done in the tasks of [002-leopard-gecko](../002-leopard-gecko/spec.md)
 
 ### Tests for User Story 1
 
-- [X] T013 [P] [US1] `tests/frame.test.tsx` に、`loading`（偽なら何も描画しない）· `size`（`data-model.md` の `ReptileSpinnerProps.size`）· `speedMultiplier`（`data-model.md` の `ReptileSpinnerProps.speedMultiplier`）· `className` / `style` / `data-*` の受け渡しのテストを書く
-- [X] T014 [P] [US1] `tests/ssr.test.tsx` に、`renderToString` がエラーにならないこと、`hydrateRoot` で不一致の警告が出ないことのテストを書く
+- [X] T013 [P] [US1] In `tests/frame.test.tsx`, write tests for `loading` (renders nothing when false), `size` (`ReptileSpinnerProps.size` in `data-model.md`), `speedMultiplier` (`ReptileSpinnerProps.speedMultiplier` in `data-model.md`) and the passthrough of `className` / `style` / `data-*`
+- [X] T014 [P] [US1] In `tests/ssr.test.tsx`, write tests that `renderToString` does not error and that `hydrateRoot` produces no mismatch warning
 
 ### Implementation for User Story 1
 
-- [X] T015 [P] [US1] `src/core/types.ts` に `ReptileSpinnerProps`（`contracts/public-api.md` の定義）を書く
-- [X] T016 [P] [US1] `src/core/normalize.ts` に `normalizeSize`（`data-model.md` の `ReptileSpinnerProps.size` の不正な値の扱い）と `normalizeSpeed`（`ReptileSpinnerProps.speedMultiplier` の不正な値の扱い）を書く
-- [X] T017 [US1] `src/core/SpinnerFrame.tsx` を書く（`loading` が偽なら `null`。`span.reptiles-spinner` に大きさと `--rs-speed` を渡し、`svg[viewBox="0 0 100 100"]` の中に `<style>` と絵を置く。hooks を使わない。`contracts/public-api.md`「描画される DOM」）
-- [X] T018 [P] [US1] 見本の絵 `src/stories/fixtures/EggSpinner.tsx` を書く（公開しない。テストと「共通の指定」の story が使う）
+- [X] T015 [P] [US1] Write `ReptileSpinnerProps` (the definition in `contracts/public-api.md`) in `src/core/types.ts`
+- [X] T016 [P] [US1] In `src/core/normalize.ts`, write `normalizeSize` (the handling of invalid values of `ReptileSpinnerProps.size` in `data-model.md`) and `normalizeSpeed` (the handling of invalid values of `ReptileSpinnerProps.speedMultiplier`)
+- [X] T017 [US1] Write `src/core/SpinnerFrame.tsx` (`null` when `loading` is false. Passes the size and `--rs-speed` to `span.reptiles-spinner`, and puts a `<style>` and the artwork inside `svg[viewBox="0 0 100 100"]`. Uses no hooks. `contracts/public-api.md`, "Rendered DOM")
+- [X] T018 [P] [US1] Write the sample artwork `src/stories/fixtures/EggSpinner.tsx` (not public; used by the tests and the "Common props" story)
 
-**Checkpoint**: 枠が単体で動き、US1 のテストが通る
+**Checkpoint**: The frame works on its own and the US1 tests pass
 
 ---
 
-## Phase 4: User Story 2 - カラーと白黒を選ぶ (Priority: P2)
+## Phase 4: User Story 2 - Choose color or mono (Priority: P2)
 
-**Goal**: `variant` · `color` · `secondaryColor` が、配色のトークンを通して絵に効く（PR C）
+**Goal**: `variant`, `color` and `secondaryColor` take effect on the artwork through the palette tokens (PR C)
 
-**Independent Test**: 見本の絵で、カラー / 白黒の切り替えと、色の置き換えが、外側の要素の CSS カスタムプロパティに反映されることを確かめる
+**Independent Test**: With the sample artwork, check that switching between color and mono and replacing colors are reflected in the CSS custom properties of the outer element
 
 ### Tests for User Story 2
 
-- [X] T019 [P] [US2] `tests/frame.test.tsx` に、`variant`（既定は `color`。`data-variant`）· 白黒の既定（インクは `currentColor`、紙は `var(--reptiles-spinner-paper, Canvas)`）· `color` / `secondaryColor` の置き換え（カラーと白黒のそれぞれ。`data-model.md` の `Palette.primary` · `Palette.secondary`）のテストを書く
+- [X] T019 [P] [US2] In `tests/frame.test.tsx`, write tests for `variant` (default `color`; `data-variant`), the mono defaults (ink is `currentColor`, paper is `var(--reptiles-spinner-paper, Canvas)`) and the replacement by `color` / `secondaryColor` (for each of color and mono; `Palette.primary` and `Palette.secondary` in `data-model.md`)
 
 ### Implementation for User Story 2
 
-- [X] T020 [P] [US2] `src/core/types.ts` に `SpinnerVariant` と `Palette`（`data-model.md` の `Palette`）を足す
-- [X] T021 [US2] `src/core/palette.ts` に、`Palette` と指定（`variant` · `color` · `secondaryColor`）から CSS カスタムプロパティ（`--rs-<トークン>` · `--rs-ink` · `--rs-paper`）を作る関数を書き、`src/core/SpinnerFrame.tsx` から使う
+- [X] T020 [P] [US2] Add `SpinnerVariant` and `Palette` (`Palette` in `data-model.md`) to `src/core/types.ts`
+- [X] T021 [US2] In `src/core/palette.ts`, write a function that builds the CSS custom properties (`--rs-<token>`, `--rs-ink`, `--rs-paper`) from a `Palette` and the props (`variant`, `color`, `secondaryColor`), and use it from `src/core/SpinnerFrame.tsx`
 
-**Checkpoint**: US1 と US2 が、見本の絵で独立に確かめられる
+**Checkpoint**: US1 and US2 can be checked independently with the sample artwork
 
 ---
 
-## Phase 5: User Story 5 - 誰にでも「待っている」ことが伝わる (Priority: P3)
+## Phase 5: User Story 5 - Everyone can tell that it is "waiting" (Priority: P3)
 
-**Goal**: 支援技術に状態とラベルが伝わり、動きを減らす設定で絵の動きが止まる（PR C）
+**Goal**: The status and label reach assistive technology, and the motion of the artwork stops under reduced motion (PR C)
 
-**Independent Test**: `getByRole("status")` でラベルが読めること、共通の CSS に動きを減らす設定の規則があることを確かめる
+**Independent Test**: Check that the label can be read with `getByRole("status")` and that the common CSS has the rules for reduced motion
 
 ### Tests for User Story 5
 
-- [X] T022 [P] [US5] `tests/frame.test.tsx` に、`role="status"` · ラベル（既定 `Loading…` と指定。`data-model.md` の `ReptileSpinnerProps.label`）· SVG の `aria-hidden` のテストを書く
-- [X] T023 [P] [US5] `tests/baseCss.test.ts` に、共通の CSS が `prefers-reduced-motion: reduce` で絵の各部のアニメーションを止め、明暗の変化だけを残すことのテストを書く
+- [X] T022 [P] [US5] In `tests/frame.test.tsx`, write tests for `role="status"`, the label (the default `Loading…` and a specified one; `ReptileSpinnerProps.label` in `data-model.md`) and `aria-hidden` on the SVG
+- [X] T023 [P] [US5] In `tests/baseCss.test.ts`, write a test that the common CSS stops the animations of each part of the artwork under `prefers-reduced-motion: reduce` and keeps only the change in brightness
 
 ### Implementation for User Story 5
 
-- [X] T024 [P] [US5] `src/core/baseCss.ts` に全種共通の CSS を書く（`prefers-reduced-motion: reduce` の規則と、明暗の変化の keyframes。`research.md` §4）
-- [X] T025 [US5] `src/core/SpinnerFrame.tsx` に、`role="status"` · 視覚的に隠したラベル · `aria-hidden` の SVG · 共通の CSS を足す
+- [X] T024 [P] [US5] Write the CSS common to every species in `src/core/baseCss.ts` (the rules for `prefers-reduced-motion: reduce` and the keyframes for the change in brightness; `research.md` §4)
+- [X] T025 [US5] Add `role="status"`, the visually hidden label, the `aria-hidden` SVG and the common CSS to `src/core/SpinnerFrame.tsx`
 
-**Checkpoint**: 枠が、共通基盤の US1 · US2 · US5 を満たす
+**Checkpoint**: The frame satisfies US1, US2 and US5 of the spinner core
 
-### PR C の仕上げ
+### Finishing PR C
 
-- [X] T026 `src/index.ts` から型（`ReptileSpinnerProps` · `SpinnerVariant`）を公開する
-- [X] T027 [P] `tests/frame.test.tsx` に、不正な値（`size` が負 · 単位なしの文字列、`speedMultiplier` が 0 以下 · `NaN`、実行時に来た知らない `variant`）のテストを足す
-- [X] T028 [P] `tests/frame.test.tsx` に、同じ部品を 2 つ並べても互いの指定が混ざらないことのテストを足す
-- [X] T029 `pnpm run build` と `pnpm run check:size` · `pnpm run check:package` が通ることを確かめる
-- [X] T030 `.claude/skills/open-pull-request/scripts/gates.sh package` を回し、結果を PR の検証レポートにする
-
----
-
-## Phase 6: User Story 4 - カタログで見比べる (Priority: P4)
-
-**Goal**: Storybook で指定を操作して試せ、公開された URL で誰でも見られる（PR D · E）
-
-**Independent Test**: Storybook をビルドして開き、「共通の指定」の story で `variant` · `size` · `speedMultiplier` · `color` · `secondaryColor` · `label` を変えられること。`main` への push の後、公開された URL が更新されること
-
-### Implementation for User Story 4（PR D: カタログと撮影）
-
-- [X] T031 [US4] Storybook を入れる: `.storybook/main.ts`（`@storybook/react-vite` · `src/**/*.stories.tsx` · docs）· `.storybook/preview.tsx`、`package.json` に `storybook` · `build-storybook`
-- [X] T032 [P] [US4] `src/stories/Showcase.tsx` を書く（1 つのスピナーを、カラー · 白黒 × 明るい背景 · 暗い背景で並べる。種の story と撮影が使う）
-- [X] T033 [P] [US4] `src/stories/argTypes.ts` に、共通の指定の操作（controls）の定義を書く
-- [X] T034 [US4] `src/stories/Core.stories.tsx` に「共通の指定」の story（見本の絵で、すべての指定を操作できる）と Showcase の story を書く
-- [X] T035 [US4] `scripts/capture.mjs` を書く（`storybook-static/` を配信し、Playwright で story の iframe を録画 · 撮影する。`--story` · `--out` · `--seconds` · `--reduced-motion`）と、`package.json` に `capture`、`.devcontainer/post-create.sh` に Chromium の導入
-- [X] T036 [US4] `.github/workflows/package-build.yml` に Storybook のビルドを足し、`gates.sh` の package 区分に `build-storybook` を足す
-
-### Implementation for User Story 4（PR E: 公開）
-
-- [X] T037 [US4] `.github/workflows/storybook-deploy.yml`（`Storybook / Deploy`: `main` への push で Storybook をビルドし、GitHub Pages へ出す）を作る
-- [X] T038 [US4] リポジトリの Pages のソースを GitHub Actions にする（`gh api -X POST repos/Uno-Takashi/reptiles-spinner/pages -f build_type=workflow`）と、その手順を `.github/AGENTS.md` に書く
-- [X] T039 [US4] マージ後に `Storybook / Deploy` が成功し、<https://uno-takashi.github.io/reptiles-spinner/> が開けることを確かめる
-
-**Checkpoint**: カタログが公開され、以降の種の PR はここに story を足す
+- [X] T026 Export the types (`ReptileSpinnerProps`, `SpinnerVariant`) from `src/index.ts`
+- [X] T027 [P] Add tests for invalid values to `tests/frame.test.tsx` (`size` negative or a unitless string, `speedMultiplier` 0 or less or `NaN`, an unknown `variant` arriving at runtime)
+- [X] T028 [P] Add a test to `tests/frame.test.tsx` that placing two of the same component side by side does not mix their props
+- [X] T029 Confirm that `pnpm run build`, `pnpm run check:size` and `pnpm run check:package` pass
+- [X] T030 Run `.claude/skills/open-pull-request/scripts/gates.sh package` and use the result as the PR's verification report
 
 ---
 
-## Phase 7: User Story 3 - 種を選ぶ (Priority: P3)
+## Phase 6: User Story 4 - Compare in the catalog (Priority: P4)
 
-**Goal**: 種のメタデータの一覧と、種の名前で選ぶ汎用の部品（最初の種 002 の PR と一緒に入れ、種が増えるたびに行を足す）
+**Goal**: The props can be operated and tried in Storybook, and anyone can see it at the published URL (PR D, E)
 
-**Independent Test**: `SPECIES` に提供している全種が載り、各種の `id` で `ReptileSpinner` がその種を描くこと
+**Independent Test**: Build and open Storybook, and confirm that `variant`, `size`, `speedMultiplier`, `color`, `secondaryColor` and `label` can be changed in the "Common props" story. After a push to `main`, confirm that the published URL is updated
+
+### Implementation for User Story 4 (PR D: catalog and captures)
+
+- [X] T031 [US4] Install Storybook: `.storybook/main.ts` (`@storybook/react-vite`, `src/**/*.stories.tsx`, docs), `.storybook/preview.tsx`, and `storybook` and `build-storybook` in `package.json`
+- [X] T032 [P] [US4] Write `src/stories/Showcase.tsx` (lays out one spinner in color and mono × light background and dark background; used by the species stories and the captures)
+- [X] T033 [P] [US4] Write the definitions of the controls for the common props in `src/stories/argTypes.ts`
+- [X] T034 [US4] In `src/stories/Core.stories.tsx`, write the "Common props" story (every prop can be operated on the sample artwork) and the Showcase story
+- [X] T035 [US4] Write `scripts/capture.mjs` (serves `storybook-static/` and records and captures the story's iframe with Playwright; `--story`, `--out`, `--seconds`, `--reduced-motion`), and add `capture` to `package.json` and the Chromium install to `.devcontainer/post-create.sh`
+- [X] T036 [US4] Add the Storybook build to `.github/workflows/package-build.yml`, and add `build-storybook` to the package category of `gates.sh`
+
+### Implementation for User Story 4 (PR E: publishing)
+
+- [X] T037 [US4] Create `.github/workflows/storybook-deploy.yml` (`Storybook / Deploy`: builds Storybook on a push to `main` and deploys it to GitHub Pages)
+- [X] T038 [US4] Set the repository's Pages source to GitHub Actions (`gh api -X POST repos/Uno-Takashi/reptiles-spinner/pages -f build_type=workflow`) and write that procedure in `.github/AGENTS.md`
+- [X] T039 [US4] After merging, confirm that `Storybook / Deploy` succeeds and that <https://uno-takashi.github.io/reptiles-spinner/> opens
+
+**Checkpoint**: The catalog is published, and later species PRs add their stories here
+
+---
+
+## Phase 7: User Story 3 - Choose a species (Priority: P3)
+
+**Goal**: The list of species metadata and the generic component that selects a species by name (landed together with the PR of the first species, 002, with a row added each time a species is added)
+
+**Independent Test**: Every provided species appears in `SPECIES`, and `ReptileSpinner` draws that species for each species' `id`
 
 ### Tests for User Story 3
 
-- [X] T040 [P] [US3] `tests/species.test.ts` に、`SPECIES` の各行が `data-model.md` の `SpeciesInfo` の全項目（`SpeciesInfo.id` · `SpeciesInfo.nameJa` · `SpeciesInfo.nameEn` · `SpeciesInfo.scientificName` · `SpeciesInfo.behaviorJa` · `SpeciesInfo.behaviorEn` · `SpeciesInfo.spec`）を持ち、`spec` のディレクトリが `specs/` に実在し、`id` が重複しないことのテストを書く
-- [X] T041 [P] [US3] `tests/reptileSpinner.test.tsx` に、`ReptileSpinner` が `SPECIES` の全 `id` を描けること（`data-species`）、知らない `id` では何も描画しないこと、種ごとの部品と同じ指定が同じように効くこと（FR-023）のテストを書く
+- [X] T040 [P] [US3] In `tests/species.test.ts`, write tests that each row of `SPECIES` has every field of `SpeciesInfo` in `data-model.md` (`SpeciesInfo.id`, `SpeciesInfo.nameJa`, `SpeciesInfo.nameEn`, `SpeciesInfo.scientificName`, `SpeciesInfo.behaviorJa`, `SpeciesInfo.behaviorEn`, `SpeciesInfo.spec`), that the `spec` directory really exists under `specs/`, and that no `id` is duplicated
+- [X] T041 [P] [US3] In `tests/reptileSpinner.test.tsx`, write tests that `ReptileSpinner` can draw every `id` in `SPECIES` (`data-species`), that it renders nothing for an unknown `id`, and that the same props take effect in the same way as on the per-species components (FR-023)
 
 ### Implementation for User Story 3
 
-- [X] T042 [US3] `src/species.ts` に `SpeciesInfo` · `SpeciesId` · `SPECIES` を書く（`data-model.md` の `SpeciesInfo`。行は種ごとの仕様のタスクで足す）
-- [X] T043 [US3] `src/spinners/ReptileSpinner.tsx` に、`species` で種ごとの部品を選ぶ汎用の部品を書く
-- [X] T044 [US3] `src/index.ts` から `ReptileSpinner` · `SPECIES` · `SpeciesId` · `SpeciesInfo` を公開し、`src/stories/Gallery.stories.tsx`（`SPECIES` の全種をカラー · 白黒で並べ、種の説明を添える）を書く
+- [X] T042 [US3] Write `SpeciesInfo`, `SpeciesId` and `SPECIES` in `src/species.ts` (`SpeciesInfo` in `data-model.md`; rows are added by the tasks of the per-species specs)
+- [X] T043 [US3] In `src/spinners/ReptileSpinner.tsx`, write the generic component that selects the per-species component with `species`
+- [X] T044 [US3] Export `ReptileSpinner`, `SPECIES`, `SpeciesId` and `SpeciesInfo` from `src/index.ts`, and write `src/stories/Gallery.stories.tsx` (lays out every species in `SPECIES` in color and mono, with the species descriptions)
 
-**Checkpoint**: 種を足すたびに、一覧 · 汎用の部品 · Gallery が自動で増える
+**Checkpoint**: Each time a species is added, the list, the generic component and the Gallery grow automatically
 
 ---
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-**Purpose**: 6 種がそろった後の仕上げ
+**Purpose**: Polish after the 6 species are in place
 
-- [X] T045 [P] `README.md` に、導入 · 使い方 · 指定の表 · 種の一覧 · カタログへのリンク · 開発の手順を書く（種の一覧は `scripts/gen-registry.mjs` が、登録と一緒に作り直す）
-- [ ] T046 `quickstart.md` の手順を通しで実行し、提供しているすべての種で成功基準 SC-001〜SC-008 を確かめる
-- [ ] T047 [P] `tests/species.test.ts` に、`specs/` にある種ごとの仕様のすべてが `SPECIES` に載っていることのテストを足す（FR-011）
-- [X] T048 [P] 種を足す手順（仕様 → 計画 → タスク → 実装 → story → テスト → 撮影 → 登録）を skill `add-species` にまとめ、`AGENTS.md` から指す
+- [X] T045 [P] In `README.md`, write installation, usage, the props table, the species list, the link to the catalog and the development steps (the species list is regenerated by `scripts/gen-registry.mjs` together with the registry)
+- [ ] T046 Run the steps of `quickstart.md` end to end and check success criteria SC-001–SC-008 for every provided species
+- [ ] T047 [P] Add a test to `tests/species.test.ts` that every per-species spec in `specs/` appears in `SPECIES` (FR-011)
+- [X] T048 [P] Gather the steps for adding a species (spec → plan → tasks → implementation → story → tests → captures → registry) into the `add-species` skill, and point to it from `AGENTS.md`
 
-- [X] T049 種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts`）を `scripts/gen-registry.mjs` で種のファイルから生成し、古くなっていないことを `tests/species.test.ts` で確かめる（種のメタデータは各種のファイルが `<SPECIES>_INFO` として持つ。まだ登録していない種のファイルがあっても、検査は通す）
+- [X] T049 Generate the species registry (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`) from the species files with `scripts/gen-registry.mjs`, and check in `tests/species.test.ts` that it is not stale (the species metadata is held by each species' file as `<SPECIES>_INFO`; the check passes even when there are species files that are not registered yet)
 
 ---
 
-## Phase 9: User Story 6 - モルフと行動を選ぶ (Priority: P3)
+## Phase 9: User Story 6 - Choose a morph and a behavior (Priority: P3)
 
-**Goal**: 種ごとに、モルフ（品種の色と模様）と行動（動きの種類）を選べる
+**Goal**: For each species, a morph (the color and pattern of a variety) and a behavior (the kind of motion) can be chosen
 
-**Independent Test**: 見本の絵（卵）と最初の種（002）で、モルフと行動を切り替え、既定 · 知らない名前の扱いを確かめる
+**Independent Test**: With the sample artwork (an egg) and the first species (002), switch morphs and behaviors and check the defaults and the handling of unknown names
 
 ### Tests for User Story 6
 
-- [X] T050 [P] [US6] `tests/frame.test.tsx` に、既定のモルフ · 行動（`data-model.md` の `ReptileSpinnerProps.morph` · `ReptileSpinnerProps.behavior`）· SVG のクラス · モルフの配色の差分（`data-model.md` の `Palette.morphs`）· 模様を消すモルフの白黒 · `color` の優先 · 知らない名前の扱いのテストを書く
-- [X] T051 [P] [US6] `tests/species.test.ts` に、各種が行動とモルフを 1 つ以上持ち、項目がそろっていること（`data-model.md` の `SpeciesInfo.behaviors` · `SpeciesInfo.morphs` · `BehaviorInfo.cycleSeconds`）のテストを、`tests/reptileSpinner.test.tsx` に、汎用の部品から名前で選べることのテストを書く
-- [X] T052 [P] [US6] `tests/spinners/helpers.ts` の全種共通の検査を、行動ごとの 1 周期（`BehaviorInfo.cycleSeconds`）で確かめる形にする
+- [X] T050 [P] [US6] In `tests/frame.test.tsx`, write tests for the default morph and behavior (`ReptileSpinnerProps.morph` and `ReptileSpinnerProps.behavior` in `data-model.md`), the SVG classes, the morph's palette diff (`Palette.morphs` in `data-model.md`), mono for a morph that removes the pattern, the precedence of `color`, and the handling of unknown names
+- [X] T051 [P] [US6] In `tests/species.test.ts`, write tests that each species has one or more behaviors and morphs with all their fields present (`SpeciesInfo.behaviors`, `SpeciesInfo.morphs` and `BehaviorInfo.cycleSeconds` in `data-model.md`), and in `tests/reptileSpinner.test.tsx`, write tests that they can be selected by name from the generic component
+- [X] T052 [P] [US6] Change the checks common to every species in `tests/spinners/helpers.ts` so that they check against one cycle per behavior (`BehaviorInfo.cycleSeconds`)
 
 ### Implementation for User Story 6
 
-- [X] T053 [US6] `src/core/types.ts` に `morph` · `behavior` の指定、`BehaviorInfo` · `MorphInfo`、`Palette.morphs` を足し、`SpeciesInfo` の行動の説明を `behaviors` · `morphs` に置き換える
-- [X] T054 [US6] `src/core/palette.ts` でモルフの配色の差分を重ね、`src/core/SpinnerFrame.tsx` でモルフと行動を `data-morph` · `data-behavior` と SVG のクラスにする（知らない名前は既定）
-- [X] T055 [US6] `scripts/gen-registry.mjs` で、種ごとの `<Species>Morph` · `<Species>Behavior` の型を公開し、汎用の部品（`src/spinners/ReptileSpinner.tsx`）が名前を文字列で受けるようにする
-- [X] T056 [P] [US6] `src/stories/Variations.tsx`（選べる行動 · モルフをすべて並べる）と、`src/stories/speciesDocs.ts` の操作と説明（行動とモルフの一覧）を書く
-- [X] T057 [P] [US6] `scripts/capture.mjs` に `--args`（story の指定。行動とモルフを変えて撮る）を足す
-- [X] T058 [US6] skill `add-species` と `AGENTS.md` に、モルフと行動の決まり（実在するものだけ · 最初が既定 · 行動ごとの 1 周期）を書く
+- [X] T053 [US6] In `src/core/types.ts`, add the `morph` and `behavior` props, `BehaviorInfo` and `MorphInfo`, and `Palette.morphs`, and replace the behavior description in `SpeciesInfo` with `behaviors` and `morphs`
+- [X] T054 [US6] Layer the morph's palette diff in `src/core/palette.ts`, and turn the morph and behavior into `data-morph`, `data-behavior` and SVG classes in `src/core/SpinnerFrame.tsx` (unknown names fall back to the default)
+- [X] T055 [US6] In `scripts/gen-registry.mjs`, export the per-species `<Species>Morph` and `<Species>Behavior` types, and make the generic component (`src/spinners/ReptileSpinner.tsx`) accept the names as strings
+- [X] T056 [P] [US6] Write `src/stories/Variations.tsx` (lays out all the behaviors and morphs that can be chosen) and the controls and descriptions in `src/stories/speciesDocs.ts` (the list of behaviors and morphs)
+- [X] T057 [P] [US6] Add `--args` to `scripts/capture.mjs` (the story's args; captures with a different behavior and morph)
+- [X] T058 [US6] Write the rules for morphs and behaviors (only ones that really exist, the first is the default, one cycle per behavior) in the `add-species` skill and `AGENTS.md`
 
-**Checkpoint**: 以降の種は、行動を 1 つ以上、モルフを 1 つ以上持つ形で足す
+**Checkpoint**: Species from here on are added with one or more behaviors and one or more morphs
 
 ---
 
@@ -222,46 +223,46 @@ description: "Task list for 001-spinner-core"
 
 ### Phase Dependencies
 
-- **Setup（Phase 1）**: 依存なし
-- **Foundational（Phase 2）**: Setup の後。以降の PR を CI で守る
-- **US1（Phase 3）→ US2（Phase 4）→ US5（Phase 5）**: 同じ部品（`SpinnerFrame`）を育てるので、この順に 1 本の PR（C）で入れる
-- **US4（Phase 6）**: 枠（PR C）の後。見本の絵を story に載せる
-- **US3（Phase 7）**: 最初の種（[002-leopard-gecko](../002-leopard-gecko/spec.md)）の実装と一緒に入れる
-- **Polish（Phase 8）**: 6 種（002〜007）がそろった後
+- **Setup (Phase 1)**: No dependencies
+- **Foundational (Phase 2)**: After Setup. Guards the PRs from here on with CI
+- **US1 (Phase 3) → US2 (Phase 4) → US5 (Phase 5)**: They grow the same component (`SpinnerFrame`), so they land in this order in a single PR (C)
+- **US4 (Phase 6)**: After the frame (PR C). Puts the sample artwork in a story
+- **US3 (Phase 7)**: Lands together with the implementation of the first species ([002-leopard-gecko](../002-leopard-gecko/spec.md))
+- **Polish (Phase 8)**: After the 6 species (002–007) are in place
 
 ### User Story Dependencies
 
-- **US1（P1）**: Foundational の後。ほかのストーリーに依存しない
-- **US2（P2）**: US1 の枠に配色を足す
-- **US5（P3）**: US1 の枠にラベルと共通の CSS を足す。US2 と独立
-- **US4（P4）**: US1 · US2 · US5 の枠を載せる
-- **US3（P3）**: 種が 1 つ以上要る。種ごとの仕様のタスクと一緒に進む
+- **US1 (P1)**: After Foundational. Does not depend on other stories
+- **US2 (P2)**: Adds the palette to the US1 frame
+- **US5 (P3)**: Adds the label and the common CSS to the US1 frame. Independent of US2
+- **US4 (P4)**: Shows the frame from US1, US2 and US5
+- **US3 (P3)**: Needs one or more species. Proceeds together with the tasks of the per-species specs
 
 ### Within Each User Story
 
-- テストを先に書き、落ちることを確かめてから実装する
-- 型 → 関数 → 部品 → 公開、の順
+- Write the tests first and confirm that they fail before implementing
+- In the order types → functions → components → exports
 
 ### Parallel Opportunities
 
-- Phase 1 の T002 · T003 · T004 · T006 · T007 は別のファイルで、並行してできる
-- US1 の T015 · T016 · T018、US2 の T020、US5 の T024 は別のファイルで、並行してできる
-- US4 の T032 · T033 は並行してできる
-- 種ごとの仕様（002〜007）の実装は、PR E の後なら互いに独立で、並行してできる
+- T002, T003, T004, T006 and T007 in Phase 1 are in different files and can run in parallel
+- T015, T016 and T018 in US1, T020 in US2 and T024 in US5 are in different files and can run in parallel
+- T032 and T033 in US4 can run in parallel
+- The implementations of the per-species specs (002–007) are independent of each other after PR E and can run in parallel
 
 ---
 
 ## Parallel Example: User Story 1
 
 ```bash
-# US1 のテストを先に並行して書く:
-Task: "tests/frame.test.tsx に loading · size · speedMultiplier · 属性の受け渡しのテストを書く"
-Task: "tests/ssr.test.tsx に renderToString と hydrateRoot のテストを書く"
+# Write the US1 tests first, in parallel:
+Task: "Write tests for loading, size, speedMultiplier and attribute passthrough in tests/frame.test.tsx"
+Task: "Write tests for renderToString and hydrateRoot in tests/ssr.test.tsx"
 
-# 型 · 正規化 · 見本の絵を並行して書く:
-Task: "src/core/types.ts に ReptileSpinnerProps を書く"
-Task: "src/core/normalize.ts に normalizeSize と normalizeSpeed を書く"
-Task: "src/stories/fixtures/EggSpinner.tsx を書く"
+# Write the types, the normalization and the sample artwork in parallel:
+Task: "Write ReptileSpinnerProps in src/core/types.ts"
+Task: "Write normalizeSize and normalizeSpeed in src/core/normalize.ts"
+Task: "Write src/stories/fixtures/EggSpinner.tsx"
 ```
 
 ---
@@ -270,16 +271,16 @@ Task: "src/stories/fixtures/EggSpinner.tsx を書く"
 
 ### MVP First (User Story 1 Only)
 
-1. Phase 1（PR A）と Phase 2（PR B）で土台と CI を入れる
-2. Phase 3（US1）で枠を動かす
-3. **確かめる**: 見本の絵で US1 のテストが通る
-4. 最初の種（002）を載せて、実物で US1 を確かめる
+1. Land the foundation and CI in Phase 1 (PR A) and Phase 2 (PR B)
+2. Get the frame working in Phase 3 (US1)
+3. **Verify**: The US1 tests pass with the sample artwork
+4. Add the first species (002) and verify US1 with the real thing
 
 ### Incremental Delivery
 
-1. PR A · B → 土台と CI
-2. PR C → 枠（US1 · US2 · US5）
-3. PR D · E → カタログと公開（US4）
-4. 002 の PR → 最初の種 + 種の一覧と汎用の部品（US3）→ ここで PoC の最小形
-5. 003〜007 の PR → 種を 1 つずつ足す
-6. 最後の PR → README と仕上げ
+1. PR A, B → foundation and CI
+2. PR C → the frame (US1, US2, US5)
+3. PR D, E → catalog and publishing (US4)
+4. The 002 PR → the first species + the species list and the generic component (US3) → the minimal form of the PoC at this point
+5. The 003–007 PRs → add species one at a time
+6. The last PR → README and polish
