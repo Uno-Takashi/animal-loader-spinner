@@ -1,36 +1,42 @@
 # AGENTS.md — CI
 
-ワークフローはすべて `workflows/` に置く。
+All workflows live in `workflows/`.
 
-| ワークフロー | name | 内容 | paths · いつ |
+| Workflow | name | What it does | paths, when |
 | --- | --- | --- | --- |
-| `package-ci.yml` | `Package / CI` | format:check · lint · typecheck · test（Vitest） | `src/**` `tests/**` `scripts/**` `specs/**` + パッケージの設定 |
-| `package-build.yml` | `Package / Build` | build（ESM と型定義）· check:size（1 種の圧縮後の大きさ · tree-shaking）· check:package（publint）· Storybook のビルド | `src/**` `scripts/**` + パッケージの設定 |
-| `storybook-deploy.yml` | `Storybook / Deploy` | カタログ（Storybook）を GitHub Pages（<https://uno-takashi.github.io/reptiles-spinner/>）へ | main のみ（`src/**` `.storybook/**` + パッケージの設定）· 手動 |
-| `repo-ci.yml` | `Repo / CI` | actionlint · shellcheck · yamllint · zizmor（ワークフローの安全性）· gitleaks（チェックアウトしたコミットから辿れる履歴の全体）· CodeQL（`actions` · `javascript-typescript` · `python`） | PR · main · 毎週 |
+| `package-ci.yml` | `Package / CI` | format:check, lint, typecheck, test (Vitest) | `src/**` `tests/**` `scripts/**` `specs/**` + the package's config |
+| `package-build.yml` | `Package / Build` | build (ESM and type definitions), check:size (compressed size of one species, tree-shaking), check:package (publint), Storybook build | `src/**` `scripts/**` + the package's config |
+| `storybook-deploy.yml` | `Storybook / Deploy` | Publishes the catalog (Storybook) to GitHub Pages (<https://uno-takashi.github.io/reptiles-spinner/>) | main only (`src/**` `.storybook/**` + the package's config), manual |
+| `repo-ci.yml` | `Repo / CI` | actionlint, shellcheck, yamllint, zizmor (workflow security), gitleaks (the whole history reachable from the checked-out commit), CodeQL (`actions`, `javascript-typescript`, `python`) | PRs, main, weekly |
 
-- `name` は `<Scope> / <Kind>`、ファイル名は `<scope>-<kind>.yml`。`CI` は lint · 型 · テスト、`Build` は出荷物が
-  組み上がって動くか、`Deploy` は公開。
-- actionlint は reviewdog の `fail_level: any` で、指摘があれば失敗させる（既定の `none` は成功扱いになる）。
-- `uses:` はコミット SHA で固定し、版をコメントに書く（`uses: actions/checkout@<40 桁の SHA>  # v7.0.1`）。
-  タグ（`@v7`）は後から別のコミットへ付け替えられる。Dependabot は SHA とコメントをまとめて上げる。
-  action を足すときは、リリースのタグが指すコミットを `git ls-remote --tags https://github.com/<owner>/<repo>`
-  で引く（注釈付きタグは `^{}` の行がコミット）。
-- zizmor は `ZIZMOR_IMAGE` の版のイメージを `docker run` し、指摘が 1 件でもあれば重さを問わず失敗させる。
-  指摘は直すのが原則。基準を変えるときはルートの `zizmor.yml` に、その場で外すときは
-  `# zizmor: ignore[<規則>]` のコメントに、理由を添えて書く。
-- `run:` の中に `${{ }}` を書かない。値は `env:` で渡してシェルの変数として読む。
-- gitleaks は `GITLEAKS_IMAGE` の版のイメージを `docker run` する。秘密ではないと確かめた値は、ルートの
-  `.gitleaks.toml` に値そのものを足して許す。本物の鍵が引っかかったら、許す前に鍵を失効させる。
-- 依存のコード（`pnpm install` の後の build · test）を動かすジョブには書き込み権限を渡さない
-  （`permissions: contents: read`、checkout は `persist-credentials: false`）。
-- Spec Kit の生成物（`.specify/`）は shellcheck と CodeQL の対象から外している（上流のコードで、手で直さない）。
-- CI と Dependabot の対象ブランチは `main`。
+- `name` is `<Scope> / <Kind>`, and the file name is `<scope>-<kind>.yml`. `CI` is lint, types and tests;
+  `Build` is whether the shipped artifact assembles and works; `Deploy` is publishing.
+- actionlint runs through reviewdog with `fail_level: any`, so any finding fails the job (the default `none`
+  counts as success).
+- Pin `uses:` to a commit SHA and write the version in a comment
+  (`uses: actions/checkout@<40-character SHA>  # v7.0.1`). A tag (`@v7`) can later be moved to a different
+  commit. Dependabot bumps the SHA and the comment together. When adding an action, look up the commit that
+  the release tag points to with `git ls-remote --tags https://github.com/<owner>/<repo>` (for an annotated
+  tag, the `^{}` line is the commit).
+- zizmor runs the image at the version in `ZIZMOR_IMAGE` with `docker run`, and fails on even one finding,
+  whatever its severity. Findings are fixed as a rule. To change the baseline, write it in the root
+  `zizmor.yml`; to suppress a finding in place, write a `# zizmor: ignore[<rule>]` comment. Give the reason
+  either way.
+- Do not write `${{ }}` inside `run:`. Pass values through `env:` and read them as shell variables.
+- gitleaks runs the image at the version in `GITLEAKS_IMAGE` with `docker run`. A value that has been
+  confirmed not to be a secret is allowed by adding the value itself to the root `.gitleaks.toml`. If a real
+  key is caught, revoke the key before allowing it.
+- Jobs that run dependency code (build and test after `pnpm install`) get no write permission
+  (`permissions: contents: read`, and checkout with `persist-credentials: false`).
+- Spec Kit's generated files (`.specify/`) are excluded from shellcheck and CodeQL (they are upstream code
+  and are not edited by hand).
+- CI and Dependabot target the `main` branch.
 
-手元では `.claude/skills/open-pull-request/scripts/gates.sh repo` が同じ検査を回す（gitleaks と CodeQL は CI だけ）。
+Locally, `.claude/skills/open-pull-request/scripts/gates.sh repo` runs the same checks (gitleaks and CodeQL
+run only in CI).
 
-## リポジトリ側で 1 度だけ要る設定
+## One-time repository settings
 
-| 何 | どこ | 未設定だと |
+| What | Where | If not set |
 | --- | --- | --- |
-| Pages のソースを GitHub Actions にする | Settings → Pages（`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`） | `Storybook / Deploy` の deploy が 404 で落ちる |
+| Set the Pages source to GitHub Actions | Settings → Pages (`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`) | The deploy step of `Storybook / Deploy` fails with 404 |
