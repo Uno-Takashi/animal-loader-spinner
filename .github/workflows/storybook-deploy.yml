@@ -1,5 +1,5 @@
-# カタログ（Storybook）を GitHub Pages へ出す。Pages のソースを GitHub Actions にしておくこと
-# （.github/AGENTS.md「リポジトリ側で 1 度だけ要る設定」）。
+# Publishes the catalog (Storybook) to GitHub Pages. The Pages source must be set to GitHub Actions
+# (.github/AGENTS.md, "One-time repository settings").
 name: Storybook / Deploy
 
 on:
@@ -15,12 +15,12 @@ on:
       - ".github/workflows/storybook-deploy.yml"
   workflow_dispatch:
 
-# 既定は読み取りのみ。Pages への書き込みは deploy ジョブにだけ与える
-# （build ジョブは pnpm install でサードパーティのコードを実行するため）。
+# Read-only by default. Write access to Pages is granted only to the deploy job
+# (because the build job runs third-party code in pnpm install).
 permissions:
   contents: read
 
-# Pages へのデプロイは同時に 1 つだけ。走行中のものは止めない。
+# Only one deployment to Pages at a time. A running one is not cancelled.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -45,7 +45,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 出力は storybook-static/。相対パスで組まれるので、Pages のサブパスでもそのまま動く。
+      # The output is storybook-static/. It is built with relative paths, so it works as is under a Pages
+      # subpath.
       - name: Build Storybook
         run: pnpm run build-storybook
 
