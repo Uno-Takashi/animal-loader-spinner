@@ -2,72 +2,109 @@
 description: "Task list for 004-veiled-chameleon"
 ---
 
-# Tasks: エボシカメレオンのスピナー
+# Tasks: Veiled chameleon spinner
 
-**Input**: Design documents from `/specs/004-veiled-chameleon/`（plan.md · spec.md）と、共通基盤 `/specs/001-spinner-core/`
+**Input**: Design documents from `/specs/004-veiled-chameleon/` (plan.md, spec.md) and the spinner core
+`/specs/001-spinner-core/`
 
-**Tests**: 憲章 VI に従い、テストのタスクを含める。見た目は PR に付ける動画と静止画で確かめる。
+**Tests**: Following constitution principle VI, test tasks are included. The appearance is verified with the
+videos and stills attached to the PR.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-共通基盤（001）の枠 · カタログ · 撮影スクリプトと、全種共通の検査（`tests/spinners/helpers.ts`）を使う。追加の準備は無い。
+Uses the frame, the catalog and the capture script of the spinner core (001), and the checks shared by every
+species (`tests/spinners/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
-- [X] T001 行動と形態 · モルフを出典で確かめ、`specs/004-veiled-chameleon/spec.md` に行動とモルフの選択肢 · US3 · 機能要件 · 出典を書く（「パイド」はトランスルーセントの別名と分かったので、モルフは 2 つにする）
+- [X] T001 Verify the behaviors, the morphology and the morphs in the sources, and write the behavior and
+  morph options, US3, the functional requirements and the sources into `specs/004-veiled-chameleon/spec.md`
+  ("Pied" turned out to be another name for Translucent, so there are 2 morphs)
 
-## Phase 3: User Story 1 - 眼と尾の動きで「カメレオン」だと分かる (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Recognizable as a chameleon by the motion of its eye and tail (Priority: P1) 🎯 MVP
 
-**Goal**: 瞳の一回り · 尾のゆるみと巻き直し · 体の揺れが、途切れずに繰り返される
+**Goal**: The pupil going around, the tail loosening and coiling again, and the body rocking repeat without a
+break
 
-**Independent Test**: Showcase の story を `--at 0,1,2,3,4` で止めて撮り、瞳の向き · 尾のほどけ方 · 体の傾きが時刻ごとに違うこと、0 秒と 4 秒が同じ絵であることを確かめる
+**Independent Test**: Freeze the Showcase story with `--at 0,1,2,3,4`, capture it, and confirm that the
+direction of the pupil, how far the tail is uncoiled and the tilt of the body differ at each time, and that 0
+seconds and 4 seconds are the same picture
 
 ### Tests for User Story 1
 
-- [X] T002 [P] [US1] `tests/spinners/veiledChameleon.test.tsx` に、足が 2 つの束で揺れるグループの外にあること（FR-003）· 尾が入れ子の節の渦巻きで先ほど細いこと（FR-004）· 眼の構成（FR-005）· 瞳だけが止まりながら一回りすること（FR-005）· 尾が 1 回ゆるむこと（FR-006）· 体が枝の高さを軸に揺れること（FR-007）のテストを書く
+- [X] T002 [P] [US1] In `tests/spinners/veiledChameleon.test.tsx`, write tests that the feet are 2 bundles and
+  are outside the rocking group (FR-003), that the tail is a spiral of nested segments that gets thinner
+  toward the tip (FR-004), for the structure of the eye (FR-005), that only the pupil goes around with stops
+  (FR-005), that the tail loosens once (FR-006), and that the body rocks around the height of the branch
+  (FR-007)
 
 ### Implementation for User Story 1
 
-- [X] T003 [US1] `src/spinners/VeiledChameleon.tsx` に、真横から見た絵（枝 · 足 · 四肢 · 胴 · 冠のある頭 · 眼 · 口 · 3 節の尾）を描く（FR-001〜FR-004）
-- [X] T004 [US1] `src/spinners/VeiledChameleon.tsx` に、行動「見回す」の CSS（`rs-vc-look` · `rs-vc-loosen` · `rs-vc-rock`）を書く（FR-005〜FR-007 · FR-011）
-- [X] T005 [P] [US1] `src/spinners/VeiledChameleon.stories.tsx` に、Playground · Mono · Showcase の story を書く
+- [X] T003 [US1] In `src/spinners/VeiledChameleon.tsx`, draw the artwork seen directly from the side (branch,
+  feet, limbs, torso, head with casque, eye, mouth, 3-segment tail) (FR-001 to FR-004)
+- [X] T004 [US1] In `src/spinners/VeiledChameleon.tsx`, write the CSS for the "look around" behavior
+  (`rs-vc-look`, `rs-vc-loosen`, `rs-vc-rock`) (FR-005 to FR-007, FR-011)
+- [X] T005 [P] [US1] In `src/spinners/VeiledChameleon.stories.tsx`, write the Playground, Mono and Showcase
+  stories
 
-**Checkpoint**: 動きが 4 秒で継ぎ目なく繰り返される
+**Checkpoint**: The motion repeats seamlessly every 4 seconds
 
-## Phase 4: User Story 2 - カラーでは体色が変わり、白黒でも同じ種に見える (Priority: P2)
+## Phase 4: User Story 2 - Body color changes in color, and it reads as the same species in mono too (Priority: P2)
 
-**Goal**: 緑に黄の帯のカラー（帯がゆっくり青緑に寄って戻る）と、1 色のシルエットに抜きの帯の白黒
+**Goal**: Color with yellow bands on green (the bands slowly shift toward blue-green and return), and mono
+with cut-out bands on a single-color silhouette
 
-**Independent Test**: Showcase（カラー · 白黒 × 明るい背景 · 暗い背景）で、輪郭と動きが見えること
+**Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
+visible
 
-- [X] T006 [P] [US2] `tests/spinners/veiledChameleon.test.tsx` に、カラーの配色（FR-008）· 帯の色がなめらかに少しだけ変わること（FR-008 · FR-009）· 白黒の割り当て（FR-010）· 背景の色を体に使わないこと（FR-009）のテストを書く
-- [X] T007 [US2] `src/spinners/VeiledChameleon.tsx` の配色（体 · 帯 · 明るい帯 · 瞳 · 枝）と、帯の色の動き（`rs-vc-tint`）を決め、白い背景と暗い背景の両方で見分けられることを Showcase で確かめる
+- [X] T006 [P] [US2] In `tests/spinners/veiledChameleon.test.tsx`, write tests for the color palette (FR-008),
+  that the color of the bands changes smoothly and only slightly (FR-008, FR-009), the mono assignment
+  (FR-010), and that the background color is not used on the body (FR-009)
+- [X] T007 [US2] Decide the palette (body, bands, bright bands, pupil, branch) and the motion of the band
+  color (`rs-vc-tint`) in `src/spinners/VeiledChameleon.tsx`, and confirm in Showcase that it is
+  distinguishable on both a white and a dark background
 
-## Phase 5: User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
 
-**Goal**: 行動 3 つ（見回す / 舌を撃ち出す / 体色で誇示する）とモルフ 2 つ（ノーマル / トランスルーセント）を選べる
+**Goal**: 3 behaviors (look around / tongue strike / colour display) and 2 morphs (Normal / Translucent) can
+be chosen
 
-**Independent Test**: story の `Behaviors` と `Morphs`（選べるものをすべて並べる）で、動きと配色の違いを確かめる
+**Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
+check the differences in motion and colors
 
-- [X] T008 [P] [US3] `tests/spinners/veiledChameleon.test.tsx` に、行動ごとの動き（舌の速さと回数 FR-013 · 身を乗り出すこと FR-014 · 帯が明るくなるだけで暗くならないこと FR-015 · 胴 · 尾 · 揺れ FR-016）· ほかの行動の動きが混ざらないこと（FR-012 · FR-014 · FR-016）· モルフの斑と配色（FR-017〜FR-019）· 知らない名前の扱いのテストを書く
-- [X] T009 [US3] `src/spinners/VeiledChameleon.tsx` のメタデータに行動とモルフを書き、動きのルールを行動のクラス（`rs-vc-b-<行動>`）の下に置く
-- [X] T010 [US3] `src/spinners/VeiledChameleon.tsx` に、舌（既定では隠す）と、行動「舌を撃ち出す」の動き（`rs-vc-lean` · `rs-vc-shoot` · `rs-vc-tip`）を足す
-- [X] T011 [US3] `src/spinners/VeiledChameleon.tsx` に、行動「体色で誇示する」の動き（`rs-vc-flare` · `rs-vc-flat` · `rs-vc-curl` と、速い `rs-vc-rock`）を足す
-- [X] T012 [US3] `src/spinners/VeiledChameleon.tsx` に、色素の抜けた斑（冠の先 · 顎 · 下肢 · 足）と、モルフ「トランスルーセント」の配色の差分を足す
-- [X] T013 [P] [US3] `src/spinners/VeiledChameleon.stories.tsx` に、行動とモルフの操作と、`Behaviors` · `Morphs` の story を足す
+- [X] T008 [P] [US3] In `tests/spinners/veiledChameleon.test.tsx`, write tests for the motion of each behavior
+  (the speed and count of the tongue FR-013, leaning in FR-014, the bands only brightening and never darkening
+  FR-015, the torso, the tail and the rocking FR-016), that the motions of other behaviors are not mixed in
+  (FR-012, FR-014, FR-016), the patches and palette of the morphs (FR-017 to FR-019) and the handling of
+  unknown names
+- [X] T009 [US3] Write the behaviors and the morphs into the metadata in `src/spinners/VeiledChameleon.tsx`,
+  and put the motion rules under the behavior classes (`rs-vc-b-<behavior>`)
+- [X] T010 [US3] In `src/spinners/VeiledChameleon.tsx`, add the tongue (hidden by default) and the motion of
+  the "tongue strike" behavior (`rs-vc-lean`, `rs-vc-shoot`, `rs-vc-tip`)
+- [X] T011 [US3] In `src/spinners/VeiledChameleon.tsx`, add the motion of the "colour display" behavior
+  (`rs-vc-flare`, `rs-vc-flat`, `rs-vc-curl` and the fast `rs-vc-rock`)
+- [X] T012 [US3] In `src/spinners/VeiledChameleon.tsx`, add the patches that have lost their pigment (tip of
+  the casque, jaw, lower limbs, feet) and the palette difference of the "Translucent" morph
+- [X] T013 [P] [US3] In `src/spinners/VeiledChameleon.stories.tsx`, add the behavior and morph controls and
+  the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 
-- [X] T014 Showcase · 行動ごと · `Behaviors` · `Morphs` を止めて撮り、画像を見て直す（冠の幅 · 誇示のときの胴の高さと尾の巻き · トランスルーセントの下肢の斑）
-- [X] T015 手元で `pnpm run registry` を走らせ、`pnpm run build && pnpm run check:size` で、圧縮後 5 kB 以下であることを確かめる（共通基盤 SC-005）。生成物はコミットしない
-- [X] T016 Showcase の動画と静止画、`Behaviors` の動画、`Morphs` の静止画、動きを減らす設定での動画を撮る（PR のアーティファクト用）
-- [ ] T017 登録（`pnpm run registry` の生成物と README の種の表）を、まとめる人が種のブランチを取り込んだ後でコミットする
+- [X] T014 Freeze Showcase, each behavior, `Behaviors` and `Morphs`, capture them, look at the images and fix
+  (the width of the casque, the height of the torso and the coil of the tail in the display, the patches on
+  the lower limbs of Translucent)
+- [X] T015 Run `pnpm run registry` locally, and confirm with `pnpm run build && pnpm run check:size` that it
+  is 5 kB or less after compression (spinner core SC-005). The generated files are not committed
+- [X] T016 Capture the Showcase video and stills, the `Behaviors` video, the `Morphs` stills and a video with
+  reduced motion (for the PR's artifacts)
+- [ ] T017 The integrator commits the registration (the files generated by `pnpm run registry` and the species
+  table in the README) after merging the species branch
 
 ## Dependencies & Execution Order
 
-- T001 → ほかのすべて（仕様が先）
-- T003 → T004 → T007 → T009〜T012（同じファイル）
-- T002 · T006 · T008 は、対応する実装の前に書く
-- T014 → T015 → T016 は最後。T017 は、この種のブランチの外
+- T001 → everything else (the spec comes first)
+- T003 → T004 → T007 → T009 to T012 (same file)
+- T002, T006 and T008 are written before the corresponding implementation
+- T014 → T015 → T016 come last. T017 is outside this species' branch
