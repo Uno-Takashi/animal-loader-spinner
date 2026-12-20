@@ -1,81 +1,100 @@
 ---
 name: add-species
-description: Use when adding a new reptile spinner to reptiles-spinner ("種を足す", "〇〇のスピナーを作って", "add a species"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/spinners/helpers.ts, the registry, and working in parallel in a git worktree.
+description: Use when adding a new reptile spinner to reptiles-spinner ("add a species", "make a spinner for X", "種を足す", "〇〇のスピナーを作って"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/spinners/helpers.ts, the registry, and working in parallel in a git worktree.
 ---
 
-# 種を足す（reptiles-spinner）
+# Add a species (reptiles-spinner)
 
-1 種 = 仕様 1 つ = 部品 1 つ = PR 1 本。手本は `specs/002-leopard-gecko/` と `src/spinners/LeopardGecko.tsx`。
-共通の振る舞い（指定 · カラーと白黒 · アクセシビリティ）は `specs/001-spinner-core/` と `src/core/` が受け持つ。ここでは繰り返さない。
+1 species = 1 spec = 1 component = 1 PR. The models to follow are `specs/002-leopard-gecko/` and
+`src/spinners/LeopardGecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
+`specs/001-spinner-core/` and `src/core/`. It is not repeated here.
 
-| § | 段階 | 出力 |
+| § | Stage | Output |
 | --- | --- | --- |
-| 0 | 作業場所 | worktree（並行のとき）· 依存の導入 |
-| 1 | 仕様 | `specs/<NNN>-<id>/spec.md` · `checklists/requirements.md` |
-| 2 | 計画とタスク | `specs/<NNN>-<id>/plan.md` · `tasks.md` |
-| 3 | 実装 | `src/spinners/<Species>.tsx` |
-| 4 | story | `src/spinners/<Species>.stories.tsx` |
-| 5 | テスト | `tests/spinners/<species>.test.tsx` |
-| 6 | 見て確かめる | Showcase を止めて撮り、画像を見て直す（何度でも） |
-| 7 | 検査 | format · lint · typecheck · test · build · check:size |
-| 8 | 登録 | `pnpm run registry`（並行作業のときは、まとめる人がやる） |
-| 9 | PR | skill `open-pull-request`。カラーと白黒の動画と静止画を付ける |
+| 0 | Workspace | A worktree (when working in parallel), installed dependencies |
+| 1 | Spec | `specs/<NNN>-<id>/spec.md`, `checklists/requirements.md` |
+| 2 | Plan and tasks | `specs/<NNN>-<id>/plan.md`, `tasks.md` |
+| 3 | Implementation | `src/spinners/<Species>.tsx` |
+| 4 | Story | `src/spinners/<Species>.stories.tsx` |
+| 5 | Tests | `tests/spinners/<species>.test.tsx` |
+| 6 | Visual check | Stop the Showcase, capture it, look at the images and fix (as many times as it takes) |
+| 7 | Checks | format, lint, typecheck, test, build, check:size |
+| 8 | Registry | `pnpm run registry` (when working in parallel, the integrator does this) |
+| 9 | PR | The skill `open-pull-request`. Attach videos and stills in color and mono |
 
-名前の決まり: 識別子 `<id>` は英名の kebab-case（`bearded-dragon`）、ファイルと部品は PascalCase（`BeardedDragon.tsx` ·
-`BeardedDragonSpinner`）、定数は UPPER_SNAKE（`BEARDED_DRAGON_INFO`）、型は `BeardedDragonMorph` · `BeardedDragonBehavior`、
-CSS の接頭辞は `rs-<2〜3 文字の略号>-`（`rs-bd-`。ほかの種と重ならないこと。`grep -rhoE "rs-[a-z]+-" src/spinners | sort -u` で見る）。
+Naming rules: the identifier `<id>` is the English name in kebab-case (`bearded-dragon`); the file and the
+component are PascalCase (`BeardedDragon.tsx`, `BeardedDragonSpinner`); constants are UPPER_SNAKE
+(`BEARDED_DRAGON_INFO`); types are `BeardedDragonMorph` and `BeardedDragonBehavior`; the CSS prefix is
+`rs-<2–3 letter abbreviation>-` (`rs-bd-`; it must not collide with another species. Check with
+`grep -rhoE "rs-[a-z]+-" src/spinners | sort -u`).
 
-## 0. 作業場所
+## 0. Workspace
 
-道具は Dev Container の中にある。リポジトリは、ホストの `/home/…/reptiles-spinner` がコンテナの `/workspaces/reptiles-spinner` に載っている。
+The tools are inside the Dev Container. The repository at `/home/…/reptiles-spinner` on the host is mounted
+at `/workspaces/reptiles-spinner` in the container.
 
-並行して作業するときは、種ごとに worktree を切る（リポジトリの中の `.claude/worktrees/` に置く。コンテナからも見える）。
+When working in parallel, create a worktree per species (put it in `.claude/worktrees/` inside the
+repository; the container can see it too).
 
 ```bash
-# ホストで（git はホストで動かす。コンテナの中では worktree の .git が解決できない）
+# On the host (run git on the host; inside the container a worktree's .git cannot be resolved)
 git fetch -q origin
 git worktree add .claude/worktrees/<id> -b feature/<NNN>-<id> origin/main
 
-# コンテナの中で（pnpm · node はコンテナで動かす）
-devcontainer exec --workspace-folder <リポジトリのルート> bash -lc \
+# Inside the container (run pnpm and node in the container)
+devcontainer exec --workspace-folder <repository root> bash -lc \
   'cd .claude/worktrees/<id> && pnpm install --frozen-lockfile'
 ```
 
-- 以降の `pnpm …` はすべて `devcontainer exec --workspace-folder <ルート> bash -lc 'cd .claude/worktrees/<id> && …'` の形で動かす。
-- `git` と `gh` はホストで、worktree のディレクトリで動かす。`gates.sh` は git を使うので、worktree ではコンテナの中で動かない
-  （§7 のスクリプトを個別に回す）。
-- 撮った画像は worktree の `.captures/` に置く（git は無視する。ホストからそのまま読める）。
-- **並行作業のときは、共有のファイルに触らない**: `src/species.ts` · `src/spinners/registry.ts` · `src/index.ts`（生成物）·
-  `specs/001-spinner-core/` · `AGENTS.md` · `package.json`。触るのは自分の種の 4 か所（`specs/<NNN>-<id>/` ·
-  `src/spinners/<Species>.tsx` · `<Species>.stories.tsx` · `tests/spinners/<species>.test.tsx`）だけ。
+- From here on, run every `pnpm …` as
+  `devcontainer exec --workspace-folder <root> bash -lc 'cd .claude/worktrees/<id> && …'`.
+- Run `git` and `gh` on the host, in the worktree's directory. `gates.sh` uses git, so in a worktree it does
+  not work inside the container (run the scripts in §7 individually).
+- Put captured images in the worktree's `.captures/` (git ignores it; they can be read directly from the
+  host).
+- **When working in parallel, do not touch shared files**: `src/species.ts`, `src/spinners/registry.ts`,
+  `src/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`. Touch only the
+  four places that belong to your species (`specs/<NNN>-<id>/`, `src/spinners/<Species>.tsx`,
+  `<Species>.stories.tsx`, `tests/spinners/<species>.test.tsx`).
 
-## 1. 仕様（何を · なぜ）
+## 1. Spec (what and why)
 
-`specs/<NNN>-<id>/spec.md` を、既存の種の仕様（`specs/002-leopard-gecko/spec.md` など）と同じ構成で書く。
+Write `specs/<NNN>-<id>/spec.md` with the same structure as an existing per-species spec
+(`specs/002-leopard-gecko/spec.md`, for example).
 
-- **種のプロフィール**: 和名 / 英名 · 学名 · 分類 · 分布 · 選んだ理由。
-- **この種らしさ**: 動きと姿に取り込む行動と形態。その種を、近い種から見分けるものを選ぶ。
-- **行動（`behavior`）の選択肢**: 識別子 · 名前 · 中身 · 既定の表。**モルフ（`morph`）の選択肢**: 識別子 · 名前 · 見た目 · 既定の表。
-- **ユーザーストーリー**: P1 = 主題の行動（既定の行動）で種が分かる、P2 = カラーでも白黒でも同じ種に見える、P3 = 行動とモルフを選ぶ。
-- **機能要件**: 視点（真上 / 真横）· 形態で守ること · 主題の行動（動きの順序）· **描いてはいけないもの** · 配色 · 1 周期は 2〜6 秒。
-- **Edge Cases**: 小さい表示で残るもの · 動きを減らす設定で止まる姿勢。
-- **出典**: 行動と形態の記述ごとに、開ける URL か DOI を付ける。URL は実際に開いて確かめる（`curl -s -o /dev/null -w '%{http_code}'`）。
-  論文は Crossref（`https://api.crossref.org/works/<DOI>`）で題名 · 誌名 · 著者を突き合わせる。**確かめられなかった記述は、
-  そう明記する。** 出典を作らない。
+- **Species profile**: Japanese name / English name, scientific name, classification, distribution, why it
+  was chosen.
+- **What makes this species distinctive**: the behaviors and morphology to build into the motion and the
+  look. Pick what tells this species apart from close relatives.
+- **Behavior options (`behavior`)**: a table of identifier, name, content, default.
+  **Morph options (`morph`)**: a table of identifier, name, appearance, default.
+- **User stories**: P1 = the signature behavior (the default behavior) identifies the species, P2 = it looks
+  like the same species in color and in mono, P3 = choosing a behavior and a morph.
+- **Functional Requirements**: viewpoint (top-down / side-on), morphology to respect, the signature behavior
+  (the order of the motion), **what must not be drawn**, colors, one cycle of 2–6 seconds.
+- **Edge Cases**: what survives at small sizes, the rest pose under reduced motion.
+- **Sources**: give every statement about behavior and morphology a URL that opens or a DOI. Actually open
+  each URL to check it (`curl -s -o /dev/null -w '%{http_code}'`). For papers, cross-check the title, journal
+  and authors against Crossref (`https://api.crossref.org/works/<DOI>`). **State explicitly which statements
+  could not be verified.** Do not invent sources.
 
-憲章 II（生態の正確さ）が最優先。調べて、主題にしようとした行動がその種で確認できなかったら、確認できる行動に変える。
-意味を取り違えやすい表現（例: フトアゴのアームウェービングと、逆の合図のヘッドボビング）は、描いてはいけないものに入れる。
+Constitution II (biological accuracy) comes first. If research cannot confirm in this species the behavior
+you meant to make the signature, change it to a behavior that can be confirmed. Put expressions whose
+meaning is easy to get wrong (for example, the bearded dragon's arm waving and head bobbing, a signal with
+the opposite meaning) under what must not be drawn.
 
-`checklists/requirements.md` は既存の種のものを写し、種の名前だけ替える（全項目を確かめてから `[x]` にする）。
+Copy `checklists/requirements.md` from an existing species and change only the species name (check every
+item before marking it `[x]`).
 
-## 2. 計画とタスク（どう作るか）
+## 2. Plan and tasks (how to build it)
 
-`plan.md` と `tasks.md` を、`specs/002-leopard-gecko/` と同じ構成で書く。計画には「絵の設計」（部位 · 位置 · 描き方の表）と
-「動きの設計」（動き · 対象 · keyframes · 周期 · 中身の表）を入れる。実装しながら変わったら、計画も直す。
+Write `plan.md` and `tasks.md` with the same structure as `specs/002-leopard-gecko/`. The plan includes
+"Artwork design" (a table of part, position, how it is drawn) and "Motion design" (a table of motion,
+target, keyframes, period, content). If things change during implementation, update the plan too.
 
-## 3. 実装（`src/spinners/<Species>.tsx`）
+## 3. Implementation (`src/spinners/<Species>.tsx`)
 
-ファイルが公開するもの（`scripts/gen-registry.mjs` がこの形を読む）:
+What the file exports (`scripts/gen-registry.mjs` reads this shape):
 
 ```tsx
 import { SpinnerFrame } from "../core/SpinnerFrame";
@@ -83,13 +102,13 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
 export const BEARDED_DRAGON_INFO = {
   id: "bearded-dragon",
-  nameJa: "…", nameEn: "…", scientificName: "属名 種小名",
-  // 選べる行動。1 つ以上。最初が既定。
+  nameJa: "…", nameEn: "…", scientificName: "Genus species",
+  // Selectable behaviors. One or more. The first is the default.
   behaviors: [
-    { id: "arm-wave", nameJa: "…", nameEn: "…", descriptionJa: "…（その種で観察される行動として。1〜2 文）", descriptionEn: "…", cycleSeconds: 4 },
+    { id: "arm-wave", nameJa: "…", nameEn: "…", descriptionJa: "… (as a behavior observed in that species; 1–2 sentences)", descriptionEn: "…", cycleSeconds: 4 },
     { id: "…", … },
   ],
-  // 選べるモルフ。1 つ以上。最初が既定（野生型か、最も一般的なもの）。
+  // Selectable morphs. One or more. The first is the default (the wild type, or the most common one).
   morphs: [{ id: "normal", nameJa: "ノーマル", nameEn: "Normal" }, { id: "…", … }],
   spec: "003-bearded-dragon",
 } as const satisfies SpeciesInfo;
@@ -97,13 +116,14 @@ export const BEARDED_DRAGON_INFO = {
 export type BeardedDragonMorph = (typeof BEARDED_DRAGON_INFO)["morphs"][number]["id"];
 export type BeardedDragonBehavior = (typeof BEARDED_DRAGON_INFO)["behaviors"][number]["id"];
 
-// 識別子だけを別に持つ（メタデータを部品から参照すると、説明文まで利用側の配布物に入る）。INFO と同じ順。
+// Keep the identifiers separately (referencing the metadata from the component would pull even the
+// description text into the consumer's bundle). Same order as INFO.
 const MORPHS = ["normal", "…"] as const;
 const BEHAVIORS = ["arm-wave", "…"] as const;
 
 const PALETTE: Palette<"body" | "…"> = {
   color: {…}, mono: {…}, primary: "body", secondary: "…",
-  morphs: { "…": { color: { body: "#…" } } },   // 既定以外のモルフの差分
+  morphs: { "…": { color: { body: "#…" } } },   // the diff for non-default morphs
 };
 const CSS = `
 .rs-bd-body{fill:var(--rs-body)}
@@ -123,144 +143,186 @@ export function BeardedDragonSpinner(
 }
 ```
 
-### 行動（`behavior`）の決まり
+### Rules for behaviors (`behavior`)
 
-- **その種で観察される行動だけ**を、出典つきで仕様に書いてから足す。行動は 1 つ以上で、**できれば 2〜3 つ**
-  （確かめられる行動が 1 つしか無ければ 1 つでよい。無理に作らない）。最初が既定で、その種をいちばんよく表すものにする。
-- 意味が逆の行動（例: フトアゴのアームウェービング = 服従と、ヘッドボビング = 誇示）は、**別々の行動**にする。1 つの行動の中で混ぜない。
-- 枠が、選ばれた行動を SVG のクラス `rs-<略号>-b-<行動>` にする。動きのルールは、その下に書く:
-  `.rs-bd-b-arm-wave .rs-bd-arm{animation:…}`。行動のクラスの無いルールは、どの行動でも効く（まばたき · 呼吸など）。
-- **絵（`ART`）は行動に依らず 1 つ。** ある行動でだけ見せる部位（舌 · 広げた襟など）は、既定では隠しておき
-  （`transform:scale(0)` · `opacity:0`）、その行動の keyframes で出す。
-- **アニメーション無しの絵が、どの行動でも「止まったときの姿勢」になる**ように描く（動きを減らす設定では、全部のアニメーションが切れる）。
-- 1 周期（`cycleSeconds`）は行動ごとに決めてよい（2〜6 秒）。その行動で効くすべての動きの周期を、その約数にする。
-  行動のクラスの無いルールの周期は、**すべての行動の 1 周期の約数**にする。
+- Add **only behaviors observed in that species**, after writing them into the spec with sources. One or
+  more behaviors, **ideally 2–3** (if only one behavior can be confirmed, one is fine. Do not force more).
+  The first is the default; make it the one that best represents the species.
+- Behaviors with opposite meanings (for example, the bearded dragon's arm waving = submission and head
+  bobbing = display) are **separate behaviors**. Do not mix them within one behavior.
+- The frame turns the selected behavior into the SVG class `rs-<abbreviation>-b-<behavior>`. Write the
+  motion rules under it: `.rs-bd-b-arm-wave .rs-bd-arm{animation:…}`. Rules without a behavior class apply
+  in every behavior (blinking, breathing, and so on).
+- **There is one artwork (`ART`), whatever the behavior.** Parts shown only in a certain behavior (a tongue,
+  a spread frill, and so on) are hidden by default (`transform:scale(0)`, `opacity:0`) and brought out by
+  that behavior's keyframes.
+- Draw it so that **the artwork without animation is the "rest pose" in every behavior** (under reduced
+  motion, every animation is switched off).
+- One cycle (`cycleSeconds`) may be set per behavior (2–6 seconds). Make the period of every motion that
+  applies in that behavior a divisor of it. Make the period of rules without a behavior class
+  **a divisor of one cycle of every behavior**.
 
-### モルフ（`morph`）の決まり
+### Rules for morphs (`morph`)
 
-- **実在するモルフだけ**を、出典つきで仕様に書いてから足す。流通名として広く通っている単独のモルフを 3〜6 つ
-  （組み合わせのモルフを網羅しない）。野生の種や、モルフが流通していない種は、**1 つだけ**（`normal`。野生型）でよい。
-  地域個体群や自然の色彩変異（例: アオダイショウのアルビノ = 岩国のシロヘビ）がよく知られていれば、それを足してよい。
-- 最初が既定で、野生型か、最も一般的なもの。識別子は流通名の kebab-case（`mack-snow`）。
-- **モルフが変えるのは配色と模様だけ。** 形と動きは変えない。`Palette.morphs` に、既定との差分（変えるトークンだけ）を書く。
-- 模様を消すモルフは、斑のトークンを体と同じ色にし、白黒の割り当ても `mono: { spot: "ink" }` にする。
-- 模様の形を変えたいとき（縞 · 無地の切り替えなど）だけ、種の CSS で `rs-<略号>-m-<モルフ>` の下に要素の出し入れを書く。
-- 黒に近い · 白に近いモルフは、どちらかの背景で輪郭が弱くなる。完全な黒 · 白にせず、少し寄せた色にする。
+- Add **only morphs that really exist**, after writing them into the spec with sources. 3–6 single morphs
+  that are widely known by their trade names (do not cover combination morphs exhaustively). For a wild
+  species, or a species with no morphs in the trade, **just one** (`normal`, the wild type) is fine. If a
+  regional population or a natural color variation is well known (for example, the albino Japanese rat
+  snake = the white snakes of Iwakuni), it may be added.
+- The first is the default: the wild type, or the most common one. The identifier is the trade name in
+  kebab-case (`mack-snow`).
+- **A morph changes only colors and pattern.** It does not change shape or motion. In `Palette.morphs`,
+  write the diff from the default (only the tokens that change).
+- For a morph that removes the pattern, give the spot token the same color as the body, and make the mono
+  assignment `mono: { spot: "ink" }` as well.
+- Only when the shape of the pattern needs to change (switching between stripes and patternless, and so
+  on), write the showing and hiding of elements in the species' CSS under `rs-<abbreviation>-m-<morph>`.
+- A near-black or near-white morph has a weak outline against one of the backgrounds. Do not use pure black
+  or white; use a color shifted slightly away from it.
 
-### 絵の決まり（全種でそろえる）
+### Rules for the artwork (the same for every species)
 
-- 座標は `viewBox="0 0 100 100"`。絵は枠の 80〜90 % を使い、**動きのどの瞬間も枠からはみ出さない**（はみ出した分は切れる）。
-- **塗りだけの平らな図案**。輪郭線 · グラデーション · 影 · フィルターを使わない。丸みのある単純な形で、細部は円 · 楕円 · 短い線。
-- 配色のトークンは 3〜6 個（`body` · `spot` · `eye` など）。カラーは種の自然な体色で、**白（`#ffffff`）と暗い背景（`#0d1117`）の
-  両方で輪郭が見える**色にする（白に近い色 · 黒に近い色を、輪郭を作る部位に使わない）。
-- 白黒は、輪郭を作る部位を `ink`、細部（斑 · 眼 · 継ぎ目）を `paper` に割り当てる。重なる部位を見分けたいときは、
-  間に `paper` の細い縁を置く。
-- `primary` は体の主な色のトークン、`secondary` は斑紋などの 2 つ目のトークン。
-- 16〜24 px でも、輪郭と「動いていること」が残る形にする（細部はつぶれてよい）。
-- 配色のトークンには、行動でだけ見せる部位の色（舌など）も含める。
+- Coordinates are `viewBox="0 0 100 100"`. The artwork uses 80–90 % of the frame and
+  **never goes outside the frame at any moment of the motion** (whatever goes outside is clipped).
+- **A flat design with fills only.** No outlines, gradients, shadows or filters. Simple rounded shapes;
+  details are circles, ellipses and short lines.
+- 3–6 color tokens (`body`, `spot`, `eye`, and so on). Color uses the species' natural body colors, chosen
+  so that **the outline is visible on both white (`#ffffff`) and a dark background (`#0d1117`)** (do not use
+  near-white or near-black colors for the parts that form the outline).
+- Mono assigns `ink` to the parts that form the outline and `paper` to the details (spots, eyes, seams).
+  To tell overlapping parts apart, put a thin `paper` edge between them.
+- `primary` is the token for the main body color; `secondary` is the second token, such as the markings.
+- Use a shape that keeps its outline and the fact that it is moving even at 16–24 px (details may be lost).
+- The color tokens also include the colors of parts shown only in a behavior (a tongue, and so on).
 
-### CSS の決まり（`tests/spinners/helpers.ts` が確かめる）
+### Rules for CSS (checked by `tests/spinners/helpers.ts`)
 
-- CSS は 1 つのテンプレートリテラルに書き、**式を埋め込まない**（`${…}` を書かない。配列の `.join("")` もだめ）。式があると、利用側の
-  バンドラーが「副作用があるかもしれない」と見て、使わない種の CSS を配布物から落とせない（`check:size` と `tests/species.test.ts` が見る）。
-- クラス名と keyframes 名は、すべて `rs-<略号>-` で始める（SVG の中の `<style>` は文書全体に効く）。
-- `<` `>` `&` を書かない（HTML として解釈される位置に入る。子セレクタ `>` は使えない。子孫セレクタは使える）。
-- 動きの長さは必ず `animation:<名前> calc(<秒>s / var(--rs-speed)) …` の形（速さの倍率で割る）。遅れも
-  `animation-delay:calc(-<秒>s / var(--rs-speed))`。
-  最初から動いているように、遅れは負の値にする。
-- **行動ごとに、すべての動きの周期を、その行動の 1 周期（`cycleSeconds`）の約数にする**（4 秒なら 4 · 2 · 1 · 0.5 秒）。こうすると
-  周期の継ぎ目で姿が飛ばない。いちばん長い周期が 1 周期と同じであること。1 周期は 2〜6 秒。
-- 動かすのは `transform` · `opacity` · `stroke-dashoffset` · `offset-distance` と、色（`fill` · `stroke`）。点滅させない。
-- `transform-origin` は `50px 62px` のように、viewBox の座標をそのまま px で書く。
+- Write the CSS in a single template literal and **embed no expressions** (no `${…}`; an array's
+  `.join("")` is not allowed either). With an expression, the consumer's bundler treats it as possibly
+  having side effects and cannot drop the CSS of unused species from the bundle (`check:size` and
+  `tests/species.test.ts` check this).
+- Every class name and keyframes name starts with `rs-<abbreviation>-` (a `<style>` inside an SVG applies to
+  the whole document).
+- Do not write `<`, `>` or `&` (they land where they are parsed as HTML. The child combinator `>` cannot be
+  used; the descendant combinator can).
+- The duration of a motion always has the form `animation:<name> calc(<seconds>s / var(--rs-speed)) …`
+  (divided by the speed multiplier). Delays too: `animation-delay:calc(-<seconds>s / var(--rs-speed))`.
+  Make delays negative so that it is already moving from the start.
+- **For each behavior, make the period of every motion a divisor of that behavior's one cycle
+  (`cycleSeconds`)** (for 4 seconds: 4, 2, 1, 0.5 seconds). That way the pose does not jump at the seam of
+  the cycle. The longest period must equal one cycle. One cycle is 2–6 seconds.
+- Animate only `transform`, `opacity`, `stroke-dashoffset`, `offset-distance` and colors (`fill`, `stroke`).
+  No flashing.
+- Write `transform-origin` with viewBox coordinates directly in px, like `50px 62px`.
 
-### 動きの作り方（よく使う形）
+### How to build motion (common shapes)
 
-- **波が伝わる（尾 · 体のくねり）**: 節を入れ子の `<g>` にし、同じ keyframes を、先の節ほど遅らせる（`LeopardGecko.tsx` の尾）。
-- **道筋をなぞる（ヘビ）**: 閉じた `path` に `stroke-dasharray` で体の長さの線を作り、`stroke-dashoffset` を動かす。
-  模様は、同じ道筋に細かい破線を重ねる。頭は `offset-path` + `offset-rotate:auto` で同じ道筋を進める。
-- **出し入れ（カメの頭 · 舌）**: `translate` か `scale` を、止まっている時間の長い keyframes で動かす。
-- **回る（前肢 · 眼）**: 回す中心を `transform-origin` に置き、`rotate`。関節が 2 つあるなら `<g>` を入れ子にする。
-- **順に起きる**: 1 周期の長さの keyframes の中で、% で時間を割り振る（`0%,40%{…}50%{…}`）。
+- **A travelling wave (a tail, a body undulation)**: make the segments nested `<g>` elements and delay the
+  same keyframes more the further out the segment is (the tail in `LeopardGecko.tsx`).
+- **Following a path (a snake)**: on a closed `path`, make a line as long as the body with
+  `stroke-dasharray` and animate `stroke-dashoffset`. For the pattern, overlay fine dashes on the same path.
+  The head travels along the same path with `offset-path` + `offset-rotate:auto`.
+- **In and out (a turtle's head, a tongue)**: animate `translate` or `scale` with keyframes that spend a
+  long time at rest.
+- **Rotating (a forelimb, an eye)**: put the pivot in `transform-origin` and `rotate`. If there are two
+  joints, nest `<g>` elements.
+- **Happening in sequence**: within keyframes one cycle long, allot the time in % (`0%,40%{…}50%{…}`).
 
-## 4. story（`src/spinners/<Species>.stories.tsx`）
+## 4. Story (`src/spinners/<Species>.stories.tsx`)
 
-`src/spinners/LeopardGecko.stories.tsx` を写して名前を替える。`title` は `Spinners/<Species>`、story は `Playground` ·
-`Mono` · `Showcase` · `Behaviors` · `Morphs` の 5 つ（モルフが 1 つだけなら `Morphs` は省く）。説明は `speciesDocs(<SPECIES>_INFO)`、
-操作は `speciesArgTypes(<SPECIES>_INFO)`。story の id は `spinners-<小文字の種名>--showcase`
-（`BeardedDragon` → `spinners-beardeddragon--showcase`）。
+Copy `src/spinners/LeopardGecko.stories.tsx` and change the names. `title` is `Spinners/<Species>`, and
+there are five stories: `Playground`, `Mono`, `Showcase`, `Behaviors`, `Morphs` (omit `Morphs` if there is
+only one morph). The description is `speciesDocs(<SPECIES>_INFO)` and the controls are
+`speciesArgTypes(<SPECIES>_INFO)`. The story id is `spinners-<lowercase species name>--showcase`
+(`BeardedDragon` → `spinners-beardeddragon--showcase`).
 
-## 5. テスト（`tests/spinners/<species>.test.tsx`）
+## 5. Tests (`tests/spinners/<species>.test.tsx`)
 
-`tests/spinners/leopardGecko.test.tsx` を手本に、仕様の機能要件のうち**構造で確かめられるもの**を書く。
+Using `tests/spinners/leopardGecko.test.tsx` as the model, write tests for those of the spec's functional
+requirements **that can be checked structurally**.
 
-- `expectSpinnerConventions(css, "<略号>", <SPECIES>_INFO)`（全種共通の決まり。行動ごとの 1 周期も見る）。
-- 既定の行動とモルフ · 各行動と各モルフを選べること · 知らない名前が既定になること。
-- 行動ごとに: その行動のクラスの下に動きのルールがあること · 動く部位の要素があること · 順序や頻度（% の割り振り）·
-  ほかの行動の動きが混ざらないこと。
-- モルフごとに: 配色のトークンの値 · 模様の有無 · 実在のモルフの特徴（例: アルビノに黒が無い）。
-- 描いてはいけないもの: その要素 · その動きが無いこと。
-- 配色: カラーのトークンの値と、白黒の `ink` / `paper` の割り当て。
-- `INFO` の `id` と `spec`。
+- `expectSpinnerConventions(css, "<abbreviation>", <SPECIES>_INFO)` (the rules common to every species; it
+  also checks one cycle per behavior).
+- The default behavior and morph, that each behavior and each morph can be selected, and that an unknown
+  name falls back to the default.
+- Per behavior: that there are motion rules under that behavior's class, that the elements for the moving
+  parts exist, the order and frequency (the allotment in %), and that other behaviors' motions are not mixed
+  in.
+- Per morph: the values of the color tokens, whether there is a pattern, and the traits of the real morph
+  (for example, an albino has no black).
+- What must not be drawn: that the element and the motion are absent.
+- Colors: the values of the color tokens, and the mono `ink` / `paper` assignment.
+- The `id` and `spec` of `INFO`.
 
-見た目（輪郭 · 配色の印象 · 動きの自然さ）は自動では確かめられない。§6 で目で見る。
+Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
+automatically. Look at it with your own eyes in §6.
 
-## 6. 見て確かめる（何度でも）
+## 6. Visual check (as many times as it takes)
 
 ```bash
-# コンテナの中で。<story> は spinners-<小文字の種名>--showcase
+# Inside the container. <story> is spinners-<lowercase species name>--showcase
 pnpm run build-storybook
 pnpm run capture --story <story> --out .captures --name <id> --no-video --at 0,1,2,3
-# 行動とモルフを変えて撮る（--args は Storybook の URL の args）
-pnpm run capture --story <story> --args "behavior:<行動>" --out .captures --name <id>-<行動> --no-video --at 0,1,2,3
-# 選べるものをすべて並べた story（spinners-<小文字の種名>--behaviors / --morphs）
+# Capture with a different behavior and morph (--args is the args of the Storybook URL)
+pnpm run capture --story <story> --args "behavior:<behavior>" --out .captures --name <id>-<behavior> --no-video --at 0,1,2,3
+# The stories that line up everything selectable (spinners-<lowercase species name>--behaviors / --morphs)
 pnpm run capture --story <…>--behaviors --out .captures --name <id>-behaviors --no-video --viewport 640x480 --at 0.5,1.5,2.5
 pnpm run capture --story <…>--morphs --out .captures --name <id>-morphs --no-video --viewport 640x480
 ```
 
-`.captures/<id>-t<秒>.png`（カラー · 白黒 × 明るい背景 · 暗い背景の 4 つが並ぶ）を**画像として開いて見る**。見るところ:
+**Open `.captures/<id>-t<seconds>.png` as an image and look at it** (it shows four panels: color and mono ×
+light and dark background). What to look at:
 
-- 種に見えるか。仕様の「形態で守ること」が描けているか。**描いてはいけないものが無いか。**
-- **行動ごとに**、その行動が、止めた時刻ごとに違う姿として写っているか（動いているか）。行動どうしが見分けられるか。
-- **モルフごとに**、そのモルフの特徴が出ているか。白い背景で輪郭が溶けていないか。
-- カラー: 白い背景と暗い背景の両方で、輪郭が背景に溶けていないか。
-- 白黒: シルエットが見分けられるか。重なった部位がつぶれていないか。
-- 枠（各マスの 240 px の正方形）から、どの時刻でもはみ出していないか。
-- 周期の継ぎ目: `--at 0,<1 周期>` の 2 枚が同じ絵か。
-- 小さい表示: `pnpm run capture --story gallery--small …` は登録の後でしか写らない。代わりに、絵を引いて見て輪郭が残るかを判断する。
+- Does it look like the species? Is the spec's "morphology to respect" drawn?
+  **Is there nothing that must not be drawn?**
+- **Per behavior**: does the behavior show up as a different pose at each stopped time (is it moving)? Can
+  the behaviors be told apart?
+- **Per morph**: do the morph's traits come through? Does the outline stay distinct on the white background?
+- Color: does the outline stay distinct from the background on both the white and the dark background?
+- Mono: can the silhouette be made out? Do overlapping parts stay distinct?
+- Does it stay inside the frame (the 240 px square of each panel) at every time?
+- The seam of the cycle: are the two captures from `--at 0,<one cycle>` the same picture?
+- Small sizes: `pnpm run capture --story gallery--small …` shows the species only after registration.
+  Instead, look at the artwork from a distance and judge whether the outline survives.
 
-おかしければ直して撮り直す。**1 回で終わらせない。** 見ないまま「できた」と言わない。
+If something is off, fix it and capture again. **Do not stop after one pass.** Do not say "done" without
+having looked.
 
-仕上がったら、PR 用に録画する。
+When it is finished, record it for the PR.
 
 ```bash
-pnpm run capture --story <story> --out .captures --name <id> --seconds <1 周期 × 2 + 1> --at <見せたい時刻>
-pnpm run capture --story <…>--behaviors --out .captures --name <id>-behaviors --viewport 640x480 --seconds <1 周期 × 2 + 1>
+pnpm run capture --story <story> --out .captures --name <id> --seconds <one cycle × 2 + 1> --at <times to show>
+pnpm run capture --story <…>--behaviors --out .captures --name <id>-behaviors --viewport 640x480 --seconds <one cycle × 2 + 1>
 pnpm run capture --story <…>--morphs --out .captures --name <id>-morphs --viewport 640x480 --seconds 5
 pnpm run capture --story <story> --out .captures --name <id>-reduced --reduced-motion --seconds 4
 ```
 
-## 7. 検査
+## 7. Checks
 
 ```bash
 pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test
-pnpm run build && pnpm run check:size      # 種ごとの部品は圧縮後 5 kB 以下
+pnpm run build && pnpm run check:size      # each species' component is 5 kB or less compressed
 ```
 
-`check:size` は公開されている（登録した）部品だけを測る。並行作業のときも、手元で `pnpm run registry` を走らせてから測り、
-コミットの前に生成物を戻す。5 kB を超えたら絵を単純にする（座標の桁を減らす · 部位を減らす · 行動を減らす）。
+`check:size` measures only the published (registered) components. When working in parallel too, run
+`pnpm run registry` locally before measuring, and restore the generated files before committing. If it
+exceeds 5 kB, simplify the artwork (fewer digits in coordinates, fewer parts, fewer behaviors).
 
-## 8. 登録
+## 8. Registry
 
 ```bash
-pnpm run registry        # src/species.ts · src/spinners/registry.ts · src/index.ts と、README.md の種の表を作り直す
-pnpm run test            # 種の一覧 · 汎用の部品 · Gallery のテストが新しい種でも通ること
+pnpm run registry        # regenerates src/species.ts, src/spinners/registry.ts, src/index.ts and the species table in README.md
+pnpm run test            # the species list, generic component and Gallery tests must pass with the new species
 ```
 
-並行作業のときは、登録をコミットしない（生成物がぶつかる）。確かめるために手元で `pnpm run registry` を走らせるのは構わないが、
-コミットの前に `git checkout -- src/species.ts src/spinners/registry.ts src/index.ts README.md` で戻す。まとめる人が、種のブランチを
-`main` に取り込んだ後で、登録の PR を出す。`registry:check`（とテスト）は、まだ登録していない種のファイルがあっても通る。
+When working in parallel, do not commit the registration (the generated files would conflict). Running
+`pnpm run registry` locally to check is fine, but restore the files with
+`git checkout -- src/species.ts src/spinners/registry.ts src/index.ts README.md` before committing. The
+integrator opens the registry PR after the species branches have been merged into `main`. `registry:check`
+(and the tests) pass even when there are species files that are not registered yet.
 
 ## 9. PR
 
-skill `open-pull-request` の手順。スクリーンショットのアーティファクトに、Showcase の動画 · 静止画 · 止めた時刻の姿 ·
-動きを減らす設定の動画を載せ、本文に静止画を 1 枚貼る。本文には、取り込んだ行動 · 描かなかったもの · 出典で確かめられなかった点を書く。
+Follow the skill `open-pull-request`. In the Screenshots artifact, include the Showcase video, stills, the
+poses at stopped times, and the reduced-motion video, and paste one still into the body. In the body, write
+the behaviors that were built in, what was not drawn, and the points that the sources could not confirm.
