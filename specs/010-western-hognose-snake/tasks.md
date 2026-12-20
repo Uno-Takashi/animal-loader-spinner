@@ -1,0 +1,109 @@
+---
+description: "Task list for 010-western-hognose-snake"
+---
+
+# Tasks: Western hognose snake spinner
+
+**Input**: Design documents from `/specs/010-western-hognose-snake/` (plan.md, spec.md) and the spinner core
+`/specs/001-spinner-core/`
+
+**Tests**: Following constitution principle VI, test tasks are included. The appearance is verified with the
+videos and stills attached to the PR.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+Uses the frame, the catalog and the capture script of the spinner core (001), and the checks for the
+conventions every species follows (`tests/spinners/helpers.ts`). No additional setup.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - Recognizable as a hognose snake by playing dead on its back (Priority: P1) 🎯 MVP
+
+**Goal**: It writhes, rolls belly-up from head to tail with the mouth agape and the tongue lolling, lies
+still and rights itself, repeating without a break
+
+**Independent Test**: Freeze the Showcase story with `--at`, capture it, and check the belly-down pose, the
+belly appearing from head to tail, the open mouth and the tongue, the eye that stays open, and the seam of
+the cycle (0 s and 6 s are the same picture)
+
+### Tests for User Story 1
+
+- [X] T001 [P] [US1] In `tests/spinners/westernHognoseSnake.test.tsx`, write tests that the body, the dorsal
+  blotches and the belly-side lines share one center line and the tail ends in a point (FR-002, FR-004), that
+  the head has a pointed snout and two round eyes (FR-003), that "play dead" goes writhing → head → body →
+  tail and back in the same order without a jump at the seam (FR-005), that the open mouth and the tongue
+  exist only on the ventral side, which is hidden by default (FR-006), and that nothing closes the eyes
+  (FR-007)
+
+### Implementation for User Story 1
+
+- [X] T002 [US1] In `src/spinners/WesternHognoseSnake.tsx`, draw the artwork seen from directly above (the S
+  body, the tail, the dorsal blotches, the neck, the head with the pointed snout, the band and the eyes)
+  (FR-001 to FR-004, FR-011)
+- [X] T003 [US1] In `src/spinners/WesternHognoseSnake.tsx`, add the belly-side lines, the belly side of the
+  tail and the ventral side of the head (hidden by default), and write the CSS for writhing
+  (`rs-wh-writhe`), the head turning over (`rs-wh-over`, `rs-wh-under`), the swap of back and belly
+  (`rs-wh-roll`, `rs-wh-tail`) and the tongue (`rs-wh-loll`) (FR-005 to FR-007, FR-012, FR-015)
+- [X] T004 [P] [US1] In `src/spinners/WesternHognoseSnake.stories.tsx`, write the Playground, Mono and
+  Showcase stories
+
+**Checkpoint**: The motion repeats seamlessly every 6 seconds
+
+## Phase 4: User Story 2 - Reads as the same species in color and in mono (Priority: P2)
+
+**Goal**: Color with dark brown blotches on tan and a near-black belly, and mono with cut-out blotches and a
+cut-out belly band on a single-color body
+
+**Independent Test**: In Showcase (color and mono × light and dark background), the outline and the
+difference between back and belly are visible
+
+- [X] T005 [P] [US2] In `tests/spinners/westernHognoseSnake.test.tsx`, write tests for the color palette and
+  the mono assignment (the body and the tongue are ink; the blotches, the belly, the eyes and the inside of
+  the mouth are paper) (FR-013, FR-014)
+- [X] T006 [US2] Decide the palette (body, blotch, belly, eye, mouth, tongue) in
+  `src/spinners/WesternHognoseSnake.tsx`, and confirm in Showcase that it is distinguishable on both a white
+  and a dark background
+
+## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
+
+**Goal**: 3 behaviors (play dead / hood bluff / dig with the snout) and 5 morphs can be chosen
+
+**Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
+check the differences in motion and colors
+
+- [X] T007 [P] [US3] In `tests/spinners/westernHognoseSnake.test.tsx`, write tests for the motion of each
+  behavior (the neck spreading and the two closed-mouth lunges, FR-008; the sweeping head and the sand,
+  FR-009), that the behaviors are not mixed (FR-010), the palette of each morph, the Albino colors (FR-016),
+  the Anaconda blotches (FR-017), the Axanthic and Arctic colors (FR-018) and the handling of unknown names
+- [X] T008 [US3] Write the behaviors and the morphs into the metadata in
+  `src/spinners/WesternHognoseSnake.tsx`, and put the motion rules under the behavior classes
+  (`rs-wh-b-<behavior>`)
+- [X] T009 [US3] In `src/spinners/WesternHognoseSnake.tsx`, add the motion of "hood bluff" (`rs-wh-hood`,
+  `rs-wh-flat`, `rs-wh-strike`) and of "dig with the snout" (`rs-wh-dig`, `rs-wh-sweep`, `rs-wh-toss`, with
+  the sand grains hidden by default)
+- [X] T010 [US3] Add the morph differences (Albino, Anaconda, Arctic, Axanthic) to the palette in
+  `src/spinners/WesternHognoseSnake.tsx`, and the thinned-out blotches of Anaconda under `rs-wh-m-anaconda`
+- [X] T011 [P] [US3] In `src/spinners/WesternHognoseSnake.stories.tsx`, add the behavior and morph controls
+  and the `Behaviors` and `Morphs` stories
+
+## Phase 6: Polish
+
+- [X] T012 Freeze the Showcase, capture it, look at the images and fix them (the row of blotches now starts
+  behind the neck so that no blotch shows through beside the neck; the neck became a longer teardrop so that
+  it reads as a flattened neck; the neck and the head both sweep when digging and there are more grains, so
+  that digging is visible; the body became a little thicker)
+- [X] T013 Confirm with `pnpm run build && pnpm run check:size` that it is 5 kB or less after compression
+  (spinner core SC-005)
+- [ ] T014 Capture the videos and stills of Showcase, Behaviors and Morphs and a video with reduced motion
+  (for the PR's artifacts). Done by whoever integrates the species branches
+- [ ] T015 Register (`pnpm run registry`). Done by whoever integrates the species branches
+
+## Dependencies & Execution Order
+
+- T002 → T003 → T006 → T008–T010 (same file)
+- T001, T005 and T007 are in the same test file
+- T012 and T013 come last. T014 and T015 come after merging into main
