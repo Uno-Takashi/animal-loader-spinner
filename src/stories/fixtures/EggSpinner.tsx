@@ -1,8 +1,9 @@
 import { SpinnerFrame } from "../../core/SpinnerFrame";
 import type { Palette, ReptileSpinnerProps } from "../../core/types";
 
-// 見本の絵（爬虫類の卵）。公開しない。共通の指定を、種に依らずに確かめる · 見せるために使う
-// （テストと、カタログの「共通の指定」の story）。モルフと行動も、仕組みを確かめるための架空のもの。
+// Sample artwork (a reptile egg). Not published. Used to check and to show the common props
+// independently of any species (in the tests and in the catalog's "Common props" stories). Its
+// morphs and behaviors are made up too, to check the mechanism.
 
 export const EGG_MORPHS = ["cream", "plain", "green"] as const;
 export const EGG_BEHAVIORS = ["wobble", "hop"] as const;
@@ -15,7 +16,7 @@ const PALETTE: Palette<"shell" | "speck" | "shade"> = {
   primary: "shell",
   secondary: "speck",
   morphs: {
-    // 斑の無い卵: 斑を殻と同じ色にして消す。
+    // An egg without specks: hide the specks by giving them the shell's color.
     plain: { color: { speck: "#f3ead7" }, mono: { speck: "ink" } },
     green: { color: { shell: "#cfe8d5", speck: "#2d6a4f", shade: "#a9d3b6" } },
   },

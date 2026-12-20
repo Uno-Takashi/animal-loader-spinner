@@ -19,13 +19,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 指定を操作して試す。 */
+/** Try the props with the controls. */
 export const Playground: Story = {};
 
-/** 白黒。 */
+/** Mono. */
 export const Mono: Story = { args: { variant: "mono" } };
 
-/** カラー · 白黒 × 明るい背景 · 暗い背景。`behavior` と `morph` を変えて見られる。 */
+/**
+ * Color and mono on light and dark backgrounds. You can change `behavior` and `morph` to see
+ * each one.
+ */
 export const Showcase: Story = {
   parameters: { layout: "fullscreen" },
   render: (args) => (
@@ -38,7 +41,7 @@ export const Showcase: Story = {
   ),
 };
 
-/** 選べる行動をすべて並べる。 */
+/** Lays out every available behavior. */
 export const Behaviors: Story = {
   parameters: { layout: "fullscreen", controls: { disable: true } },
   render: (args) => (
@@ -51,7 +54,7 @@ export const Behaviors: Story = {
   ),
 };
 
-/** 選べるモルフをすべて並べる。 */
+/** Lays out every available morph. */
 export const Morphs: Story = {
   parameters: { layout: "fullscreen", controls: { disable: true } },
   render: (args) => (

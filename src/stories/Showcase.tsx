@@ -1,8 +1,9 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { ReptileSpinnerProps, SpinnerVariant } from "../core/types";
 
-// 1 つのスピナーを、カラー · 白黒 × 明るい背景 · 暗い背景で並べる。
-// 種ごとの story と、PR に付ける画像 · 動画の撮影（scripts/capture.mjs）が同じ構図を使う。
+// Lays out one spinner in color and mono on light and dark backgrounds.
+// The per-species stories and the capture of the images and videos attached to PRs
+// (scripts/capture.mjs) use the same layout.
 
 const CELLS: {
   variant: SpinnerVariant;
@@ -17,7 +18,7 @@ const CELLS: {
   { variant: "mono", scheme: "dark", background: "#0d1117", color: "#e6edf3", caption: "mono" },
 ];
 
-/** 撮影の画角（px）。capture.mjs の既定と揃える。 */
+/** Capture frame size (px). Kept in line with the default in capture.mjs. */
 export const SHOWCASE_SIZE = 640;
 
 const GRID: CSSProperties = {
@@ -37,15 +38,15 @@ const CAPTION: CSSProperties = {
 };
 
 export interface ShowcaseProps<Morph extends string, Behavior extends string> {
-  /** 並べるスピナー。 */
+  /** The spinner to lay out. */
   Spinner: ComponentType<ReptileSpinnerProps<Morph, Behavior>>;
-  /** 1 つあたりの大きさ（px）。 */
+  /** Size of each one (px). */
   size?: number;
-  /** 速さの倍率。 */
+  /** Speed multiplier. */
   speedMultiplier?: number;
-  /** モルフ。 */
+  /** Morph. */
   morph?: Morph;
-  /** 行動。 */
+  /** Behavior. */
   behavior?: Behavior;
 }
 
@@ -67,7 +68,7 @@ export function Showcase<Morph extends string, Behavior extends string>({
             placeItems: "center",
             background: cell.background,
             color: cell.color,
-            // 白黒の抜きの色（Canvas）を、この領域の背景に合わせる。
+            // Match the mono cut-out color (Canvas) to the background of this cell.
             colorScheme: cell.scheme,
           }}
         >
@@ -77,7 +78,8 @@ export function Showcase<Morph extends string, Behavior extends string>({
             speedMultiplier={speedMultiplier}
             morph={morph}
             behavior={behavior}
-            // 抜きの色を、塗った背景の色に合わせる（Canvas はこの背景色そのものではないため）。
+            // Match the cut-out color to the painted background (Canvas is not exactly this
+            // background color).
             secondaryColor={cell.variant === "mono" ? cell.background : undefined}
           />
           <span style={CAPTION}>
