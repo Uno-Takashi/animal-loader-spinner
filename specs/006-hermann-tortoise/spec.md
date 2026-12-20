@@ -1,215 +1,290 @@
-# Feature Specification: ヘルマンリクガメのスピナー
+# Feature Specification: Hermann's tortoise spinner
 
-**Feature Branch**: `006-hermann-tortoise`（仕様のディレクトリ名。git のブランチは GitHub Flow で切る）
+**Feature Branch**: `006-hermann-tortoise` (the name of the spec directory; the git branch is cut following GitHub Flow)
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
 **Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。"
+(Spinners themed on reptiles that are popular in Japan. Capture their characteristic behavior and ecology
+accurately. Color and mono. One spec per reptile.)
 
-**Depends on**: [001-spinner-core](../001-spinner-core/spec.md)（共通の指定 · カラーと白黒 · アクセシビリティ）
+**Depends on**: [001-spinner-core](../001-spinner-core/spec.md) (shared options, color and mono, accessibility)
 
-## 種のプロフィール
+## Species profile
 
 | | |
 | --- | --- |
-| 和名 / 英名 | ヘルマンリクガメ / Hermann's tortoise |
-| 学名 | *Testudo hermanni* |
-| 分類 | カメ目 · 潜頸亜目 · リクガメ科 |
-| 分布 | 南ヨーロッパ（地中海沿岸）の林や草地 |
-| 選んだ理由 | ペットのリクガメの定番。小型で丈夫 |
+| English name / Japanese name | Hermann's tortoise / ヘルマンリクガメ |
+| Scientific name | *Testudo hermanni* |
+| Classification | Testudines, Cryptodira, Testudinidae |
+| Distribution | Woodland and grassland of southern Europe (the Mediterranean coast) |
+| Why chosen | The classic pet tortoise. Small and hardy |
 
-この種らしさ（動きと姿に取り込むもの）:
+What makes this species distinctive (what goes into the motion and the look):
 
-- **甲羅に引き込む**: 頭 · 四肢 · 尾を甲羅の中へ引き込んで身を守る。おとなの個体は、この守りのおかげで天敵が少ない。
-- **首はまっすぐ引く**: 潜頸類のカメは、首を縦に S 字に曲げて、頭をまっすぐ後ろへ引き込む（首を横に折りたたむ曲頸類とは違う）。
-- **ゆっくり歩く**: 歩みは遅い。後肢の次に同じ側の前肢が着き（側対の順）、対角の 2 本がほぼ同時に着く。肢が地面に着いている
-  時間が長い。
-- **楕円の甲羅と甲板の並び**: 甲羅は高く盛り上がった楕円で、黄色の地に黒い模様がある。背の中央に 5 枚（椎甲板）、その両側に
-  4 枚ずつ（肋甲板）、縁に小さな板（前の中央に項甲板 1 枚と、縁甲板 12 対）が並ぶ。
-- **尾の上の板が 2 枚に分かれる**: 縁の最後の 1 対（尾の真上。臀甲板）が、たいてい 2 枚に分かれている。近縁のギリシャリクガメ
-  （*Testudo graeca*）は分かれず、腿に突起がある。ヘルマンリクガメの腿に突起は無く、尾の先に角質の鱗がある。
-- **こん棒の形の肢**: 肢は太く短く、指は分かれず、爪だけが出る。水かきは無い。
+- **Retreats into its shell**: It protects itself by pulling its head, limbs and tail into the shell. Thanks
+  to this defense, adults have few predators.
+- **The neck pulls straight back**: Cryptodiran turtles bend the neck into a vertical S and pull the head
+  straight back (unlike pleurodires, which fold the neck sideways).
+- **Walks slowly**: Its walk is slow. After a hind limb, the forelimb on the same side touches down (a lateral
+  sequence), and the two diagonal limbs touch down almost together. Each limb spends a long time on the
+  ground.
+- **Oval shell and scute layout**: The shell is a high-domed oval with black markings on a yellow ground.
+  There are 5 scutes down the middle of the back (vertebral scutes), 4 on each side of them (costal scutes),
+  and small plates along the rim (1 nuchal scute at the front center and 12 pairs of marginal scutes).
+- **The plate above the tail is divided in two**: The last pair on the rim (directly above the tail; the
+  supracaudal scute) is usually divided into two plates. In the closely related Greek tortoise
+  (*Testudo graeca*) it is not divided, and there are spurs on the thighs. Hermann's tortoise has no spurs on
+  its thighs and has a horny scale at the tip of its tail.
+- **Club-shaped limbs**: The limbs are thick and short, the toes are not separated, and only the claws show.
+  There is no webbing.
 
-## 行動（`behavior`）の選択肢
+## Behavior options (`behavior`)
 
-| 識別子 | 名前 | 中身 | 既定 |
+| ID | Name | What it does | Default |
 | --- | --- | --- | --- |
-| `retreat` | 甲羅に引き込む | 頭 · 四肢 · 尾を甲羅に引き込んで隠れ、まず頭を途中まで出して止まり、出しきってから四肢と尾を出す。辺りをうかがい、また素早く全部を引き込む | ✔ |
-| `walk` | 歩く | 頭 · 四肢 · 尾を出したまま、ゆっくり歩く。着く順は 左後 → 左前 → 右後 → 右前で、対角の 2 本がほぼ同時に着く。体が小さく揺れる | |
+| `retreat` | Retreat into the shell | It hides with its head, limbs and tail pulled into the shell, first brings the head out partway and pauses, and brings out the limbs and tail once the head is fully out. It looks around, then quickly pulls everything back in | ✔ |
+| `walk` | Walk | It walks slowly with its head, limbs and tail out. The touchdown order is left hind → left fore → right hind → right fore, and the two diagonal limbs touch down almost together. The body sways slightly | |
 
-2 つは意味が逆（身を守って動かない / 出て動く）なので、別々の行動にし、1 つの行動の中で混ぜない。
+The two have opposite meanings (protecting itself and not moving / coming out and moving), so they are
+separate behaviors and are not mixed within one behavior.
 
-## モルフ（`morph`）の選択肢
+## Morph options (`morph`)
 
-野生の種として扱い、野生型の 1 つだけにする。飼育下で固定され、流通名として広く通っているモルフは確かめられなかった。
-亜種（ニシヘルマン · ヒガシヘルマン）と地域個体群の色の違いは、描き分けない。
+It is treated as a wild species, with only the one wild type. We could not confirm any morph that is fixed in
+captivity and widely known by a trade name. Color differences between the subspecies (western and eastern
+Hermann's tortoise) and between regional populations are not drawn.
 
-| 識別子 | 名前 | 見た目 | 既定 |
+| ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
-| `normal` | ノーマル（野生型） | 黄色の甲羅に、甲板ごとの黒い模様。頭と四肢は灰色がかった黄褐色 | ✔ |
+| `normal` | Normal (wild type) | A yellow shell with a black marking on each scute. The head and limbs are grayish yellow-brown | ✔ |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - 引き込んで、おそるおそる出す「カメ」だと分かる (Priority: P1)
+### User Story 1 - Recognizable as a tortoise that withdraws and cautiously comes out (Priority: P1)
 
-スピナーを見た人が、真上から見たヘルマンリクガメが、甲羅に隠れたところから、頭をおそるおそる出し、四肢と尾を出し、
-辺りをうかがい、また素早く全部を引き込むのを見る。出すのはゆっくり、引き込むのは一瞬、という緩急が繰り返される。
+A person looking at the spinner sees a Hermann's tortoise, viewed from directly above, start hidden in its
+shell, cautiously bring out its head, bring out its limbs and tail, look around, and then quickly pull
+everything back in. The contrast in pace repeats: slow to come out, instant to withdraw.
 
-**Why this priority**: 甲羅への引き込みはカメを代表する行動で、「出す · 引き込む」の繰り返しが、待っている時間の表現になる。
+**Why this priority**: Retreating into the shell is the behavior that represents turtles, and the repeated
+"come out, withdraw" expresses time spent waiting.
 
-**Independent Test**: スピナーを表示して 1 周期を見て、出すのに掛かる時間が引き込む時間よりずっと長いこと、頭が最初に出ること、
-首が左右にずれずまっすぐ出入りすること、周期の継ぎ目で姿が飛ばないことを確かめる。
+**Independent Test**: Display the spinner, watch one cycle, and confirm that coming out takes much longer than
+withdrawing, that the head comes out first, that the neck moves straight in and out without shifting left or
+right, and that the pose does not jump at the cycle boundary.
 
 **Acceptance Scenarios**:
 
-1. **Given** 周期の始め, **When** 見る, **Then** 頭 · 四肢 · 尾はすべて甲羅の下に隠れている。
-2. **Given** 隠れた状態, **When** 続きを見る, **Then** まず頭が、途中で一度止まりながら、ゆっくり出てくる。
-3. **Given** 頭が出た後, **When** 続きを見る, **Then** 前肢 · 後肢 · 尾が出てくる。
-4. **Given** すべて出た状態, **When** 続きを見る, **Then** 頭を左右に小さく振って辺りをうかがう。
-5. **Given** うかがった後, **When** 続きを見る, **Then** 頭 · 四肢 · 尾が、出るときよりずっと短い時間で、同時に引き込まれる。
-6. **Given** 頭が出入りするとき, **When** 首を見る, **Then** 首は甲羅の前後の向きに沿ってまっすぐ出入りし、横に折れ曲がらない。
+1. **Given** the start of the cycle, **When** you look at it, **Then** the head, limbs and tail are all hidden
+   under the shell.
+2. **Given** the hidden state, **When** you keep watching, **Then** the head comes out first, slowly, pausing
+   once partway.
+3. **Given** the head has come out, **When** you keep watching, **Then** the forelimbs, hind limbs and tail
+   come out.
+4. **Given** everything is out, **When** you keep watching, **Then** it swings its head slightly left and
+   right to look around.
+5. **Given** it has looked around, **When** you keep watching, **Then** the head, limbs and tail are pulled in
+   together, in a much shorter time than they took to come out.
+6. **Given** the head is moving in or out, **When** you look at the neck, **Then** the neck moves straight in
+   and out along the front-to-back direction of the shell and does not bend sideways.
 
 ---
 
-### User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+### User Story 2 - Looks like the same species in color and in mono (Priority: P2)
 
-カラーでは、黄色の甲羅に甲板ごとの黒い模様、灰色がかった黄褐色の頭と四肢で描かれる。白黒では、甲羅 · 頭 · 四肢を 1 色で塗り、
-甲板の継ぎ目と眼を抜きの色で描く。どちらでも、楕円の甲羅と甲板の並び、こん棒の形の肢でリクガメだと分かる。
+In color, it is drawn with a yellow shell with a black marking on each scute, and a grayish yellow-brown head
+and limbs. In mono, the shell, head and limbs are filled in one color, and the scute seams and the eyes are
+drawn in the paper (cut-out) color. In both, the oval shell, the scute layout and the club-shaped limbs read
+as a tortoise.
 
-**Why this priority**: 共通基盤が求める 2 通りの表示を、この種で成り立たせる。
+**Why this priority**: It makes the two display variants required by the spinner core work for this species.
 
-**Independent Test**: カラーと白黒を、明るい背景と暗い背景で並べ、甲羅の輪郭と甲板の並び、出入りの動きが見えることを確かめる。
+**Independent Test**: Place color and mono side by side on a light and a dark background, and confirm that the
+shell outline, the scute layout and the in-and-out motion are visible.
 
 **Acceptance Scenarios**:
 
-1. **Given** カラーの表示, **When** 見る, **Then** 椎甲板と肋甲板の 1 枚ずつに、黄色の地と黒い模様がある。
-2. **Given** 白黒の表示, **When** 明るい背景と暗い背景で見る, **Then** どちらでも甲羅が見分けられ、頭と四肢の出入りが分かる。
+1. **Given** the color display, **When** you look at it, **Then** each vertebral and costal scute has a yellow
+   ground and a black marking.
+2. **Given** the mono display, **When** you view it on a light and a dark background, **Then** the shell is
+   distinguishable on both, and the head and limbs can be seen moving in and out.
 
 ---
 
-### User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+### User Story 3 - Choose the behavior and the morph (Priority: P3)
 
-開発者が、行動（甲羅に引き込む / 歩く）を選ぶ。指定しなければ、「甲羅に引き込む」のノーマルになる。モルフは野生型の
-1 つだけで、選んでも見た目は変わらない。
+A developer chooses the behavior (Retreat into the shell / Walk). With nothing specified, it is "Retreat into
+the shell" in Normal. There is only the one wild-type morph, and choosing it does not change the look.
 
-**Why this priority**: 行動の選択肢は、場面に合わせた使い分けになる（緩急のある「引き込む」と、途切れず続く「歩く」）。
+**Why this priority**: The behavior options suit different situations ("Retreat into the shell", with its
+contrast in pace, and "Walk", which continues without a break).
 
-**Independent Test**: 行動を切り替えて、動きが変わること、絵（形と配色）は変わらないことを確かめる。
+**Independent Test**: Switch the behavior, and confirm that the motion changes and that the artwork (shape and
+colors) does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** 行動に「歩く」を指定したスピナー, **When** 1 周期を見る, **Then** 4 本の肢が、左後 → 左前 → 右後 → 右前の順に着き、
-   対角の 2 本（左前と右後 · 右前と左後）がほぼ同時に着く。
-2. **Given** 行動に「歩く」を指定したスピナー, **When** 1 本の肢を見る, **Then** 後ろへ送る時間（着いている）が、前へ戻す時間
-   （浮いている）より長い。
-3. **Given** 行動に「歩く」を指定したスピナー, **When** 1 周期を見る, **Then** 頭 · 四肢 · 尾は一度も甲羅に引き込まれない。
-4. **Given** 行動に「甲羅に引き込む」を指定したスピナー, **When** 肢を見る, **Then** 肢は出入りするだけで、歩くときのように
-   前後に振れない。
-5. **Given** どちらの行動, **When** 甲羅を見る, **Then** 甲羅の形と甲板の並びは同じで、伸び縮みしない。
+1. **Given** a spinner with the behavior "Walk", **When** you watch one cycle, **Then** the four limbs touch
+   down in the order left hind → left fore → right hind → right fore, and the two diagonal limbs (left fore
+   and right hind, right fore and left hind) touch down almost together.
+2. **Given** a spinner with the behavior "Walk", **When** you look at one limb, **Then** the time it spends
+   pushing backward (on the ground) is longer than the time it spends returning forward (off the ground).
+3. **Given** a spinner with the behavior "Walk", **When** you watch one cycle, **Then** the head, limbs and
+   tail are never pulled into the shell.
+4. **Given** a spinner with the behavior "Retreat into the shell", **When** you look at the limbs, **Then**
+   the limbs only move in and out and do not swing back and forth as they do when walking.
+5. **Given** either behavior, **When** you look at the shell, **Then** the shape of the shell and the scute
+   layout are the same, and the shell does not stretch or shrink.
 
 ---
 
 ### Edge Cases
 
-- 小さい表示では甲板の模様と爪はつぶれてよい。楕円の甲羅から頭と四肢が出入りすること（歩くときは、肢が前後に振れること）が
-  残ること。
-- 動きを減らす設定では、どの行動でも、頭 · 四肢 · 尾をすべて出した姿勢で止まる（隠れたままだと、カメだと分からないため）。
-- 「甲羅に引き込む」で、すべてが隠れている時間は周期のごく一部にする（甲羅だけの時間が長いと、止まって見える）。
+- At small sizes the scute markings and the claws may be lost. What must remain is the head and limbs moving
+  in and out of an oval shell (when walking: the limbs swinging back and forth).
+- Under reduced motion, every behavior stops in the pose with the head, limbs and tail all out (if it stayed
+  hidden, it would not read as a tortoise).
+- In "Retreat into the shell", the time everything is hidden is only a small part of the cycle (if the time
+  with only the shell showing is long, it looks stopped).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: スピナーは、ヘルマンリクガメを真上から見た姿（頭が上）で描かなければならない。
-- **FR-002**: 甲羅は楕円で描き、背の中央に 5 枚（椎甲板）、その両側に 4 枚ずつ（肋甲板）、縁に 25 枚（項甲板 1 枚 + 縁甲板
-  12 対）の並びを描かなければならない。縁の継ぎ目は、尾の真上にあり（臀甲板が 2 枚に分かれる）、頭の真上には無い
-  （項甲板の中央）こと。尾の真上の板を 1 枚につなげてはならない（ギリシャリクガメの特徴のため）。
-- **FR-003**: 行動「甲羅に引き込む」の 1 周期は、「隠れている → 頭を出す → 四肢と尾を出す → うかがう → 引き込む」の順で
-  なければならない（主題の行動）。
-- **FR-004**: 行動「甲羅に引き込む」では、頭は、ほかの部位より先に、途中で一度止まりながら、ゆっくり出なければならない。
-- **FR-005**: 行動「甲羅に引き込む」では、引き込みは、頭 · 四肢 · 尾が同時で、出すのに掛かる時間の 4 分の 1 以下でなければならない。
-- **FR-006**: 首は、甲羅の前後の向きに沿ってまっすぐ出入りしなければならない。首を横に折りたたんではならない（曲頸類の
-  引き込み方のため）。頭を左右に振るのは、首を出しきっている間だけでなければならない。
-- **FR-007**: 四肢は、太く短いこん棒の形に、短い爪だけ（前肢は 5 本）を付けて描かなければならない。水かき · ひれの形の肢 ·
-  分かれた長い指を描いてはならない（陸にすむカメのため）。腿に突起を描いてはならない（ギリシャリクガメの特徴のため）。
-- **FR-008**: 甲羅は、頭 · 四肢 · 尾の上に重ねて描き、中身が透けて見えてはならない。甲羅を伸び縮みさせる表現 · 甲羅を脱ぐ
-  表現をしてはならない（甲羅は背骨と肋骨につながった硬い殻のため）。泳ぐ姿を描いてはならない。
-- **FR-009**: カラーは、黄色の甲羅に、椎甲板と肋甲板の 1 枚ずつの黒い模様、頭と四肢は灰色がかった黄褐色で描かなければならない。
-- **FR-010**: 白黒は、甲羅 · 頭 · 四肢を 1 色で塗り、甲板の継ぎ目と眼を抜きの色で描かなければならない。
-- **FR-011**: どの行動も、1 周期は、等倍の速さで 2〜6 秒でなければならない。
-- **FR-012**: 行動「歩く」では、4 本の肢が、左後 → 左前 → 右後 → 右前の順に着き（後肢の次に、同じ側の前肢）、対角の 2 本が
-  ほぼ同時（周期の 4 分の 1 より短い差）に着かなければならない。肢が着いている時間は、浮いている時間より長くなければならない。
-- **FR-013**: 行動「歩く」では、頭 · 四肢 · 尾を引き込んではならない。
-- **FR-014**: 行動「甲羅に引き込む」では、歩く動き（肢の前後の振り · 体の揺れ）を混ぜてはならない。
-- **FR-015**: モルフは野生型（ノーマル）の 1 つだけとする。実在を確かめていないモルフ · 亜種の描き分けを足してはならない。
-- **FR-016**: アニメーションの無い絵（動きを減らす設定で止まる姿勢）は、頭 · 四肢 · 尾をすべて出した姿勢でなければならない。
+- **FR-001**: The spinner MUST draw Hermann's tortoise as seen from directly above (head at the top).
+- **FR-002**: The shell MUST be drawn as an oval, with a layout of 5 scutes down the middle of the back
+  (vertebral scutes), 4 on each side of them (costal scutes) and 25 along the rim (1 nuchal scute + 12 pairs
+  of marginal scutes). There MUST be a rim seam directly above the tail (the supracaudal scute is divided in
+  two) and none directly above the head (the middle of the nuchal scute). The plate directly above the tail
+  MUST NOT be joined into one (that is a feature of the Greek tortoise).
+- **FR-003**: One cycle of the behavior "Retreat into the shell" MUST go in the order "hidden → brings out the
+  head → brings out the limbs and tail → looks around → withdraws" (signature behavior).
+- **FR-004**: In the behavior "Retreat into the shell", the head MUST come out before the other parts, slowly,
+  pausing once partway.
+- **FR-005**: In the behavior "Retreat into the shell", the withdrawal MUST be simultaneous for the head,
+  limbs and tail, and MUST take no more than a quarter of the time it takes to come out.
+- **FR-006**: The neck MUST move straight in and out along the front-to-back direction of the shell. The neck
+  MUST NOT be folded sideways (that is how pleurodires withdraw). The head MUST swing left and right only
+  while the neck is fully out.
+- **FR-007**: The limbs MUST be drawn as thick, short clubs with only short claws (5 on each forelimb).
+  Webbing, flipper-shaped limbs and long separated toes MUST NOT be drawn (it is a turtle that lives on
+  land). Spurs MUST NOT be drawn on the thighs (that is a feature of the Greek tortoise).
+- **FR-008**: The shell MUST be drawn on top of the head, limbs and tail, and what is underneath MUST NOT show
+  through. The shell MUST NOT be shown stretching or shrinking, or being taken off (the shell is a rigid case
+  joined to the spine and ribs). It MUST NOT be drawn swimming.
+- **FR-009**: Color MUST be drawn as a yellow shell with a black marking on each vertebral and costal scute,
+  and a grayish yellow-brown head and limbs.
+- **FR-010**: Mono MUST fill the shell, head and limbs in one color and draw the scute seams and the eyes in
+  the paper (cut-out) color.
+- **FR-011**: For every behavior, one cycle MUST be 2–6 seconds at 1× speed.
+- **FR-012**: In the behavior "Walk", the four limbs MUST touch down in the order left hind → left fore →
+  right hind → right fore (after a hind limb, the forelimb on the same side), and the two diagonal limbs MUST
+  touch down almost together (a gap shorter than a quarter of the cycle). The time a limb is on the ground
+  MUST be longer than the time it is off the ground.
+- **FR-013**: In the behavior "Walk", the head, limbs and tail MUST NOT be withdrawn.
+- **FR-014**: In the behavior "Retreat into the shell", walking motion (limbs swinging back and forth, the
+  body swaying) MUST NOT be mixed in.
+- **FR-015**: There MUST be only the one wild-type morph (Normal). Morphs whose existence has not been
+  confirmed and distinctions between subspecies MUST NOT be added.
+- **FR-016**: The artwork without animation (the pose it stops in under reduced motion) MUST be the pose with
+  the head, limbs and tail all out.
 
 ### Key Entities
 
-- **ヘルマンリクガメのスピナー**: 共通基盤の「スピナー」の 1 つ。種の識別子は `hermann-tortoise`。
-- **配色**: 甲羅の地（黄）· 甲板の模様（黒に近い暗色）· 甲板の継ぎ目（黄土色）· 頭と四肢（灰色がかった黄褐色）· 眼（暗色）。
+- **Hermann's tortoise spinner**: One of the spinner core's "spinners". The species ID is `hermann-tortoise`.
+- **Palette**: Shell ground (yellow), scute markings (a dark color close to black), scute seams (ochre), head
+  and limbs (grayish yellow-brown), eyes (dark).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 行動「甲羅に引き込む」の 1 周期の中に、頭を出す · 四肢と尾を出す · うかがう · 引き込む、の 4 つの段階が順に含まれる。
-- **SC-002**: 引き込みに掛かる時間が、出すのに掛かる時間の 4 分の 1 以下。
-- **SC-003**: どの行動でも、周期の始めと終わりで、すべての部位の位置が一致する（継ぎ目で飛ばない）。
-- **SC-004**: 絵と動きの中に、横に折れる首 · 透ける甲羅 · 伸び縮みする甲羅 · 水かき · 腿の突起 · 1 枚につながった臀甲板が無い。
-- **SC-005**: 白黒の表示が、白い背景と黒い背景の両方で見分けられる。
-- **SC-006**: 共通基盤の成功基準（大きさ · 動きを減らす設定 · 転送量）を、この種でも満たす。
-- **SC-007**: 2 つの行動のどちらでも表示でき、行動を変えると動きが変わり、絵は変わらない。
+- **SC-001**: One cycle of the behavior "Retreat into the shell" contains four stages in order: brings out the
+  head, brings out the limbs and tail, looks around, withdraws.
+- **SC-002**: The withdrawal takes no more than a quarter of the time it takes to come out.
+- **SC-003**: In every behavior, the positions of all parts match at the start and the end of the cycle (no
+  jump at the cycle boundary).
+- **SC-004**: The artwork and the motion contain no neck that folds sideways, no see-through shell, no shell
+  that stretches or shrinks, no webbing, no thigh spurs and no supracaudal scute joined into one.
+- **SC-005**: The mono display is distinguishable on both a white and a black background.
+- **SC-006**: This species also meets the spinner core's success criteria (size, reduced motion, transfer
+  size).
+- **SC-007**: Either of the two behaviors can be displayed; changing the behavior changes the motion and does
+  not change the artwork.
 
 ## Assumptions
 
-- 配色は、黄色みの強い個体に基づく。亜種と個体差は扱わない。黒い模様の形と位置（甲板ごとに 1 つの斑）は図案としての
-  表現で、実際の模様の再現ではない。
-- 縁の板は、同じ幅の 25 枚に等分して描く（実際の項甲板は、縁甲板より小さい）。
-- 危険の原因（天敵 · 物音）は描かない。出す · 引き込むの頻度と速さ、歩く速さは図案としての表現で、実際の再現ではない。
-- 出すときの順（頭 → 四肢と尾）と緩急（ゆっくり出して、素早く引き込む）は、出典で確かめられていない（「出典」の節）。
-  図案としての表現とし、部品の説明文には、確かめられたこと（引き込んで身を守る · 首をまっすぐ引く）だけを書く。
-- 真上からの絵では首の縦の S 字は見えないので、「まっすぐ後ろへ引く」ことだけを表す。引き込んだ前肢が頭の前をふさぐ様子は、
-  甲羅の下に隠れるので描かない。
-- 歩くときの体の揺れ（縦揺れと横揺れ）は、真上からの絵では、体の小さな左右の振れとして表す。頭は進む向きに保つ。
-- 日光浴（朝、隠れ家から出て日に当たり、体を温める）はこの種で確かめられる行動だが、動かない姿勢なので、スピナーの行動には
-  しなかった。求愛 · 雄どうしの争いは、相手が要るので扱わない。
+- The colors are based on a strongly yellow individual. Subspecies and individual variation are out of scope.
+  The shape and position of the black markings (one blotch per scute) are stylizations, not a reproduction of
+  real markings.
+- The rim plates are drawn as 25 equal divisions of the same width (the real nuchal scute is smaller than the
+  marginal scutes).
+- The cause of danger (predators, noises) is not drawn. The frequency and speed of coming out and withdrawing,
+  and the walking speed, are stylizations, not reproductions of reality.
+- The order of coming out (head → limbs and tail) and the contrast in pace (slow to come out, quick to
+  withdraw) could not be confirmed in the sources (see the "Sources" section). They are treated as
+  stylizations, and the component's description text states only what was confirmed (it withdraws to protect
+  itself; it pulls the neck straight back).
+- The vertical S of the neck cannot be seen from directly above, so only "pulls straight back" is shown. The
+  way the withdrawn forelimbs block the front of the head is not drawn, because it is hidden under the shell.
+- The sway of the body when walking (pitching and rolling) is shown, in the artwork from directly above, as a
+  small left-right swing of the body. The head is kept pointing in the direction of travel.
+- Basking (in the morning, coming out of its shelter into the sun to warm its body) is a behavior confirmed
+  for this species, but it is a motionless pose, so it was not made a spinner behavior. Courtship and combat
+  between males are out of scope because they need a partner.
 
-## 出典
+## Sources
 
-- 甲羅に引き込んで身を守ること（おとなは天敵が少ない）· 臀甲板が分かれること · 尾の角質の鱗 · 前肢の爪が 4 本か 5 本であること:
+- Retreating into the shell to protect itself (adults have few predators); the supracaudal scute being
+  divided; the horny scale on the tail; the forelimbs having 4 or 5 claws:
   [Testudo hermanni — Animal Diversity Web](https://animaldiversity.org/accounts/Testudo_hermanni)
-- 黒と黄の模様の甲羅 · 灰色から褐色で黄色い模様のある肢 · 爪はふつう 5 本 · 尾の先の角質のとげ · 尾を守る板はたいてい分かれること ·
-  朝に日光浴をすること: [Hermann's tortoise — Wikipedia](https://en.wikipedia.org/wiki/Hermann%27s_tortoise)
-- ギリシャリクガメとの違い（臀甲板が分かれる / 分かれない · 腿の突起が無い / ある · 尾の先のとげ · 楕円の甲羅）:
-  [Greek tortoise — Wikipedia](https://en.wikipedia.org/wiki/Greek_tortoise)（見分け方の表）
-- 潜頸類は首を縦の面で S 字に曲げて、頭をまっすぐ後ろへ引き込むこと（リクガメ科は潜頸類）:
-  [Cryptodira — Wikipedia](https://en.wikipedia.org/wiki/Cryptodira)
-- 甲板の並び（椎甲板 5 枚 · 肋甲板 4 対 · 縁甲板 12 対 · 前の中央の項甲板。臀甲板は 12 番目の縁甲板）· 甲羅が背骨と肋骨に
-  つながった硬い殻であること: [Turtle shell — Wikipedia](https://en.wikipedia.org/wiki/Turtle_shell)
-- リクガメ属（*Testudo*）の肢がこん棒の形で、指に水かきが無いこと · 前肢の爪は 5 本（1 種だけ 4 本）:
-  [Genus Testudo — Turtles of the World（Naturalis）](https://turtles.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=7897)
-- 歩き方（遅い歩み · 後肢の次に同じ側の前肢が着き、対角の 2 本が組になる着き方 · 着いている時間の割合が高い）:
-  Schmidt, M., Mehlhorn, M. & Fischer, M. S. (2016) "Shoulder girdle rotation, forelimb movement and the influence of carapace
-  shape on locomotion in *Testudo hermanni* (Testudinidae)." *Journal of Experimental Biology* 219(17), 2693–2703.
-  [doi:10.1242/jeb.137059](https://doi.org/10.1242/jeb.137059)（[PubMed の要旨](https://pubmed.ncbi.nlm.nih.gov/27340203/)。
-  ヘルマンリクガメを対象にした研究。書誌は Crossref と Europe PMC で確認。読んだのは要旨だけで、本文は読めていない）
-- 歩くときに、2 本の肢だけが着いている時がある · 体が約 10° の幅で縦と横に揺れること:
-  Jayes, A. S. & Alexander, R. McN. (1980) "The gaits of chelonians: walking techniques for very low speeds."
-  *Journal of Zoology* 191(3), 353–378. [doi:10.1111/j.1469-7998.1980.tb01464.x](https://doi.org/10.1111/j.1469-7998.1980.tb01464.x)
-  （書誌と要旨は Crossref で確認。カメ 3 種の研究で、ヘルマンリクガメが含まれるかは未確認。本文は読めていない）
-- 対角の肢が、わずかにずれて動くこと: Alexander, R. McN. (2002) "Stability and Manoeuvrability of Terrestrial Vertebrates."
-  *Integrative and Comparative Biology* 42(1), 158–164. [doi:10.1093/icb/42.1.158](https://doi.org/10.1093/icb/42.1.158)
-  （書誌は Crossref で確認。上の 1980 年の研究を紹介している箇所を、検索結果の抜粋で読んだだけで、本文は開けていない）
-- 確かめられなかったこと:
-  - 「出すのはゆっくり、引き込むのは素早い」「頭から先に出す」「途中で止まる」「出しきってから辺りをうかがう」: 飼育下で広く
-    観察されるが、一次文献では確認していない。捕まえたときの反応の 1 つに「甲羅に引き込む」があることは、
-    Rodriguez, Caron & Ballouard (2021) の査読前の論文（[doi:10.1101/2021.08.05.455297](https://doi.org/10.1101/2021.08.05.455297)。
-    書誌は Crossref で確認）を検索結果の要約で見ただけで、本文は読めていない。
-  - 後肢の爪の本数: 出典で確かめられなかった。前肢（5 本）より 1 本少ない 4 本で描いたが、要件にはしていない。
-  - 歩くときに体が左右に振れる（真上から見た向きの振れ）角度: 出典に無い。図案としての表現。
-  - 飼育下のモルフ: 流通名として広く通っているものを、出典で確かめられなかった。
-  - 論文の DOI の 3 つ（Wiley · Oxford · The Company of Biologists）は、出版社のページが自動の取得を拒むため（403）、
-    ページを開いて確かめられていない。書誌は Crossref の記録で突き合わせた。
+- The shell patterned in black and yellow; gray to brown limbs with yellow markings; usually 5 claws; the
+  horny spike at the tip of the tail; the plate protecting the tail usually being divided; basking in the
+  morning: [Hermann's tortoise — Wikipedia](https://en.wikipedia.org/wiki/Hermann%27s_tortoise)
+- Differences from the Greek tortoise (supracaudal scute divided / not divided; thigh spurs absent / present;
+  the spike at the tip of the tail; the oval shell):
+  [Greek tortoise — Wikipedia](https://en.wikipedia.org/wiki/Greek_tortoise) (the identification table)
+- Cryptodires bending the neck into an S in the vertical plane and pulling the head straight back
+  (Testudinidae are cryptodires): [Cryptodira — Wikipedia](https://en.wikipedia.org/wiki/Cryptodira)
+- The scute layout (5 vertebral scutes, 4 pairs of costal scutes, 12 pairs of marginal scutes, the nuchal
+  scute at the front center; the supracaudal scute is the 12th marginal scute); the shell being a rigid case
+  joined to the spine and ribs: [Turtle shell — Wikipedia](https://en.wikipedia.org/wiki/Turtle_shell)
+- The limbs of the genus *Testudo* being club-shaped, with no webbing between the toes; the forelimbs having
+  5 claws (4 in only one species):
+  [Genus Testudo — Turtles of the World (Naturalis)](https://turtles.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=7897)
+- The gait (a slow walk; after a hind limb, the forelimb on the same side touches down, with the two diagonal
+  limbs paired; a high proportion of time on the ground): Schmidt, M., Mehlhorn, M. & Fischer, M. S. (2016)
+  "Shoulder girdle rotation, forelimb movement and the influence of carapace shape on locomotion in
+  *Testudo hermanni* (Testudinidae)." *Journal of Experimental Biology* 219(17), 2693–2703.
+  [doi:10.1242/jeb.137059](https://doi.org/10.1242/jeb.137059)
+  ([PubMed abstract](https://pubmed.ncbi.nlm.nih.gov/27340203/). A study of Hermann's tortoise. Bibliographic
+  details checked against Crossref and Europe PMC. Only the abstract was read; the full text was not)
+- When walking, there being moments when only two limbs are on the ground; the body pitching and rolling
+  through about 10°: Jayes, A. S. & Alexander, R. McN. (1980) "The gaits of chelonians: walking techniques for
+  very low speeds." *Journal of Zoology* 191(3), 353–378.
+  [doi:10.1111/j.1469-7998.1980.tb01464.x](https://doi.org/10.1111/j.1469-7998.1980.tb01464.x)
+  (bibliographic details and abstract checked against Crossref. A study of three chelonian species; whether
+  Hermann's tortoise is among them is unconfirmed. The full text was not read)
+- Diagonal limbs moving slightly out of step: Alexander, R. McN. (2002) "Stability and Manoeuvrability of
+  Terrestrial Vertebrates." *Integrative and Comparative Biology* 42(1), 158–164.
+  [doi:10.1093/icb/42.1.158](https://doi.org/10.1093/icb/42.1.158)
+  (bibliographic details checked against Crossref. Only a search-result excerpt of the passage that introduces
+  the 1980 study above was read; the full text was not opened)
+- Not verified:
+  - "Slow to come out, quick to withdraw", "the head comes out first", "pauses partway" and "looks around once
+    fully out": widely observed in captivity, but not confirmed in primary literature. That "retreating into
+    the shell" is one of the responses to being captured was seen only in a search-result summary of the
+    preprint by Rodriguez, Caron & Ballouard (2021)
+    ([doi:10.1101/2021.08.05.455297](https://doi.org/10.1101/2021.08.05.455297); bibliographic details checked
+    against Crossref); the full text was not read.
+  - The number of claws on the hind limbs: could not be confirmed in the sources. They are drawn with 4, one
+    fewer than the forelimbs (5), but this is not a requirement.
+  - The angle through which the body swings left and right when walking (the swing in heading as seen from
+    directly above): not in the sources. A stylization.
+  - Morphs in captivity: none widely known by a trade name could be confirmed in the sources.
+  - Three of the papers' DOIs (Wiley, Oxford, The Company of Biologists) could not be checked by opening the
+    pages, because the publishers' pages refuse automated fetching (403). The bibliographic details were
+    cross-checked against the Crossref records.
