@@ -34,9 +34,9 @@ export const BLUE_TONGUED_SKINK_INFO = {
       nameJa: "舌でにおいを確かめる",
       nameEn: "Tongue flick",
       descriptionJa:
-        "口を閉じたまま舌先を出し入れして、空気や地面のにおいの粒子を口の中の器官へ運ぶ。威嚇ではないので、口は開けない。",
+        "口を大きく開けずに舌先だけを出し入れして、空気や地面のにおいの粒子を口の中の器官へ運ぶ。威嚇とは違い、舌を広げて見せることはない。",
       descriptionEn:
-        "Flicks its tongue tip in and out with the mouth closed, carrying scent particles to the organ in the roof of the mouth. It is not a threat, so the mouth stays shut.",
+        "Flicks just the tip of its tongue in and out without gaping, carrying scent particles to the organ in the roof of the mouth. This is scent sampling, not a threat.",
       cycleSeconds: 4,
     },
     {
