@@ -4,7 +4,8 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EggSpinner } from "../src/stories/fixtures/EggSpinner";
 
-// サーバーでの描画（FR-017）: エラーにならず、ブラウザでの表示開始時に不一致を起こさない。
+// Server rendering (FR-017): raises no error, and causes no mismatch when display starts in the
+// browser.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -13,8 +14,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("サーバーでの描画", () => {
-  it("絵と動きの CSS が、サーバーで描画した HTML に入る", () => {
+describe("Server rendering", () => {
+  it("the artwork and the motion CSS are in the server-rendered HTML", () => {
     const html = renderToString(<EggSpinner variant="mono" size={40} />);
     expect(html).toContain('role="status"');
     expect(html).toContain('data-variant="mono"');
@@ -22,17 +23,17 @@ describe("サーバーでの描画", () => {
     expect(html).toContain("Loading…");
   });
 
-  it("loading が偽なら空", () => {
+  it("is empty when loading is false", () => {
     expect(renderToString(<EggSpinner loading={false} />)).toBe("");
   });
 
   it.each([
-    ["既定", <EggSpinner key="a" />],
+    ["default", <EggSpinner key="a" />],
     [
-      "白黒 · 大きさ · 速さ · 色",
+      "mono, size, speed, color",
       <EggSpinner key="b" variant="mono" size="3rem" speedMultiplier={1.5} color="teal" />,
     ],
-  ])("ハイドレーションで不一致の警告が出ない（%s）", async (_name, element) => {
+  ])("hydration raises no mismatch warning (%s)", async (_name, element) => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const container = document.createElement("div");
     container.innerHTML = renderToString(element);

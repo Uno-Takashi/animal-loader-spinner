@@ -7,8 +7,9 @@ import type {
 } from "../../src/spinners/VeiledChameleon";
 import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
 
-// specs/004-veiled-chameleon/spec.md の要件のうち、構造で確かめられるもの。
-// 見た目（輪郭 · 配色 · 動きの印象）は、PR に付ける動画と静止画で確かめる。
+// The requirements in specs/004-veiled-chameleon/spec.md that can be verified from the structure.
+// The look (outline, colors, impression of the motion) is verified with the videos and stills
+// attached to the PR.
 
 function setup(props: Parameters<typeof VeiledChameleonSpinner>[0] = {}) {
   render(<VeiledChameleonSpinner {...props} />);
@@ -16,26 +17,26 @@ function setup(props: Parameters<typeof VeiledChameleonSpinner>[0] = {}) {
   return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
 }
 
-/** keyframes の中で、ある変形 · 値になっている時刻（%）。 */
+/** The times (%) in a keyframes rule at which a given transform or value applies. */
 function stops(css: string, name: string, value: string): number[] {
   const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const match = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(keyframes(css, name));
   return (match?.[1] ?? "").split(",").map((v) => Number.parseFloat(v));
 }
 
-describe("エボシカメレオン", () => {
-  it("種の識別子は veiled-chameleon で、仕様は 004", () => {
+describe("Veiled chameleon", () => {
+  it("the species id is veiled-chameleon and the spec is 004", () => {
     expect(setup().frame.getAttribute("data-species")).toBe("veiled-chameleon");
     expect(VEILED_CHAMELEON_INFO.id).toBe("veiled-chameleon");
     expect(VEILED_CHAMELEON_INFO.spec).toBe("004-veiled-chameleon");
   });
 
-  it("全種共通の書き方を守る（1 周期は、見回す 4 秒 · 舌を撃ち出す 3 秒 · 体色で誇示する 4 秒）", () => {
+  it("follows the conventions shared by all species (cycles: Look around 4 seconds, Tongue strike 3 seconds, Colour display 4 seconds)", () => {
     expectSpinnerConventions(setup().css, "vc", VEILED_CHAMELEON_INFO);
     expect(VEILED_CHAMELEON_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 3, 4]);
   });
 
-  it("既定は、行動が「見回す」、モルフが「ノーマル」", () => {
+  it('the default behavior is "Look around" and the default morph is "Normal"', () => {
     const { frame, svg } = setup();
     expect(frame.getAttribute("data-behavior")).toBe("look-around");
     expect(frame.getAttribute("data-morph")).toBe("normal");
@@ -44,7 +45,7 @@ describe("エボシカメレオン", () => {
   });
 
   it.each(VEILED_CHAMELEON_INFO.behaviors.map((b) => [b.id] as const))(
-    "行動 %s を選べる",
+    "behavior %s can be selected",
     (behavior: VeiledChameleonBehavior) => {
       const { frame, svg } = setup({ behavior });
       expect(frame.getAttribute("data-behavior")).toBe(behavior);
@@ -52,27 +53,27 @@ describe("エボシカメレオン", () => {
     },
   );
 
-  it("知らない行動 · モルフが実行時に来たら、既定にする", () => {
+  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
     const { frame } = setup({ behavior: "camouflage" as never, morph: "rainbow" as never });
     expect(frame.getAttribute("data-behavior")).toBe("look-around");
     expect(frame.getAttribute("data-morph")).toBe("normal");
   });
 
-  describe("形", () => {
-    it("FR-003: 足は、2 つの束に分かれて枝をまたぐ（指をばらばらに広げない）。揺れても動かない", () => {
+  describe("Shape", () => {
+    it("FR-003: each foot splits into two bundles that straddle the branch (the toes are not spread out one by one). They do not move when the body rocks", () => {
       const { frame } = setup();
       const feet = frame.querySelectorAll(".rs-vc-foot");
       expect(feet.length).toBe(1);
-      // 足 2 つ × 束 2 つ = 線 4 本
+      // 2 feet × 2 bundles = 4 lines
       expect(feet[0]?.getAttribute("d")?.match(/M/g)?.length).toBe(4);
       expect(frame.querySelector(".rs-vc-branch")).not.toBeNull();
-      // 足と枝は、揺れる部分の外にある
+      // The feet and the branch are outside the part that rocks
       const rock = frame.querySelector(".rs-vc-rock");
       expect(rock?.contains(feet[0] ?? null)).toBe(false);
       expect(rock?.contains(frame.querySelector(".rs-vc-branch"))).toBe(false);
     });
 
-    it("FR-004: 尾は入れ子の節の渦巻きで、先ほど細い。止まったときは巻いている", () => {
+    it("FR-004: the tail is a spiral of nested segments, thinner toward the tip. It is coiled at rest", () => {
       const { frame, css } = setup();
       const segments = frame.querySelectorAll(".rs-vc-t");
       expect(segments.length).toBe(3);
@@ -83,11 +84,11 @@ describe("エボシカメレオン", () => {
         Number(s.querySelector("path")?.getAttribute("stroke-width")),
       );
       expect([...widths].sort((a, b) => b - a)).toEqual(widths);
-      // アニメーション無しの節には、回転が無い（描いたままの渦巻き）
+      // Segments without animation have no rotation (the spiral as drawn)
       expect(css).not.toMatch(/\n\.rs-vc-t\d?\{[^}]*transform:rotate/);
     });
 
-    it("FR-005: 眼は、縁（抜き）· まぶた（体の色）· 小さな瞳の 3 つで、瞳は 1 つ（真横なので片側の眼だけ）", () => {
+    it("FR-005: the eye is three parts, a rim (paper), an eyelid (body color) and a small pupil, with a single pupil (a side view, so only the eye on one side)", () => {
       const { frame } = setup();
       expect(frame.querySelectorAll(".rs-vc-ring").length).toBe(1);
       const pupils = frame.querySelectorAll(".rs-vc-pupil");
@@ -97,20 +98,20 @@ describe("エボシカメレオン", () => {
     });
   });
 
-  describe("行動: 見回す", () => {
-    it("FR-005: 瞳だけが眼の縁に沿って一回りし、途中で止まる。頭は回さない", () => {
+  describe("Behavior: Look around", () => {
+    it("FR-005: only the pupil goes once around the rim of the eye, pausing along the way. The head does not turn", () => {
       const { css } = setup();
       expect(css).toContain(".rs-vc-b-look-around .rs-vc-pupil{animation:rs-vc-look ");
       const look = keyframes(css, "rs-vc-look");
       expect(look).toMatch(/^0%,10%\{transform:rotate\(0deg\)\}/);
       expect(look).toMatch(/90%,100%\{transform:rotate\(360deg\)\}$/);
-      // 止まる所（同じ角度が 2 つの時刻に続く）が 4 つ以上
+      // At least 4 pauses (the same angle held across two times)
       expect([...look.matchAll(/[\d.]+%,[\d.]+%\{/g)].length).toBeGreaterThanOrEqual(4);
-      // 回るのは瞳だけ（頭や眼の全体を回すルールが無い）
+      // Only the pupil turns (no rule turns the head or the whole eye)
       expect([...css.matchAll(/animation:rs-vc-look /g)].length).toBe(1);
     });
 
-    it("FR-006: 尾の渦巻きは、1 周期に 1 回ゆるんで（負の角度）巻き直す", () => {
+    it("FR-006: the tail spiral loosens (negative angle) and coils back once per cycle", () => {
       const { css } = setup();
       expect(css).toContain(".rs-vc-b-look-around .rs-vc-t{animation:rs-vc-loosen ");
       const loosen = keyframes(css, "rs-vc-loosen");
@@ -118,7 +119,7 @@ describe("エボシカメレオン", () => {
       expect(loosen).toMatch(/50%\{transform:rotate\(-\d+deg\)\}/);
     });
 
-    it("FR-007: 体は、枝の高さを軸に前後に揺れる（1 周期に 2 往復）", () => {
+    it("FR-007: the body rocks back and forth about the height of the branch (two round trips per cycle)", () => {
       const { css } = setup();
       expect(css).toMatch(
         /\.rs-vc-b-look-around \.rs-vc-rock\{animation:rs-vc-rock calc\(2s \/ var\(--rs-speed\)\)/,
@@ -127,24 +128,24 @@ describe("エボシカメレオン", () => {
       expect(keyframes(css, "rs-vc-rock")).toMatch(/skewX\(-[\d.]+deg\).*skewX\([\d.]+deg\)/);
     });
 
-    it("FR-008 · FR-009: 帯の色は、なめらかに少しだけ変わって戻る（点滅しない）", () => {
+    it("FR-008, FR-009: the band color changes smoothly and slightly, then returns (it does not blink)", () => {
       const { css } = setup();
       expect(css).toContain(".rs-vc-b-look-around .rs-vc-glow{animation:rs-vc-tint ");
       expect(keyframes(css, "rs-vc-tint")).toBe("0%,100%{opacity:0}50%{opacity:.3}");
     });
 
-    it("FR-012: 舌を出さない。胴も高く見せない", () => {
+    it("FR-012: does not stick out the tongue, and does not make the torso look taller", () => {
       const { css } = setup();
       expect(css).not.toMatch(/\.rs-vc-b-look-around [^{]*\.rs-vc-(tongue|tip)/);
       expect(css).not.toMatch(/\.rs-vc-b-look-around [^{]*\.rs-vc-torso/);
     });
   });
 
-  describe("行動: 舌を撃ち出す", () => {
-    it("FR-013: 舌は 1 周期に 1 回。撃ち出すのは一瞬で、引き戻すほうが遅い。出したままにしない", () => {
+  describe("Behavior: Tongue strike", () => {
+    it("FR-013: the tongue fires once per cycle. Firing takes an instant and pulling back is slower. It is never left out", () => {
       const { frame, css } = setup({ behavior: "tongue-strike" });
       expect(frame.querySelectorAll(".rs-vc-tongue").length).toBe(1);
-      // 舌の先は、柄（線の太さ）より太い塊
+      // The tongue tip is a lump thicker than the stalk (the line width)
       const tip = Number(frame.querySelector("circle.rs-vc-tip")?.getAttribute("r"));
       expect(tip * 2).toBeGreaterThan(
         Number(/\.rs-vc-tongue\{[^}]*stroke-width:([\d.]+)/.exec(css)?.[1]),
@@ -158,46 +159,49 @@ describe("エボシカメレオン", () => {
       const retract = (hidden[2] ?? 0) - (out[1] ?? 0);
       expect(shoot).toBeLessThanOrEqual(3);
       expect(retract).toBeGreaterThanOrEqual(shoot * 3);
-      // 舌が出ているのは、周期の 4 分の 1 より短い
+      // The tongue is out for less than a quarter of the cycle
       expect((hidden[2] ?? 0) - (hidden[1] ?? 0)).toBeLessThan(25);
-      // 先の塊は、柄と同じ時刻に出入りする（潰さずに、丸いままずらす）
+      // The tip lump goes out and in at the same times as the stalk (shifted while staying round,
+      // not squashed)
       expect(css).toContain(".rs-vc-b-tongue-strike .rs-vc-tip{animation:rs-vc-tip ");
       expect(stops(css, "rs-vc-tip", "transform:translateX(18px)")).toEqual(hidden);
       expect(stops(css, "rs-vc-tip", "transform:translateX(0px)")).toEqual(out);
-      // 動きを止めたとき（アニメーション無し）は、舌を引っ込めている（先の塊は頭の後ろ）
+      // When motion is stopped (no animation), the tongue is retracted (the tip lump is behind the
+      // head)
       expect(css).toMatch(/\.rs-vc-tongue\{[^}]*transform:scaleX\(0\)\}/);
       expect(css).toMatch(/\.rs-vc-tip\{[^}]*transform:translateX\(18px\)\}/);
     });
 
-    it("FR-014: 撃つ前に身を乗り出し、眼は前に向けたまま動かさない（見回さない）", () => {
+    it("FR-014: leans forward before firing, and keeps the eye pointing ahead without moving it (no looking around)", () => {
       const { css } = setup({ behavior: "tongue-strike" });
       expect(css).toContain(".rs-vc-b-tongue-strike .rs-vc-rock{animation:rs-vc-lean ");
-      // 舌が出ている間（38〜58 %）は、乗り出したまま
+      // It stays leaned forward while the tongue is out (38 to 58 %)
       expect(keyframes(css, "rs-vc-lean")).toMatch(/34%,60%\{transform:skewX\([\d.]+deg\)\}/);
       expect(css).not.toMatch(/\.rs-vc-b-tongue-strike [^{]*\.rs-vc-pupil/);
     });
 
-    it("FR-014: 帯の色を変えず、尾も動かさない（誇示や見回しの動きを混ぜない）", () => {
+    it("FR-014: does not change the band color or move the tail (no display or look-around motion is mixed in)", () => {
       const { css } = setup({ behavior: "tongue-strike" });
       expect(css).not.toMatch(/\.rs-vc-b-tongue-strike [^{]*\.rs-vc-(glow|torso|t)[ {]/);
     });
   });
 
-  describe("行動: 体色で誇示する", () => {
-    it("FR-015: 帯が明るくなって戻る。暗くはしない（明るい帯を重ねるだけで、消えきらない）", () => {
+  describe("Behavior: Colour display", () => {
+    it("FR-015: the bands brighten and return. They never darken (bright bands are only layered on top, and never fade out fully)", () => {
       const { frame, css } = setup({ behavior: "display" });
       expect(css).toContain(".rs-vc-b-display .rs-vc-glow{animation:rs-vc-flare ");
       expect(keyframes(css, "rs-vc-flare")).toBe("0%,100%{opacity:.1}35%,75%{opacity:1}");
-      // 明るい帯は、帯と同じ道筋の上に重なる（白黒では同じ抜きなので、色は変わらない）
+      // The bright bands lie on the same paths as the bands (in mono both are paper, so the color
+      // does not change)
       const bands = [...frame.querySelectorAll(".rs-vc-band")].map((e) => e.getAttribute("d"));
       const glows = [...frame.querySelectorAll(".rs-vc-glow")].map((e) => e.getAttribute("d"));
       expect(bands.length).toBe(2);
       expect(glows).toEqual(bands);
-      // 体や帯を暗くする色の動き（fill · stroke の keyframes）は無い
+      // No color motion darkens the body or the bands (no fill or stroke keyframes)
       expect(css).not.toMatch(/@keyframes [\w-]+\{[^@]*(fill|stroke):/);
     });
 
-    it("FR-016: 胴を高く見せ、尾を固く巻き（正の角度）、見回すときより速く揺れる", () => {
+    it("FR-016: makes the torso look taller, coils the tail tightly (positive angle), and rocks faster than when looking around", () => {
       const { css } = setup({ behavior: "display" });
       expect(css).toContain(".rs-vc-b-display .rs-vc-torso{animation:rs-vc-flat ");
       expect(keyframes(css, "rs-vc-flat")).toMatch(/scale\(1\.\d+,1\.\d+\)/);
@@ -208,21 +212,21 @@ describe("エボシカメレオン", () => {
       );
     });
 
-    it("FR-016: 舌を出さず、眼も回さない", () => {
+    it("FR-016: does not stick out the tongue or turn the eye", () => {
       const { css } = setup({ behavior: "display" });
       expect(css).not.toMatch(/\.rs-vc-b-display [^{]*\.rs-vc-(tongue|tip|pupil)/);
     });
   });
 
-  describe("配色とモルフ", () => {
-    it("FR-008: ノーマルは、緑の体に黄の帯。明るくなった帯は青緑", () => {
+  describe("Colors and morphs", () => {
+    it("FR-008: Normal is a green body with yellow bands. The brightened bands are blue-green", () => {
       const { frame } = setup();
       expect(frame.style.getPropertyValue("--rs-body")).toBe("#58a83c");
       expect(frame.style.getPropertyValue("--rs-band")).toBe("#d9b534");
       expect(frame.style.getPropertyValue("--rs-glow")).toBe("#5ff2e0");
     });
 
-    it("FR-010: 白黒は体 · 枝 · 舌がインク、帯 · 明るい帯 · 瞳が抜き（帯の色は変わらない）", () => {
+    it("FR-010: in mono, the body, branch and tongue are ink, and the bands, bright bands and pupil are paper (the band color does not change)", () => {
       const { frame } = setup({ variant: "mono" });
       for (const token of ["body", "branch", "flesh"]) {
         expect(frame.style.getPropertyValue(`--rs-${token}`), token).toBe("var(--rs-ink)");
@@ -233,7 +237,7 @@ describe("エボシカメレオン", () => {
     });
 
     it.each(VEILED_CHAMELEON_INFO.morphs.map((m) => [m.id] as const))(
-      "モルフ %s を選べる",
+      "morph %s can be selected",
       (morph: VeiledChameleonMorph) => {
         const { frame, svg } = setup({ morph });
         expect(frame.getAttribute("data-morph")).toBe(morph);
@@ -242,13 +246,15 @@ describe("エボシカメレオン", () => {
       },
     );
 
-    it("FR-017: 色素の抜けた斑（足先から下肢 · 冠 · 顎）は、トランスルーセントでだけ、色素の無い色になる", () => {
+    it("FR-017: the depigmented patches (toes up to the lower legs, casque, jaw) take the pigment-free color only in Translucent", () => {
       const { frame, css } = setup();
-      // 斑になる部位: 下肢（2 本）· 足 · 冠と顎の斑
+      // The parts that become patches: the lower legs (2), the feet, and the patches on the casque
+      // and the jaw
       expect(frame.querySelector(".rs-vc-shin")?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
       expect(frame.querySelectorAll(".rs-vc-foot").length).toBe(1);
       expect(frame.querySelector(".rs-vc-patch")?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
-      // 既定（ノーマル）では体と同じ色。斑の色を切り替えるのは、トランスルーセントのクラスだけ
+      // By default (Normal) they are the body color. Only the Translucent class switches the patch
+      // color
       expect(css).toContain(".rs-vc-patch{fill:var(--rs-vc-p,var(--rs-body))}");
       expect(css).toMatch(
         /\.rs-vc-shin,\.rs-vc-foot\{[^}]*stroke:var\(--rs-vc-p,var\(--rs-body\)\)/,
@@ -257,7 +263,7 @@ describe("エボシカメレオン", () => {
       expect(css).not.toContain(".rs-vc-m-normal");
     });
 
-    it("FR-018: トランスルーセントの体と帯の色はノーマルと同じ。斑の色は行動で変わらない", () => {
+    it("FR-018: the body and band colors of Translucent are the same as Normal. The patch color does not change with the behavior", () => {
       const tokens = (morph: VeiledChameleonMorph) => {
         const { frame } = setup({ morph });
         const values = ["body", "band", "glow", "flesh"].map((t) =>
@@ -269,35 +275,37 @@ describe("エボシカメレオン", () => {
       const [body, band, glow, flesh] = tokens("normal");
       const [tBody, tBand, tGlow, tFlesh] = tokens("translucent");
       expect([tBody, tBand, tGlow]).toEqual([body, band, glow]);
-      // 斑は、舌の色とは別の、白に寄せすぎない桃色（白い背景で輪郭が溶けない）
+      // The patches are a pink that differs from the tongue color and is not too close to white
+      // (the outline does not dissolve into a white background)
       expect(tFlesh).not.toBe(flesh);
       const lightness = (hex: string) =>
         [1, 3, 5].reduce((sum, i) => sum + Number.parseInt(hex.slice(i, i + 2), 16), 0);
       expect(lightness(tFlesh ?? "")).toBeLessThan(0xe0 * 3);
-      // 斑の部位に、動きや色の変化のルールが無い
+      // The patch parts have no rules for motion or color change
       const { css } = setup({ morph: "translucent", behavior: "display" });
       expect(css).not.toMatch(/\.rs-vc-b-[a-z-]+ [^{]*\.rs-vc-(patch|shin|foot)/);
     });
 
-    it("FR-019: モルフはノーマルとトランスルーセントの 2 つ（パイドは同じモルフの別名なので、別にしない）", () => {
+    it("FR-019: there are two morphs, Normal and Translucent (Pied is another name for the same morph, so it is not a separate one)", () => {
       expect(VEILED_CHAMELEON_INFO.morphs.map((m) => m.id)).toEqual(["normal", "translucent"]);
     });
 
-    it("FR-019: モルフは形と動きを変えない（モルフのクラスの下に、動きや出し入れのルールが無い）", () => {
+    it("FR-019: morphs do not change the shape or the motion (no rules for motion or for showing and hiding under a morph class)", () => {
       const { css } = setup({ morph: "translucent" });
       expect(css).not.toMatch(/\.rs-vc-m-[a-z-]+ /);
       expect(css).not.toMatch(/\.rs-vc-m-[^{]*\{[^}]*(animation|transform|opacity)/);
     });
 
-    it("color の指定は、どのモルフでも体の色を置き換える", () => {
+    it("the color prop replaces the body color in every morph", () => {
       const { frame } = setup({ morph: "translucent", color: "#123456" });
       expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
     });
   });
 
-  it("FR-003 · FR-004 · FR-009: 描いてはいけないもの（切れた尾 · 再生した尾 · ばらばらの指 · 背景に合わせる色）が無い", () => {
+  it("FR-003, FR-004, FR-009: nothing that must not be drawn is there (a severed tail, a regenerated tail, splayed toes, a color that matches the background)", () => {
     const { frame, css } = setup();
-    // 尾の節は 1 本の渦巻きとしてつながっている（途中で切れた節 · 別の色の節が無い）
+    // The tail segments connect as one spiral (no segment cut off partway, no segment in another
+    // color)
     const tail = [...frame.querySelectorAll(".rs-vc-t path")].map((p) => p.getAttribute("d") ?? "");
     tail.forEach((d, i) => {
       const next = tail[i + 1];
@@ -305,9 +313,9 @@ describe("エボシカメレオン", () => {
       const end = /([\d.]+) ([\d.]+)$/.exec(d);
       expect(next.startsWith(`M${end?.[1]} ${end?.[2]}`), `${d} → ${next}`).toBe(true);
     });
-    // 指を 1 本ずつ描く要素（細い線の束）が無い
+    // No element draws the toes one by one (a bundle of thin lines)
     expect(frame.querySelector("[class*=toe]")).toBeNull();
-    // 背景の色（抜きの色 · Canvas）を体に使わない
+    // The background color (the cut-out color, Canvas) is not used for the body
     expect(css).not.toMatch(/Canvas|--rs-paper|currentColor/);
   });
 });
