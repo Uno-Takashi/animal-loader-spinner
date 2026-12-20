@@ -1,139 +1,171 @@
-# Research: スピナーの共通基盤（PoC）
+# Research: Spinner core (PoC)
 
-## 1. 既存の標準的なスピナーのライブラリ
+## 1. Existing standard spinner libraries
 
-調べたもの（2026-12-19 時点の README とソース）:
+What was studied (README and source as of 2026-12-19):
 
-| ライブラリ | 取り込み方 | 共通の指定 | 実装 | 支援技術 |
+| Library | How it is imported | Common props | Implementation | Assistive technology |
 | --- | --- | --- | --- | --- |
-| [react-spinners](https://github.com/davidhu2000/react-spinners) | `import { ClipLoader } from "react-spinners"`。CSS の import なし | `loading`（既定 `true`。偽なら `null`）· `color`（既定 `#000000`）· `size`（数値は px）· `speedMultiplier`（既定 `1`）· `cssOverride` · 残りの属性は要素へ渡す | `span` にインラインの style。keyframes はモジュール読み込み時に `document.head` へ `<style>` を足す（サーバーでは足されない） | `aria-*` · `data-*` を渡せる（既定の role は無い） |
-| [react-loader-spinner](https://github.com/mhnpd/react-loader-spinner) | `import { Oval } from "react-loader-spinner"`。CSS の import なし | `visible`（既定 `true`）· `height` · `width` · `color` · `secondaryColor`（2 色のもの）· `ariaLabel` · `wrapperStyle` · `wrapperClass` | インラインの SVG。SMIL（`<animateTransform>`）で動かす | `ariaLabel` |
+| [react-spinners](https://github.com/davidhu2000/react-spinners) | `import { ClipLoader } from "react-spinners"`. No CSS import | `loading` (default `true`; `null` when false), `color` (default `#000000`), `size` (numbers are px), `speedMultiplier` (default `1`), `cssOverride`, remaining attributes are passed to the element | Inline style on a `span`. Keyframes are added to `document.head` as a `<style>` when the module loads (not added on the server) | `aria-*` and `data-*` can be passed (no default role) |
+| [react-loader-spinner](https://github.com/mhnpd/react-loader-spinner) | `import { Oval } from "react-loader-spinner"`. No CSS import | `visible` (default `true`), `height`, `width`, `color`, `secondaryColor` (two-color ones), `ariaLabel`, `wrapperStyle`, `wrapperClass` | Inline SVG. Animated with SMIL (`<animateTransform>`) | `ariaLabel` |
 
-**Decision**: 指定の名前は react-spinners に合わせる（`loading` · `color` · `size` · `speedMultiplier`。残りの属性は
-外側の要素へ渡す）。2 つ目の色は react-loader-spinner の `secondaryColor`。独自に足すのは `variant`（カラー / 白黒）と
-`label` だけ。`cssOverride` は持たず、標準の `style` と `className` を受ける。
+**Decision**: Match the prop names to react-spinners (`loading`, `color`, `size`, `speedMultiplier`; the
+remaining attributes are passed to the outer element). The second color is react-loader-spinner's
+`secondaryColor`. The only props added on our own are `variant` (color / mono) and `label`. There is no
+`cssOverride`; the standard `style` and `className` are accepted instead.
 
-**Rationale**: react-spinners は最も広く使われており、`loading` と `speedMultiplier` の意味がそのまま仕様の要件と重なる。
-置き換えるときに props を書き換えなくて済む。
+**Rationale**: react-spinners is the most widely used, and the meanings of `loading` and `speedMultiplier`
+coincide directly with the requirements of the spec. Props do not need to be rewritten when switching over.
 
-**Alternatives considered**: `visible` / `height` / `width`（react-loader-spinner）— 正方形に収める仕様なので `size` 1 つで足りる。
+**Alternatives considered**: `visible` / `height` / `width` (react-loader-spinner) — the spec fits the
+spinner inside a square, so a single `size` is enough.
 
-## 2. 描画と動きの方式
+## 2. Rendering and motion approach
 
-**Decision**: インラインの SVG（`viewBox="0 0 100 100"`）と、その SVG の中の `<style>` に書いた CSS の `@keyframes`。
-部品は hooks を使わない純粋な関数にする。
+**Decision**: Inline SVG (`viewBox="0 0 100 100"`) and CSS `@keyframes` written in a `<style>` inside that
+SVG. Components are pure functions that use no hooks.
 
 **Rationale**:
 
-- サーバーで描画した HTML に絵と動きの両方が入るので、ハイドレーションを待たずに動き、不一致も起きない（FR-017）。
-  react-spinners の「読み込み時に `<head>` へ足す」方式は、サーバー描画の直後は keyframes が無い。
-- CSS の import が要らない（FR-002）。
-- `prefers-reduced-motion` をメディアクエリで扱える（FR-016）。SMIL では扱えない。
-- 速さは CSS カスタムプロパティ 1 つ（`--rs-speed`）で全体に効かせられる（`animation-duration: calc(4s / var(--rs-speed))`）。
-- hooks が無いので、React Server Components からもそのまま使える。
+- The server-rendered HTML contains both the artwork and the motion, so it moves without waiting for
+  hydration and no mismatch occurs (FR-017). With react-spinners' approach of adding to `<head>` on load, the
+  keyframes are missing right after server rendering.
+- No CSS import is needed (FR-002).
+- `prefers-reduced-motion` can be handled with a media query (FR-016). SMIL cannot handle it.
+- The speed can be applied to everything with a single CSS custom property (`--rs-speed`)
+  (`animation-duration: calc(4s / var(--rs-speed))`).
+- With no hooks, it can be used as is from React Server Components.
 
 **Alternatives considered**:
 
-- SMIL（`<animate>`）: 形の変形（`d`）は得意だが、動きを減らす設定と速さの倍率を扱いにくい。
-- JavaScript（`requestAnimationFrame` / Web Animations API）: effect が要り、サーバー描画では動かない。
-- CSS ファイルを別に配る: import を要求することになり、憲章 III に反する。
-- React 19 の `<style href precedence>`（重複の除去）: React 18 で使えない。同じ種を多数並べる用途は想定しないので、重複は許す。
-- Lottie / 動画: 依存と大きさが増え、色を変えられない。
+- SMIL (`<animate>`): good at morphing shapes (`d`), but reduced motion and the speed multiplier are hard to
+  handle.
+- JavaScript (`requestAnimationFrame` / Web Animations API): needs an effect and does not move under server
+  rendering.
+- Shipping a separate CSS file: this would require an import, which goes against constitution III.
+- React 19's `<style href precedence>` (deduplication): not available in React 18. Placing many spinners of
+  the same species side by side is not an expected use, so duplication is tolerated.
+- Lottie / video: adds dependencies and size, and the colors cannot be changed.
 
-**注意**: SVG の中の `<style>` のクラス名と keyframes 名は文書全体で共有される。すべてに `rs-<種の略号>-` の接頭辞を付け、
-同じ種を複数置いても同じ定義が重なるだけにする。CSS の文字列には `<` `>` `&` を書かない（HTML として解釈される位置にあるため）。
+**Caution**: The class names and keyframes names in a `<style>` inside an SVG are shared across the whole
+document. Everything gets the prefix `rs-<species abbreviation>-`, so that placing several spinners of the
+same species only overlays identical definitions. Do not write `<`, `>` or `&` in the CSS string (it sits
+where it is parsed as HTML).
 
-## 3. 色（カラーと白黒）
+## 3. Colors (color and mono)
 
-**Decision**: 種ごとに配色のトークン（体 · 斑紋 · 眼など）を定め、外側の要素に CSS カスタムプロパティ（`--rs-<トークン>`）として
-渡す。絵は `fill: var(--rs-<トークン>)` で塗る。
+**Decision**: Define palette tokens per species (body, markings, eyes and so on) and pass them to the outer
+element as CSS custom properties (`--rs-<token>`). The artwork is filled with `fill: var(--rs-<token>)`.
 
-- カラー: トークンに種の体色を入れる。`color` は主なトークン（体）を、`secondaryColor` は 2 つ目のトークン（斑紋など）を置き換える。
-- 白黒: 各トークンを「インク」か「紙」に割り当てる。インクは `color`（既定 `currentColor`）、紙は `secondaryColor`
-  （既定 `Canvas`。ページの `color-scheme` に従う背景色）。
+- Color: the tokens hold the species' body colors. `color` replaces the main token (body), and
+  `secondaryColor` replaces the second token (markings and so on).
+- Mono: each token is assigned to either "ink" or "paper". Ink is `color` (default `currentColor`), and paper
+  is `secondaryColor` (default `Canvas`, the background color that follows the page's `color-scheme`).
 
-**Rationale**: 既定の白黒は、周りの文字色 1 色のシルエットになる（FR-008）。細部（斑紋 · 眼）は紙の色で抜く。紙の色が
-実際の背景と違っても、シルエットは見分けられる。背景を独自の色で塗っているページは、`secondaryColor` に背景色を渡すと
-抜きがきれいに見える。
+**Rationale**: The default mono is a silhouette in the single surrounding text color (FR-008). The details
+(markings, eyes) are cut out in the paper color. Even when the paper color differs from the actual
+background, the silhouette can still be made out. Pages that paint their background in a custom color get
+clean cut-outs by passing the background color as `secondaryColor`.
 
-**Alternatives considered**: SVG の `mask` で細部を本当の透明にする — どんな背景でも正しく抜けるが、カラーと白黒で絵の構造が
-変わり、種ごとの実装が倍になる。PoC では採らない。
+**Alternatives considered**: Making the details truly transparent with an SVG `mask` — this cuts out
+correctly on any background, but the structure of the artwork then differs between color and mono, doubling
+the per-species implementation. Not adopted for the PoC.
 
-## 4. 支援技術と、動きを減らす設定
+## 4. Assistive technology and reduced motion
 
-**Decision**: 外側を `<span role="status">` とし、中に視覚的に隠したラベルの文字（既定 `Loading…`）を置く。SVG は
-`aria-hidden="true"`。`@media (prefers-reduced-motion: reduce)` では、絵の各部のアニメーションを止め、SVG 全体のゆるやかな
-明暗の変化（不透明度 1 → 0.55 → 1、2.4 秒）だけを残す。
+**Decision**: The outer element is `<span role="status">`, with visually hidden label text (default
+`Loading…`) inside it. The SVG has `aria-hidden="true"`. Under `@media (prefers-reduced-motion: reduce)`,
+the animations of each part of the artwork are stopped, and only a gentle change in brightness of the whole
+SVG (opacity 1 → 0.55 → 1, 2.4 seconds) is kept.
 
-**Rationale**: `role="status"` は暗黙に `aria-live="polite"` で、中の文字が読まれる（Bootstrap の spinner と同じ形）。
-`aria-label` だけだと、読み上げない支援技術がある。止めたときの姿は「アニメーション無しの絵」になるので、種ごとの仕様が
-定める「止まったときの姿勢」を、絵の基本の姿勢にする。
+**Rationale**: `role="status"` is implicitly `aria-live="polite"`, and the text inside is read (the same
+shape as Bootstrap's spinner). With `aria-label` alone, some assistive technology does not read it. When
+stopped, what remains is "the artwork with no animation", so the "rest pose" defined by each per-species spec
+is made the base pose of the artwork.
 
-## 5. ビルドと配布
+## 5. Build and distribution
 
-**Decision**: Vite 8 のライブラリモードで ESM を出し、型定義は `tsc` で出す。`package.json` は `"type": "module"` ·
-`exports`（`.` だけ）· `"sideEffects": false` · `peerDependencies: react >=18`。
+**Decision**: Emit ESM with Vite 8's library mode and emit type definitions with `tsc`. `package.json` has
+`"type": "module"`, `exports` (only `.`), `"sideEffects": false` and `peerDependencies: react >=18`.
 
-**Rationale**: Storybook（`@storybook/react-vite`）とテスト（Vitest）が Vite を使うので、道具が 1 つで済む。利用側の
-バンドラーは、`sideEffects: false` の ESM から使わない種を落とせる（FR-019）。
+**Rationale**: Storybook (`@storybook/react-vite`) and the tests (Vitest) use Vite, so one tool is enough.
+The consumer's bundler can drop unused species from ESM with `sideEffects: false` (FR-019).
 
-**Alternatives considered**: tsdown / tsup — ライブラリ専用で設定は短いが、Vite と別の道具が増える。CJS も出す — 現行の
-バンドラーと Node は ESM を読めるので、PoC では出さない。
+**Alternatives considered**: tsdown / tsup — dedicated to libraries with short configuration, but they add a
+tool separate from Vite. Also emitting CJS — current bundlers and Node can read ESM, so it is not emitted for
+the PoC.
 
-**検証**: `scripts/check-size.mjs` が、ビルドした ESM から 1 種だけを取り込む入口を esbuild で束ね（React は外部）、
-圧縮後の大きさが 5 kB 以下であること（SC-005）と、ほかの種の識別子が含まれないこと（FR-019）を確かめる。
-公開物の `exports` と型は publint で確かめる。
+**Verification**: `scripts/check-size.mjs` bundles, with esbuild, an entry that imports only one species from
+the built ESM (React is external), and checks that the compressed size is 5 kB or less (SC-005) and that the
+identifiers of other species are not included (FR-019). The `exports` and types of the published package are
+checked with publint.
 
-## 6. テスト
+## 6. Tests
 
-**Decision**: Vitest + Testing Library（jsdom）で、共通の指定 · メタデータ · サーバー描画を確かめる。動き（CSS アニメーション）は
-jsdom では動かないので、種ごとに「CSS に主題の動きの keyframes がある」「描いてはいけない要素が無い」を文字列と DOM で確かめ、
-見た目は Storybook を Playwright で撮って人が確かめる（PR に付ける）。
+**Decision**: Vitest + Testing Library (jsdom) check the common props, the metadata and server rendering.
+Motion (CSS animation) does not run in jsdom, so for each species "the CSS has keyframes for the signature
+motion" and "there are no elements that must not be drawn" are checked through strings and the DOM, and the
+appearance is checked by a person from Storybook captures taken with Playwright (attached to the PR).
 
-**Rationale**: 見た目の正しさは自動では判定しきれない。自動で守れるもの（指定の意味 · 構造 · 禁止事項）と、
-画像で確かめるものを分ける。
+**Rationale**: Whether the appearance is correct cannot be fully judged automatically. What can be guarded
+automatically (the meaning of the props, the structure, the prohibitions) is separated from what is checked
+with images.
 
-## 7. カタログ（Storybook）と公開
+## 7. Catalog (Storybook) and publishing
 
-**Decision**: Storybook 11（`@storybook/react-vite`）。種ごとの story（指定を操作できる）と、全種の一覧（Gallery）。
-`main` への push で GitHub Pages へ出す（`Storybook / Deploy`）。
+**Decision**: Storybook 11 (`@storybook/react-vite`). A story per species (whose props can be operated) and
+a list of every species (Gallery). A push to `main` deploys to GitHub Pages (`Storybook / Deploy`).
 
-**Rationale**: 依頼の要件。Storybook の静的ビルドは相対パスなので、Pages のサブパスでもそのまま動く。
+**Rationale**: A requirement of the request. Storybook's static build uses relative paths, so it works as is
+under a Pages subpath.
 
-## 8. 撮影（PR の画像と動画）
+## 8. Captures (PR images and videos)
 
-**Decision**: `scripts/capture.mjs` が、ビルドした Storybook を配信し、Playwright で story の iframe を開いて、動画（webm）と
-静止画（png）を撮る。撮る対象は「カラー · 白黒 × 明るい背景 · 暗い背景」を並べた Showcase。
+**Decision**: `scripts/capture.mjs` serves the built Storybook, opens the story's iframe with Playwright, and
+takes a video (webm) and a still image (png). What is captured is the Showcase, which lays out "color and
+mono × light background and dark background".
 
-**Rationale**: 憲章 VI（すべての PR に画像か動画）。種ごとの PR で同じ構図の証跡を残せる。
+**Rationale**: Constitution VI (an image or video on every PR). Per-species PRs can leave evidence with the
+same composition.
 
-## 9. lint と整形
+## 9. Lint and formatting
 
-**Decision**: ESLint 10（flat config）+ typescript-eslint + eslint-plugin-react-hooks + eslint-plugin-storybook、整形は Prettier 3。
+**Decision**: ESLint 10 (flat config) + typescript-eslint + eslint-plugin-react-hooks +
+eslint-plugin-storybook, with Prettier 3 for formatting.
 
-**Rationale**: 最も広く使われている組み合わせで、同じ作者のほかのリポジトリ（d-party）とも揃う。
+**Rationale**: The most widely used combination, and it lines up with the same author's other repository
+(d-party).
 
 ## 10. CI
 
-**Decision**: d-party の命名（`<Scope> / <Kind>`）に合わせ、`Package / CI`（format · lint · typecheck · test）·
-`Package / Build`（build · 大きさ · publint · Storybook のビルド）· `Storybook / Deploy`（Pages）を足す。`Repo / CI` の
-CodeQL に `javascript-typescript` を足す。
+**Decision**: Following d-party's naming (`<Scope> / <Kind>`), add `Package / CI` (format, lint, typecheck,
+test), `Package / Build` (build, size, publint, Storybook build) and `Storybook / Deploy` (Pages). Add
+`javascript-typescript` to CodeQL in `Repo / CI`.
 
-**Rationale**: 依頼の要件（命名は d-party と同じ）。`CI` は lint · 型 · テスト、`Build` は出荷物が組み上がるか、の分担も同じ。
+**Rationale**: A requirement of the request (the naming is the same as d-party). The division of roles is
+also the same: `CI` is lint, types and tests, and `Build` is whether the shipped artifacts build.
 
-## 11. モルフと行動の選択
+## 11. Selecting morphs and behaviors
 
-**Decision**: 指定は `morph` と `behavior`。枠（`SpinnerFrame`）が、選ばれた名前を外側の要素の `data-morph` · `data-behavior` と、
-SVG のクラス `rs-<略号>-m-<モルフ>` · `rs-<略号>-b-<行動>` にする。
+**Decision**: The props are `morph` and `behavior`. The frame (`SpinnerFrame`) turns the selected names into
+`data-morph` and `data-behavior` on the outer element and into the SVG classes `rs-<abbreviation>-m-<morph>`
+and `rs-<abbreviation>-b-<behavior>`.
 
-- **モルフ**は配色の差分（`Palette.morphs`）で表す。書いたトークンだけを置き換え、模様を消すモルフは斑のトークンを体と同じ色
-  （白黒では `ink`）にする。模様の形まで変えたいときは、種の CSS が `rs-<略号>-m-<モルフ>` の下で要素を出し入れする。
-- **行動**は、種の CSS が `rs-<略号>-b-<行動>` の下に動きのルールを書くことで切り替える。絵（SVG の要素）は行動に依らず 1 つ。
-  アニメーション無しの絵が、どの行動でも「止まったときの姿勢」になる。
-- 種ごとの部品は、`morph` と `behavior` の型をその種の名前に絞る。汎用の部品は文字列で受け、知らない名前は既定にする。
+- A **morph** is expressed as a palette diff (`Palette.morphs`). Only the tokens written are replaced, and a
+  morph that removes the pattern sets the spot token to the same color as the body (`ink` in mono). When the
+  shape of the pattern itself needs to change, the species' CSS shows and hides elements under
+  `rs-<abbreviation>-m-<morph>`.
+- A **behavior** is switched by the species' CSS writing its motion rules under
+  `rs-<abbreviation>-b-<behavior>`. There is one artwork (the SVG elements) regardless of the behavior. The
+  artwork with no animation is the "rest pose" for every behavior.
+- Per-species components narrow the types of `morph` and `behavior` to that species' names. The generic
+  component accepts strings and falls back to the default for unknown names.
 
-**Rationale**: どちらも CSS だけで切り替わるので、hooks が要らず、サーバー描画でそのまま動く。絵を行動ごとに持たないので、
-選択肢を増やしても配布物があまり増えない。名前は、飼育者の言葉（morph）と、このライブラリの主題（behavior）から取った。
+**Rationale**: Both switch with CSS alone, so no hooks are needed and they work as is under server rendering.
+Because there is no artwork per behavior, adding options does not grow the bundle much. The names were taken
+from keepers' vocabulary (morph) and from the theme of this library (behavior).
 
-**Alternatives considered**: `animation` という名前 — CSS の用語と紛らわしい。行動ごとに別の部品（`LeopardGeckoTailWaveSpinner`）
-— 公開名が増えすぎ、種の名前で選ぶ汎用の部品から切り替えにくい。モルフを `color` の値で表す — 模様の有無を表せない。
+**Alternatives considered**: The name `animation` — easily confused with the CSS term. A separate component
+per behavior (`LeopardGeckoTailWaveSpinner`) — too many public names, and hard to switch from the generic
+component that selects a species by name. Expressing morphs as `color` values — cannot express the presence
+or absence of a pattern.

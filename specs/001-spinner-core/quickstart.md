@@ -1,67 +1,73 @@
-# Quickstart: スピナーの共通基盤を動かして確かめる
+# Quickstart: Run and verify the spinner core
 
-コマンドは Dev Container の中で動かす（`devcontainer exec --workspace-folder . <コマンド>`）。
+Run the commands inside the Dev Container (`devcontainer exec --workspace-folder . <command>`).
 
-## 前提
+## Prerequisites
 
 ```bash
 devcontainer up --workspace-folder .
 pnpm install --frozen-lockfile
 ```
 
-## 1. 自動の検査（US1 · US2 · US3 · US5）
+## 1. Automated checks (US1, US2, US3, US5)
 
 ```bash
 pnpm run format:check && pnpm run lint && pnpm run typecheck
 pnpm run test
 ```
 
-期待: すべて通る。`tests/frame.test.tsx` が共通の指定（[contracts/public-api.md](./contracts/public-api.md)）を、
-`tests/ssr.test.tsx` がサーバー描画とハイドレーションを、`tests/species.test.ts` がメタデータを確かめる。
+Expected: everything passes. `tests/frame.test.tsx` checks the common props
+([contracts/public-api.md](./contracts/public-api.md)), `tests/ssr.test.tsx` checks server rendering and
+hydration, and `tests/species.test.ts` checks the metadata.
 
-## 2. 出荷物（FR-019 · FR-020 · FR-022 · SC-005）
+## 2. Shipped artifacts (FR-019, FR-020, FR-022, SC-005)
 
 ```bash
-pnpm run build          # dist/ に ESM と型定義
-pnpm run check:size     # 1 種だけ取り込んだときの圧縮後の大きさ（5 kB 以下）と tree-shaking
-pnpm run check:package  # publint（exports と型）
+pnpm run build          # ESM and type definitions in dist/
+pnpm run check:size     # Compressed size when only one species is imported (5 kB or less) and tree-shaking
+pnpm run check:package  # publint (exports and types)
 ```
 
-期待: `dist/index.js` と `dist/index.d.ts` ができ、`check:size` が種ごとの大きさを表で出して成功する。
+Expected: `dist/index.js` and `dist/index.d.ts` are produced, and `check:size` prints the size of each
+species as a table and succeeds.
 
-## 3. カタログ（US4）
+## 3. Catalog (US4)
 
 ```bash
 pnpm run storybook        # http://localhost:6006
 pnpm run build-storybook  # storybook-static/
 ```
 
-期待: 「Gallery」で全種がカラー · 白黒で動いている。種ごとのページで、`variant` · `size` · `speedMultiplier` · `color` ·
-`secondaryColor` · `label` を操作でき、種の説明（和名 · 学名 · 行動）が読める。
+Expected: in "Gallery", every species is moving in color and in mono. On each species' page, `variant`,
+`size`, `speedMultiplier`, `color`, `secondaryColor` and `label` can be operated, and the species description
+(Japanese name, scientific name, behavior) can be read.
 
-公開先: <https://uno-takashi.github.io/reptiles-spinner/>（`main` への push で `Storybook / Deploy` が更新する）。
+Published at: <https://uno-takashi.github.io/reptiles-spinner/> (`Storybook / Deploy` updates it on a push to
+`main`).
 
-## 4. 見た目の確認と、PR に付ける画像 · 動画
+## 4. Checking the appearance, and the images and videos attached to PRs
 
 ```bash
 pnpm run build-storybook
-pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots   # webm と png
-pnpm run capture --story core-common-props--showcase --out /tmp/shots        # 見本の絵（種が無い間）
+pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots   # webm and png
+pnpm run capture --story core-common-props--showcase --out /tmp/shots        # sample artwork (while there are no species)
 ```
 
-期待: カラー · 白黒 × 明るい背景 · 暗い背景の 4 つが並んだ動画と静止画ができる。PR のアーティファクト「スクリーンショット」に上げる。
+Expected: a video and a still image are produced with the four panels — color and mono × light background
+and dark background — side by side. Upload them to the PR artifact "Screenshots".
 
-## 5. 動きを減らす設定（US5 · SC-007）
+## 5. Reduced motion (US5, SC-007)
 
 ```bash
 pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots --name reduced --reduced-motion
 ```
 
-期待: 絵の各部が止まり、全体の明暗だけがゆるやかに変わる動画になる。
+Expected: a video in which each part of the artwork is stopped and only the overall brightness changes
+gently.
 
-## 6. 利用側としての確認（US1 · SC-001）
+## 6. Checking as a consumer (US1, SC-001)
 
-ビルドした `dist/` を別のアプリから取り込み、3 行以内で表示できることを確かめる。
+Import the built `dist/` from another app and confirm that a spinner can be shown in no more than 3 lines.
 
 ```tsx
 import { LeopardGeckoSpinner } from "reptiles-spinner";
