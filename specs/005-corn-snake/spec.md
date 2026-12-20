@@ -1,228 +1,289 @@
-# Feature Specification: コーンスネークのスピナー
+# Feature Specification: Corn snake spinner
 
-**Feature Branch**: `005-corn-snake`（仕様のディレクトリ名。git のブランチは GitHub Flow で切る）
+**Feature Branch**: `005-corn-snake` (the name of the spec directory; the git branch is cut following GitHub Flow)
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
 **Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。"
+(Spinners themed on reptiles that are popular in Japan. Capture their characteristic behavior and ecology
+accurately. Color and mono. One spec per reptile.)
 
-**Depends on**: [001-spinner-core](../001-spinner-core/spec.md)（共通の指定 · カラーと白黒 · アクセシビリティ）
+**Depends on**: [001-spinner-core](../001-spinner-core/spec.md) (shared options, color and mono, accessibility)
 
-## 種のプロフィール
+## Species profile
 
 | | |
 | --- | --- |
-| 和名 / 英名 | コーンスネーク（アカダイショウ）/ Corn snake |
-| 学名 | *Pantherophis guttatus* |
-| 分類 | 有鱗目 · ナミヘビ科 |
-| 分布 | 北アメリカ南東部の松林 · 広葉樹林 · 湿地 · 農地 |
-| 選んだ理由 | ペットのヘビの定番。おとなしく、丈夫で、無毒。色変わり（モルフ）が多い |
+| English name / Japanese name | Corn snake / コーンスネーク（アカダイショウ） |
+| Scientific name | *Pantherophis guttatus* |
+| Classification | Squamata, Colubridae |
+| Distribution | Pine forests, hardwood forests, wetlands and farmland of southeastern North America |
+| Why chosen | The classic pet snake. Docile, hardy and non-venomous. Many color variants (morphs) |
 
-この種らしさ（動きと姿に取り込むもの）:
+What makes this species distinctive (what goes into the motion and the look):
 
-- **蛇行運動**: ヘビの最も一般的な進み方。体を左右にくねらせ、くねりが頭から尾へ伝わる。地面の上では、体のどの部分も、
-  頭が通ったのとほぼ同じ軌跡をなぞって進む（体が横へ滑らない）。
-- **舌の出し入れ**: 二叉の舌を出し入れして空気中や地面の匂いの粒子を集め、口の中の器官（ヤコブソン器官）へ運ぶ。
-  舌先が 2 つに分かれているので、左右の匂いの濃さの違いが分かる。
-- **尾を震わせる威嚇**: 追い詰められると、体を S 字に構え、尾の先を細かく震わせながら、相手へ頭を突き出す。尾が落ち葉に
-  当たると、ブーンという音が出る。ガラガラヘビのような発音器（ガラガラ）は持たない。攻撃的なヘビではなく、突き出すのは
-  身を守る最後の手段。
-- **鞍状の斑紋**: 橙色の地に、黒く縁取られた赤褐色の斑紋が背に並ぶ。頭から首にかけて、槍の穂先の形の斑がある。
-- **まぶたが無い**: 眼は透明な鱗に覆われていて、まばたきをしない。瞳は丸い。
+- **Lateral undulation**: The most common way snakes move. The body bends from side to side and the bends
+  travel from head to tail. On the ground, every part of the body follows almost exactly the path the head
+  took (the body does not slip sideways).
+- **Tongue flicking**: It flicks its forked tongue in and out to collect scent particles from the air and the
+  ground and carry them to an organ in the mouth (Jacobson's organ). Because the tip is split in two, it can
+  tell the difference in scent strength between left and right.
+- **Tail-vibrating threat display**: When cornered, it holds its body in an S shape and thrusts its head at
+  the opponent while rapidly vibrating the tip of its tail. When the tail hits leaf litter, it makes a buzzing
+  sound. It has no sound-producing organ (rattle) like a rattlesnake's. It is not an aggressive snake;
+  striking is a last resort for self-defense.
+- **Saddle-shaped blotches**: Reddish-brown blotches outlined in black line the back on an orange ground. A
+  spearhead-shaped mark runs from the head onto the neck.
+- **No eyelids**: The eyes are covered by transparent scales and do not blink. The pupils are round.
 
-## 行動（`behavior`）の選択肢
+## Behavior options (`behavior`)
 
-| 識別子 | 名前 | 中身 | 既定 |
+| ID | Name | What it does | Default |
 | --- | --- | --- | --- |
-| `slither` | 蛇行して進む | 蛇行運動で、左右にくねった輪を回り続ける。体のどこも、頭が通った道筋をなぞる。1 周期に 2 回、二叉の舌を出し入れする | ✔ |
-| `tail-rattle` | 尾を震わせて威嚇する | 追い詰められたときのように、その場で体を S 字に構え、尾の先を細かく震わせ続ける。1 周期に 1 回、頭を短く突き出して戻す（進まない · 舌を出さない） | |
+| `slither` | Slither | Keeps circling a loop that winds left and right, by lateral undulation. Every part of the body follows the path the head took. The forked tongue flicks in and out twice per cycle | ✔ |
+| `tail-rattle` | Tail rattle | As if cornered, it holds its body in an S shape in place and keeps rapidly vibrating the tip of its tail. Once per cycle, the head makes a short strike forward and returns (no travel, no tongue) | |
 
-「蛇行して進む」は移動、「尾を震わせて威嚇する」は身を守る行動で、意味が違う。1 つの行動の中で混ぜない。
-どちらの行動でも、まばたきをしない。
+"Slither" is locomotion and "Tail rattle" is self-defense; they mean different things. They are not mixed
+within one behavior. It does not blink in either behavior.
 
-## モルフ（`morph`）の選択肢
+## Morph options (`morph`)
 
-飼育下で固定された色変わりのうち、1 つの遺伝子による単独のモルフで、流通名として広く通っているものを選んだ。
-配色だけが違い、形 · 斑の並び · 動きは同じ。
+From the color variants fixed in captivity, we chose single-gene morphs that stand on their own and whose
+trade names are widely used. Only the colors differ; the shape, the blotch layout and the motion are the same.
 
-| 識別子 | 名前 | 見た目 | 既定 |
+| ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
-| `normal` | ノーマル | 橙色の地に、黒く縁取られた赤褐色の斑 | ✔ |
-| `amelanistic` | アメラニスティック（アルビノ） | 黒い色素（メラニン）を作らない。明るい橙色の地に赤い斑。斑の縁は黒ではなく白く、眼は桃色〜赤（虹彩にもメラニンが無い） | |
-| `anerythristic` | アネリスリスティック | 赤 · 橙 · 黄の色素を欠く。灰色の地に、黒く縁取られた暗い灰褐色の斑 | |
-| `caramel` | キャラメル | 赤みが抜け、黄色〜黄褐色の地に、キャラメル色〜茶色の斑 | |
-| `lavender` | ラベンダー | 淡い桃色の地に、紫がかった灰色の斑。眼はルビー色 | |
+| `normal` | Normal | Reddish-brown blotches outlined in black on an orange ground | ✔ |
+| `amelanistic` | Amelanistic (albino) | Produces no black pigment (melanin). Red blotches on a bright orange ground. The blotch borders are white instead of black, and the eyes are pink to red (the iris has no melanin either) | |
+| `anerythristic` | Anerythristic | Lacks red, orange and yellow pigment. Dark gray-brown blotches outlined in black on a gray ground | |
+| `caramel` | Caramel | The red is washed out. Caramel to brown blotches on a yellow to yellow-brown ground | |
+| `lavender` | Lavender | Purplish-gray blotches on a pale pink ground. The eyes are ruby | |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - 蛇行して回り続ける「ヘビ」だと分かる (Priority: P1)
+### User Story 1 - Recognizable as a snake that keeps slithering around a loop (Priority: P1)
 
-スピナーを見た人が、真上から見たコーンスネークが、くねった輪の上を滑るように回り続けるのを見る（既定の行動「蛇行して進む」）。体はどこも、頭が通った
-道筋をそのままなぞる。ときどき二叉の舌を出し入れする。輪を回り続ける動きが、スピナーの「ぐるぐる」になる。
+A person looking at the spinner sees a corn snake, viewed from directly above, gliding round and round a
+winding loop (the default behavior, "Slither"). Every part of the body follows exactly the path the head took.
+Now and then it flicks its forked tongue in and out. Circling the loop is what makes it "spin" as a spinner.
 
-**Why this priority**: 蛇行運動はヘビを代表する動きで、「同じ道筋をなぞる」という性質が、輪を回るスピナーと重なる。
+**Why this priority**: Lateral undulation is the movement that represents snakes, and its "follow the same
+path" property maps onto a spinner that circles a loop.
 
-**Independent Test**: スピナーを表示して 1 周期を見て、頭が輪を 1 周すること、体と尾が頭と同じ道筋を通ること、舌が出入りすること、
-周期の継ぎ目で姿が飛ばないことを確かめる。
+**Independent Test**: Display the spinner, watch one cycle, and confirm that the head goes once around the
+loop, that the body and tail pass along the same path as the head, that the tongue flicks in and out, and
+that the pose does not jump at the cycle boundary.
 
 **Acceptance Scenarios**:
 
-1. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 頭が、左右にくねった輪を、一定の速さで 1 周する。
-2. **Given** 表示中のスピナー, **When** 体と尾を見る, **Then** 体のどの部分も、頭が通ったのと同じ道筋を通り、道筋から横へ外れない。
-3. **Given** 表示中のスピナー, **When** 斑紋を見る, **Then** 斑紋は体と一緒に進み、体の上を滑らない。
-4. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 二叉の舌が 2 回、素早く出て引っ込む（出している間、舌先は枠の端に寄らない）。
-5. **Given** 表示中のスピナー, **When** 周期をまたいで見る, **Then** 継ぎ目で頭や体の位置が飛ばない。
+1. **Given** a spinner on screen, **When** you watch one cycle, **Then** the head goes once around the loop
+   that winds left and right, at a constant speed.
+2. **Given** a spinner on screen, **When** you look at the body and tail, **Then** every part of the body
+   passes along the same path the head took and does not leave the path sideways.
+3. **Given** a spinner on screen, **When** you look at the blotches, **Then** the blotches travel with the
+   body and do not slide over it.
+4. **Given** a spinner on screen, **When** you watch one cycle, **Then** the forked tongue darts out and back
+   twice (while it is out, the tongue tip does not come near the edge of the frame).
+5. **Given** a spinner on screen, **When** you watch across cycles, **Then** the head and body do not jump at
+   the cycle boundary.
 
 ---
 
-### User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+### User Story 2 - Looks like the same species in color and in mono (Priority: P2)
 
-カラーでは橙色の体に、黒く縁取られた赤褐色の斑紋が並ぶ。白黒では 1 色の体に、抜きの色の斑紋が並ぶ。どちらでも、
-細長い体 · 先まで細く尖る尾 · 首よりわずかに広い頭という輪郭でヘビだと分かり、動きが見える。
+In color, reddish-brown blotches outlined in black line an orange body. In mono, blotches in the paper
+(cut-out) color line a single-color body. In both, the outline (a long slender body, a tail that tapers to a
+fine point, a head slightly wider than the neck) reads as a snake, and the motion is visible.
 
-**Why this priority**: 共通基盤が求める 2 通りの表示を、この種で成り立たせる。
+**Why this priority**: It makes the two display variants required by the spinner core work for this species.
 
-**Independent Test**: カラーと白黒を、明るい背景と暗い背景で並べ、輪郭と、回る動き · 舌の動きが見えることを確かめる。
+**Independent Test**: Place color and mono side by side on a light and a dark background, and confirm that the
+outline, the circling motion and the tongue motion are visible.
 
 **Acceptance Scenarios**:
 
-1. **Given** カラーの表示, **When** 見る, **Then** 体は橙色、斑紋は赤褐色で、暗色の縁取りがある。頭の上に、槍の穂先の形の斑がある。
-2. **Given** 白黒の表示, **When** 明るい背景と暗い背景で見る, **Then** どちらでも体が見分けられ、斑紋が進むことで動きが分かる。
+1. **Given** the color display, **When** you look at it, **Then** the body is orange and the blotches are
+   reddish brown with dark borders. There is a spearhead-shaped mark on top of the head.
+2. **Given** the mono display, **When** you view it on a light and a dark background, **Then** the body is
+   distinguishable on both, and the traveling blotches show the motion.
 
 ---
 
-### User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+### User Story 3 - Choose the behavior and the morph (Priority: P3)
 
-開発者が、行動（蛇行して進む / 尾を震わせて威嚇する）とモルフ（ノーマル · アメラニスティック · アネリスリスティック ·
-キャラメル · ラベンダー）を選ぶ。指定しなければ、「蛇行して進む」のノーマルになる。
+A developer chooses the behavior (Slither / Tail rattle) and the morph (Normal, Amelanistic, Anerythristic,
+Caramel, Lavender). With nothing specified, it is "Slither" in Normal.
 
-**Why this priority**: 飼育者は自分の個体のモルフに近いものを選びたい。行動の選択肢は、場面に合わせた使い分けになる
-（進み続ける読み込みと、その場で待つ読み込み）。
+**Why this priority**: Keepers want to pick something close to the morph of their own animal. The behavior
+options suit different situations (a loading state that keeps moving forward, and one that waits in place).
 
-**Independent Test**: 行動とモルフをそれぞれ切り替えて、動きと配色が変わること、形は変わらないことを確かめる。
+**Independent Test**: Switch the behavior and the morph in turn, and confirm that the motion and the colors
+change and that the shape does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** 行動に「尾を震わせて威嚇する」を指定したスピナー, **When** 1 周期を見る, **Then** 体は輪を進まず、S 字に曲がった姿勢のまま、
-   尾の先が根元から細かく震え続ける。
-2. **Given** 行動に「尾を震わせて威嚇する」を指定したスピナー, **When** 1 周期を見る, **Then** 頭が 1 回、短く前へ突き出て、ゆっくり戻る。舌は出ない。
-3. **Given** 行動に「蛇行して進む」を指定したスピナー, **When** 尾と頭を見る, **Then** 尾は震えず、頭は突き出ない。
-4. **Given** モルフを指定したスピナー, **When** 見る, **Then** 上の表の見た目で表示され、形 · 斑の並び · 動きは変わらない。
-5. **Given** モルフに「アメラニスティック」を指定したスピナー, **When** 見る, **Then** 黒に近い色がどこにも使われていない。
-6. **Given** モルフに「アネリスリスティック」を指定したスピナー, **When** 見る, **Then** 赤 · 橙の色がどこにも使われていない。
+1. **Given** a spinner with the behavior "Tail rattle", **When** you watch one cycle, **Then** the body does
+   not travel around the loop; it keeps its S-curved pose while the tail tip keeps vibrating rapidly from its
+   base.
+2. **Given** a spinner with the behavior "Tail rattle", **When** you watch one cycle, **Then** the head makes
+   one short strike forward and slowly returns. The tongue does not come out.
+3. **Given** a spinner with the behavior "Slither", **When** you look at the tail and the head, **Then** the
+   tail does not vibrate and the head does not strike.
+4. **Given** a spinner with a morph specified, **When** you look at it, **Then** it is shown with the
+   appearance in the table above, and the shape, the blotch layout and the motion do not change.
+5. **Given** a spinner with the morph "Amelanistic", **When** you look at it, **Then** no near-black color is
+   used anywhere.
+6. **Given** a spinner with the morph "Anerythristic", **When** you look at it, **Then** no red or orange is
+   used anywhere.
 
 ---
 
 ### Edge Cases
 
-- 小さい表示では斑紋と舌はつぶれてよい。輪の一部を占める細長い体が回っていること（「尾を震わせて威嚇する」では、
-  曲がった体と、震える尾）が残ること。
-- 動きを減らす設定では、どの行動でも、輪の上で止まり、舌を引っ込め、尾をまっすぐ道筋に沿わせた姿勢にする。
-- 速さの倍率を変えても、尾の震えが「点滅」に見えないこと（動くのは細い尾の先だけで、明るさは変わらない）。
-- 体の長さは輪の全長より短くし、頭が自分の尾に重ならないこと（自分の尾をくわえた輪の表現にしない）。
+- At small sizes the blotches and the tongue may be lost. What must remain is a long slender body that
+  occupies part of the loop and circles it (in "Tail rattle": the curved body and the vibrating tail).
+- Under reduced motion, every behavior stops on the loop, with the tongue retracted and the tail lying
+  straight along the path.
+- Changing the speed multiplier must not make the tail vibration look like flashing (only the thin tail tip
+  moves; the brightness does not change).
+- The body is shorter than the full length of the loop, so the head does not overlap its own tail (it must not
+  read as a ring biting its own tail).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: スピナーは、コーンスネークを真上から見た姿で描かなければならない。
-- **FR-002**: 体は細長く、尾に向かって細くならなければならない。頭は首よりわずかに幅が広く、両側に丸い瞳の眼がなければならない。
-  頭の上に、槍の穂先の形の斑を描かなければならない。
-- **FR-003**: 行動「蛇行して進む」では、頭は、左右にくねった閉じた輪の上を、一定の速さで回り続けなければならない（主題の行動）。
-- **FR-004**: 体のどの部分も、頭が通ったのと同じ道筋の上になければならない。体を道筋から横へ滑らせてはならない。
-- **FR-005**: 背の斑紋は、体と同じ速さで進まなければならない。
-- **FR-006**: 舌は二叉で描き、行動「蛇行して進む」では、1 周期に 2 回、素早く出し入れしなければならない（主題の行動）。
-  舌を出したままにしてはならない。
-- **FR-007**: どの行動でも、まばたきをさせてはならない（まぶたが無いため）。
-- **FR-008**: 頭が自分の尾をくわえる · 体が輪を完全に閉じる表現をしてはならない。
-- **FR-009**: カラーの既定（ノーマル）は、橙色の体に、暗色で縁取った赤褐色の斑紋で描かなければならない。
-- **FR-010**: 白黒は、体を 1 色で塗り、斑紋 · 眼を抜きの色で描かなければならない。
-- **FR-011**: どの行動も、1 周期は等倍の速さで 2〜6 秒でなければならない（「蛇行して進む」では、輪の 1 周が 1 周期）。
-- **FR-012**: 行動「尾を震わせて威嚇する」では、体を進ませず、尾の先を根元から細かく震わせ続けなければならない。
-  1 周期に 1 回、頭を短く突き出して戻さなければならない。舌を出してはならない。
-- **FR-013**: 行動「蛇行して進む」では、尾を震わせてはならず、頭を突き出してはならない（移動と威嚇を混ぜない）。
-- **FR-014**: 尾は先まで細く尖らせなければならない。尾の先に、ガラガラ（発音器）· 節 · 膨らみを描いてはならない
-  （尾を震わせるが、ガラガラヘビではない）。
-- **FR-015**: 毒ヘビの特徴を描いてはならない: 首から大きく張り出した三角形の頭 · 縦に細い瞳 · 牙 · 開いた口。
-  首を広げる（フードを作る）表現もしてはならない。
-- **FR-016**: モルフ「アメラニスティック」は、黒に近い色を使ってはならない（黒い色素を作らないため）。斑の縁は白っぽい色、
-  眼は赤みのある色で描かなければならない。
-- **FR-017**: モルフ「アネリスリスティック」は、赤 · 橙の色を使ってはならない（赤 · 橙の色素を欠くため）。
-- **FR-018**: モルフは配色だけを変え、形 · 斑の並び · 動きを変えてはならない。上の表に無いモルフを足すときは、実在を確かめて仕様に書く。
+- **FR-001**: The spinner MUST draw the corn snake as seen from directly above.
+- **FR-002**: The body MUST be long and slender and taper toward the tail. The head MUST be slightly wider
+  than the neck, with an eye with a round pupil on each side. A spearhead-shaped mark MUST be drawn on top of
+  the head.
+- **FR-003**: In the behavior "Slither", the head MUST keep circling a closed loop that winds left and right,
+  at a constant speed (signature behavior).
+- **FR-004**: Every part of the body MUST lie on the same path the head took. The body MUST NOT slip sideways
+  off the path.
+- **FR-005**: The blotches on the back MUST travel at the same speed as the body.
+- **FR-006**: The tongue MUST be drawn forked and, in the behavior "Slither", MUST flick quickly in and out
+  twice per cycle (signature behavior). The tongue MUST NOT stay out.
+- **FR-007**: It MUST NOT blink in any behavior (it has no eyelids).
+- **FR-008**: The head MUST NOT be shown biting its own tail, and the body MUST NOT close the loop completely.
+- **FR-009**: The color default (Normal) MUST be drawn as an orange body with reddish-brown blotches bordered
+  in a dark color.
+- **FR-010**: Mono MUST fill the body in one color and draw the blotches and the eyes in the paper (cut-out)
+  color.
+- **FR-011**: For every behavior, one cycle MUST be 2–6 seconds at 1× speed (in "Slither", one lap of the loop
+  is one cycle).
+- **FR-012**: In the behavior "Tail rattle", the body MUST NOT travel, and the tail tip MUST keep vibrating
+  rapidly from its base. Once per cycle, the head MUST make a short strike forward and return. The tongue MUST
+  NOT come out.
+- **FR-013**: In the behavior "Slither", the tail MUST NOT vibrate and the head MUST NOT strike (locomotion
+  and threat display are not mixed).
+- **FR-014**: The tail MUST taper to a fine point. A rattle (sound-producing organ), segments or a swelling
+  MUST NOT be drawn at the tail tip (it vibrates its tail, but it is not a rattlesnake).
+- **FR-015**: Features of venomous snakes MUST NOT be drawn: a triangular head that flares widely from the
+  neck, vertical slit pupils, fangs, an open mouth. Spreading the neck (forming a hood) MUST NOT be shown
+  either.
+- **FR-016**: The morph "Amelanistic" MUST NOT use near-black colors (it produces no black pigment). The
+  blotch borders MUST be drawn in a whitish color and the eyes in a reddish color.
+- **FR-017**: The morph "Anerythristic" MUST NOT use red or orange (it lacks red and orange pigment).
+- **FR-018**: A morph MUST change only the colors and MUST NOT change the shape, the blotch layout or the
+  motion. When adding a morph that is not in the table above, confirm that it exists and write it into the
+  spec.
 
 ### Key Entities
 
-- **コーンスネークのスピナー**: 共通基盤の「スピナー」の 1 つ。種の識別子は `corn-snake`。
-- **配色**: 体（橙）· 斑紋（赤褐色）· 斑紋の縁（暗色）· 眼（暗色）· 舌（暗い赤）。モルフごとに、この 5 つの色を替える。
+- **Corn snake spinner**: One of the spinner core's "spinners". The species ID is `corn-snake`.
+- **Palette**: Body (orange), blotches (reddish brown), blotch borders (dark), eyes (dark), tongue (dark red).
+  Each morph swaps these five colors.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 「蛇行して進む」の 1 周期の中に、輪の 1 周と、舌の出し入れ 2 回が含まれる。「尾を震わせて威嚇する」の 1 周期の中に、
-  尾の震え（途切れなく）と、頭の突き出し 1 回が含まれる。
-- **SC-002**: 周期の始めと終わりで、頭 · 体 · 斑紋の位置が一致する（継ぎ目で飛ばない）。
-- **SC-003**: 体の中心線が、どの瞬間も、頭が通る道筋の上にある。
-- **SC-004**: 絵と動きの中に、まばたき · 自分の尾をくわえる表現 · 尾の先のガラガラ · 毒ヘビの特徴（縦に細い瞳 · 牙）が無い。
-- **SC-005**: 白黒の表示が、白い背景と黒い背景の両方で見分けられる。
-- **SC-006**: 共通基盤の成功基準（大きさ · 動きを減らす設定 · 転送量）を、この種でも満たす。
-- **SC-007**: 2 つの行動 × 5 つのモルフのどの組み合わせでも表示でき、行動を変えると動きが、モルフを変えると配色が変わる。
+- **SC-001**: One cycle of "Slither" contains one lap of the loop and two tongue flicks. One cycle of "Tail
+  rattle" contains the tail vibration (uninterrupted) and one head strike.
+- **SC-002**: The positions of the head, body and blotches match at the start and the end of the cycle (no
+  jump at the cycle boundary).
+- **SC-003**: The centerline of the body lies on the path the head travels at every moment.
+- **SC-004**: The artwork and the motion contain no blinking, no biting of its own tail, no rattle at the tail
+  tip and no features of venomous snakes (vertical slit pupils, fangs).
+- **SC-005**: The mono display is distinguishable on both a white and a black background.
+- **SC-006**: This species also meets the spinner core's success criteria (size, reduced motion, transfer
+  size).
+- **SC-007**: Every combination of the 2 behaviors × 5 morphs can be displayed; changing the behavior changes
+  the motion, and changing the morph changes the colors.
 
 ## Assumptions
 
-- 既定の配色は、野生型（ノーマル）に基づく。モルフは、単独のものを 4 つ選んだ。組み合わせのモルフ（スノー = アメラニスティック +
-  アネリスリスティック、ブリザード、バターなど）、模様のモルフ（モトレー · ストライプ）、産地の系統（オケッティー · マイアミ）、
-  鱗の変異（スケールレス）は扱わない。色は図案としての代表色で、個体差の再現ではない。
-- アネリスリスティックの成体は首のあたりが黄色くなることが多いが、描かない。
-- 行動「とぐろを巻いて休む」は、道筋の上の線で体を描くこの絵では形を変えないと表せないので、扱わない（絵は行動に依らず 1 つ）。
-- 尾を震わせる速さ（実際は目で追えないほど速い）と、頭を突き出す頻度は図案としての表現で、実際の再現ではない。
-  舌の出し入れの頻度も同じ。
-- 実際のヘビは、地面の凹凸を支えにして進む。支え（石や草）は描かず、道筋だけで表す。
-- 輪を回り続けるのは図案としての表現で、同じ場所を回る習性があるわけではない。
-- 腹側の市松模様は、真上からの絵では見えないので描かない。
-- 野生型の眼は、橙色の虹彩に黒く丸い瞳を持つ。絵では小さいので、暗い色の丸 1 つ（瞳）で表し、虹彩は描き分けない。
+- The default colors are based on the wild type (Normal). Four morphs that stand on their own were chosen.
+  Combination morphs (Snow = Amelanistic + Anerythristic, Blizzard, Butter and so on), pattern morphs (Motley,
+  Stripe), locality lines (Okeetee, Miami) and scale mutations (Scaleless) are out of scope. The colors are
+  representative colors for a graphic, not a reproduction of individual variation.
+- Adult Anerythristic animals often turn yellow around the neck, but this is not drawn.
+- The behavior "resting in a coil" is out of scope: this artwork draws the body as a line on the path, so it
+  cannot be shown without changing the shape (there is one artwork regardless of behavior).
+- The speed of the tail vibration (in reality too fast for the eye to follow) and the frequency of head
+  strikes are stylizations, not reproductions of reality. The same goes for the frequency of tongue flicks.
+- Real snakes move by pushing against irregularities in the ground. The supports (stones, grass) are not
+  drawn; the path alone represents the movement.
+- Circling a loop is a stylization; the snake has no habit of circling the same spot.
+- The checkered pattern on the belly is not drawn, because it cannot be seen from directly above.
+- The wild-type eye has an orange iris and a round black pupil. Because it is small in the artwork, it is
+  represented by a single dark circle (the pupil), and the iris is not drawn separately.
 
-## 出典
+## Sources
 
-- 蛇行運動では、体のすべての点がほぼ同じ道筋をなぞること: Jayne, B. C. (2020) "What Defines Different Modes of Snake
-  Locomotion?" *Integrative and Comparative Biology* 60(1), 156–170.
-  [doi:10.1093/icb/icaa017](https://doi.org/10.1093/icb/icaa017)、本文は
-  [PMC7391877](https://pmc.ncbi.nlm.nih.gov/articles/PMC7391877)（書誌は Crossref で確認。本文の該当箇所は "all of the points along
-  the length of the snake more or less follow the same path"。ヘビ一般の知見で、本文はコーンスネークを名指ししていない）
-- 二叉の舌と匂いの検知: Schwenk, K. (1994) "Why Snakes Have Forked Tongues." *Science* 263(5153), 1573–1577.
-  [doi:10.1126/science.263.5153.1573](https://doi.org/10.1126/science.263.5153.1573)
-  （書誌は Crossref で確認。本文は読めていない。ヘビ一般の知見として引いた）
-- 追い詰められると S 字に構え、尾の先を細かく震わせながら相手へ頭を突き出すこと · 尾が落ち葉に当たって音が出ること ·
-  攻撃的でなく、突き出すのは最後の手段であること · 頭から首の槍の穂先の形の斑 · 黒く縁取られた斑 · 丸い瞳 · 無毒 · 分布する環境:
+- In lateral undulation, every point of the body follows nearly the same path: Jayne, B. C. (2020) "What
+  Defines Different Modes of Snake Locomotion?" *Integrative and Comparative Biology* 60(1), 156–170.
+  [doi:10.1093/icb/icaa017](https://doi.org/10.1093/icb/icaa017), full text at
+  [PMC7391877](https://pmc.ncbi.nlm.nih.gov/articles/PMC7391877) (bibliographic details checked against
+  Crossref. The relevant passage in the text is "all of the points along the length of the snake more or less
+  follow the same path". This is a finding about snakes in general; the text does not name the corn snake)
+- The forked tongue and scent detection: Schwenk, K. (1994) "Why Snakes Have Forked Tongues." *Science*
+  263(5153), 1573–1577. [doi:10.1126/science.263.5153.1573](https://doi.org/10.1126/science.263.5153.1573)
+  (bibliographic details checked against Crossref. The full text was not read. Cited as a finding about snakes
+  in general)
+- When cornered, holding an S shape and thrusting the head at the opponent while rapidly vibrating the tail
+  tip; the tail making a sound when it hits leaf litter; not being aggressive, with striking as a last resort;
+  the spearhead-shaped mark from the head onto the neck; blotches outlined in black; round pupils; being
+  non-venomous; the habitats in its range:
   [Red Cornsnake — Florida Museum of Natural History](https://www.floridamuseum.ufl.edu/florida-snake-id/snake/red-cornsnake/)
-- 身を守るときに尾を震わせる行動が、ナミヘビ科に広く見られること: Allf, B. C., Durst, P. A. P. & Pfennig, D. W. (2016)
-  "Behavioral Plasticity and the Origins of Novelty: The Evolution of the Rattlesnake Rattle." *The American Naturalist* 188(4),
-  475–483. [doi:10.1086/688017](https://doi.org/10.1086/688017)
-  （書誌は Crossref で確認。本文は読めておらず、コーンスネークが調べた 56 種に含まれるかは未確認。Wikipedia の Corn snake が、
-  この論文を引いて「コーンスネークも尾を震わせる」と書いている）
-- 斑紋（黒く縁取られた赤い斑）· 無毒であること · モルフ（ノーマル · アネリスリスティック = 赤 · 橙 · 黄の色素を欠き、黒 · 灰 · 茶 ·
-  キャラメル = 黄色〜黄褐色の地に、キャラメル色〜茶色の斑 · ラベンダー = 淡い桃色の地に紫がかった灰色の斑、眼はルビー色 ·
-  スノーなどは組み合わせのモルフ）: [Corn snake — Wikipedia](https://en.wikipedia.org/wiki/Corn_snake)
-- アメラニスティックは、斑の縁が黒ではなく白くなり（斑の並びは野生型と同じ）、眼が桃色になる（虹彩と角膜にメラニンが無い）こと ·
-  1 つの遺伝子座の劣性の変異であること · 野生型は、明るい橙色の地に、黒く縁取られた暗い橙色の鞍状の斑を持ち、眼は橙色の虹彩に
-  黒い瞳であること: Saenko, S. V., Lamichhaney, S., Martinez Barrio, A., Rafati, N., Andersson, L. & Milinkovitch, M. C. (2015)
-  "Amelanism in the corn snake is associated with the insertion of an LTR-retrotransposon in the OCA2 gene." *Scientific Reports* 5,
-  17118. [doi:10.1038/srep17118](https://doi.org/10.1038/srep17118)、本文は
-  [PMC4657000](https://pmc.ncbi.nlm.nih.gov/articles/PMC4657000/)（書誌は Crossref で確認。要旨の該当箇所は "amelanistic snakes
-  exhibit white, instead of black, borders around an otherwise normal pattern of dorsal orange saddles and lateral blotches"）
-- アメラニスティック（黒い色素を作れない）とアネリスリスティック（赤い色素を作れない）が、それぞれ 1 つの遺伝子の劣性の形質で、
-  スノーが 2 つの組み合わせであること: Schmidt, M. (1999) [The Corn Snake Genetics Primer](https://sites.pitt.edu/~mcs2/herp/genetics.html)
-  （飼育者による遺伝の解説。キャラメル · ラベンダーは扱っていない）
-- モルフの色の概略（アメラニスティック = 赤 · 橙 · 黄 · 白で、黒が無い）:
-  [Corn Snake Morphs — SnakeTracks](https://www.snaketracks.com/corn-snake-morphs/)（飼育者向けの解説）
-- まぶたが無く、眼が透明な鱗（ブリル）に覆われていること: [Brille — Wikipedia](https://en.wikipedia.org/wiki/Brille)
-  （ヘビ一般の知見）
+- Tail vibration in self-defense being widespread in Colubridae: Allf, B. C., Durst, P. A. P. & Pfennig,
+  D. W. (2016) "Behavioral Plasticity and the Origins of Novelty: The Evolution of the Rattlesnake Rattle."
+  *The American Naturalist* 188(4), 475–483. [doi:10.1086/688017](https://doi.org/10.1086/688017)
+  (bibliographic details checked against Crossref. The full text was not read, and whether the corn snake is
+  among the 56 species studied is unconfirmed. Wikipedia's Corn snake article cites this paper and says that
+  corn snakes also vibrate their tails)
+- The blotches (red blotches outlined in black); being non-venomous; the morphs (Normal; Anerythristic =
+  lacking red, orange and yellow pigment, with black, gray and brown; Caramel = caramel to brown blotches on a
+  yellow to yellow-brown ground; Lavender = purplish-gray blotches on a pale pink ground, with ruby eyes; Snow
+  and others are combination morphs): [Corn snake — Wikipedia](https://en.wikipedia.org/wiki/Corn_snake)
+- In Amelanistic, the blotch borders being white instead of black (the blotch layout is the same as in the
+  wild type) and the eyes being pink (no melanin in the iris and cornea); it being a recessive mutation at a
+  single locus; the wild type having dark orange saddle-shaped blotches outlined in black on a bright orange
+  ground, and eyes with an orange iris and a black pupil: Saenko, S. V., Lamichhaney, S., Martinez Barrio, A.,
+  Rafati, N., Andersson, L. & Milinkovitch, M. C. (2015) "Amelanism in the corn snake is associated with the
+  insertion of an LTR-retrotransposon in the OCA2 gene." *Scientific Reports* 5, 17118.
+  [doi:10.1038/srep17118](https://doi.org/10.1038/srep17118), full text at
+  [PMC4657000](https://pmc.ncbi.nlm.nih.gov/articles/PMC4657000/) (bibliographic details checked against
+  Crossref. The relevant passage in the abstract is "amelanistic snakes exhibit white, instead of black,
+  borders around an otherwise normal pattern of dorsal orange saddles and lateral blotches")
+- Amelanistic (cannot produce black pigment) and Anerythristic (cannot produce red pigment) each being a
+  recessive trait of a single gene, and Snow being the combination of the two: Schmidt, M. (1999)
+  [The Corn Snake Genetics Primer](https://sites.pitt.edu/~mcs2/herp/genetics.html)
+  (an explanation of the genetics by a keeper. It does not cover Caramel or Lavender)
+- An outline of the morph colors (Amelanistic = red, orange, yellow and white, with no black):
+  [Corn Snake Morphs — SnakeTracks](https://www.snaketracks.com/corn-snake-morphs/) (a guide for keepers)
+- Having no eyelids, with the eyes covered by a transparent scale (the brille):
+  [Brille — Wikipedia](https://en.wikipedia.org/wiki/Brille) (a finding about snakes in general)
 
-確かめられなかったこと:
+Not verified:
 
-- キャラメルとラベンダーが 1 つの遺伝子による劣性の形質であることは、Wikipedia が単独のモルフの一覧に載せていることと、
-  飼育者向けの一覧（[Corn Snake Morphs — A-Z Animals](https://a-z-animals.com/blog/corn-snake-morphs-the-complete-list/)。
-  どちらも single recessive と書くが、キャラメルは表の 1 か所だけ記述が食い違う）を根拠にした。遺伝の文献では確かめていない。
-- 尾を震わせる速さ（回数）と、頭を突き出す頻度は、出典で確かめていない（Assumptions のとおり、図案としての表現）。
+- That Caramel and Lavender are recessive traits of a single gene rests on Wikipedia listing them among the
+  single morphs and on a list for keepers
+  ([Corn Snake Morphs — A-Z Animals](https://a-z-animals.com/blog/corn-snake-morphs-the-complete-list/); it
+  describes both as single recessive, but for Caramel one place in its table disagrees). It was not confirmed
+  in the genetics literature.
+- The speed (rate) of the tail vibration and the frequency of head strikes were not confirmed in the sources
+  (as stated in Assumptions, they are stylizations).
