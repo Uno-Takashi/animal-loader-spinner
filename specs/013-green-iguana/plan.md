@@ -44,7 +44,7 @@ behavior (head up, dewlap hanging small, tail hanging off the branch).
 | Dewlap | Hangs from the chin (79–89, 33) down to y 52.5 | One rounded fold, lighter than the body. Scaled to 0.62 from the throat by default (hanging); the behaviors scale it to 1 (spread) |
 | Dorsal crest | Neck (in the head group), back (in the torso group), base of the tail (in the first tail segment) | Three zig-zag shapes. The longest spine is 9.9 on the neck, 6.9 on the back and 4 on the tail base |
 | Limbs | Far side behind the body, near side in front | Polylines of width 4.2 with elbows and knees; toes are lines of width 1.6 lying on the branch. The toe tips are not spread |
-| Tail | From (50, 56) along the branch to (12.5, 68), then hanging down to (7, 93) | 5 nested segments, widths 7.5 → 2. Dark bands are a dashed stroke on top of each segment. It hangs in front of the branch and is not coiled |
+| Tail | From (50, 56) along the branch to (12.5, 68), then hanging down to (7, 93) | 5 nested segments, widths 7.5 → 3 (the tip is kept thick enough to survive at 16–24 px). Dark bands are a dashed stroke on top of each segment. It hangs in front of the branch and is not coiled |
 
 ## Motion design (at 1× speed)
 

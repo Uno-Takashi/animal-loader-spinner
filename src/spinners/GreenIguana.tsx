@@ -180,17 +180,17 @@ const ART = (
         d="M47.8 53.3L44.4 51.1L44.8 54.4L41.6 52.5L41.8 55.5L38.9 54L39 56.6L36.4 55.3L36.3 57.7Z"
       />
       <g className="rs-gi-seg rs-gi-t2">
-        <path className="rs-gi-line" strokeWidth="6" d="M36 60.5Q29.5 62.5 23 62.5" />
-        <path className="rs-gi-ring" strokeWidth="4.3" d="M36 60.5Q29.5 62.5 23 62.5" />
+        <path className="rs-gi-line" strokeWidth="6.3" d="M36 60.5Q29.5 62.5 23 62.5" />
+        <path className="rs-gi-ring" strokeWidth="4.5" d="M36 60.5Q29.5 62.5 23 62.5" />
         <g className="rs-gi-seg rs-gi-t3">
-          <path className="rs-gi-line" strokeWidth="4.6" d="M23 62.5Q16 63 12.5 68" />
-          <path className="rs-gi-ring" strokeWidth="3.3" d="M23 62.5Q16 63 12.5 68" />
+          <path className="rs-gi-line" strokeWidth="5.1" d="M23 62.5Q16 63 12.5 68" />
+          <path className="rs-gi-ring" strokeWidth="3.7" d="M23 62.5Q16 63 12.5 68" />
           <g className="rs-gi-seg rs-gi-t4">
-            <path className="rs-gi-line" strokeWidth="3.2" d="M12.5 68Q9 73 8 79" />
-            <path className="rs-gi-ring" strokeWidth="2.3" d="M12.5 68Q9 73 8 79" />
+            <path className="rs-gi-line" strokeWidth="4" d="M12.5 68Q9 73 8 79" />
+            <path className="rs-gi-ring" strokeWidth="2.9" d="M12.5 68Q9 73 8 79" />
             <g className="rs-gi-seg rs-gi-t5">
-              <path className="rs-gi-line" strokeWidth="2" d="M8 79Q7.2 86 7 93" />
-              <path className="rs-gi-ring" strokeWidth="1.4" d="M8 79Q7.2 86 7 92" />
+              <path className="rs-gi-line" strokeWidth="3" d="M8 79Q7.2 86 7 93" />
+              <path className="rs-gi-ring" strokeWidth="2.1" d="M8 79Q7.2 86 7 92" />
             </g>
           </g>
         </g>
