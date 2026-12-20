@@ -1,94 +1,102 @@
-# Implementation Plan: エボシカメレオンのスピナー
+# Implementation Plan: Veiled chameleon spinner
 
-**Branch**: `004-veiled-chameleon`（仕様のディレクトリ名。git のブランチは `feature/004-veiled-chameleon`） | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
+**Branch**: `004-veiled-chameleon` (the spec directory name; the git branch is `feature/004-veiled-chameleon`) | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
-枝に止まったエボシカメレオンを真横から見た姿（頭が左）を、共通基盤の枠（`SpinnerFrame`）の中に SVG で描く。枝から上の体を
-1 つのグループにして、枝の高さを軸に斜めに倒すことで、足を枝に固定したまま体を揺らす。尾は入れ子の節の渦巻きで、節ごとに
-少し回して、ゆるめたり固く巻いたりする。行動は 3 つ（見回す 4 秒 / 舌を撃ち出す 3 秒 / 体色で誇示する 4 秒）。モルフは 2 つ
-（ノーマル / トランスルーセント）で、色素の抜けた斑の色の切り替えだけで表す。
+Draw a veiled chameleon perched on a branch, seen directly from the side (head to the left), in SVG, inside
+the spinner core's frame (`SpinnerFrame`). The body above the branch is one group, and skewing it around the
+height of the branch rocks the body while the feet stay fixed on the branch. The tail is a spiral of nested
+segments; rotating each segment a little loosens it or coils it tightly. There are three behaviors (look
+around, 4 seconds / tongue strike, 3 seconds / colour display, 4 seconds). There are two morphs (Normal /
+Translucent), expressed only by switching the color of the patches that have lost their pigment.
 
 ## Technical Context
 
-共通基盤（[001-spinner-core/plan.md](../001-spinner-core/plan.md)）と同じ。追加の依存は無い。
+Same as the spinner core ([001-spinner-core/plan.md](../001-spinner-core/plan.md)). No additional
+dependencies.
 
-**Constraints**: 動きは CSS の `transform` と `opacity` だけ（色の keyframes を使わない）。クラス名と keyframes 名の接頭辞は `rs-vc-`。
-行動ごとに、すべての動きの周期をその行動の 1 周期の約数にする（継ぎ目で飛ばさない）。行動のクラスの無い動きは置かない。
-アニメーション無しの絵が「止まったときの姿勢」（尾を巻く · 瞳は前 · 舌は口の中 · 明るい帯は見えない）。
-速さの倍率（`var(--rs-speed)`）は、CSS の文字列にそのまま書く（定数を差し込むと、この種を使わない利用側の配布物にも CSS が残る。
-`check:size` が「種の CSS が 2 種類ある」と報告する）。
+**Constraints**: Motion uses only the CSS `transform` and `opacity` (no color keyframes). The prefix of class
+names and keyframes names is `rs-vc-`. For each behavior, the period of every motion is a divisor of that
+behavior's cycle (so that nothing jumps at the seam). No motion is placed outside a behavior class. The
+artwork without animation is the rest pose (tail coiled, pupil forward, tongue inside the mouth, bright bands
+invisible). The speed multiplier (`var(--rs-speed)`) is written directly in the CSS string (if a constant is
+interpolated, the CSS stays in the bundle of a consumer that does not use this species, and `check:size`
+reports "there are 2 kinds of species CSS").
 
 ## Constitution Check
 
-| 原則 | 確認 | 結果 |
+| Principle | Check | Result |
 | --- | --- | --- |
-| I. 仕様駆動 | 種ごとの仕様（004）がある。共通の振る舞いは 001 に任せ、ここでは繰り返さない | PASS |
-| II. 生態の正確さ | 眼だけを回す見回し · 巻き付く尾 · 揺れる体 · 撃ち出す舌 · 帯を明るくする誇示を動きにする。切れた尾 · ばらばらの指 · 背景への擬態 · 誇示での暗色化を描かない。モルフは、確かめられた 1 つ（トランスルーセント = パイド）だけ | PASS |
-| III. スピナーとしての標準性 | 枠を使うだけで、共通の指定がそのまま効く。依存を足さない | PASS |
-| IV. カラーと白黒 | 配色のトークン（体 · 帯 · 明るい帯 · 瞳 · 枝 · 色素の無いところ）。白黒は体 · 枝 · 舌がインク、帯と瞳が抜き。体色の変化が見えない白黒でも、どの行動も形の動き（眼 · 尾 · 揺れ · 舌 · 胴の高さ）で伝わる | PASS |
-| V. アクセシビリティ | 枠が受け持つ。点滅を使わない（帯の色は 4 秒かけてなめらかに変わる。舌は 1 周期に 1 回の小さな部位の出し入れ） | PASS |
-| VI. 小さく、確かめられる変更 | 1 種 1 PR。カラーと白黒の動画と静止画を付け、構造のテストを足す | PASS |
+| I. Spec-driven | There is a per-species spec (004). Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological accuracy | Looking around by rotating only the eye, the coiling tail, the rocking body, the firing tongue and the display that brightens the bands become the motion. A severed tail, toes spread out one by one, camouflage against the background and darkening in the display are not drawn. The only morph is the one that was verified (Translucent = Pied) | PASS |
+| III. Standard as a spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and mono | Palette tokens (body, bands, bright bands, pupil, branch, unpigmented areas). In mono the body, the branch and the tongue are ink, and the bands and the pupil are paper. Even in mono, where the change in body color cannot be seen, every behavior comes across through the motion of shapes (eye, tail, rocking, tongue, height of the torso) | PASS |
+| V. Accessibility | Handled by the frame. No flashing (the color of the bands changes smoothly over 4 seconds. The tongue is a small part going out and in once per cycle) | PASS |
+| VI. Small, verifiable changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
-## 絵の設計（`viewBox="0 0 100 100"`、頭が左）
+## Artwork design (`viewBox="0 0 100 100"`, head to the left)
 
-| 部位 | 位置 | 描き方 |
+| Part | Position | How it is drawn |
 | --- | --- | --- |
-| 枝 | x 5〜95 · y 80〜86 | 角を丸めた横長の四角。揺れるグループの外（動かない） |
-| 足 | 足首 (39, 79) · (63, 79) | 足首から枝の下端へ、太さ 2.8 の線を 2 本ずつ（2 つの束が枝をまたぐ）。揺れるグループの外 |
-| 四肢 | 肩 (40, 63) · 腰 (62, 64) | 太さ 4.4 の線。前肢は肘を後ろへ、後肢は膝を前へ曲げる。肘 · 膝から下（下肢）は別の線にして、斑の色を使う |
-| 胴 | x 31〜77 · y 30〜69 | 背の高い丸い形（縦に平たい体を横から見る）。太さ 3.6 の縦の帯が 3 本（胴の縁まで届かせない。小さい表示の白黒でも、胴の輪郭がつながる）。同じ道筋に、明るい帯（太さ 2.4。既定では透明）を重ねる |
-| 頭 | x 20.5〜49.5 · y 12〜62 | 鼻先から後ろへ高く立つ冠（頂点は (42, 12)）まで、ひと続きの形。冠にも帯が 1 本 |
-| 眼 | 中心 (31, 46.5) | 帯の色の円（半径 7.4。白黒では抜きの縁になる）+ 体の色の円（半径 6.1。まぶた）+ 瞳（半径 2.1。中心から 3.5 だけ前） |
-| 口 | (21.5, 55.6)〜(31.5, 57) | 瞳の色の細い線（太さ 0.9） |
-| 尾 | 根元 (72, 46) から右下へ | 太さ 6.5 の弧で (91.5, 60) まで下り、そこから半径 10 · 6.5 · 3.5 の半円を入れ子にした 3 節の渦巻き（太さ 5 · 3.8 · 2.8）。先ほど細い |
-| 舌 | 口元 (24, 55.5) から左へ (4.2, 55.5) まで | 太さ 2 の線（柄）と、先の円（半径 2.8）。既定では、柄を横に潰し（`scaleX(0)`）、先の円を頭の後ろへずらして（`translateX(18px)`）隠す。行動「舌を撃ち出す」のときだけ伸ばす（先の円は潰さず、丸いまま動かす） |
-| 色素の抜けた斑 | 冠の先 · 顎 · 下肢 · 足 | 色は CSS の変数 `--rs-vc-p`（無ければ体の色）。トランスルーセントのクラスの下でだけ、色素の無い色にする |
+| Branch | x 5–95, y 80–86 | A wide rectangle with rounded corners. Outside the rocking group (it does not move) |
+| Feet | Ankles at (39, 79) and (63, 79) | 2 lines of width 2.8 each, from the ankle to the lower edge of the branch (the 2 bundles straddle the branch). Outside the rocking group |
+| Limbs | Shoulder (40, 63), hip (62, 64) | Lines of width 4.4. The forelimb bends the elbow backward and the hind limb bends the knee forward. The part below the elbow or knee (the lower limb) is a separate line and uses the patch color |
+| Torso | x 31–77, y 30–69 | A tall rounded shape (a laterally flattened body seen from the side). 3 vertical bands of width 3.6 (they do not reach the edge of the torso, so that the outline of the torso stays connected even in mono at small sizes). Bright bands (width 2.4; transparent by default) are overlaid on the same paths |
+| Head | x 20.5–49.5, y 12–62 | One continuous shape from the tip of the snout to the casque that rises high toward the back (apex at (42, 12)). The casque has 1 band too |
+| Eye | Center (31, 46.5) | A circle in the band color (radius 7.4; it becomes a paper rim in mono) + a circle in the body color (radius 6.1; the eyelid) + the pupil (radius 2.1; 3.5 forward of the center) |
+| Mouth | (21.5, 55.6)–(31.5, 57) | A thin line in the pupil color (width 0.9) |
+| Tail | From the base (72, 46) toward the lower right | An arc of width 6.5 goes down to (91.5, 60), and from there a 3-segment spiral of nested semicircles of radius 10, 6.5 and 3.5 (width 5, 3.8 and 2.8). Thinner toward the tip |
+| Tongue | From the mouth (24, 55.5) to the left as far as (4.2, 55.5) | A line of width 2 (the stalk) and a circle at the tip (radius 2.8). By default it is hidden by squashing the stalk horizontally (`scaleX(0)`) and shifting the tip circle behind the head (`translateX(18px)`). It is extended only in the "tongue strike" behavior (the tip circle is not squashed; it moves while staying round) |
+| Patches that have lost their pigment | Tip of the casque, jaw, lower limbs, feet | The color is the CSS variable `--rs-vc-p` (the body color if it is absent). Only under the Translucent class does it become the unpigmented color |
 
-絵の幅は、舌を伸ばしたときに枠の 91 %（x 3〜95）、高さは 74 %（y 12〜86）。舌のための余白を左に取るので、舌を出さない行動では
-左が空く。
+The width of the artwork is 91 % of the frame (x 3–95) when the tongue is extended, and the height is 74 % (y
+12–86). Because room for the tongue is left on the left, the left side is empty in behaviors where the tongue
+does not come out.
 
-## 動きの設計（等倍の速さ）
+## Motion design (at 1× speed)
 
-行動は、SVG のクラス `rs-vc-b-<行動>` の下のルールで切り替える。絵は 1 つ。
+The behavior is switched by rules under the SVG class `rs-vc-b-<behavior>`. There is one artwork.
 
-| 行動 | 動き | 対象 | keyframes | 周期 | 中身 |
+| Behavior | Motion | Target | keyframes | Period | Description |
 | --- | --- | --- | --- | --- | --- |
-| 見回す | 瞳の一回り | 瞳 | `rs-vc-look` | 4 秒 | 眼の中心のまわりに 0° → 75° → 180° → 265° → 360°。それぞれの向きで周期の 10 % ずつ止まる |
-| 見回す | 尾のゆるみ | 尾の 3 節 | `rs-vc-loosen` | 4 秒 | 周期の 15〜85 % の間に、各節が −16° 回って戻る（入れ子なので、先ほど大きくほどける） |
-| 見回す | 体の揺れ | 枝から上の体 | `rs-vc-rock` | 2 秒 | 枝の高さ（y 80）を軸に、±2.5° 斜めに倒す（`skewX`）。足と枝は動かない |
-| 見回す | 帯の色 | 明るい帯 | `rs-vc-tint` | 4 秒 | 不透明度 0 → 0.3 → 0（帯が少し青緑に寄って戻る） |
-| 舌を撃ち出す | 身を乗り出す | 枝から上の体 | `rs-vc-lean` | 3 秒 | 周期の 34〜60 % の間、前へ 3° 倒したまま。82 % までに戻る |
-| 舌を撃ち出す | 舌 | 舌の柄 · 先の円 | `rs-vc-shoot` · `rs-vc-tip` | 3 秒 | 38 → 41 %（0.09 秒）で伸びきり、46 % まで止まり、58 % まで（0.36 秒）かけて戻る。等速 |
-| 体色で誇示する | 帯が明るくなる | 明るい帯 | `rs-vc-flare` | 4 秒 | 不透明度 0.1 → 1（周期の 35〜75 %）→ 0.1。暗くする動きは無い |
-| 体色で誇示する | 胴を高く見せる | 胴（帯ごと） | `rs-vc-flat` | 4 秒 | (54, 62) を中心に、縦 1.2 倍 · 横 1.02 倍（周期の 35〜75 %） |
-| 体色で誇示する | 尾を固く巻く | 尾の 3 節 | `rs-vc-curl` | 4 秒 | 各節が +11°（周期の 35〜75 %） |
-| 体色で誇示する | 体の速い揺れ | 枝から上の体 | `rs-vc-rock` | 1 秒 | 「見回す」と同じ揺れを、2 倍の速さで |
+| Look around | The pupil going around | Pupil | `rs-vc-look` | 4 s | 0° → 75° → 180° → 265° → 360° around the center of the eye. It stops for 10 % of the cycle at each direction |
+| Look around | Loosening the tail | The 3 tail segments | `rs-vc-loosen` | 4 s | Between 15 and 85 % of the cycle, each segment rotates −16° and returns (they are nested, so it uncoils more toward the tip) |
+| Look around | Rocking the body | The body above the branch | `rs-vc-rock` | 2 s | Skews ±2.5° (`skewX`) around the height of the branch (y 80). The feet and the branch do not move |
+| Look around | Band color | Bright bands | `rs-vc-tint` | 4 s | Opacity 0 → 0.3 → 0 (the bands shift slightly toward blue-green and return) |
+| Tongue strike | Leaning in | The body above the branch | `rs-vc-lean` | 3 s | Stays tilted 3° forward between 34 and 60 % of the cycle. Returns by 82 % |
+| Tongue strike | Tongue | The tongue stalk and the tip circle | `rs-vc-shoot`, `rs-vc-tip` | 3 s | Fully extends at 38 → 41 % (0.09 s), holds until 46 %, and returns by 58 % (over 0.36 s). Constant speed |
+| Colour display | The bands brightening | Bright bands | `rs-vc-flare` | 4 s | Opacity 0.1 → 1 (at 35–75 % of the cycle) → 0.1. There is no darkening motion |
+| Colour display | Making the torso look taller | Torso (with its bands) | `rs-vc-flat` | 4 s | 1.2 times vertically and 1.02 times horizontally, centered on (54, 62) (at 35–75 % of the cycle) |
+| Colour display | Coiling the tail tightly | The 3 tail segments | `rs-vc-curl` | 4 s | Each segment +11° (at 35–75 % of the cycle) |
+| Colour display | Fast rocking of the body | The body above the branch | `rs-vc-rock` | 1 s | The same rocking as "look around", at twice the speed |
 
-行動のクラスの無い動き（どの行動でも効く動き）は無い。
+There is no motion outside a behavior class (no motion that applies in every behavior).
 
-## モルフの設計
+## Morph design
 
-配色のトークンは `body` · `band` · `glow` · `eye` · `branch` · `flesh`。モルフは `Palette.morphs` の差分と、斑の色の変数で表す。
+The palette tokens are `body`, `band`, `glow`, `eye`, `branch` and `flesh`. Morphs are expressed as
+differences in `Palette.morphs` and a variable for the patch color.
 
-| モルフ | 体 | 帯 | 明るい帯 | 色素の無いところ（`flesh`） | 斑 | 白黒 |
+| Morph | Body | Bands | Bright bands | Unpigmented areas (`flesh`) | Patches | Mono |
 | --- | --- | --- | --- | --- | --- | --- |
-| `normal` | 緑 `#58a83c` | 黄 `#d9b534` | 青緑 `#5ff2e0` | 桃色 `#e88fa0`（舌） | 体と同じ色（見えない） | 体 · 枝 · 舌がインク、帯 · 明るい帯 · 瞳が抜き |
-| `translucent` | 同じ | 同じ | 同じ | 淡い桃色 `#eeaaa6`（舌と斑） | `flesh` の色 | 同じ（斑はインクで、体と見分けない） |
+| `normal` | Green `#58a83c` | Yellow `#d9b534` | Blue-green `#5ff2e0` | Pink `#e88fa0` (tongue) | Same color as the body (invisible) | The body, the branch and the tongue are ink; the bands, the bright bands and the pupil are paper |
+| `translucent` | Same | Same | Same | Pale pink `#eeaaa6` (tongue and patches) | The `flesh` color | Same (the patches are ink and are not distinguished from the body) |
 
-ほかの色: 瞳と口 `#22301a`、枝 `#8a623e`。
+Other colors: pupil and mouth `#22301a`, branch `#8a623e`.
 
 ## Project Structure
 
 ```text
-src/spinners/VeiledChameleon.tsx          # メタデータ · 配色 · CSS · 絵 · 部品（VeiledChameleonSpinner）
-src/spinners/VeiledChameleon.stories.tsx  # Playground · Mono · Showcase · Behaviors · Morphs
-tests/spinners/veiledChameleon.test.tsx   # 仕様の要件のうち、構造で確かめられるもの
+src/spinners/VeiledChameleon.tsx          # metadata, palette, CSS, artwork, component (VeiledChameleonSpinner)
+src/spinners/VeiledChameleon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/spinners/veiledChameleon.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` · README の種の表）は生成物で、種のブランチには入れない
-（まとめる人が、取り込んだ後で `pnpm run registry` を走らせる）。
+The registration (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species table in the
+README) consists of generated files and does not go into the species branch (the integrator runs
+`pnpm run registry` after merging it).
 
 ## Complexity Tracking
 
-違反なし。
+No violations.

@@ -1,239 +1,343 @@
-# Feature Specification: エボシカメレオンのスピナー
+# Feature Specification: Veiled chameleon spinner
 
-**Feature Branch**: `004-veiled-chameleon`（仕様のディレクトリ名。git のブランチは GitHub Flow で切る）
+**Feature Branch**: `004-veiled-chameleon` (the spec directory name; git branches follow GitHub Flow)
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
-**Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。"
+**Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。" (Spinners modeled on
+reptiles that are popular in Japan. Build their characteristic biology in accurately. Color and mono. Split
+the specs per reptile.)
 
-**Depends on**: [001-spinner-core](../001-spinner-core/spec.md)（共通の指定 · カラーと白黒 · アクセシビリティ）
+**Depends on**: [001-spinner-core](../001-spinner-core/spec.md) (shared options, color and mono,
+accessibility)
 
-## 種のプロフィール
+## Species profile
 
 | | |
 | --- | --- |
-| 和名 / 英名 | エボシカメレオン / Veiled chameleon |
-| 学名 | *Chamaeleo calyptratus* |
-| 分類 | 有鱗目 · カメレオン科 |
-| 分布 | アラビア半島南西部（イエメン · サウジアラビア）。木の上で暮らす |
-| 選んだ理由 | 日本でよく流通するカメレオン。丈夫で、カメレオンらしい特徴がそろっている |
+| English name / Japanese name | Veiled chameleon / エボシカメレオン |
+| Scientific name | *Chamaeleo calyptratus* |
+| Classification | Squamata, Chamaeleonidae |
+| Distribution | Southwestern Arabian Peninsula (Yemen, Saudi Arabia). Lives in trees |
+| Why chosen | A chameleon that is commonly traded in Japan. Hardy, and it has the full set of typical chameleon features |
 
-この種らしさ（動きと姿に取り込むもの）:
+What makes this species distinctive (what the motion and the shape take in):
 
-- **見回す眼**: 上下のまぶたがつながって眼を包み、小さな穴から瞳がのぞく。体を動かさずに、眼だけを大きく回して
-  周りを見る（左右の眼は別々に動く）。
-- **巻き付く尾**: 尾は枝に巻き付けられ、支えになる。トカゲに多い「自切」（尾を切って逃げる）も、尾の再生もしない。
-- **揺れる体**: 枝の上では、体を前後に揺らしながら進む。
-- **撃ち出す舌**: 粘る舌を、体の長さほどの距離まで一瞬で撃ち出して獲物を捕る。撃ち出しは弾性の力で速く、
-  引き戻しは筋肉の力で、それより遅い。
-- **変わる体色**: 皮膚の細胞（虹色素胞）の中の結晶の並びを変えて、体色を変える。主な役目は周りへの擬態ではなく、
-  同種への合図と体温の調節。オスは、相手に向かっていく前に帯の色を明るくする。負けた側 · ストレスのかかった個体は暗くなる。
-- **烏帽子**: 頭に高い冠（カスク）がある。和名の「エボシ」の由来。オスのほうが高い。
-- **枝を挟む指**: 指は 2 本と 3 本の束に分かれ、向かい合わせになって枝を挟む。
+- **Eyes that look around**: the upper and lower eyelids are joined and wrap the eye, and the pupil shows
+  through a small opening. It looks around by rotating only its eyes widely, without moving its body (the left
+  and right eyes move independently).
+- **Tail that coils**: the tail can coil around a branch and act as a support. It neither drops its tail to
+  escape ("autotomy", common in lizards) nor regenerates it.
+- **Body that rocks**: on a branch, it moves forward while rocking its body back and forth.
+- **Tongue that fires**: it catches prey by firing its sticky tongue in an instant, to a distance of about its
+  body length. Firing is fast, powered by elastic force; pulling it back is powered by muscle and is slower.
+- **Body color that changes**: it changes its body color by changing the arrangement of crystals inside skin
+  cells (iridophores). The main roles are not camouflage against the surroundings but signaling to its own
+  species and regulating body temperature. A male brightens the color of its bands before approaching an
+  opponent. The loser, or a stressed animal, darkens.
+- **Casque**: the head carries a tall crest (the casque). It is the origin of "エボシ" (eboshi, a tall
+  traditional cap) in the Japanese name. It is taller in males.
+- **Toes that grip a branch**: the toes are split into bundles of 2 and 3 that oppose each other and grip a
+  branch.
 
-## 行動（`behavior`）の選択肢
+## Behavior options (`behavior`)
 
-| 識別子 | 名前 | 中身 | 既定 |
+| ID | Name | Description | Default |
 | --- | --- | --- | --- |
-| `look-around` | 見回す | 頭を動かさずに、眼だけを回して周りを見る。巻いた尾をゆるめては巻き直し、枝の上で体を前後に揺らす。帯の色がわずかに変わって戻る | ✔ |
-| `tongue-strike` | 舌を撃ち出す | 眼を前に向けて身を乗り出し、舌を一瞬で撃ち出して、ゆっくり引き戻す。眼は回さず、帯の色も変えない | |
-| `display` | 体色で誇示する | オスが相手に向けてするように、帯の色を明るくし、体を縦に平たくして大きく見せ、尾を固く巻いて、体を速く揺らす。暗くはならない | |
+| `look-around` | Look around | Looks around by rotating only the eye, without moving the head. Loosens the coiled tail and coils it again, and rocks the body back and forth on the branch. The color of the bands changes slightly and returns | ✔ |
+| `tongue-strike` | Tongue strike | Points the eye forward and leans in, fires the tongue in an instant, and slowly pulls it back. The eye does not rotate and the color of the bands does not change | |
+| `display` | Colour display | As a male does toward an opponent, brightens the color of the bands, flattens the body laterally to look bigger, coils the tail tightly and rocks the body quickly. It does not darken | |
 
-「体色で誇示する」（明るくなる = 攻める側の合図）と、体が暗くなること（負けた側 · ストレスの合図）は意味が逆なので、
-1 つの行動の中で混ぜない。暗くなる行動は、この仕様では扱わない。
+"Colour display" (brightening = the signal of the attacking side) and the body darkening (the signal of the
+loser, or of stress) have opposite meanings, so they are not mixed within one behavior. Darkening behaviors
+are out of scope for this spec.
 
-## モルフ（`morph`）の選択肢
+## Morph options (`morph`)
 
-飼育下で流通しているモルフは、確かめられたかぎり 1 つだけ（トランスルーセント）。「パイド」「パイボールド」は、
-同じモルフの別の呼び名として流通しているので、別のモルフにはしない。配色と模様だけが違い、形と動きは同じ。
+As far as could be verified, only one morph is traded in captivity (Translucent). "Pied" and "Piebald" are
+traded as other names for the same morph, so they are not made separate morphs. Only the colors and the
+pattern differ; the shape and the motion are the same.
 
-| 識別子 | 名前 | 見た目 | 既定 |
+| ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
-| `normal` | ノーマル | 緑の体に黄の縦の帯（成体のオス） | ✔ |
-| `translucent` | トランスルーセント（パイド） | 体と帯はノーマルと同じ。足先から下肢 · 冠 · 顎に、色素の抜けた桃色がかった斑が出る。斑の色は、体色が変わっても変わらない | |
+| `normal` | Normal | A green body with yellow vertical bands (adult male) | ✔ |
+| `translucent` | Translucent (Pied) | The body and the bands are the same as Normal. Pinkish patches that have lost their pigment appear from the feet up the lower limbs, on the casque and on the jaw. The color of the patches does not change even when the body color changes | |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - 眼と尾の動きで「カメレオン」だと分かる (Priority: P1)
+### User Story 1 - Recognizable as a chameleon by the motion of its eye and tail (Priority: P1)
 
-スピナーを見た人が、枝に止まった横向きのエボシカメレオンが、眼をぐるりと回して見回し、巻いた尾をゆるめては巻き直し、
-体を前後にゆっくり揺らしているのを見る。眼の動きと尾の渦巻きが、スピナーの「ぐるぐる」になる。
+A person looking at the spinner sees a veiled chameleon perched side-on on a branch, rolling its eye around to
+look about, loosening its coiled tail and coiling it again, and slowly rocking its body back and forth. The
+motion of the eye and the spiral of the tail become the "spin" of the spinner.
 
-**Why this priority**: 見回す眼と巻く尾は、カメレオンを他のトカゲから見分ける特徴で、白黒でも伝わる動き。
+**Why this priority**: The eye that looks around and the tail that coils are the features that tell a
+chameleon apart from other lizards, and they are motions that come across in mono too.
 
-**Independent Test**: スピナーを表示して 1 周期を見て、瞳が眼の中を一回りすること、尾がゆるんで巻き直すこと、体が前後に
-揺れること、頭が眼の動きにつられて回らないことを確かめる。
+**Independent Test**: Show the spinner, watch one cycle, and confirm that the pupil goes once around inside
+the eye, that the tail loosens and coils again, that the body rocks back and forth, and that the head does not
+turn along with the motion of the eye.
 
 **Acceptance Scenarios**:
 
-1. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 瞳が眼の縁に沿って一回りし、途中で何度か止まる（見回す）。
-2. **Given** 眼が動いている間, **When** 頭を見る, **Then** 頭は眼の動きにつられて回らない。
-3. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 渦巻き状の尾が少しゆるみ、また巻き直す。
-4. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 体が枝の上で前後にゆっくり揺れ、足は枝を挟んだまま動かない。
-5. **Given** 表示中のスピナー, **When** 周期をまたいで見る, **Then** 継ぎ目で眼 · 尾 · 体の位置が飛ばない。
+1. **Given** a spinner on screen, **When** one cycle is watched, **Then** the pupil goes once around along the
+   rim of the eye, stopping several times on the way (looking around).
+2. **Given** the eye is moving, **When** the head is watched, **Then** the head does not turn along with the
+   motion of the eye.
+3. **Given** a spinner on screen, **When** one cycle is watched, **Then** the spiral tail loosens a little and
+   coils again.
+4. **Given** a spinner on screen, **When** one cycle is watched, **Then** the body slowly rocks back and forth
+   on the branch, and the feet keep gripping the branch and do not move.
+5. **Given** a spinner on screen, **When** it is watched across cycles, **Then** the eye, the tail and the
+   body do not jump at the seam.
 
 ---
 
-### User Story 2 - カラーでは体色が変わり、白黒でも同じ種に見える (Priority: P2)
+### User Story 2 - Body color changes in color, and it reads as the same species in mono too (Priority: P2)
 
-カラーでは、緑の体に黄の縦の帯があり、帯の色がゆっくり青緑がかっては戻る。白黒では 1 色のシルエットで
-描かれ、帯は抜きの色で描かれる。体色の変化が見えない白黒でも、眼 · 尾 · 揺れで主題の行動が伝わる。
+In color, it has a green body with yellow vertical bands, and the color of the bands slowly shifts toward
+blue-green and returns. In mono it is drawn as a single-color silhouette, with the bands in the paper
+(cut-out) color. Even in mono, where the change in body color cannot be seen, the eye, the tail and the
+rocking convey the signature behavior.
 
-**Why this priority**: 体色の変化はカメレオンの代名詞だが、色だけに頼ると白黒で伝わらない。
+**Why this priority**: Changing body color is what chameleons are known for, but relying on color alone would
+not come across in mono.
 
-**Independent Test**: カラーで帯の色の変化を確かめる。白黒を明るい背景と暗い背景で並べ、輪郭と、眼 · 尾 · 体の動きが見えることを確かめる。
+**Independent Test**: Check the change in the color of the bands in color. Put mono side by side on a light
+and a dark background, and confirm that the outline and the motion of the eye, the tail and the body are
+visible.
 
 **Acceptance Scenarios**:
 
-1. **Given** カラーの表示, **When** 1 周期を見る, **Then** 帯の色がなめらかに変わって元に戻る。急に切り替わったり、点滅したりしない。
-2. **Given** 白黒の表示, **When** 明るい背景と暗い背景で見る, **Then** どちらでもシルエットが見分けられ、眼 · 尾 · 体の動きが分かる。
+1. **Given** the color variant, **When** one cycle is watched, **Then** the color of the bands changes
+   smoothly and returns to the original. It does not switch abruptly or flash.
+2. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the silhouette
+   is recognizable on both, and the motion of the eye, the tail and the body can be seen.
 
 ---
 
-### User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+### User Story 3 - Choose a behavior and a morph (Priority: P3)
 
-開発者が、行動（見回す / 舌を撃ち出す / 体色で誇示する）とモルフ（ノーマル · トランスルーセント）を選ぶ。
-指定しなければ、「見回す」のノーマルになる。
+A developer chooses a behavior (look around / tongue strike / colour display) and a morph (Normal,
+Translucent). With nothing specified, it is the Normal morph doing "look around".
 
-**Why this priority**: 舌を撃ち出す捕食と、体色での誇示は、見回す眼と並ぶカメレオンの代表的な行動。場面に合わせて使い分けられる。
-飼育者は、自分の個体のモルフに近いものを選びたい。
+**Why this priority**: Catching prey by firing the tongue and displaying with body color are, along with the
+eye that looks around, the representative behaviors of chameleons. They can be used to match the situation.
+Keepers want to pick the morph closest to their own animal.
 
-**Independent Test**: 行動とモルフをそれぞれ切り替えて、動きと配色が変わること、形は変わらないことを確かめる。
+**Independent Test**: Switch the behavior and the morph in turn, and confirm that the motion and the colors
+change and that the shape does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** 行動に「舌を撃ち出す」を指定したスピナー, **When** 1 周期を見る, **Then** 身を乗り出し、舌が 1 回、一瞬で伸び、それより遅く引き戻される。
-2. **Given** 行動に「舌を撃ち出す」を指定したスピナー, **When** 眼 · 尾 · 帯を見る, **Then** 瞳は前を向いたまま回らず、尾は巻いたまま、帯の色も変わらない。
-3. **Given** 行動に「体色で誇示する」を指定したスピナー, **When** 1 周期を見る, **Then** 帯が明るくなり、胴が高くなり、尾が固く巻かれ、体が「見回す」より速く揺れて、元に戻る。
-4. **Given** 行動に「体色で誇示する」を指定したスピナー, **When** 色を見る, **Then** 体や帯が、元の色より暗くなる瞬間が無い。舌も出ない。
-5. **Given** 行動に「体色で誇示する」を指定した白黒のスピナー, **When** 見る, **Then** 色は変わらないが、胴の高さ · 尾 · 揺れの速さで、「見回す」と違う動きだと分かる。
-6. **Given** モルフに「トランスルーセント」を指定したスピナー, **When** 見る, **Then** 足先から下肢 · 冠 · 顎に桃色がかった斑があり、体と帯の色 · 形 · 動きはノーマルと変わらない。
-7. **Given** モルフに「ノーマル」を指定したスピナー, **When** 見る, **Then** 色素の抜けた斑が無い。
+1. **Given** a spinner with the "tongue strike" behavior, **When** one cycle is watched, **Then** it leans in,
+   the tongue extends once in an instant, and it is pulled back more slowly than that.
+2. **Given** a spinner with the "tongue strike" behavior, **When** the eye, the tail and the bands are
+   watched, **Then** the pupil stays pointing forward and does not rotate, the tail stays coiled, and the
+   color of the bands does not change.
+3. **Given** a spinner with the "colour display" behavior, **When** one cycle is watched, **Then** the bands
+   brighten, the torso becomes taller, the tail coils tightly, the body rocks faster than in "look around",
+   and it all returns.
+4. **Given** a spinner with the "colour display" behavior, **When** the colors are watched, **Then** there is
+   no moment at which the body or the bands are darker than their original color. The tongue does not come out
+   either.
+5. **Given** a mono spinner with the "colour display" behavior, **When** it is viewed, **Then** the color does
+   not change, but the height of the torso, the tail and the speed of the rocking show that the motion differs
+   from "look around".
+6. **Given** a spinner with the "Translucent" morph, **When** it is viewed, **Then** there are pinkish patches
+   from the feet up the lower limbs, on the casque and on the jaw, and the colors of the body and the bands,
+   the shape and the motion are the same as Normal.
+7. **Given** a spinner with the "Normal" morph, **When** it is viewed, **Then** there are no patches that have
+   lost their pigment.
 
 ---
 
 ### Edge Cases
 
-- 小さい表示では帯と指はつぶれてよい。冠のある頭 · 巻いた尾 · 枝というシルエットと、尾と体の動きが残ること。
-- 動きを減らす設定では、どの行動でも、尾を巻き、眼を前に向け、舌を口の中に収めた姿勢で止まる。体色も変えない。
-- 体色の変化は、背景に合わせて変わる表現にしない（背景の色を読み取って合わせることはしない）。
-- 舌は、どの瞬間も枠の中に収まること（枠が、実際の舌の長さを描ききれない。Assumptions を参照）。
+- At small sizes the bands and the toes may blur together. The silhouette of a head with a casque, a coiled
+  tail and a branch, and the motion of the tail and the body, must remain.
+- With reduced motion (prefers-reduced-motion), in every behavior, it stops in a pose with the tail coiled,
+  the eye pointing forward and the tongue inside the mouth. The body color does not change either.
+- The change in body color is not depicted as changing to match the background (it does not read the
+  background color and match it).
+- The tongue must stay inside the frame at every moment (the frame cannot show the full length of the real
+  tongue; see Assumptions).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: スピナーは、枝に止まったエボシカメレオンを真横から見た姿（頭が左）で描かなければならない。
-- **FR-002**: 頭に高い冠（カスク）を、体は縦に平たい（横から見て背の高い）形で描かなければならない。
-- **FR-003**: 足は、指が 2 つの束に分かれて枝を上下から挟む形で描かなければならない。指を 1 本ずつばらばらに広げてはならない。
-  足は、体が揺れても枝から動いてはならない。
-- **FR-004**: 尾は、先が内側へ巻いた渦巻き状で描かなければならない。尾が切れた · 再生した表現をしてはならない（自切しないため）。
-- **FR-005**: 眼は、まぶたに包まれた丸い眼と、その中の小さな瞳で描かなければならない。行動「見回す」では、瞳は眼の縁に沿って
-  一回りし、途中で止まりながら見回さなければならない（主題の行動）。眼の動きにつられて頭を回してはならない。
-- **FR-006**: 行動「見回す」では、尾の渦巻きは、1 周期の中で少しゆるみ、巻き直さなければならない（主題の行動）。
-- **FR-007**: 行動「見回す」では、体は、足を枝に固定したまま、前後にゆっくり揺れなければならない（主題の行動）。
-- **FR-008**: カラーの既定（ノーマル）は、緑の体に黄の縦の帯で描かなければならない。行動「見回す」では、帯の色を 1 周期の中で
-  なめらかに少しだけ青緑へ寄せて、戻さなければならない。
-- **FR-009**: 体色の変化を、背景への擬態として描いてはならない（背景の色を体に使わない）。点滅させてはならない。
-- **FR-010**: 白黒は、体 · 枝 · 舌を 1 色で塗り、帯 · 眼を抜きの色で描かなければならない。白黒では帯の色を変えない。
-- **FR-011**: どの行動も、1 周期は等倍の速さで 2〜6 秒でなければならない。
-- **FR-012**: 行動「見回す」では、舌を出してはならない。胴を高く見せてもならない（誇示の動きを混ぜない）。
-- **FR-013**: 行動「舌を撃ち出す」では、舌を 1 周期に 1 回、一瞬で撃ち出し、撃ち出すよりも遅く引き戻さなければならない。
-  舌の先は、太い塊で描かなければならない。舌を出したままにしてはならない（出ているのは 1 周期の 4 分の 1 より短い）。
-- **FR-014**: 行動「舌を撃ち出す」では、撃つ前に身を乗り出し、舌が戻るまでその姿勢を保たなければならない。眼は前に向けたまま
-  回してはならない。帯の色を変えたり、尾を動かしたりしてはならない（見回し · 誇示の動きを混ぜない）。
-- **FR-015**: 行動「体色で誇示する」では、帯を明るくして、戻さなければならない。体や帯を、元の色より暗くしてはならない
-  （暗くなるのは、負けた側 · ストレスの合図で、意味が逆になるため）。
-- **FR-016**: 行動「体色で誇示する」では、胴を高く見せ（体を縦に平たくする）、尾を固く巻き、「見回す」よりも速く体を揺らさなければ
-  ならない。舌を出してはならず、眼を回してもならない。
-- **FR-017**: モルフ「トランスルーセント」は、足先から下肢 · 冠 · 顎に、色素の抜けた斑を描かなければならない。
-  モルフ「ノーマル」には、色素の抜けた斑を描いてはならない。
-- **FR-018**: モルフ「トランスルーセント」の体と帯の色は、ノーマルと同じでなければならない。色素の抜けた斑の色を、
-  行動によって変えてはならない（色素が無いところは、体色が変わっても変わらないため）。
-- **FR-019**: モルフは配色と模様だけを変え、形と動きを変えてはならない。「パイド」を、トランスルーセントと別のモルフとして
-  足してはならない（同じモルフの別の呼び名のため）。上の表に無いモルフを足すときは、実在を確かめて仕様に書く。
+- **FR-001**: The spinner MUST draw the veiled chameleon perched on a branch, as seen directly from the side
+  (head to the left).
+- **FR-002**: It MUST draw a tall crest (the casque) on the head, and the body laterally flattened (tall when
+  seen from the side).
+- **FR-003**: The feet MUST be drawn with the toes split into 2 bundles that grip the branch from above and
+  below. The toes MUST NOT be spread out one by one. The feet MUST NOT move from the branch even when the body
+  rocks.
+- **FR-004**: The tail MUST be drawn as a spiral with the tip coiled inward. A severed or regenerated tail
+  MUST NOT be depicted (it does not drop its tail).
+- **FR-005**: The eye MUST be drawn as a round eye wrapped in its eyelid with a small pupil inside. In the
+  "look around" behavior, the pupil MUST go once around along the rim of the eye, looking around with stops on
+  the way (signature behavior). The head MUST NOT turn along with the motion of the eye.
+- **FR-006**: In the "look around" behavior, the spiral of the tail MUST loosen a little and coil again within
+  one cycle (signature behavior).
+- **FR-007**: In the "look around" behavior, the body MUST slowly rock back and forth with the feet fixed on
+  the branch (signature behavior).
+- **FR-008**: The color default (Normal) MUST be drawn with a green body and yellow vertical bands. In the
+  "look around" behavior, the color of the bands MUST shift smoothly and only slightly toward blue-green
+  within one cycle, and return.
+- **FR-009**: The change in body color MUST NOT be depicted as camouflage against the background (the
+  background color is not used on the body). It MUST NOT flash.
+- **FR-010**: Mono MUST fill the body, the branch and the tongue with a single color and draw the bands and
+  the eye in the paper (cut-out) color. In mono the color of the bands does not change.
+- **FR-011**: In every behavior, one cycle MUST last 2–6 seconds at 1× speed.
+- **FR-012**: In the "look around" behavior, the tongue MUST NOT come out. The torso MUST NOT be made to look
+  taller either (display motions are not mixed in).
+- **FR-013**: In the "tongue strike" behavior, the tongue MUST fire once per cycle, in an instant, and be
+  pulled back more slowly than it fires. The tip of the tongue MUST be drawn as a thick lump. The tongue MUST
+  NOT stay out (it is out for less than a quarter of one cycle).
+- **FR-014**: In the "tongue strike" behavior, it MUST lean in before firing and hold that posture until the
+  tongue is back. The eye MUST stay pointing forward and MUST NOT rotate. The color of the bands MUST NOT
+  change and the tail MUST NOT move (look-around and display motions are not mixed in).
+- **FR-015**: In the "colour display" behavior, the bands MUST brighten and return. The body and the bands
+  MUST NOT be made darker than their original color (darkening is the signal of the loser, or of stress, and
+  would reverse the meaning).
+- **FR-016**: In the "colour display" behavior, the torso MUST be made to look taller (the body is flattened
+  laterally), the tail MUST coil tightly, and the body MUST rock faster than in "look around". The tongue MUST
+  NOT come out and the eye MUST NOT rotate.
+- **FR-017**: The "Translucent" morph MUST draw patches that have lost their pigment from the feet up the
+  lower limbs, on the casque and on the jaw. The "Normal" morph MUST NOT draw patches that have lost their
+  pigment.
+- **FR-018**: The colors of the body and the bands of the "Translucent" morph MUST be the same as Normal. The
+  color of the patches that have lost their pigment MUST NOT change with the behavior (where there is no
+  pigment, nothing changes even when the body color changes).
+- **FR-019**: A morph MUST change only the colors and the pattern, and MUST NOT change the shape or the
+  motion. "Pied" MUST NOT be added as a morph separate from Translucent (it is another name for the same
+  morph). When adding a morph that is not in the table above, confirm that it really exists and write it into
+  the spec.
 
 ### Key Entities
 
-- **エボシカメレオンのスピナー**: 共通基盤の「スピナー」の 1 つ。種の識別子は `veiled-chameleon`。
-- **配色**: 体（緑）· 帯（黄）· 明るくなった帯（青緑）· 瞳（暗色）· 枝（茶）· 色素の無いところ（桃色。舌と、トランスルーセントの斑）。
+- **Veiled chameleon spinner**: one of the "spinners" of the spinner core. Its species ID is
+  `veiled-chameleon`.
+- **Palette**: body (green), bands (yellow), brightened bands (blue-green), pupil (dark), branch (brown),
+  unpigmented areas (pink: the tongue and the Translucent patches).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 行動「見回す」の 1 周期の中に、瞳の一回り · 尾のゆるみと巻き直し 1 回 · 体の前後の揺れ 1 往復以上が含まれる。
-- **SC-002**: どの行動でも、周期の始めと終わりで、すべての部位の位置と色が一致する（継ぎ目で飛ばない）。
-- **SC-003**: カラーの帯の色の変化に、1 秒あたり 3 回を超える明滅が無い。
-- **SC-004**: 白黒の表示が、白い背景と黒い背景の両方で、シルエットとして見分けられ、どの行動でも動きが分かる。
-- **SC-005**: 共通基盤の成功基準（大きさ · 動きを減らす設定 · 転送量）を、この種でも満たす。
-- **SC-006**: 3 つの行動 × 2 つのモルフのどの組み合わせでも表示でき、行動を変えると動きが、モルフを変えると配色と模様が変わる。
-- **SC-007**: 絵の中に、切れた尾 · 再生した尾 · ばらばらに広げた指 · 背景の色を使った体色が無い。
+- **SC-001**: One cycle of the "look around" behavior contains one trip of the pupil around the eye, one
+  loosening and re-coiling of the tail, and at least one back-and-forth rock of the body.
+- **SC-002**: In every behavior, every part has the same position and color at the start and the end of the
+  cycle (no jump at the seam).
+- **SC-003**: The change in the color of the bands in color contains no flicker faster than 3 times per
+  second.
+- **SC-004**: The mono variant is recognizable as a silhouette on both a white and a black background, and the
+  motion can be seen in every behavior.
+- **SC-005**: The spinner core's success criteria (size, reduced motion, transfer size) are met for this
+  species too.
+- **SC-006**: Every combination of the 3 behaviors × 2 morphs can be displayed; changing the behavior changes
+  the motion, and changing the morph changes the colors and the pattern.
+- **SC-007**: The artwork contains no severed tail, no regenerated tail, no toes spread out one by one and no
+  body color that uses the background color.
 
 ## Assumptions
 
-- 絵は、落ち着いた状態の成体のオスに基づく（冠が高く、帯がはっきりしている）。メスの配色 · 抱卵中のメスの暗い体色 ·
-  オスの後ろ足の突起（かかとの距）· 背と喉のとげ状の鱗の列は扱わない。
-- 横向きの絵なので、見えるのは片側の眼だけ。「左右の眼が別々に動く」ことは、頭を動かさずに眼だけが動くことで表す。
-- 舌の長さは、枠に収めるために実際より短い（実際は体の長さほど、最大で体長の 2 倍まで届く）。獲物は描かない。
-- 舌を撃つ前に身を乗り出すこと、撃つときに瞳を前に向けることは、図案としての表現（出典で確かめていない）。
-- 見回すときの帯の色の変化と、行動の頻度 · 速さは図案としての表現で、実際の再現ではない
-  （実際の舌の撃ち出しは 0.07 秒ほど。スピナーでは見えるように、それより長くしている）。
-- 誇示のときの「明るい帯」は、黄の帯の上に明るい青緑を重ねて表す。実際の発色の色相の再現ではない。
-- トランスルーセントは、色素の抜け方が個体によって大きく違う（足先だけのものから、全身が淡いものまで）。絵は、足 · 冠 · 顎に
-  斑が出る中くらいの個体に基づく。斑の色は図案としての代表色。
-- 止まっているときに尾を渦巻き状に巻いている姿は、写真で広く見られるが、文献では確かめていない。
-- 行動「見回す」で、巻いた尾をゆるめて巻き直すこと（FR-006）と、足を止めたまま体を揺らすこと（FR-007）は、図案としての表現
-  （出典で確かめたのは、尾が物に巻き付けられること · 誇示のときに尾を巻くこと · 歩くときに体を揺らすことまで。
-  見回しながら尾をほどくという記述、止まったまま揺れるという記述は、出典で確かめていない）。
+- The artwork is based on an adult male in a calm state (the casque is tall and the bands are distinct). The
+  coloration of females, the dark body color of gravid females, the projection on the male's hind feet (the
+  heel spur) and the rows of spiny scales on the back and the throat are out of scope.
+- Because the artwork is side-on, only the eye on one side is visible. "The left and right eyes move
+  independently" is expressed by the eye alone moving without the head moving.
+- The tongue is shorter than in reality so that it fits in the frame (in reality it reaches about the body
+  length, up to twice the body length). Prey is not drawn.
+- Leaning in before firing the tongue, and pointing the pupil forward when firing, are a stylization for the
+  design (not verified in the sources).
+- The change in the color of the bands while looking around, and the frequency and speed of the behaviors, are
+  a stylization for the design, not a reproduction of the real thing (the real tongue shot takes about 0.07
+  seconds. In the spinner it is made longer than that so that it can be seen).
+- The "bright bands" of the display are expressed by overlaying a bright blue-green on the yellow bands. It is
+  not a reproduction of the hue of the real coloration.
+- In Translucent, how much pigment is lost differs greatly between individuals (from only the feet to a pale
+  whole body). The artwork is based on a middling individual with patches on the feet, the casque and the jaw.
+  The color of the patches is a representative color for the design.
+- A resting animal with its tail coiled in a spiral is widely seen in photographs, but this has not been
+  verified in the literature.
+- In the "look around" behavior, loosening the coiled tail and coiling it again (FR-006) and rocking the body
+  with the feet still (FR-007) are a stylization for the design (what was verified in the sources goes only as
+  far as: the tail can coil around objects, the tail is coiled in displays, and the body rocks when walking. A
+  statement that it uncoils its tail while looking around, or that it rocks while standing still, was not
+  verified in the sources).
 
-## 出典
+## Sources
 
-- 分布 · 冠（カスク。雌雄にあり、成長とともに高くなる）· 物をつかめる尾 · オスの黄や青の帯 · 2 層の虹色素胞 ·
-  相手に向かう前に体色を明るくすること · ストレスで暗くなること · 求愛のときの明るい色 · 体を縦に平たくすること · 体を揺らすこと ·
-  尾を巻くこと · 舌が長く粘ること · 左右の眼が別々に動くこと: [Veiled chameleon — Wikipedia](https://en.wikipedia.org/wiki/Veiled_chameleon)
-- 指が 2 本と 3 本の束に分かれること · 上下のまぶたがつながり、小さな穴から瞳がのぞくこと · 揺れながら歩くこと（swaying gait）·
-  体色の変化の主な役目が合図と体温の調節であること · 攻めるときは明るく、降参するときは暗くなること · 舌の先がカップ状であること（図の説明文）:
-  [Chameleon — Wikipedia](https://en.wikipedia.org/wiki/Chameleon)（カメレオン科一般の記述。「風に揺れる葉に紛れるため」という
-  解釈は、この記事の読めた範囲では確かめられなかったので、仕様から外した）
-- 眼を眼窩の中で大きく回し、体を動かさずに周りを見ること · 物をつかめる尾 · 枝を挟む足 · 冠:
+- Distribution, the casque (present in both sexes, growing taller with age), the prehensile tail, the yellow
+  and blue bands of males, the 2 layers of iridophores, brightening the body color before approaching an
+  opponent, darkening under stress, bright colors in courtship, flattening the body laterally, rocking the
+  body, coiling the tail, the long, sticky tongue, and the left and right eyes moving independently:
+  [Veiled chameleon — Wikipedia](https://en.wikipedia.org/wiki/Veiled_chameleon)
+- The toes split into bundles of 2 and 3, the upper and lower eyelids joined with the pupil showing through a
+  small opening, walking while swaying (swaying gait), signaling and thermoregulation as the main roles of
+  color change, brightening when attacking and darkening when surrendering, and the cup-shaped tip of the
+  tongue (a figure caption): [Chameleon — Wikipedia](https://en.wikipedia.org/wiki/Chameleon) (statements
+  about the family Chamaeleonidae in general. The interpretation "to blend in with leaves swaying in the wind"
+  could not be confirmed in the part of this article that could be read, so it was removed from the spec)
+- Rotating the eyes widely in their sockets and looking around without moving the body, the prehensile tail,
+  the feet that grip a branch, and the casque:
   [Veiled Chameleon — BGSU Herpetarium](https://www.bgsu.edu/arts-and-sciences/biological-sciences/facilities-and-resources/bgsu-herpetarium/animals/reptiles/veiled-chameleon.html)
-  （大学の飼育施設の解説）
-- カメレオンは尾の自切も再生もしないこと: Dunoyer, L. A., Seifert, A. W. & Van Cleve, J. (2021) "Evolutionary bedfellows:
-  reconstructing the ancestral state of autotomy and regeneration." *Journal of Experimental Zoology Part B* 336(2), 94–115.
-  [doi:10.1002/jez.b.22974](https://doi.org/10.1002/jez.b.22974)（[PMC7746608](https://pmc.ncbi.nlm.nih.gov/articles/PMC7746608)
-  で該当の 1 文を確認。カメレオン一般についての記述。書誌は Crossref で確認）
-- 舌の撃ち出し（エボシカメレオンで計測。最大で体長の 2 倍まで、0.07 秒ほどで届く。撃ち出しは弾性の力、引き戻しは舌骨舌筋の収縮。
-  最高速度は撃ち出しが 3.4〜4.4 m/s、引き戻しが 0.8〜1.9 m/s。平均の到達距離は 12.5 cm で、頭胴長 12.5〜14.0 cm とほぼ同じ）:
-  Anderson, C. V. & Deban, S. M. (2010) "Ballistic tongue projection in chameleons maintains high performance at low temperature."
-  *Proceedings of the National Academy of Sciences* 107(12), 5495–5499. [doi:10.1073/pnas.0910778107](https://doi.org/10.1073/pnas.0910778107)
-  （書誌は Crossref で確認。本文は [PMC2851764](https://pmc.ncbi.nlm.nih.gov/articles/PMC2851764/) で確認）
-- オスどうしの争いでの体色（エボシカメレオンで計測。帯が明るくなった個体ほど相手に向かっていき、頭が明るくなった個体ほど勝つ。
-  争いの行動として、威嚇の音 · 尾を巻くこと · 体を揺らすことを挙げる）: Ligon, R. A. & McGraw, K. J. (2013) "Chameleons communicate
-  with complex colour changes during contests: different body regions convey different information." *Biology Letters* 9(6), 20130892.
-  [doi:10.1098/rsbl.2013.0892](https://doi.org/10.1098/rsbl.2013.0892)（書誌は Crossref で確認。本文は
-  [PMC3871380](https://pmc.ncbi.nlm.nih.gov/articles/PMC3871380/) で確認）
-- 負けた側が暗くなること: Ligon, R. A. (2014) "Defeated chameleons darken dynamically during dyadic disputes to decrease danger
-  from dominants." *Behavioral Ecology and Sociobiology* 68(6), 1007–1017. [doi:10.1007/s00265-014-1713-z](https://doi.org/10.1007/s00265-014-1713-z)
-  （書誌は Crossref で確認。本文は読めていない。題名と、上の Wikipedia の 2 つの記事の記述による）
-- 求愛の誇示（体を縦に平たくする · 揺らす · 尾を巻く）の元の文献と思われるもの: Kelso, E. C. & Verrell, P. A. (2002) "Do Male Veiled
-  Chameleons, *Chamaeleo calyptratus*, Adjust their Courtship Displays in Response to Female Reproductive Status?" *Ethology* 108(6),
-  495–512. [doi:10.1046/j.1439-0310.2002.00789.x](https://doi.org/10.1046/j.1439-0310.2002.00789.x)（書誌は Crossref で確認。
-  本文は読めていない。誇示の中身は、上の Wikipedia の記事の記述による）
-- 体色の変化の仕組み（虹色素胞の中の結晶の並び）: Teyssier, J., Saenko, S. V., van der Marel, D. & Milinkovitch, M. C. (2015)
-  "Photonic crystals cause active colour change in chameleons." *Nature Communications* 6, 6368.
-  [doi:10.1038/ncomms7368](https://doi.org/10.1038/ncomms7368)（書誌は Crossref で確認。研究の対象はパンサーカメレオン）
-- 冠はオスのほうが高いこと · オスの後ろ足に突起があること、モルフ（トランスルーセントとパイドは同じモルフで、白 · 桃色 · 黒の斑が出る。
-  ほかに定着したモルフは無い）:
-  [Veiled Chameleon Care — Chameleon Academy](https://chameleonacademy.com/veiled-chameleon-care/)（飼育者向けの解説）
-- モルフ（色素のある皮膚が斑になり、残りの皮膚は透ける。色素のある斑は、ふつうどおり色を変える。「パイボールド」の名で紹介）:
-  [Breeder's Choice – Piebald Veiled Chameleon — Reptiles Magazine](https://reptilesmagazine.com/breeders-choice-37)（2011 年。繁殖者の投稿）
-- モルフ（いちばん透けるのは足と顔。色の抜け方に強弱があり、強いものは全身が淡い）:
+  (an explainer from a university's animal facility)
+- Chameleons neither drop nor regenerate their tails: Dunoyer, L. A., Seifert, A. W. & Van Cleve, J. (2021)
+  "Evolutionary bedfellows: reconstructing the ancestral state of autotomy and regeneration." *Journal of
+  Experimental Zoology Part B* 336(2), 94–115. [doi:10.1002/jez.b.22974](https://doi.org/10.1002/jez.b.22974)
+  (the relevant sentence was confirmed in [PMC7746608](https://pmc.ncbi.nlm.nih.gov/articles/PMC7746608). It
+  is a statement about chameleons in general. Bibliographic details confirmed with Crossref)
+- Tongue projection (measured in veiled chameleons. It reaches up to twice the body length, in about 0.07
+  seconds. Projection is powered by elastic force and retraction by contraction of the hyoglossus muscle. Peak
+  velocity is 3.4–4.4 m/s for projection and 0.8–1.9 m/s for retraction. The mean projection distance is 12.5
+  cm, about the same as the snout-vent length of 12.5–14.0 cm): Anderson, C. V. & Deban, S. M. (2010)
+  "Ballistic tongue projection in chameleons maintains high performance at low temperature." *Proceedings of
+  the National Academy of Sciences* 107(12), 5495–5499.
+  [doi:10.1073/pnas.0910778107](https://doi.org/10.1073/pnas.0910778107) (bibliographic details confirmed with
+  Crossref. The full text was checked at [PMC2851764](https://pmc.ncbi.nlm.nih.gov/articles/PMC2851764/))
+- Body color in contests between males (measured in veiled chameleons. Individuals whose bands brightened more
+  were more likely to approach the opponent, and individuals whose heads brightened more were more likely to
+  win. It lists threat sounds, coiling the tail and rocking the body as contest behaviors): Ligon, R. A. &
+  McGraw, K. J. (2013) "Chameleons communicate with complex colour changes during contests: different body
+  regions convey different information." *Biology Letters* 9(6), 20130892.
+  [doi:10.1098/rsbl.2013.0892](https://doi.org/10.1098/rsbl.2013.0892) (bibliographic details confirmed with
+  Crossref. The full text was checked at [PMC3871380](https://pmc.ncbi.nlm.nih.gov/articles/PMC3871380/))
+- The loser darkens: Ligon, R. A. (2014) "Defeated chameleons darken dynamically during dyadic disputes to
+  decrease danger from dominants." *Behavioral Ecology and Sociobiology* 68(6), 1007–1017.
+  [doi:10.1007/s00265-014-1713-z](https://doi.org/10.1007/s00265-014-1713-z) (bibliographic details confirmed
+  with Crossref. The full text could not be read. Based on the title and on the statements in the 2 Wikipedia
+  articles above)
+- What appears to be the original source for the courtship display (flattening the body laterally, rocking,
+  coiling the tail): Kelso, E. C. & Verrell, P. A. (2002) "Do Male Veiled Chameleons, *Chamaeleo calyptratus*,
+  Adjust their Courtship Displays in Response to Female Reproductive Status?" *Ethology* 108(6), 495–512.
+  [doi:10.1046/j.1439-0310.2002.00789.x](https://doi.org/10.1046/j.1439-0310.2002.00789.x) (bibliographic
+  details confirmed with Crossref. The full text could not be read. The content of the display is based on the
+  statements in the Wikipedia article above)
+- The mechanism of color change (the arrangement of crystals inside the iridophores): Teyssier, J., Saenko, S.
+  V., van der Marel, D. & Milinkovitch, M. C. (2015) "Photonic crystals cause active colour change in
+  chameleons." *Nature Communications* 6, 6368. [doi:10.1038/ncomms7368](https://doi.org/10.1038/ncomms7368)
+  (bibliographic details confirmed with Crossref. The species studied is the panther chameleon)
+- The casque is taller in males, males have a projection on the hind feet, and morphs (Translucent and Pied
+  are the same morph, with white, pink and black patches. There is no other established morph):
+  [Veiled Chameleon Care — Chameleon Academy](https://chameleonacademy.com/veiled-chameleon-care/) (an
+  explainer for keepers)
+- Morphs (the pigmented skin forms patches and the rest of the skin is translucent. The pigmented patches
+  change color as usual. Introduced under the name "Piebald"):
+  [Breeder's Choice – Piebald Veiled Chameleon — Reptiles Magazine](https://reptilesmagazine.com/breeders-choice-37)
+  (2011. A breeder's contribution)
+- Morphs (the feet and the face are the most translucent. The pigment loss ranges from weak to strong, and in
+  strong cases the whole body is pale):
   [Everything I know about translucent veiled chameleons — Chameleon Forums](https://chameleonforums.com/threads/everything-i-know-about-translucent-veiled-chameleons.171306)
-  （飼育者の掲示板の投稿。遺伝の形式は、共優性とする投稿と劣性とする販売店の記述があり、確かめられなかった。仕様では扱わない）
-- DOI のリンクのうち、royalsocietypublishing.org · pnas.org · onlinelibrary.wiley.com へ転送されるものは、自動のアクセスを拒む（403）。
-  DOI が実在することは Crossref で確かめた。
-- 確かめられなかったこと: 日本での流通名（「トランスルーセント」「パイド」の表記と、色の抜け方の強弱を分けた呼び名）は、
-  国内の出典を見つけられなかった。英語圏の呼び名をカタカナにした。
+  (a post on a keepers' forum. The mode of inheritance could not be verified: there is a post that calls it
+  co-dominant and a retailer's description that calls it recessive. The spec does not cover it)
+- Of the DOI links, those that redirect to royalsocietypublishing.org, pnas.org and onlinelibrary.wiley.com
+  refuse automated access (403). That the DOIs exist was confirmed with Crossref.
+- Could not be verified: for the trade names in Japan (the spellings "トランスルーセント" (Translucent) and "パイド"
+  (Pied), and names that distinguish weaker and stronger pigment loss), no source from within Japan was found.
+  The names used in the English-speaking world were written in katakana.
