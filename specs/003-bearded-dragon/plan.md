@@ -1,100 +1,115 @@
-# Implementation Plan: フトアゴヒゲトカゲのスピナー
+# Implementation Plan: Central bearded dragon spinner
 
-**Branch**: `003-bearded-dragon`（仕様のディレクトリ名。git のブランチは `feature/003-bearded-dragon`） | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
+**Branch**: `003-bearded-dragon` (the spec directory name; the git branch is `feature/003-bearded-dragon`) | **Date**: 2026-12-20 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
-真横から見たフトアゴヒゲトカゲ（頭が右）を、共通基盤の枠（`SpinnerFrame`）の中に SVG で描く。手前の前肢は、肩を中心に肢ごと回し、
-ひじから先を入れ子の節にして、上を通るあいだだけ曲げる。頭 · 下あご · 「ひげ」は入れ子にして、会釈 · 頭を振る · 口を開ける ·
-「ひげ」を膨らませるを、それぞれ別の節の動きにする。行動は 3 つ（アームウェービング / ヘッドボビング / 口を開けて体温調節）で、
-どれも 1 周期は 4 秒。モルフは 5 つで、配色の差分だけで表す（ゼロだけ、背の模様を体と同じ色にして消す）。
+Draw a central bearded dragon seen directly from the side (head to the right), in SVG, inside the spinner
+core's frame (`SpinnerFrame`). The near-side forelimb rotates as a whole around the shoulder; the part from
+the elbow down is a nested segment that bends only while it passes over the top. The head, the lower jaw and
+the "beard" are nested, so that the bow, the head bob, opening the mouth and inflating the "beard" are each
+the motion of a separate segment. There are three behaviors (arm wave / head bob / gaping), and one cycle is 4
+seconds in all of them. There are five morphs, expressed only as palette differences (only Zero makes the
+pattern on the back the same color as the body so that it disappears).
 
 ## Technical Context
 
-共通基盤（[001-spinner-core/plan.md](../001-spinner-core/plan.md)）と同じ。追加の依存は無い。
+Same as the spinner core ([001-spinner-core/plan.md](../001-spinner-core/plan.md)). No additional
+dependencies.
 
-**Constraints**: 動きは CSS の `transform` と、「ひげ」の色（`fill`）だけ。クラス名と keyframes 名の接頭辞は `rs-bd-`。すべての動きの周期は
-1 周期（4 秒）の約数にする（継ぎ目で飛ばさない）。アニメーション無しの絵が「止まったときの姿勢」（四肢を地面につけ、頭を上げ、
-口を閉じ、「ひげ」は淡い色でしぼんでいる）。逆の意味の合図（アームウェービングとヘッドボビング）を、同じ行動のクラスの下に書かない。
+**Constraints**: Motion uses only the CSS `transform` and the color of the "beard" (`fill`). The prefix of
+class names and keyframes names is `rs-bd-`. The period of every motion is a divisor of one cycle (4 seconds),
+so that nothing jumps at the seam. The artwork without animation is the rest pose (the four limbs on the
+ground, the head raised, the mouth closed, the "beard" pale and deflated). Signals with opposite meanings (arm
+waving and head bobbing) are not written under the same behavior class.
 
 ## Constitution Check
 
-| 原則 | 確認 | 結果 |
+| Principle | Check | Result |
 | --- | --- | --- |
-| I. 仕様駆動 | 種ごとの仕様（003）がある。共通の振る舞いは 001 に任せ、ここでは繰り返さない | PASS |
-| II. 生態の正確さ | アームウェービング（服従）· ヘッドボビング（誇示。黒く膨らんだ「ひげ」）· 口を開けての体温調節を、別々の行動にする。「ひげ」は喉の下の袋で、襟にしない。体温調節では「ひげ」を膨らませない | PASS |
-| III. スピナーとしての標準性 | 枠を使うだけで、共通の指定がそのまま効く。依存を足さない | PASS |
-| IV. カラーと白黒 | 配色のトークン（体 · 模様と縁 · ひげ · 黒いひげ · 眼 · 口の中）。白黒は体と「ひげ」がインク、模様 · 縁 · 眼 · 口の中が抜き。モルフは流通しているものだけ | PASS |
-| V. アクセシビリティ | 枠が受け持つ。点滅を使わない（「ひげ」の色は、行動の間じゅう黒いまま） | PASS |
-| VI. 小さく、確かめられる変更 | 1 種 1 PR。カラーと白黒の動画と静止画を付け、構造のテストを足す | PASS |
+| I. Spec-driven | There is a per-species spec (003). Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological accuracy | Arm waving (submission), head bobbing (display, with a blackened, inflated "beard") and thermoregulation with the mouth open are separate behaviors. The "beard" is a pouch under the throat, not a frill. The "beard" is not inflated in thermoregulation | PASS |
+| III. Standard as a spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and mono | Palette tokens (body, pattern and edges, beard, black beard, eye, inside of the mouth). In mono the body and the "beard" are ink, and the pattern, the edges, the eye and the inside of the mouth are paper. Only morphs that are actually traded | PASS |
+| V. Accessibility | Handled by the frame. No flashing (the color of the "beard" stays black throughout the behavior) | PASS |
+| VI. Small, verifiable changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
-## 絵の設計（`viewBox="0 0 100 100"`、頭が右、地面は y 71）
+## Artwork design (`viewBox="0 0 100 100"`, head to the right, ground at y 71)
 
-尾を、頭と胴を合わせた長さとほぼ同じにする（FR-017。腰から尾の先まで 48.5、腰から鼻先まで 51.6 で、0.94 倍）。枠の幅（100）に
-頭 · 胴 · 尾を収めるため、頭と胴は枠の右半分に置き、尾が左半分を使う。絵は横に長く、枠の高さの 45 % ほどを使う。
+The tail is about as long as the head and torso combined (FR-017: 48.5 from the hips to the tail tip and 51.6
+from the hips to the tip of the snout, a ratio of 0.94). To fit the head, the torso and the tail into the
+width of the frame (100), the head and the torso are placed in the right half of the frame and the tail uses
+the left half. The artwork is wide and uses about 45 % of the height of the frame.
 
-描く順（奥から手前）: 奥の肢 → 尾 → 胴 → 手前の後肢 → 頭 → 手前の前肢。
+Drawing order (back to front): far-side limbs → tail → torso → near-side hind limb → head → near-side
+forelimb.
 
-| 部位 | 位置 | 描き方 |
+| Part | Position | How it is drawn |
 | --- | --- | --- |
-| 頭（上あご） | x 72.8〜97 · y 28.9〜43.7 | 後ろが高く、鼻先へ下がるくさび形。首（胴の前端）より大きい |
-| 眼 | (85.3, 34.4) | 半径 1.8 の暗色の円 |
-| 口の線 | (79.8, 43.2) → (94.6, 40.6) | 太さ 0.8 の線（模様と同じ色。白黒では抜き） |
-| 下あご | 蝶番 (76.3, 43.3)。x 75.5〜95.4 · y 40〜48 | 体の色の細いくさび形。入れ子の節（`rs-bd-jaw`）で、口の中の下側と「ひげ」を連れて回る |
-| 「ひげ」 | 下あごの下。x 74.8〜92.3 · y 42.9〜53 | 下向きのトゲ 7 本のぎざぎざ。既定は淡い色。膨らませる中心は (84.5, 44.1)。首の周りには広げない |
-| 下あごの後ろのトゲ | x 69.7〜75.9 · y 34〜43 | 後ろ向きのトゲ 3 本 |
-| 口の中 | 上あごの陰と下あごの陰 | 黄色の三角形 2 つ。閉じているあいだは、上あごと下あごに隠れる |
-| 胴 | 腰 (45.5, 58.1) から首 (76.7, 41.8) へ上がるくさび形 | 前を持ち上げた姿勢。低く、後ろへ細くなる |
-| 体側のトゲ | x 50.2〜72 · y 60.9〜70.3 | 胴の下の縁に沿った、下向きのトゲ 7 本のぎざぎざ |
-| 背の模様 | 胴に 4 つ · 尾に 4 つ | 背の線に沿って傾けた楕円（長い半径 1.3〜2.5） |
-| 尾（`rs-bd-tail`） | x 3.5〜50.9 · y 55.8〜72.6 | 先へ細くなる長いくさび形。頭と胴を合わせた長さとほぼ同じ。先は地面につく |
-| 四肢 | 太さ 4.4 の折れ線。足先は前向きに 4.3 | 奥の 2 本は縁なし。手前の 2 本は、下に太さ 6.1 の線（模様の色。白黒では抜き）を敷いて縁にする |
-| 手前の前肢 | 肩 (69.7, 57.4) · ひじ (67.7, 64.4) · 手首 (69.7, 70.9) · 手先 (74, 71) | 上腕（`rs-bd-arm` の中）と、ひじから先（`rs-bd-fore`）の 2 つの線。縁を先に、肢を後に描いて、ひじに縁が出ないようにする |
+| Head (upper jaw) | x 72.8–97, y 28.9–43.7 | A wedge that is high at the back and slopes down to the tip of the snout. Larger than the neck (the front end of the torso) |
+| Eye | (85.3, 34.4) | A dark circle of radius 1.8 |
+| Mouth line | (79.8, 43.2) → (94.6, 40.6) | A line of width 0.8 (same color as the pattern; paper in mono) |
+| Lower jaw | Hinge at (76.3, 43.3). x 75.5–95.4, y 40–48 | A thin wedge in the body color. A nested segment (`rs-bd-jaw`) that carries the lower side of the inside of the mouth and the "beard" with it as it rotates |
+| "Beard" | Below the lower jaw. x 74.8–92.3, y 42.9–53 | A zigzag of 7 downward spines. Pale by default. The center of inflation is (84.5, 44.1). It does not spread around the neck |
+| Spines behind the lower jaw | x 69.7–75.9, y 34–43 | 3 backward spines |
+| Inside of the mouth | In the shadow of the upper jaw and of the lower jaw | 2 yellow triangles. While the mouth is closed they are hidden by the upper and lower jaws |
+| Torso | A wedge rising from the hips (45.5, 58.1) to the neck (76.7, 41.8) | A posture with the front raised. Low, and tapering toward the back |
+| Flank spines | x 50.2–72, y 60.9–70.3 | A zigzag of 7 downward spines along the lower edge of the torso |
+| Pattern on the back | 4 on the torso, 4 on the tail | Ellipses tilted along the line of the back (long radius 1.3–2.5) |
+| Tail (`rs-bd-tail`) | x 3.5–50.9, y 55.8–72.6 | A long wedge tapering toward the tip. About as long as the head and torso combined. The tip touches the ground |
+| Limbs | Polylines of width 4.4. The feet point forward by 4.3 | The 2 far-side limbs have no edge. The 2 near-side limbs have a line of width 6.1 (the pattern color; paper in mono) laid underneath as an edge |
+| Near-side forelimb | Shoulder (69.7, 57.4), elbow (67.7, 64.4), wrist (69.7, 70.9), tip of the hand (74, 71) | 2 lines: the upper arm (inside `rs-bd-arm`) and the part from the elbow down (`rs-bd-fore`). The edges are drawn first and the limb afterward, so that no edge shows at the elbow |
 
-## 動きの設計（等倍の速さ）
+## Motion design (at 1× speed)
 
-行動は、SVG のクラス `rs-bd-b-<行動>` の下のルールで切り替える。絵は 1 つ。
+The behavior is switched by rules under the SVG class `rs-bd-b-<behavior>`. There is one artwork.
 
-| 行動 | 動き | 対象 | keyframes | 周期 | 中身 |
+| Behavior | Motion | Target | keyframes | Period | Description |
 | --- | --- | --- | --- | --- | --- |
-| アームウェービング | 前肢を回す | 手前の前肢（中心は肩） | `rs-bd-wave` | 4 秒 | 0〜32 % で 1 回転、32〜64 % でもう 1 回転（後ろ → 上 → 前 → 下の向き）。64 % から後は地面につけたまま |
-| アームウェービング | ひじを曲げる | ひじから先（中心はひじ） | `rs-bd-flex` | 4 秒 | 各回転の真ん中（16 % · 48 %）で 40° 曲げ、回転の始めと終わり（0 · 32 · 64 %）で伸ばす |
-| アームウェービング | 会釈 | 頭（中心は (75.9, 44.1)） | `rs-bd-bow` | 4 秒 | 68 % から下げ始め、80〜86 % で 10° 下げたまま、100 % で戻る（下げて戻すのに 1.28 秒） |
-| ヘッドボビング | 頭を振る | 頭 | `rs-bd-bob` | 4 秒 | 0〜36 % と 50〜86 % に 3 回ずつ。9° 下げて、5° 上げる（1 回の上下は 0.48 秒） |
-| ヘッドボビング | 「ひげ」を膨らませて黒くする | 「ひげ」 | `rs-bd-flare` | 2 秒 | 色は黒いまま。幅 1.15〜1.2 倍 · 高さ 1.45〜1.6 倍で、わずかに脈打つ |
-| 口を開けて体温調節 | 口を開ける | 下あご（中心は蝶番） | `rs-bd-gape` | 4 秒 | 8〜24 % で 27° 開け、68 % まで開けたまま（1 周期の 44 %）、84 % で閉じる |
-| どれも | 呼吸 | 胴 | `rs-bd-breathe` | 2 秒 | 高さが 3 % 広がって戻る（腹の線は動かさない） |
+| Arm wave | Circling the forelimb | Near-side forelimb (centered on the shoulder) | `rs-bd-wave` | 4 s | 1 turn at 0–32 % and another turn at 32–64 % (in the direction back → up → forward → down). From 64 % on it stays on the ground |
+| Arm wave | Bending the elbow | The part from the elbow down (centered on the elbow) | `rs-bd-flex` | 4 s | Bends 40° at the middle of each turn (16 % and 48 %) and straightens at the start and end of each turn (0, 32 and 64 %) |
+| Arm wave | Bow | Head (centered on (75.9, 44.1)) | `rs-bd-bow` | 4 s | Starts lowering at 68 %, stays lowered by 10° at 80–86 %, and returns at 100 % (1.28 s to lower and return) |
+| Head bob | Bobbing the head | Head | `rs-bd-bob` | 4 s | 3 bobs each at 0–36 % and 50–86 %. Lowers by 9° and raises by 5° (one up-and-down takes 0.48 s) |
+| Head bob | Inflating and blackening the "beard" | "Beard" | `rs-bd-flare` | 2 s | The color stays black. It pulses slightly at 1.15–1.2 times the width and 1.45–1.6 times the height |
+| Gaping | Opening the mouth | Lower jaw (centered on the hinge) | `rs-bd-gape` | 4 s | Opens by 27° at 8–24 %, stays open until 68 % (44 % of one cycle), and closes at 84 % |
+| All | Breathing | Torso | `rs-bd-breathe` | 2 s | The height grows by 3 % and returns (the belly line does not move) |
 
-- 回す向きは、Animal Diversity Web の「片腕で泳いでいるように見える」という記述に合わせた図案としての表現（仕様の Assumptions）。
-- 回している前肢は、頭より手前に描く（体の横にある肢のほうが、見る側に近い）。上を通るあいだ、首と下あごの後ろに重なる。
+- The direction of the circling is a stylization for the design that follows Animal Diversity Web's
+  description that it looks as if the animal were swimming with one arm (the spec's Assumptions).
+- The circling forelimb is drawn in front of the head (the limb at the side of the body is closer to the
+  viewer). While it passes over the top, it overlaps the neck and the back of the lower jaw.
 
-## モルフの設計
+## Morph design
 
-配色のトークンは `body` · `spot`（背の模様と、重なる部位の縁 · 口の線）· `beard`（しぼんだ「ひげ」）· `flare`（黒くなった「ひげ」）·
-`eye` · `mouth`（口の中）。モルフは `Palette.morphs` の差分で表す。`flare` · `eye` · `mouth` は、どのモルフでも同じ。
+The palette tokens are `body`, `spot` (the pattern on the back, the edges of overlapping parts and the mouth
+line), `beard` (the deflated "beard"), `flare` (the blackened "beard"), `eye` and `mouth` (the inside of the
+mouth). Morphs are expressed as differences in `Palette.morphs`. `flare`, `eye` and `mouth` are the same in
+every morph.
 
-| モルフ | 体 | 模様と縁 | ひげ | 白黒 |
+| Morph | Body | Pattern and edges | Beard | Mono |
 | --- | --- | --- | --- | --- |
-| `normal` | 砂色 `#c9a063` | 茶 `#8f6a3e` | 淡い砂色 `#dfc38c` | 体と「ひげ」がインク、模様 · 縁 · 眼 · 口の中が抜き |
-| `hypo` | 明るい砂色 `#e9c98a` | 淡い茶 `#c79d5e` | `#f2dca6` | 同じ |
-| `red` | 赤橙 `#cf5a3a` | 暗い赤 `#96321f` | `#eab590` | 同じ |
-| `citrus` | 黄 `#ecc531` | 黄土 `#bd8b1f` | `#f3df94` | 同じ |
-| `zero` | 銀色がかった灰 `#bdbbb8` | 灰 `#8f8d8b`（縁だけ。背の模様は体と同じ色にして消す） | `#d3d1ce` | 背の模様もインク（抜かない）。縁 · 眼 · 口の中は抜き |
+| `normal` | Sandy `#c9a063` | Brown `#8f6a3e` | Pale sandy `#dfc38c` | The body and the "beard" are ink; the pattern, the edges, the eye and the inside of the mouth are paper |
+| `hypo` | Bright sandy `#e9c98a` | Pale brown `#c79d5e` | `#f2dca6` | Same |
+| `red` | Red-orange `#cf5a3a` | Dark red `#96321f` | `#eab590` | Same |
+| `citrus` | Yellow `#ecc531` | Ochre `#bd8b1f` | `#f3df94` | Same |
+| `zero` | Silvery gray `#bdbbb8` | Gray `#8f8d8b` (edges only; the pattern on the back is made the same color as the body so that it disappears) | `#d3d1ce` | The pattern on the back is ink too (not cut out). The edges, the eye and the inside of the mouth are paper |
 
-ゼロは、模様のトークン（`spot`）を肢の縁と口の線にも使っているので、トークンは変えずに、種の CSS の
-`.rs-bd-m-zero .rs-bd-pat{fill:var(--rs-body)}` で背の模様だけを消す。
+Because Zero also uses the pattern token (`spot`) for the limb edges and the mouth line, the token is left
+unchanged and only the pattern on the back is removed, with `.rs-bd-m-zero .rs-bd-pat{fill:var(--rs-body)}` in
+the species CSS.
 
 ## Project Structure
 
 ```text
-src/spinners/BeardedDragon.tsx          # メタデータ · 配色 · CSS · 絵 · 部品（BeardedDragonSpinner）
-src/spinners/BeardedDragon.stories.tsx  # Playground · Mono · Showcase · Behaviors · Morphs
-tests/spinners/beardedDragon.test.tsx   # 仕様の要件のうち、構造で確かめられるもの
+src/spinners/BeardedDragon.tsx          # metadata, palette, CSS, artwork, component (BeardedDragonSpinner)
+src/spinners/BeardedDragon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/spinners/beardedDragon.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-種の登録（`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` · README の種の表）は生成物で、並行作業のあいだはコミットしない。
-まとめる人が、ブランチを取り込んだ後に `pnpm run registry` で作り直す。
+The species registration (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species table
+in the README) consists of generated files and is not committed during parallel work. The integrator
+regenerates it with `pnpm run registry` after merging the branches.
 
 ## Complexity Tracking
 
-違反なし。
+No violations.
