@@ -1,5 +1,6 @@
 {
-  // 型定義だけを dist/ へ出す（JavaScript は vite build が出す）。story とテストは含めない。
+  // Emits only type declarations to dist/ (JavaScript comes from vite build). Stories and tests are
+  // excluded.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,

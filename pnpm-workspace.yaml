@@ -1,9 +1,9 @@
-# 公開から 1 日（分で指定）たつまで、その版を解決の候補にしない。.github/dependabot.yml の
-# cooldown（1 日）と揃える。1 日より新しい版をどうしても入れるとき（セキュリティ修正）は、
-# `minimumReleaseAgeExclude` に `name@version` の形で、その版だけを足す。
+# Do not consider a version for resolution until 1 day (given in minutes) after it is published. Kept in
+# line with the cooldown (1 day) in .github/dependabot.yml. When a version newer than 1 day really has to
+# go in (a security fix), add just that version to `minimumReleaseAgeExclude` as `name@version`.
 minimumReleaseAge: 1440
 
-# ビルドスクリプトを実行してよい依存。宣言の無いものがスクリプトを持つと install が落ちる。
+# Dependencies allowed to run build scripts. install fails if an undeclared one has a script.
 allowBuilds:
-  # scripts/check-size.mjs が使う（プラットフォームごとのバイナリを postinstall で確かめる）。
+  # Used by scripts/check-size.mjs (verifies its platform-specific binary in postinstall).
   esbuild: true

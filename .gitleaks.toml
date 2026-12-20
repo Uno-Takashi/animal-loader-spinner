@@ -1,9 +1,11 @@
-# gitleaks の設定（Repo / CI の gitleaks が読む）。
-# 既定のルールはそのまま使い、秘密ではないと確かめた値だけを許す。
+# gitleaks configuration (read by gitleaks in Repo / CI).
+# The default rules are used as they are; only values confirmed not to be secrets are allowed.
 #
-# 許すのは値そのもの（regexTarget の既定は secret）。ファイルやルールごと外すと、同じ場所に
-# 本物の鍵を書いたときに素通りする。足すときは、値が何で、なぜ秘密ではないかを書く。
-# 本物の鍵が見つかったら、ここに足す前に鍵を失効させる（履歴からは消えない）。
+# What is allowed is the value itself (regexTarget defaults to secret). Excluding a whole file or
+# rule would let a real key written in the same place slip through. When adding a value, write what
+# it is and why it is not a secret.
+# If a real key is found, revoke the key before adding it here (it does not disappear from the
+# history).
 
 [extend]
 useDefault = true

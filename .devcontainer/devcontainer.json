@@ -1,15 +1,16 @@
 {
   "name": "reptiles-spinner Dev Container",
-  // ベースイメージと apt の設定は Dockerfile にある。
+  // The base image and the apt settings are in the Dockerfile.
   "build": { "dockerfile": "Dockerfile" },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "features": {
     "ghcr.io/devcontainers/features/git:1": {},
-    // pnpm は node feature が入れ、package.json の packageManager の版に pnpm 自身が差し替える。
+    // The node feature installs pnpm, and pnpm itself switches to the version in packageManager of
+    // package.json.
     "ghcr.io/devcontainers/features/node:1": {
       "version": "26"
     },
-    // uvx で Spec Kit の CLI（specify）· yamllint · zizmor を使い捨てで動かす。
+    // uvx runs the Spec Kit CLI (specify), yamllint and zizmor as throwaway tools.
     "ghcr.io/va-h/devcontainers-features/uv:1": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
     "ghcr.io/devcontainers/features/github-cli:1": {},
@@ -18,8 +19,8 @@
   },
   "remoteEnv": {
     "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
-    // ベースイメージの python3 は標準ライブラリが欠けていて（tomllib が無い）、uvx がパッケージを
-    // ビルドできない。uv には、uv が管理する Python だけを使わせる。
+    // The base image's python3 lacks parts of the standard library (no tomllib), so uvx cannot
+    // build packages. uv is made to use only the Python it manages.
     "UV_PYTHON_PREFERENCE": "only-managed"
   },
   "customizations": {
@@ -46,8 +47,8 @@
     "onAutoForward": "silent"
   },
   "remoteUser": "vscode",
-  // Claude Code と gh の設定 · 認証はホストのものを使う。
-  // ${localEnv:HOME}${localEnv:USERPROFILE} は、どちらか片方だけが定義される（Windows は USERPROFILE）。
+  // Claude Code and gh use the host's settings and credentials.
+  // Only one of ${localEnv:HOME}${localEnv:USERPROFILE} is defined (USERPROFILE on Windows).
   "mounts": [
     {
       "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.claude",
