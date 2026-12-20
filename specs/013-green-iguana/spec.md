@@ -154,8 +154,9 @@ change and that the shape does not.
 ### Edge Cases
 
 - At small sizes (around 16 pixels) the tail bands, the cheek scale and the individual spines may blur
-  together. The silhouette of a lizard with a jagged back, a flap under the throat and a long tail, and the
-  motion of the head (or the tail, or the dewlap), must remain.
+  together (the crest may merge into a ragged edge along the back). The silhouette of a lizard sitting up on a
+  branch with a flap under its throat and a long hanging tail, and the motion of the head (or the tail, or the
+  dewlap), must remain.
 - With reduced motion (prefers-reduced-motion), every behavior stops in the same pose: the limbs grip the
   branch, the head is up, the dewlap hangs (not fully spread) and the tail hangs off the branch.
 - In mono the dewlap, the neck and the torso are the same color and join. The display must still be readable
