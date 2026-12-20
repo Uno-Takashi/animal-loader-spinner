@@ -3,8 +3,8 @@ import { spinnerArgs, spinnerArgTypes } from "./argTypes";
 import { EGG_BEHAVIORS, EGG_MORPHS, EggSpinner } from "./fixtures/EggSpinner";
 import { Showcase as ShowcaseGrid } from "./Showcase";
 
-// 共通の指定（specs/001-spinner-core）を、種に依らない見本の絵（卵）で試す。
-// 卵は公開していない。種ごとのスピナーは「Spinners」にある。
+// Tries the common props (specs/001-spinner-core) with sample artwork (an egg) that does not
+// depend on any species. The egg is not published. The per-species spinners are under "Spinners".
 
 const meta = {
   title: "Core/Common props",
@@ -15,12 +15,13 @@ const meta = {
     behavior: {
       control: "select",
       options: [...EGG_BEHAVIORS],
-      description: "行動（アニメーションの種類）。種ごとに選べる名前が決まっている。",
+      description: "Behavior (the kind of animation). Each species defines the names you can pick.",
     },
     morph: {
       control: "select",
       options: [...EGG_MORPHS],
-      description: "モルフ（品種の色と模様）。種ごとに選べる名前が決まっている。",
+      description:
+        "Morph (a color and pattern variety). Each species defines the names you can pick.",
     },
   },
   args: spinnerArgs,
@@ -28,12 +29,12 @@ const meta = {
     docs: {
       description: {
         component: [
-          "すべてのスピナーが同じ指定を受ける。ここでは、種に依らない見本の絵（卵。公開していない）で試せる。",
+          "Every spinner accepts the same props. Here you can try them with sample artwork that does not depend on any species (an egg, which is not published).",
           "",
-          "`loading` · `color` · `size` · `speedMultiplier` は react-spinners と、`secondaryColor` は react-loader-spinner と同じ名前 · 同じ意味。",
-          "そのほかの属性（`className` · `style` · `data-*` · `aria-*`）は外側の `span[role=status]` に渡る。",
+          "`loading`, `color`, `size`, and `speedMultiplier` have the same names and meanings as in react-spinners, and `secondaryColor` as in react-loader-spinner.",
+          "Any other attribute (`className`, `style`, `data-*`, `aria-*`) is passed to the outer `span[role=status]`.",
           "",
-          "`behavior`（行動）と `morph`（モルフ）は、種ごとに選べる名前が決まっている。ここの卵のものは、仕組みを見せるための架空のもの。",
+          "Each species defines the names you can pick for `behavior` and `morph`. The egg's are made up to show how the mechanism works.",
         ].join("\n"),
       },
     },
@@ -43,16 +44,22 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 指定を操作して試す。 */
+/** Try the props with the controls. */
 export const Playground: Story = {};
 
-/** 白黒。既定では周りの文字色で描き、抜きは `Canvas`（ページの `color-scheme` に従う背景色）。 */
+/**
+ * Mono. By default it draws in the surrounding text color, and the cut-outs are `Canvas` (the
+ * background color that follows the page's `color-scheme`).
+ */
 export const Mono: Story = { args: { variant: "mono" } };
 
-/** 2 倍の速さ。 */
+/** Twice the speed. */
 export const Fast: Story = { args: { speedMultiplier: 2 } };
 
-/** カラー · 白黒 × 明るい背景 · 暗い背景。PR に付ける画像 · 動画と同じ構図。 */
+/**
+ * Color and mono on light and dark backgrounds. The same layout as the images and videos
+ * attached to PRs.
+ */
 export const Showcase: Story = {
   parameters: { layout: "fullscreen" },
   render: (args) => (

@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 import { SPECIES } from "../species";
 import { ReptileSpinner } from "../spinners/ReptileSpinner";
 
-// 提供している全種を、カラーと白黒で並べる。種のメタデータ（SPECIES）から作るので、種を足すと自動で増える。
+// Lays out every available species in color and mono. It is built from the species metadata
+// (SPECIES), so it grows automatically when a species is added.
 
 const GRID: CSSProperties = {
   display: "grid",
@@ -45,17 +46,18 @@ function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: num
             </div>
           </div>
           <div style={{ padding: "12px 16px 16px", borderTop: "1px solid #d1d9e0" }}>
-            <h3 style={{ margin: 0, fontSize: 16 }}>{species.nameJa}</h3>
+            <h3 style={{ margin: 0, fontSize: 16 }}>{species.nameEn}</h3>
             <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.7 }}>
-              {species.nameEn} · <i>{species.scientificName}</i>
+              {species.nameJa} · <i>{species.scientificName}</i>
             </p>
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>
-              {species.behaviors[0].descriptionJa}
+              {species.behaviors[0].descriptionEn}
             </p>
             <p style={{ margin: "8px 0 0", fontSize: 12, opacity: 0.75, lineHeight: 1.6 }}>
-              行動 {species.behaviors.length}: {species.behaviors.map((b) => b.nameJa).join(" / ")}
+              Behaviors {species.behaviors.length}:{" "}
+              {species.behaviors.map((b) => b.nameEn).join(" / ")}
               <br />
-              モルフ {species.morphs.length}: {species.morphs.map((m) => m.nameJa).join(" / ")}
+              Morphs {species.morphs.length}: {species.morphs.map((m) => m.nameEn).join(" / ")}
             </p>
           </div>
         </section>
@@ -78,8 +80,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 全種。左がカラー、右が白黒。 */
+/** Every species. Color on the left, mono on the right. */
 export const AllSpecies: Story = {};
 
-/** 小さい表示（16 · 24 · 32 px）で、輪郭と動きが残るかを見る。 */
+/** Checks whether the outline and the motion survive at small sizes (16, 24, 32 px). */
 export const Small: Story = { args: { size: 24 } };

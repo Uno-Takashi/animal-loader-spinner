@@ -1,10 +1,12 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
-// 1 つの種の、選べる行動とモルフをすべて並べる。種ごとの story と、PR に付ける画像 · 動画の撮影が使う。
+// Lays out every available behavior and morph of one species. Used by the per-species stories
+// and by the capture of the images and videos attached to PRs.
 //
-// - 行動: 既定のモルフで、行動ごとにカラーと白黒を並べる。
-// - モルフ: 既定の行動で、モルフごとにカラーを並べる（白黒は、模様を消すモルフだけ見た目が変わる）。
+// - Behaviors: with the default morph, color and mono side by side for each behavior.
+// - Morphs: with the default behavior, color for each morph (in mono, only the morphs that remove
+//   the pattern look different).
 
 const WRAP: CSSProperties = {
   display: "grid",
@@ -40,15 +42,15 @@ const CAPTION: CSSProperties = {
 const HEADING: CSSProperties = { margin: 0, fontSize: 13, fontWeight: 600 };
 
 export interface VariationsProps<Morph extends string, Behavior extends string> {
-  /** 並べるスピナー。 */
+  /** The spinner to lay out. */
   Spinner: ComponentType<ReptileSpinnerProps<Morph, Behavior>>;
-  /** 種のメタデータ（行動とモルフの一覧）。 */
+  /** Species metadata (the lists of behaviors and morphs). */
   info: SpeciesInfo;
-  /** どちらを並べるか。 */
+  /** Which of the two to lay out. */
   show: "behaviors" | "morphs";
-  /** 1 つあたりの大きさ（px）。 */
+  /** Size of each one (px). */
   size?: number;
-  /** 速さの倍率。 */
+  /** Speed multiplier. */
   speedMultiplier?: number;
 }
 
@@ -62,7 +64,7 @@ export function Variations<Morph extends string, Behavior extends string>({
   if (show === "behaviors") {
     return (
       <div style={WRAP} data-variations="behaviors">
-        <h3 style={HEADING}>行動（behavior）— 左: カラー、右: 白黒</h3>
+        <h3 style={HEADING}>Behaviors (behavior) — left: color, right: mono</h3>
         <div style={ROW}>
           {info.behaviors.map((behavior) => (
             <div key={behavior.id} style={{ display: "flex", gap: 4 }}>
@@ -73,7 +75,7 @@ export function Variations<Morph extends string, Behavior extends string>({
                   speedMultiplier={speedMultiplier}
                 />
                 <span style={CAPTION}>
-                  {behavior.nameJa}
+                  {behavior.nameEn}
                   <br />
                   <code>{behavior.id}</code>
                 </span>
@@ -100,13 +102,13 @@ export function Variations<Morph extends string, Behavior extends string>({
   }
   return (
     <div style={WRAP} data-variations="morphs">
-      <h3 style={HEADING}>モルフ（morph）</h3>
+      <h3 style={HEADING}>Morphs (morph)</h3>
       <div style={ROW}>
         {info.morphs.map((morph) => (
           <div key={morph.id} style={CARD}>
             <Spinner morph={morph.id as Morph} size={size} speedMultiplier={speedMultiplier} />
             <span style={CAPTION}>
-              {morph.nameJa}
+              {morph.nameEn}
               <br />
               <code>{morph.id}</code>
             </span>
