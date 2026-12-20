@@ -1,10 +1,12 @@
 /**
- * 全種共通の CSS。種ごとの CSS の前に、同じ `<style>` に入る。
+ * CSS shared by every species. It goes into the same `<style>`, before the per-species CSS.
  *
- * 動きを減らす設定では、絵の各部のアニメーションを止め（アニメーション無しの絵 = 種ごとの仕様が定める
- * 「止まったときの姿勢」になる）、表示中であることは全体のゆるやかな明暗の変化だけで示す。
+ * Under reduced motion, the animation of every part of the artwork stops (the artwork without
+ * animation is the "rest pose" defined by the per-species spec), and only a gentle pulse in the
+ * brightness of the whole shows that it is still on screen.
  *
- * HTML として解釈される位置（SVG の中の style）に入るので、不等号とアンパサンドを書かない。
+ * It lands where it is parsed as HTML (a style inside an SVG), so do not write less-than or
+ * greater-than signs or ampersands.
  */
 export const BASE_CSS = `
 .rs-svg{display:block}

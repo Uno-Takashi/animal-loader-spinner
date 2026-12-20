@@ -1,14 +1,16 @@
 import { SpinnerFrame } from "../core/SpinnerFrame";
 import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
-// ヒョウモントカゲモドキ（Eublepharis macularius）。仕様: specs/002-leopard-gecko/spec.md
+// Leopard gecko (Eublepharis macularius). Spec: specs/002-leopard-gecko/spec.md
 //
-// 真上から見た姿（頭が上）。指は細く描く（趾下薄板を持たないので、指先を広げない）。
-// 行動: 尾を振る（尾の波打ち · 尾先の震え）/ 舌でにおいを確かめる（舌の出し入れ）。どちらもまばたきをする
-// （ヤモリの仲間では例外的に、可動のまぶたを持つ）。
-// モルフ: 配色の差分だけで表す（模様の無いブリザードは、斑を体と同じ色にして消す）。
+// Seen from directly above (head up). The toes are drawn thin (it has no adhesive toe pads, so
+// the toe tips do not spread).
+// Behaviors: tail wave (the tail undulates, the tip rattles) / tongue flick (the tongue goes in
+// and out). It blinks in both (unusually for a gecko, it has movable eyelids).
+// Morphs: expressed only as palette overrides (the patternless Blizzard hides the spots by giving
+// them the body's color).
 
-/** 種のメタデータ。 */
+/** Species metadata. */
 export const LEOPARD_GECKO_INFO = {
   id: "leopard-gecko",
   nameJa: "ヒョウモントカゲモドキ",
@@ -47,12 +49,13 @@ export const LEOPARD_GECKO_INFO = {
   spec: "002-leopard-gecko",
 } as const satisfies SpeciesInfo;
 
-/** 選べるモルフ。 */
+/** Available morphs. */
 export type LeopardGeckoMorph = (typeof LEOPARD_GECKO_INFO)["morphs"][number]["id"];
-/** 選べる行動。 */
+/** Available behaviors. */
 export type LeopardGeckoBehavior = (typeof LEOPARD_GECKO_INFO)["behaviors"][number]["id"];
 
-// 識別子だけを別に持つ（メタデータを部品から参照すると、説明文まで利用側の配布物に入る）。
+// Keep just the IDs separately (if the component referenced the metadata, even the descriptions
+// would end up in the consumer's bundle).
 const MORPHS = ["normal", "albino", "mack-snow", "blizzard", "tangerine", "black-night"] as const;
 const BEHAVIORS = ["tail-wave", "tongue-flick"] as const;
 
@@ -62,28 +65,32 @@ const PALETTE: Palette<"body" | "tail" | "spot" | "eye" | "tongue"> = {
   primary: "body",
   secondary: "spot",
   morphs: {
-    // 黒い色素を作らない。斑は茶色がかり、眼は赤みを帯びる。
+    // Produces no black pigment. The spots turn brownish and the eyes reddish.
     albino: { color: { body: "#f5c98b", tail: "#efcdb8", spot: "#b47c5c", eye: "#a8483f" } },
-    // 黄色が抜け、白っぽい地に黒い斑。
+    // The yellow is gone: black spots on a whitish ground.
     "mack-snow": { color: { body: "#d3cfcb", tail: "#e0dbe2", spot: "#2a2625", eye: "#1c1a19" } },
-    // 模様が無い。斑と尾の帯を、体と同じ色にして消す。
+    // No pattern. Hide the spots and the tail bands by giving them the body's color.
     blizzard: {
       color: { body: "#cbc7d6", tail: "#cbc7d6", spot: "#cbc7d6", eye: "#2a2433" },
       mono: { spot: "ink" },
     },
-    // 橙色が強く、斑が薄い。尾も橙色（キャロットテール）。
+    // Strong orange with faint spots. The tail is orange too (carrot tail).
     tangerine: { color: { body: "#f08a2c", tail: "#f3a04a", spot: "#8a4a1c", eye: "#2a1d12" } },
-    // 黒い色素が多く、全身が黒に近い。
+    // Heavy black pigment; the whole body is close to black.
     "black-night": {
       color: { body: "#3d3638", tail: "#474043", spot: "#1d191a", eye: "#0f0d0e" },
     },
   },
 };
 
-// 尾: 節を入れ子にして、同じ揺れを根元から先へ遅らせて重ねる（波が先へ伝わる）。
-// まばたき: まぶた（体の色）が眼を覆う。閉じている時間は周期のごく一部。
-// CSS には式を埋め込まない（`${…}` があると、利用側のバンドラーが使わない種の CSS を落とせない）。
-// 舌: 既定では引っ込めておき（アニメーション無しの絵 = 止まったときの姿勢）、行動「舌でにおいを確かめる」のときだけ出す。
+// Tail: the segments are nested, and the same swing is layered with a delay growing from the base
+// to the tip (the wave travels toward the tip).
+// Blink: an eyelid (in the body color) covers the eye. It is closed for only a small part of the
+// cycle.
+// Do not embed expressions in the CSS (with a `${…}`, the consumer's bundler cannot drop the CSS
+// of unused species).
+// Tongue: retracted by default (the artwork without animation = the rest pose) and shown only in
+// the "tongue flick" behavior.
 const CSS = `
 .rs-lg-body{fill:var(--rs-body)}
 .rs-lg-tail{fill:var(--rs-tail)}
@@ -128,7 +135,7 @@ const CSS = `
 
 const ART = (
   <>
-    {/* 四肢。指は細い線で描く（趾下薄板を持たない） */}
+    {/* Limbs. The toes are drawn as thin lines (it has no adhesive toe pads) */}
     <path className="rs-lg-limb" d="M43 35L32.5 32.5L29.5 25.5" />
     <path
       className="rs-lg-toe"
@@ -150,7 +157,7 @@ const ART = (
       d="M71.5 61.5L75.8 60.2M71.5 61.5L76.1 63.4M71.5 61.5L75 66M71.5 61.5L72.4 66.8M71.5 61.5L69.4 66.2"
     />
 
-    {/* 尾。根元が太く、先へ細くなる（栄養を蓄える） */}
+    {/* Tail. Thick at the base and tapering toward the tip (it stores nutrients) */}
     <g className="rs-lg-seg rs-lg-s1">
       <ellipse className="rs-lg-tail" cx="50" cy="65.5" rx="7.4" ry="6.5" />
       <ellipse className="rs-lg-spot" cx="50" cy="67" rx="6" ry="1.5" />
@@ -177,7 +184,7 @@ const ART = (
       </g>
     </g>
 
-    {/* 胴 */}
+    {/* Torso */}
     <g className="rs-lg-torso">
       <path
         className="rs-lg-body"
@@ -194,7 +201,8 @@ const ART = (
       <circle className="rs-lg-spot" cx="49.5" cy="59.5" r="1.3" />
     </g>
 
-    {/* 頭。首より幅が広く、両側に眼がある。舌は鼻先の下に引っ込めておく */}
+    {/* Head. Wider than the neck, with an eye on each side. The tongue is kept retracted under the
+        snout */}
     <g className="rs-lg-head">
       <ellipse className="rs-lg-tongue" cx="50" cy="5.6" rx="1.9" ry="4" />
       <ellipse className="rs-lg-body" cx="41.6" cy="19.5" rx="3.4" ry="4.4" />
@@ -208,7 +216,7 @@ const ART = (
       <circle className="rs-lg-spot" cx="53.8" cy="24" r="1.3" />
       <circle className="rs-lg-spot" cx="50.3" cy="19.5" r="1" />
 
-      {/* 眼と、まぶた（まばたきで閉じる） */}
+      {/* Eyes and eyelids (they close in a blink) */}
       <ellipse className="rs-lg-eye" cx="41.6" cy="19.5" rx="2.2" ry="3.1" />
       <ellipse className="rs-lg-eye" cx="58.4" cy="19.5" rx="2.2" ry="3.1" />
       <g className="rs-lg-lid rs-lg-lid-l">
@@ -223,7 +231,7 @@ const ART = (
   </>
 );
 
-/** ヒョウモントカゲモドキのスピナー。行動（尾を振る / 舌でにおいを確かめる）とモルフを選べる。 */
+/** Leopard gecko spinner. You can pick a behavior (tail wave / tongue flick) and a morph. */
 export function LeopardGeckoSpinner(
   props: ReptileSpinnerProps<LeopardGeckoMorph, LeopardGeckoBehavior>,
 ) {

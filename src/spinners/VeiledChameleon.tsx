@@ -1,15 +1,19 @@
 import { SpinnerFrame } from "../core/SpinnerFrame";
 import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
-// エボシカメレオン（Chamaeleo calyptratus）。仕様: specs/004-veiled-chameleon/spec.md
+// Veiled chameleon (Chamaeleo calyptratus). Spec: specs/004-veiled-chameleon/spec.md
 //
-// 枝に止まった姿を真横から見る（頭が左）。高い冠（カスク）· 縦に平たい胴 · 渦巻き状の尾 · 枝を挟む足。
-// 行動: 見回す（瞳が眼の縁を一回り · 尾がゆるんで巻き直す · 体が前後に揺れる）/ 舌を撃ち出す（眼を前に向けたまま、
-// 舌を一瞬で伸ばし、ゆっくり引き戻す）/ 体色で誇示する（帯が明るくなり、胴を高く見せ、尾を固く巻く）。
-// モルフ: トランスルーセント（パイドは同じモルフの別名）。色素の抜けた皮膚（足先から下肢 · 冠 · 顎）を、
-// 斑の色の切り替えで表す。形と動きは同じ。
+// Perched on a branch, seen from the side (head to the left). A tall crest (casque), a laterally
+// compressed torso, a spiral tail, and feet that clasp the branch.
+// Behaviors: look around (the pupil goes once around the rim of the eye, the tail loosens and
+// rewinds, the body rocks back and forth) / tongue strike (with the eye kept facing forward, the
+// tongue shoots out in an instant and is pulled back slowly) / colour display (the bands
+// brighten, the torso is made to look taller, the tail coils tight).
+// Morphs: Translucent (Pied is another name for the same morph). The unpigmented skin (from the
+// feet up the lower limbs, the casque, the jaw) is expressed by switching the color of the
+// patches. The shape and the motion are the same.
 
-/** 種のメタデータ。 */
+/** Species metadata. */
 export const VEILED_CHAMELEON_INFO = {
   id: "veiled-chameleon",
   nameJa: "エボシカメレオン",
@@ -54,17 +58,19 @@ export const VEILED_CHAMELEON_INFO = {
   spec: "004-veiled-chameleon",
 } as const satisfies SpeciesInfo;
 
-/** 選べるモルフ。 */
+/** Available morphs. */
 export type VeiledChameleonMorph = (typeof VEILED_CHAMELEON_INFO)["morphs"][number]["id"];
-/** 選べる行動。 */
+/** Available behaviors. */
 export type VeiledChameleonBehavior = (typeof VEILED_CHAMELEON_INFO)["behaviors"][number]["id"];
 
-// 識別子だけを別に持つ（メタデータを部品から参照すると、説明文まで利用側の配布物に入る）。
+// Keep just the IDs separately (if the component referenced the metadata, even the descriptions
+// would end up in the consumer's bundle).
 const MORPHS = ["normal", "translucent"] as const;
 const BEHAVIORS = ["look-around", "tongue-strike", "display"] as const;
 
-// glow は、帯が明るくなったときの色（帯の上に重ねる）。白黒では帯と同じ抜きなので、色は変わらない。
-// flesh は、色素の無いところの色（舌と、トランスルーセントの斑）。
+// glow is the color of the bands when they brighten (layered over the bands). In mono it is the
+// same cut-out as the bands, so the color does not change.
+// flesh is the color of the unpigmented parts (the tongue and the Translucent patches).
 const PALETTE: Palette<"body" | "band" | "glow" | "eye" | "branch" | "flesh"> = {
   color: {
     body: "#58a83c",
@@ -78,16 +84,22 @@ const PALETTE: Palette<"body" | "band" | "glow" | "eye" | "branch" | "flesh"> = 
   primary: "body",
   secondary: "band",
   morphs: {
-    // 体と帯の色はノーマルと同じ。色素の抜けた斑は、舌よりも淡い桃色。
+    // The body and band colors are the same as Normal. The unpigmented patches are a paler pink
+    // than the tongue.
     translucent: { color: { flesh: "#eeaaa6" } },
   },
 };
 
-// 速さの倍率（var(--rs-speed)）は、CSS の中にそのまま書く。定数を `${…}` で差し込むと、束ねる道具がこの文字列を
-// 「副作用があるかもしれない」と見て、この種を使わない利用側の配布物にも CSS が残る（tree-shaking が効かない）。
-// 体の揺れ: 枝の高さを軸に斜めに倒す（足は枝から動かない）。
-// 尾: 渦巻きを入れ子の節にして、節ごとに少し回す（負の角度でゆるみ、正の角度で固く巻く）。
-// 舌（柄と、先の塊）と、明るい帯: 既定では隠しておき（アニメーション無しの絵 = 止まったときの姿勢）、その行動のときだけ出す。
+// The speed multiplier (var(--rs-speed)) is written directly in the CSS. Interpolating a constant
+// with `${…}` makes the bundler treat this string as "possibly having side effects", and the CSS
+// stays even in the bundle of a consumer that does not use this species (tree-shaking does not
+// work).
+// Body rocking: tilts about an axis at the height of the branch (the feet do not move from the
+// branch).
+// Tail: the spiral is made of nested segments, each rotated a little (a negative angle loosens
+// it, a positive angle coils it tighter).
+// Tongue (the stalk and the pad at the tip) and the bright bands: hidden by default (the artwork
+// without animation = the rest pose) and shown only in their behavior.
 const CSS = `
 .rs-vc-body{fill:var(--rs-body)}
 .rs-vc-limb{fill:none;stroke:var(--rs-body);stroke-linecap:round;stroke-linejoin:round}
@@ -131,19 +143,23 @@ const CSS = `
 @keyframes rs-vc-curl{0%,100%{transform:rotate(0deg)}35%,75%{transform:rotate(11deg)}}
 `;
 
-// 胴の縦の帯と、冠の帯。同じ道筋を、帯の色と、明るくなったときの色で 2 回描く。
+// The vertical bands on the torso and the bands on the casque. The same paths are drawn twice:
+// in the band color and in the brightened color.
 const STRIPES = "M43 37Q41 50 44 63M54 35Q52.5 50 55 64.5M65 37Q64.2 50 66 62";
 const CREST = "M42 26Q41 33 42.6 40";
 
 const ART = (
   <>
-    {/* 枝から上。枝の高さを軸に、前後に揺れる */}
+    {/* Everything above the branch. Rocks back and forth about an axis at the height of the
+        branch */}
     <g className="rs-vc-rock">
-      {/* 舌。口の中に引っ込めておく。柄は縮め、先の太い塊は丸いまま頭の後ろへずらす */}
+      {/* Tongue. Kept retracted inside the mouth. The stalk is shortened, and the thick pad at the
+          tip stays round and is shifted behind the head */}
       <path className="rs-vc-tongue" d="M24 55.5H8" />
       <circle className="rs-vc-tip" cx="7" cy="55.5" r="2.8" />
 
-      {/* 尾。先が内側へ巻いた渦巻き（物に巻き付けられる。自切しない） */}
+      {/* Tail. A spiral with the tip coiled inward (it can wrap around things; it is never
+          shed) */}
       <path className="rs-vc-limb" strokeWidth="6.5" d="M72 46C79 41 91.5 45 91.5 60" />
       <g className="rs-vc-t rs-vc-t2">
         <path className="rs-vc-limb" strokeWidth="5" d="M91.5 60A10 10 0 0 1 71.5 60" />
@@ -155,11 +171,12 @@ const ART = (
         </g>
       </g>
 
-      {/* 四肢のうち、手前の 2 本。肘は後ろへ、膝は前へ曲がる。下肢は、トランスルーセントで色素が抜ける */}
+      {/* The two near-side limbs of the four. The elbow bends backward and the knee forward. The
+          lower limbs lose their pigment in Translucent */}
       <path className="rs-vc-limb" strokeWidth="4.4" d="M40 63L45 71M62 64L57.5 71" />
       <path className="rs-vc-shin" d="M45 71L39 79M57.5 71L63 79" />
 
-      {/* 胴。縦に平たい（横から見ると背が高い）。縦の帯がある */}
+      {/* Torso. Laterally compressed (tall when seen from the side). It has vertical bands */}
       <g className="rs-vc-torso">
         <path
           className="rs-vc-body"
@@ -169,33 +186,38 @@ const ART = (
         <path className="rs-vc-glow" d={STRIPES} />
       </g>
 
-      {/* 頭。後ろへ高く立つ冠（カスク）がある */}
+      {/* Head. It has a crest (casque) that rises high toward the back */}
       <path
         className="rs-vc-body"
         d="M20.5 54C22 48 26 42 30 37C33.5 29 36 19 39.5 13.5C40.6 11.8 43 11.8 44 13.8C47.5 20 50 31 49.5 43C48.5 55 42 62 33 62C27 62 22 59 20.5 54Z"
       />
       <path className="rs-vc-band" d={CREST} />
       <path className="rs-vc-glow" d={CREST} />
-      {/* 色素の抜けた斑（トランスルーセント）。ノーマルでは体と同じ色 */}
+      {/* Unpigmented patches (Translucent). In Normal they are the same color as the body */}
       <path
         className="rs-vc-patch"
         d="M41 15C43 17.5 44 20.5 43.6 23C42 24 39.6 23.2 38.8 21C39.2 18.8 40 16.6 41 15ZM24 57.2C28 57.4 33 58.4 37 60.6C33 61.8 27 61 24 57.2Z"
       />
       <path className="rs-vc-mouth" d="M21.5 55.6L31.5 57" />
 
-      {/* 眼。円錐状のまぶたに包まれ、小さな穴から瞳がのぞく。瞳だけが眼の縁に沿って回る */}
+      {/* Eye. Wrapped in a cone-shaped eyelid, with the pupil showing through a small opening. Only
+          the pupil travels around the rim of the eye */}
       <circle className="rs-vc-ring" cx="31" cy="46.5" r="7.4" />
       <circle className="rs-vc-body" cx="31" cy="46.5" r="6.1" />
       <circle className="rs-vc-pupil" cx="27.5" cy="46.5" r="2.1" />
     </g>
 
-    {/* 枝と、枝を挟む足（指が 2 つの束に分かれる）。揺れても動かない */}
+    {/* The branch and the feet that clasp it (the toes are split into two bundles). They do not
+        move when the body rocks */}
     <rect className="rs-vc-branch" x="5" y="80" width="90" height="6" rx="3" />
     <path className="rs-vc-foot" d="M39 79L36 86M39 79L42.5 86M63 79L60 86M63 79L66.5 86" />
   </>
 );
 
-/** エボシカメレオンのスピナー。行動（見回す / 舌を撃ち出す / 体色で誇示する）とモルフを選べる。 */
+/**
+ * Veiled chameleon spinner. You can pick a behavior (look around / tongue strike / colour
+ * display) and a morph.
+ */
 export function VeiledChameleonSpinner(
   props: ReptileSpinnerProps<VeiledChameleonMorph, VeiledChameleonBehavior>,
 ) {

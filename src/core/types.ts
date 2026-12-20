@@ -1,105 +1,129 @@
 import type { HTMLAttributes } from "react";
 
-/** 表示の種類。カラー（種の自然な体色）か、白黒（1 色のシルエットと抜き）。 */
+/**
+ * Display variant: color (the species' natural body colors) or mono (a one-color silhouette with
+ * cut-outs).
+ */
 export type SpinnerVariant = "color" | "mono";
 
 /**
- * すべてのスピナーが受ける指定。
+ * Props accepted by every spinner.
  *
- * `loading` · `color` · `size` · `speedMultiplier` は react-spinners と、`secondaryColor` は
- * react-loader-spinner と同じ名前 · 同じ意味。そのほかの属性は外側の `span` に渡る。
+ * `loading`, `color`, `size`, and `speedMultiplier` have the same names and meanings as in
+ * react-spinners, and `secondaryColor` as in react-loader-spinner. Any other attribute is passed
+ * to the outer `span`.
  *
- * `Morph` と `Behavior` は種ごとに決まる（種ごとの部品が、その種のモルフと行動の名前に絞る）。
+ * `Morph` and `Behavior` are set per species (each per-species component narrows them to that
+ * species' morph and behavior names).
  */
 export interface ReptileSpinnerProps<
   Morph extends string = string,
   Behavior extends string = string,
 > extends Omit<HTMLAttributes<HTMLSpanElement>, "color" | "children"> {
-  /** 偽なら何も描画しない。既定は `true`。 */
+  /** Renders nothing when false. Defaults to `true`. */
   loading?: boolean;
-  /** 正方形の 1 辺。数値は px、文字列は CSS の長さ。既定は `64`。 */
+  /** Side of the square. Numbers are px; strings are CSS lengths. Defaults to `64`. */
   size?: number | string;
-  /** カラーか白黒。既定は `"color"`。 */
+  /** Color or mono. Defaults to `"color"`. */
   variant?: SpinnerVariant;
-  /** モルフ（品種の色と模様）。既定は、その種の最初のモルフ（野生型か、最も一般的なもの）。 */
+  /**
+   * Morph (a color and pattern variety). Defaults to the species' first morph (the wild type or the
+   * most common one).
+   */
   morph?: Morph;
-  /** 行動（アニメーションの種類）。既定は、その種の最初の行動。 */
+  /** Behavior (the kind of animation). Defaults to the species' first behavior. */
   behavior?: Behavior;
-  /** 白黒: 描く色（既定は `currentColor`）。カラー: 体の主な色を置き換える。 */
+  /** Mono: the drawing color (defaults to `currentColor`). Color: replaces the main body color. */
   color?: string;
-  /** 白黒: 抜きの色（既定は `Canvas`）。カラー: 2 つ目の色（斑紋など）を置き換える。 */
+  /**
+   * Mono: the cut-out color (defaults to `Canvas`). Color: replaces the second color (markings and
+   * the like).
+   */
   secondaryColor?: string;
-  /** 動きの速さの倍率。既定は `1`。 */
+  /** Speed multiplier for the motion. Defaults to `1`. */
   speedMultiplier?: number;
-  /** 支援技術が読むラベル。既定は `"Loading…"`。 */
+  /** Label read by assistive technology. Defaults to `"Loading…"`. */
   label?: string;
 }
 
-/** モルフごとの、配色の差分。書いたトークンだけを置き換える。 */
+/** Per-morph palette overrides. Only the tokens written here are replaced. */
 export interface MorphPalette<Token extends string = string> {
-  /** カラーのときに置き換える色。 */
+  /** Colors to replace in the color variant. */
   color?: Partial<Record<Token, string>>;
-  /** 白黒のときに置き換える割り当て（模様を消すモルフは、斑を `ink` にする）。 */
+  /**
+   * Assignments to replace in the mono variant (a morph that removes the pattern sets the spots to
+   * `ink`).
+   */
   mono?: Partial<Record<Token, "ink" | "paper">>;
 }
 
 /**
- * 種ごとの配色。トークン（体 · 斑紋 · 眼など）の名前は種が決める。
- * 外側の要素に `--rs-<トークン>` として渡り、絵は `var(--rs-<トークン>)` で塗る。
+ * Per-species palette. The species decides the token names (body, markings, eyes, and so on).
+ * Each is passed to the outer element as `--rs-<token>`, and the artwork paints with
+ * `var(--rs-<token>)`.
  */
 export interface Palette<Token extends string = string> {
-  /** カラーのときの各トークンの色（既定のモルフ）。 */
+  /** Color of each token in the color variant (default morph). */
   color: Record<Token, string>;
-  /** 白黒のときの各トークンの割り当て。インク（描く色）か、紙（抜きの色）。 */
+  /**
+   * Assignment of each token in the mono variant: ink (the drawing color) or paper (the cut-out
+   * color).
+   */
   mono: Record<Token, "ink" | "paper">;
-  /** カラーのとき、`color` の指定が置き換えるトークン。 */
+  /** Token that the `color` prop replaces in the color variant. */
   primary: Token;
-  /** カラーのとき、`secondaryColor` の指定が置き換えるトークン。 */
+  /** Token that the `secondaryColor` prop replaces in the color variant. */
   secondary: Token;
-  /** 既定以外のモルフの、配色の差分。キーはモルフの識別子。 */
+  /** Palette overrides for the non-default morphs. Keys are morph IDs. */
   morphs?: Record<string, MorphPalette<Token>>;
 }
 
-/** 行動（アニメーションの種類）のメタデータ。 */
+/** Metadata of a behavior (a kind of animation). */
 export interface BehaviorInfo {
-  /** 識別子（kebab-case）。`behavior` に渡す値。 */
+  /** ID (kebab-case). The value passed to `behavior`. */
   id: string;
-  /** 名前（日本語）。 */
+  /** Name (Japanese). */
   nameJa: string;
-  /** 名前（英語）。 */
+  /** Name (English). */
   nameEn: string;
-  /** この行動の説明（日本語）。その種で観察される行動として書く。 */
+  /** Description of this behavior (Japanese). Written as a behavior observed in the species. */
   descriptionJa: string;
-  /** この行動の説明（英語）。 */
+  /** Description of this behavior (English). */
   descriptionEn: string;
-  /** 1 周期の長さ（秒。等倍のとき）。この行動のすべての動きの周期は、この約数。 */
+  /**
+   * Length of one cycle (seconds, at normal speed). The period of every motion in this behavior is
+   * a divisor of it.
+   */
   cycleSeconds: number;
 }
 
-/** モルフ（品種の色と模様）のメタデータ。 */
+/** Metadata of a morph (a color and pattern variety). */
 export interface MorphInfo {
-  /** 識別子（kebab-case）。`morph` に渡す値。 */
+  /** ID (kebab-case). The value passed to `morph`. */
   id: string;
-  /** 名前（日本語）。 */
+  /** Name (Japanese). */
   nameJa: string;
-  /** 名前（英語）。 */
+  /** Name (English). */
   nameEn: string;
 }
 
-/** 種のメタデータ。各種のファイルが `<種>_INFO` として持つ。 */
+/** Metadata of a species. Each species file holds it as `<SPECIES>_INFO`. */
 export interface SpeciesInfo {
-  /** 識別子（kebab-case）。`data-species` と `ReptileSpinner` の `species` に使う。 */
+  /** ID (kebab-case). Used for `data-species` and for the `species` of `ReptileSpinner`. */
   id: string;
-  /** 和名。 */
+  /** Japanese name. */
   nameJa: string;
-  /** 英名。 */
+  /** English name. */
   nameEn: string;
-  /** 学名。 */
+  /** Scientific name. */
   scientificName: string;
-  /** 選べる行動（アニメーション）。1 つ以上。最初が既定。 */
+  /** Available behaviors (animations). One or more. The first is the default. */
   behaviors: readonly BehaviorInfo[];
-  /** 選べるモルフ。1 つ以上。最初が既定（野生型か、最も一般的なもの）。 */
+  /**
+   * Available morphs. One or more. The first is the default (the wild type or the most common
+   * one).
+   */
   morphs: readonly MorphInfo[];
-  /** 種ごとの仕様のディレクトリ名（`specs/` の下）。 */
+  /** Directory name of the per-species spec (under `specs/`). */
   spec: string;
 }

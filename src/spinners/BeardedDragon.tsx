@@ -1,15 +1,19 @@
 import { SpinnerFrame } from "../core/SpinnerFrame";
 import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 
-// フトアゴヒゲトカゲ（Pogona vitticeps）。仕様: specs/003-bearded-dragon/spec.md
+// Central bearded dragon (Pogona vitticeps). Spec: specs/003-bearded-dragon/spec.md
 //
-// 真横から見た姿（頭が右）。喉の下の「ひげ」· 下あごの後ろと体側のトゲ · 幅の広い三角形の頭を、輪郭に出す。
-// 尾は、頭と胴を合わせた長さとほぼ同じ（枠の左端から腰まで）。
-// 行動: アームウェービング（服従の合図）/ ヘッドボビング（優位の誇示。ひげを膨らませて黒くする）/
-// 口を開けて体温調節（ひげは膨らませない）。意味が逆の合図を、1 つの行動の中で混ぜない。
-// モルフ: 配色の差分だけで表す（模様の無いゼロは、背の模様を体と同じ色にして消す）。
+// Seen from the side (head to the right). The outline shows the "beard" under the throat, the
+// spines behind the lower jaw and along the flanks, and the wide triangular head.
+// The tail is about as long as the head and torso together (from the left edge of the frame to
+// the hips).
+// Behaviors: arm wave (a submissive signal) / head bob (a dominance display; the beard inflates
+// and turns black) / gaping to regulate body temperature (the beard does not inflate). Signals
+// with opposite meanings are not mixed within one behavior.
+// Morphs: expressed only as palette overrides (the patternless Zero hides the back pattern by
+// giving it the body's color).
 
-/** 種のメタデータ。 */
+/** Species metadata. */
 export const BEARDED_DRAGON_INFO = {
   id: "bearded-dragon",
   nameJa: "フトアゴヒゲトカゲ",
@@ -57,16 +61,18 @@ export const BEARDED_DRAGON_INFO = {
   spec: "003-bearded-dragon",
 } as const satisfies SpeciesInfo;
 
-/** 選べるモルフ。 */
+/** Available morphs. */
 export type BeardedDragonMorph = (typeof BEARDED_DRAGON_INFO)["morphs"][number]["id"];
-/** 選べる行動。 */
+/** Available behaviors. */
 export type BeardedDragonBehavior = (typeof BEARDED_DRAGON_INFO)["behaviors"][number]["id"];
 
-// 識別子だけを別に持つ（メタデータを部品から参照すると、説明文まで利用側の配布物に入る）。
+// Keep just the IDs separately (if the component referenced the metadata, even the descriptions
+// would end up in the consumer's bundle).
 const MORPHS = ["normal", "hypo", "red", "citrus", "zero"] as const;
 const BEHAVIORS = ["arm-wave", "head-bob", "gaping"] as const;
 
-// spot: 背の模様と、重なる部位の縁（回す前肢 · 口の線）。flare: 誇示のときの黒い「ひげ」。
+// spot: the back pattern and the rims of overlapping parts (the circling forelimb, the mouth
+// line). flare: the black "beard" during the display.
 const PALETTE: Palette<"body" | "spot" | "beard" | "flare" | "eye" | "mouth"> = {
   color: {
     body: "#c9a063",
@@ -80,21 +86,25 @@ const PALETTE: Palette<"body" | "spot" | "beard" | "flare" | "eye" | "mouth"> = 
   primary: "body",
   secondary: "spot",
   morphs: {
-    // 黒い色素が少ない。全体が明るく、模様も薄い。
+    // Little black pigment. Lighter overall, with a fainter pattern.
     hypo: { color: { body: "#e9c98a", spot: "#c79d5e", beard: "#f2dca6" } },
-    // 赤から赤橙色（選別交配の色の系統）。
+    // Red to red-orange (a selectively bred color line).
     red: { color: { body: "#cf5a3a", spot: "#96321f", beard: "#eab590" } },
-    // 鮮やかな黄色（選別交配の色の系統）。
+    // Vivid yellow (a selectively bred color line).
     citrus: { color: { body: "#ecc531", spot: "#bd8b1f", beard: "#f3df94" } },
-    // 模様が無い。銀色がかった灰色（背の模様は、CSS で体と同じ色にして消す）。
+    // No pattern. Silvery gray (the CSS hides the back pattern by giving it the body's color).
     zero: { color: { body: "#bdbbb8", spot: "#8f8d8b", beard: "#d3d1ce" } },
   },
 };
 
-// 前肢: 肩を中心に、肢ごと 1 回転させる（手先が円を描く）。上を通るあいだは、ひじを曲げる。
-// 下に太い線を敷いて、胴と重なっても見分けられる縁にする（上腕と前腕の縁を先に、肢を後に描く）。
-// ひげ: 既定では淡い色でしぼんでいる（アニメーション無しの絵 = 止まったときの姿勢）。ヘッドボビングのときだけ膨らんで黒くなる。
-// 口: 下あごを蝶番で回して開ける。口の中は、閉じているあいだ上あごと下あごの陰に隠れる。
+// Forelimb: the whole limb makes one full turn around the shoulder (the hand traces a circle).
+// The elbow bends while it passes over the top.
+// A thick line laid underneath gives it a rim that stays distinct where it overlaps the torso
+// (the rims of the upper arm and forearm are drawn first, the limb after).
+// Beard: pale and deflated by default (the artwork without animation = the rest pose). It
+// inflates and turns black only during the head bob.
+// Mouth: opens by rotating the lower jaw on a hinge. While closed, the inside of the mouth is
+// hidden behind the upper and lower jaws.
 const CSS = `
 .rs-bd-body{fill:var(--rs-body)}
 .rs-bd-pat{fill:var(--rs-spot)}
@@ -127,11 +137,11 @@ const CSS = `
 
 const ART = (
   <>
-    {/* 奥の肢（地面につけたまま） */}
+    {/* Far-side limbs (they stay on the ground) */}
     <path className="rs-bd-limb" d="M47 64.4L43.5 67.9L42.4 70.9L46.7 71" />
     <path className="rs-bd-limb" d="M73.6 57.4L73.2 64.4L75.5 70.9L79.8 71" />
 
-    {/* 尾。頭と胴を合わせた長さとほぼ同じ。先は地面につく */}
+    {/* Tail. About as long as the head and torso together. The tip touches the ground */}
     <path
       className="rs-bd-body rs-bd-tail"
       d="M50.9 55.8C40 57.4 21 65.5 3.5 71.8C20 73 37 71.8 50.9 67.5Z"
@@ -169,7 +179,7 @@ const ART = (
       transform="rotate(-53 17 69.1)"
     />
 
-    {/* 胴。低く幅が広い。体側にトゲの列 */}
+    {/* Torso. Low and wide. A row of spines along the flank */}
     <g className="rs-bd-torso">
       <path
         className="rs-bd-body"
@@ -213,11 +223,12 @@ const ART = (
       />
     </g>
 
-    {/* 手前の後肢。太い線の縁を下に敷く（胴と重なっても見分けられる） */}
+    {/* Near-side hind limb. A thick-line rim is laid underneath (it stays distinct where it
+        overlaps the torso) */}
     <path className="rs-bd-rim" d="M50.5 61.6L55.6 65.9L51.3 70.9L55.6 71" />
     <path className="rs-bd-limb" d="M50.5 61.6L55.6 65.9L51.3 70.9L55.6 71" />
 
-    {/* 頭。幅の広い三角形。喉の下に「ひげ」、下あごの後ろにトゲ */}
+    {/* Head. A wide triangle. The "beard" under the throat, spines behind the lower jaw */}
     <g className="rs-bd-head">
       <path className="rs-bd-mouth" d="M76.3 43.3L94.2 40.6L93.4 43Z" />
       <g className="rs-bd-jaw">
@@ -243,7 +254,8 @@ const ART = (
       <path className="rs-bd-lip" d="M79.8 43.2L94.6 40.6" />
     </g>
 
-    {/* 手前の前肢（アームウェービングで回す）。上腕と、ひじから先。太い線の縁を下に敷く */}
+    {/* Near-side forelimb (it circles in the arm wave). The upper arm and the part below the elbow.
+        A thick-line rim is laid underneath */}
     <g className="rs-bd-arm">
       <path className="rs-bd-rim" d="M69.7 57.4L67.7 64.4" />
       <g className="rs-bd-fore">
@@ -257,7 +269,10 @@ const ART = (
   </>
 );
 
-/** フトアゴヒゲトカゲのスピナー。行動（アームウェービング / ヘッドボビング / 口を開けて体温調節）とモルフを選べる。 */
+/**
+ * Central bearded dragon spinner. You can pick a behavior (arm wave / head bob / gaping to
+ * regulate body temperature) and a morph.
+ */
 export function BeardedDragonSpinner(
   props: ReptileSpinnerProps<BeardedDragonMorph, BeardedDragonBehavior>,
 ) {

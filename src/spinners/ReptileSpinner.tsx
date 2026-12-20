@@ -3,22 +3,28 @@ import type { SpeciesId } from "../species";
 import { SPINNERS } from "./registry";
 
 export interface ReptileSpinnerByNameProps extends ReptileSpinnerProps {
-  /** 種の識別子。`SPECIES` の `id`。 */
+  /** Species ID: an `id` in `SPECIES`. */
   species: SpeciesId;
-  /** モルフの識別子（`SPECIES` の `morphs` の `id`）。その種に無い名前なら、既定のモルフ。 */
+  /**
+   * Morph ID (an `id` in the `morphs` of `SPECIES`). A name the species does not have gives the
+   * default morph.
+   */
   morph?: string;
-  /** 行動の識別子（`SPECIES` の `behaviors` の `id`）。その種に無い名前なら、既定の行動。 */
+  /**
+   * Behavior ID (an `id` in the `behaviors` of `SPECIES`). A name the species does not have gives
+   * the default behavior.
+   */
   behavior?: string;
 }
 
 /**
- * 種の名前で選ぶ汎用のスピナー。
+ * A generic spinner that picks the species by name.
  *
- * 全種を取り込むので、使う種が決まっているなら、種ごとの部品（`LeopardGeckoSpinner` など）を
- * 直接取り込むほうが配布物が小さくなる。
+ * It imports every species, so if you know which species you use, importing the per-species
+ * component (such as `LeopardGeckoSpinner`) directly makes the bundle smaller.
  */
 export function ReptileSpinner({ species, ...props }: ReptileSpinnerByNameProps) {
-  // 型で防いでいるが、実行時に知らない名前が来たら何も描画しない。
+  // The types prevent this, but if an unknown name arrives at runtime, render nothing.
   if (!Object.hasOwn(SPINNERS, species)) return null;
   const Spinner = SPINNERS[species];
   return <Spinner {...props} />;
