@@ -25,12 +25,12 @@ seconds / 3 seconds), so nothing jumps at the cycle boundary. The artwork withou
 
 | Principle | Check | Result |
 | --- | --- | --- |
-| I. Spec-first | A per-species spec (006) exists. Shared behavior is left to 001 and not repeated here | PASS |
-| II. Biological accuracy | Retreating into the shell (with the neck straight) and a walk in lateral sequence with the two diagonal limbs paired become the motion. The supracaudal scute is divided in two, and thigh spurs and webbing are not drawn. The shell does not show through and does not stretch or shrink. What could not be confirmed (the order and pace of coming out, the number of claws on the hind limbs) is written in the Sources of the spec | PASS |
-| III. Drop-in spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and mono | Palette tokens (shell, marking, seam, skin, eye). In mono, the shell, the markings and the skin are ink, and the seams and the eyes are paper. Only the wild-type morph | PASS |
+| I. Spec-First | A per-species spec (006) exists. Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological Accuracy | Retreating into the shell (with the neck straight) and a walk in lateral sequence with the two diagonal limbs paired become the motion. The supracaudal scute is divided in two, and thigh spurs and webbing are not drawn. The shell does not show through and does not stretch or shrink. What could not be confirmed (the order and pace of coming out, the number of claws on the hind limbs) is written in the Sources of the spec | PASS |
+| III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and Mono | Palette tokens (shell, marking, seam, skin, eye). In mono, the shell, the markings and the skin are ink, and the seams and the eyes are paper. Only the wild-type morph | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the withdrawal is a translation under the shell) | PASS |
-| VI. Small, verifiable changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
+| VI. Small, Verifiable Changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
 
 ## Artwork design (`viewBox="0 0 100 100"`, head at the top)
 

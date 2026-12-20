@@ -23,12 +23,12 @@ The artwork without animation is the rest pose (tail straight, eyes open).
 
 | Principle | Check | Result |
 | --- | --- | --- |
-| I. Spec-driven | There is a per-species spec (002). Shared behavior is left to 001 and not repeated here | PASS |
-| II. Biological accuracy | The tail wave, the blink and the tail-tip rattle become the motion. The toes are drawn as thin lines, with no adhesive toe pads. Nothing depicts a wall surface | PASS |
-| III. Standard as a spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and mono | Palette tokens (body, tail, spots, eyes, tongue). In mono the body and the tail are ink, and the spots and the eyes are paper. Only morphs that really exist | PASS |
+| I. Spec-First | There is a per-species spec (002). Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological Accuracy | The tail wave, the blink and the tail-tip rattle become the motion. The toes are drawn as thin lines, with no adhesive toe pads. Nothing depicts a wall surface | PASS |
+| III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and Mono | Palette tokens (body, tail, spots, eyes, tongue). In mono the body and the tail are ink, and the spots and the eyes are paper. Only morphs that really exist | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the blink is a small part opening and closing) | PASS |
-| VI. Small, verifiable changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
+| VI. Small, Verifiable Changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
 ## Artwork design (`viewBox="0 0 100 100"`, head at the top)
 

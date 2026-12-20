@@ -28,12 +28,12 @@ reports "there are 2 kinds of species CSS").
 
 | Principle | Check | Result |
 | --- | --- | --- |
-| I. Spec-driven | There is a per-species spec (004). Shared behavior is left to 001 and not repeated here | PASS |
-| II. Biological accuracy | Looking around by rotating only the eye, the coiling tail, the rocking body, the firing tongue and the display that brightens the bands become the motion. A severed tail, toes spread out one by one, camouflage against the background and darkening in the display are not drawn. The only morph is the one that was verified (Translucent = Pied) | PASS |
-| III. Standard as a spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and mono | Palette tokens (body, bands, bright bands, pupil, branch, unpigmented areas). In mono the body, the branch and the tongue are ink, and the bands and the pupil are paper. Even in mono, where the change in body color cannot be seen, every behavior comes across through the motion of shapes (eye, tail, rocking, tongue, height of the torso) | PASS |
+| I. Spec-First | There is a per-species spec (004). Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological Accuracy | Looking around by rotating only the eye, the coiling tail, the rocking body, the firing tongue and the display that brightens the bands become the motion. A severed tail, toes spread out one by one, camouflage against the background and darkening in the display are not drawn. The only morph is the one that was verified (Translucent = Pied) | PASS |
+| III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and Mono | Palette tokens (body, bands, bright bands, pupil, branch, unpigmented areas). In mono the body, the branch and the tongue are ink, and the bands and the pupil are paper. Even in mono, where the change in body color cannot be seen, every behavior comes across through the motion of shapes (eye, tail, rocking, tongue, height of the torso) | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the color of the bands changes smoothly over 4 seconds. The tongue is a small part going out and in once per cycle) | PASS |
-| VI. Small, verifiable changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
+| VI. Small, Verifiable Changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
 ## Artwork design (`viewBox="0 0 100 100"`, head to the left)
 
