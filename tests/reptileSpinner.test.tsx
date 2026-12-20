@@ -5,7 +5,8 @@ import * as api from "../src/index";
 import { ReptileSpinner, SPECIES } from "../src/index";
 import type { ReptileSpinnerProps } from "../src/index";
 
-// 種の名前で選ぶ汎用の部品（US3）と、どの種にも共通の指定が同じ意味で効くこと（FR-023）。
+// The generic component that selects a species by name (US3), and the props common to every species
+// having the same meaning for each of them (FR-023).
 
 const pascal = (id: string) =>
   id
@@ -14,25 +15,25 @@ const pascal = (id: string) =>
     .join("");
 
 describe("ReptileSpinner", () => {
-  it.each(SPECIES.map((s) => [s.id] as const))("species=%s でその種を描く", (id) => {
+  it.each(SPECIES.map((s) => [s.id] as const))("species=%s draws that species", (id) => {
     render(<ReptileSpinner species={id} />);
     expect(screen.getByRole("status").getAttribute("data-species")).toBe(id);
   });
 
-  it("知らない種の名前が実行時に来たら、何も描画しない", () => {
+  it("renders nothing when an unknown species name arrives at runtime", () => {
     const { container } = render(<ReptileSpinner species={"unicorn" as never} />);
     expect(container.firstChild).toBeNull();
     const proto = render(<ReptileSpinner species={"toString" as never} />);
     expect(proto.container.firstChild).toBeNull();
   });
 
-  it("loading が偽なら何も描画しない", () => {
+  it("renders nothing when loading is false", () => {
     const { container } = render(<ReptileSpinner species="leopard-gecko" loading={false} />);
     expect(container.firstChild).toBeNull();
   });
 
   it.each(SPECIES.map((s) => [s.id, s] as const))(
-    "%s: 行動とモルフを名前で選べ、既定は最初のもの",
+    "%s: behavior and morph can be selected by name, and the default is the first of each",
     (id, species) => {
       const first = render(<ReptileSpinner species={id} />);
       const frame = first.getByRole("status");
@@ -54,7 +55,7 @@ describe("ReptileSpinner", () => {
     },
   );
 
-  it("その種に無い行動 · モルフの名前なら、既定にする", () => {
+  it("falls back to the default for a behavior or morph name the species does not have", () => {
     render(<ReptileSpinner species="leopard-gecko" behavior="swim" morph="neon" />);
     const frame = screen.getByRole("status");
     expect(frame.getAttribute("data-behavior")).toBe(SPECIES[0].behaviors[0].id);
@@ -62,14 +63,14 @@ describe("ReptileSpinner", () => {
   });
 });
 
-describe.each(SPECIES.map((s) => [s.id] as const))("%s: 共通の指定（FR-023）", (id) => {
+describe.each(SPECIES.map((s) => [s.id] as const))("%s: common props (FR-023)", (id) => {
   const exported = (api as unknown as Record<string, ComponentType<ReptileSpinnerProps>>)[
     `${pascal(id)}Spinner`
   ];
-  if (!exported) throw new Error(`${pascal(id)}Spinner を公開していない`);
+  if (!exported) throw new Error(`${pascal(id)}Spinner is not exported`);
   const Spinner = exported;
 
-  it("同じ座標系の正方形に描く", () => {
+  it("draws in a square with the same coordinate system", () => {
     render(<Spinner size={40} />);
     const frame = screen.getByRole("status");
     expect(frame.style.width).toBe("40px");
@@ -77,7 +78,7 @@ describe.each(SPECIES.map((s) => [s.id] as const))("%s: 共通の指定（FR-023
     expect(frame.querySelector("svg")?.getAttribute("viewBox")).toBe("0 0 100 100");
   });
 
-  it("指定が、汎用の部品と同じように効く", () => {
+  it("the props work the same way as with the generic component", () => {
     const species = SPECIES.find((s) => s.id === id);
     const props: ReptileSpinnerProps = {
       behavior: species?.behaviors.at(-1)?.id,
@@ -99,7 +100,7 @@ describe.each(SPECIES.map((s) => [s.id] as const))("%s: 共通の指定（FR-023
     expect(direct).toContain("--rs-speed: 2");
   });
 
-  it("サーバーで描画した HTML に、絵と動きが入る", async () => {
+  it("the server-rendered HTML contains the artwork and the motion", async () => {
     const { renderToString } = await import("react-dom/server");
     const html = renderToString(<Spinner />);
     expect(html).toContain(`data-species="${id}"`);

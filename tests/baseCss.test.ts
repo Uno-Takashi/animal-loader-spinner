@@ -1,26 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { BASE_CSS } from "../src/core/baseCss";
 
-// 動きを減らす設定（FR-016）: 絵の各部の動きを止め、ゆるやかな明暗の変化だけを残す。
+// Reduced motion (FR-016): stops the motion of each part of the artwork and keeps only a gentle
+// change in brightness.
 
-describe("全種共通の CSS", () => {
+describe("CSS shared by all species", () => {
   const reduced = BASE_CSS.slice(BASE_CSS.indexOf("@media (prefers-reduced-motion:reduce)"));
 
-  it("動きを減らす設定の規則がある", () => {
+  it("has a rule for reduced motion", () => {
     expect(BASE_CSS).toContain("@media (prefers-reduced-motion:reduce)");
   });
 
-  it("絵の各部のアニメーションを止める", () => {
+  it("stops the animation of each part of the artwork", () => {
     expect(reduced).toContain(".rs-svg *{animation:none!important}");
     expect(reduced.indexOf(".rs-svg *{animation:none")).toBeGreaterThan(0);
   });
 
-  it("全体の明暗の変化だけを残す（2 秒以上の周期で、消えきらない）", () => {
+  it("keeps only the overall change in brightness (a cycle of 2 seconds or more, never fading out fully)", () => {
     expect(reduced).toContain(".rs-svg{animation:rs-pulse 2.4s ease-in-out infinite}");
     expect(BASE_CSS).toContain("@keyframes rs-pulse{0%,100%{opacity:1}50%{opacity:.55}}");
   });
 
-  it("HTML として解釈される位置に入るので、不等号とアンパサンドを含まない", () => {
+  it("contains no angle brackets or ampersands, because it is placed where it is parsed as HTML", () => {
     expect(BASE_CSS).not.toMatch(/[<>&]/);
   });
 });

@@ -5,7 +5,7 @@ import type { SpeciesInfo } from "../src/core/types";
 import * as api from "../src/index";
 import { SPECIES } from "../src/species";
 
-// 種のメタデータ（specs/001-spinner-core/data-model.md の SpeciesInfo）。
+// Species metadata (SpeciesInfo in specs/001-spinner-core/data-model.md).
 
 const pascal = (id: string) =>
   id
@@ -13,47 +13,49 @@ const pascal = (id: string) =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join("");
 
-describe("種の登録（生成物）", () => {
-  it("src/species.ts · src/spinners/registry.ts · src/index.ts が、登録されている種のファイルから作り直したものと同じ", () => {
-    // 古ければ、スクリプトが 0 以外で終わって例外になる（pnpm run registry で作り直す）。
-    // まだ登録していない種のファイルがあるのは構わない（種を足す PR と、登録する PR を分けるため）。
+describe("Species registry (generated files)", () => {
+  it("src/species.ts, src/spinners/registry.ts and src/index.ts match what is regenerated from the registered species files", () => {
+    // If they are stale, the script exits non-zero and this throws (regenerate with
+    // pnpm run registry).
+    // Files of species that are not registered yet are fine (so that the PR adding a species and
+    // the PR registering it can be separate).
     execFileSync("node", ["scripts/gen-registry.mjs", "--check"], { stdio: "pipe" });
   });
 });
 
-describe("種のファイルの書き方", () => {
+describe("How species files are written", () => {
   const files = readdirSync("src/spinners").filter(
     (file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx",
   );
 
   it.each(files.map((file) => [file] as const))(
-    "%s: CSS のテンプレートリテラルに式を埋め込まない（使わない種の CSS を、利用側の配布物に残さない）",
+    "%s: no expressions embedded in the CSS template literal (keeps the CSS of unused species out of what the consumer ships)",
     (file) => {
       const source = readFileSync(`src/spinners/${file}`, "utf8");
       const css = /const CSS = `([^`]*)`/.exec(source)?.[1];
-      expect(css, "const CSS = `…` が無い").toBeDefined();
+      expect(css, "const CSS = `…` is missing").toBeDefined();
       expect(css).not.toContain("${");
     },
   );
 });
 
 describe("SPECIES", () => {
-  it("1 種以上あり、識別子が重複しない", () => {
+  it("has at least one species, and no duplicate ids", () => {
     expect(SPECIES.length).toBeGreaterThan(0);
     expect(new Set(SPECIES.map((s) => s.id)).size).toBe(SPECIES.length);
   });
 
-  it.each(SPECIES.map((s) => [s.id, s] as const))("%s は全項目を持つ", (_id, species) => {
+  it.each(SPECIES.map((s) => [s.id, s] as const))("%s has every field", (_id, species) => {
     expect(species.id).toMatch(/^[a-z]+(-[a-z]+)*$/);
     for (const key of ["nameJa", "nameEn", "scientificName"] as const) {
       expect(species[key].trim().length, key).toBeGreaterThan(0);
     }
-    // 学名は「属名 種小名」
+    // The scientific name is "Genus species"
     expect(species.scientificName).toMatch(/^[A-Z][a-z]+ [a-z]+$/);
   });
 
   it.each(SPECIES.map((s) => [s.id, s] as const))(
-    "%s は、行動とモルフを 1 つ以上持つ",
+    "%s has at least one behavior and at least one morph",
     (_id, species) => {
       const info: SpeciesInfo = species;
       expect(info.behaviors.length).toBeGreaterThan(0);
@@ -77,7 +79,7 @@ describe("SPECIES", () => {
   );
 
   it.each(SPECIES.map((s) => [s.id, s] as const))(
-    "%s の仕様が specs/ にあり、番号順に並ぶ",
+    "the spec for %s is in specs/ and is ordered by number",
     (_id, species) => {
       expect(species.spec).toMatch(/^\d{3}-/);
       expect(species.spec.slice(4)).toBe(species.id);
@@ -85,12 +87,12 @@ describe("SPECIES", () => {
     },
   );
 
-  it("並びは仕様の番号順", () => {
+  it("the order follows the spec numbers", () => {
     const specs = SPECIES.map((s) => s.spec);
     expect([...specs].sort()).toEqual(specs);
   });
 
-  it.each(SPECIES.map((s) => [s.id] as const))("%s の部品を公開している", (id) => {
+  it.each(SPECIES.map((s) => [s.id] as const))("the component for %s is exported", (id) => {
     const name = `${pascal(id)}Spinner`;
     expect(typeof (api as Record<string, unknown>)[name], name).toBe("function");
   });

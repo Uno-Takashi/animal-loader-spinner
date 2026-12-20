@@ -2,14 +2,14 @@ import { expect } from "vitest";
 import { BASE_CSS } from "../../src/core/baseCss";
 import type { SpeciesInfo } from "../../src/core/types";
 
-/** 描画されたスピナーから、種の CSS（共通の CSS を除いたもの）を取り出す。 */
+/** Extracts the species CSS (everything except the common CSS) from a rendered spinner. */
 export function speciesCss(frame: HTMLElement): string {
   const css = frame.querySelector("style")?.textContent ?? "";
   expect(css.startsWith(BASE_CSS)).toBe(true);
   return css.slice(BASE_CSS.length);
 }
 
-/** keyframes の中身（`@keyframes <名前>{…}` の `…`）。無ければ空文字。 */
+/** The body of a keyframes rule (the `…` in `@keyframes <name>{…}`). Empty string if none. */
 export function keyframes(css: string, name: string): string {
   return new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(css)?.[1] ?? "";
 }
@@ -17,18 +17,21 @@ export function keyframes(css: string, name: string): string {
 interface AnimatedRule {
   selector: string;
   seconds: number;
-  /** このルールが効く行動。空なら、すべての行動で効く。 */
+  /** The behaviors this rule applies to. If empty, it applies to every behavior. */
   behaviors: string[];
 }
 
-/** 動きを持つルール。長さは `animation:<名前> calc(<秒>s / var(--rs-speed))` の形だけを認める。 */
+/**
+ * Rules that have motion. The only form accepted for the duration is
+ * `animation:<name> calc(<seconds>s / var(--rs-speed))`.
+ */
 function animatedRules(css: string, prefix: string): AnimatedRule[] {
   const rules = css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
   const found: AnimatedRule[] = [];
   for (const [, selector = "", body = ""] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const declared = [...body.matchAll(/animation:/g)].length;
     const timed = [...body.matchAll(/animation:[\w-]+ calc\(([\d.]+)s \/ var\(--rs-speed\)\)/g)];
-    // 速さの倍率で割っていない動きが無い（FR-005）
+    // No motion is left undivided by the speed multiplier (FR-005)
     expect(timed.length, selector).toBe(declared);
     const behaviors = [...selector.matchAll(new RegExp(`\\.rs-${prefix}-b-([a-z-]+)`, "g"))].map(
       (m) => m[1] ?? "",
@@ -41,13 +44,16 @@ function animatedRules(css: string, prefix: string): AnimatedRule[] {
 }
 
 /**
- * すべての種が守る書き方（.claude/skills/add-species の「CSS の決まり」）。
+ * The conventions every species follows ("CSS rules" in .claude/skills/add-species).
  *
- * - クラス名と keyframes 名に、種ごとの接頭辞を付ける（文書全体で共有されるため）。
- * - 動きの長さと遅れは、速さの倍率で割る。
- * - 行動（`rs-<略号>-b-<行動>`）とモルフ（`rs-<略号>-m-<モルフ>`）のクラスは、メタデータにある名前だけ。
- * - 行動ごとに、すべての動きの周期がその行動の 1 周期の約数（周期の継ぎ目で姿が飛ばない）で、
- *   いちばん長い周期が 1 周期と同じ。1 周期は 2〜6 秒。
+ * - Class names and keyframes names carry a per-species prefix (they are shared across the whole
+ *   document).
+ * - The duration and delay of motion are divided by the speed multiplier.
+ * - Behavior classes (`rs-<abbreviation>-b-<behavior>`) and morph classes
+ *   (`rs-<abbreviation>-m-<morph>`) use only names that are in the metadata.
+ * - For each behavior, the period of every motion divides that behavior's cycle evenly (the pose
+ *   does not jump at the seam between cycles), and the longest period equals the cycle. A cycle is
+ *   2 to 6 seconds.
  */
 export function expectSpinnerConventions(css: string, prefix: string, info: SpeciesInfo): void {
   expect(css).not.toMatch(/[<>&]/);
@@ -71,10 +77,10 @@ export function expectSpinnerConventions(css: string, prefix: string, info: Spec
   expect(new Set(behaviorIds).size).toBe(behaviorIds.length);
   expect(new Set(morphIds).size).toBe(morphIds.length);
   for (const [, id = ""] of css.matchAll(new RegExp(`\\.rs-${prefix}-b-([a-z-]+)`, "g"))) {
-    expect(behaviorIds, `行動 ${id}`).toContain(id);
+    expect(behaviorIds, `behavior ${id}`).toContain(id);
   }
   for (const [, id = ""] of css.matchAll(new RegExp(`\\.rs-${prefix}-m-([a-z-]+)`, "g"))) {
-    expect(morphIds, `モルフ ${id}`).toContain(id);
+    expect(morphIds, `morph ${id}`).toContain(id);
   }
 
   const rules = animatedRules(css, prefix);
@@ -84,23 +90,23 @@ export function expectSpinnerConventions(css: string, prefix: string, info: Spec
     const active = rules.filter(
       (r) => r.behaviors.length === 0 || r.behaviors.includes(behavior.id),
     );
-    expect(active.length, `行動 ${behavior.id} の動き`).toBeGreaterThan(0);
+    expect(active.length, `motion of behavior ${behavior.id}`).toBeGreaterThan(0);
     for (const rule of active) {
       const ratio = Math.round((behavior.cycleSeconds / rule.seconds) * 1e6) / 1e6;
       expect(Number.isInteger(ratio), `${behavior.id}: ${rule.selector} ${rule.seconds}s`).toBe(
         true,
       );
     }
-    expect(Math.max(...active.map((r) => r.seconds)), `行動 ${behavior.id} の 1 周期`).toBe(
+    expect(Math.max(...active.map((r) => r.seconds)), `cycle of behavior ${behavior.id}`).toBe(
       behavior.cycleSeconds,
     );
   }
-  // 2 つ以上の行動があるなら、行動ごとに違う動きを持つ
+  // With two or more behaviors, each behavior has motion of its own
   if (info.behaviors.length > 1) {
     for (const behavior of info.behaviors) {
       expect(
         rules.some((r) => r.behaviors.includes(behavior.id)),
-        `行動 ${behavior.id} だけの動き`,
+        `motion specific to behavior ${behavior.id}`,
       ).toBe(true);
     }
   }

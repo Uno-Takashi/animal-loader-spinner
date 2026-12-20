@@ -4,8 +4,9 @@ import { BEARDED_DRAGON_INFO, BeardedDragonSpinner } from "../../src/spinners/Be
 import type { BeardedDragonBehavior, BeardedDragonMorph } from "../../src/spinners/BeardedDragon";
 import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
 
-// specs/003-bearded-dragon/spec.md の要件のうち、構造で確かめられるもの。
-// 見た目（輪郭 · 配色 · 動きの印象）は、PR に付ける動画と静止画で確かめる。
+// The requirements in specs/003-bearded-dragon/spec.md that can be verified from the structure.
+// The look (outline, colors, impression of the motion) is verified with the videos and stills
+// attached to the PR.
 
 function setup(props: Parameters<typeof BeardedDragonSpinner>[0] = {}) {
   render(<BeardedDragonSpinner {...props} />);
@@ -13,12 +14,12 @@ function setup(props: Parameters<typeof BeardedDragonSpinner>[0] = {}) {
   return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
 }
 
-/** 色（#rrggbb）の明るさの目安（3 つの成分の和）。 */
+/** A rough measure of the brightness of a color (#rrggbb): the sum of its three components. */
 function brightness(hex: string): number {
   return [1, 3, 5].reduce((sum, i) => sum + Number.parseInt(hex.slice(i, i + 2), 16), 0);
 }
 
-/** path の d に並ぶ点（x, y）。この種の絵は、絶対座標の M · L · C · Z だけで描いている。 */
+/** The points (x, y) in a path's d. This species' artwork uses only absolute M, L, C and Z. */
 function points(d: string | null | undefined): [number, number][] {
   const values = (d ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
   const result: [number, number][] = [];
@@ -26,24 +27,24 @@ function points(d: string | null | undefined): [number, number][] {
   return result;
 }
 
-/** 動きを止めたときの姿勢を決める、行動のクラスの無いルールの中身。 */
+/** The body of the rule without a behavior class, which determines the rest pose. */
 function baseRule(css: string, name: string): string {
   return new RegExp(`\\n\\.${name}\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 }
 
-describe("フトアゴヒゲトカゲ", () => {
-  it("種の識別子は bearded-dragon で、仕様は 003", () => {
+describe("Central bearded dragon", () => {
+  it("the species id is bearded-dragon and the spec is 003", () => {
     expect(setup().frame.getAttribute("data-species")).toBe("bearded-dragon");
     expect(BEARDED_DRAGON_INFO.id).toBe("bearded-dragon");
     expect(BEARDED_DRAGON_INFO.spec).toBe("003-bearded-dragon");
   });
 
-  it("全種共通の書き方を守る（FR-009: どの行動も 1 周期は 4 秒）", () => {
+  it("follows the conventions shared by all species (FR-009: every behavior has a 4-second cycle)", () => {
     expectSpinnerConventions(setup().css, "bd", BEARDED_DRAGON_INFO);
     expect(BEARDED_DRAGON_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 4]);
   });
 
-  it("既定は、行動が「アームウェービング」、モルフが「ノーマル」", () => {
+  it('the default behavior is "Arm wave" and the default morph is "Normal"', () => {
     const { frame, svg } = setup();
     expect(frame.getAttribute("data-behavior")).toBe("arm-wave");
     expect(frame.getAttribute("data-morph")).toBe("normal");
@@ -52,7 +53,7 @@ describe("フトアゴヒゲトカゲ", () => {
   });
 
   it.each(BEARDED_DRAGON_INFO.behaviors.map((b) => [b.id] as const))(
-    "行動 %s を選べる",
+    "behavior %s can be selected",
     (behavior: BeardedDragonBehavior) => {
       const { frame, svg } = setup({ behavior });
       expect(frame.getAttribute("data-behavior")).toBe(behavior);
@@ -60,58 +61,62 @@ describe("フトアゴヒゲトカゲ", () => {
     },
   );
 
-  it("知らない行動 · モルフが実行時に来たら、既定にする", () => {
+  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
     const { frame } = setup({ behavior: "frill" as never, morph: "rainbow" as never });
     expect(frame.getAttribute("data-behavior")).toBe("arm-wave");
     expect(frame.getAttribute("data-morph")).toBe("normal");
   });
 
-  describe("形", () => {
-    it("FR-002 · FR-013: 「ひげ」は 1 つで、下あごと一緒に動く喉の下の部位（首の周りの襟ではない）", () => {
+  describe("Shape", () => {
+    it('FR-002, FR-013: there is one "beard", a part under the throat that moves with the lower jaw (not a collar around the neck)', () => {
       const { frame } = setup();
       const beards = frame.querySelectorAll(".rs-bd-beard");
       expect(beards.length).toBe(1);
       expect(frame.querySelector(".rs-bd-head .rs-bd-jaw .rs-bd-beard")).not.toBeNull();
-      // 膨らませる中心は、下あごの下（頭の中）。首や胴の側には置かない
+      // The center it inflates from is under the lower jaw (inside the head). It is not placed on
+      // the neck or the torso
       expect(frame.querySelector(".rs-bd-torso .rs-bd-beard")).toBeNull();
     });
 
-    it("FR-017: 尾は、頭と胴を合わせた長さとほぼ同じ（0.85 倍以上）で、長すぎない", () => {
+    it("FR-017: the tail is about as long as the head and torso together (0.85 times or more), and not too long", () => {
       const { frame } = setup();
       expect(frame.querySelectorAll(".rs-bd-tail").length).toBe(1);
       const tail = points(frame.querySelector(".rs-bd-tail")?.getAttribute("d"));
-      // 尾の付け根（腰）は、path の始点と終点の真ん中。尾の先は、いちばん左の点
+      // The base of the tail (the hip) is midway between the start and end points of the path. The
+      // tail tip is the leftmost point
       const first = tail[0] ?? [0, 0];
       const last = tail[tail.length - 1] ?? [0, 0];
       const hip: [number, number] = [(first[0] + last[0]) / 2, (first[1] + last[1]) / 2];
       const tip = tail.reduce((a, b) => (b[0] < a[0] ? b : a), first);
-      // 鼻先は、頭の部位のいちばん右の点
+      // The snout is the rightmost point of the head parts
       const snout = [...frame.querySelectorAll(".rs-bd-head path.rs-bd-body")]
         .flatMap((path) => points(path.getAttribute("d")))
         .reduce((a, b) => (b[0] > a[0] ? b : a), hip);
       const tailLength = Math.hypot(hip[0] - tip[0], hip[1] - tip[1]);
       const headAndBody = Math.hypot(snout[0] - hip[0], snout[1] - hip[1]);
-      // 枠（0〜100）の中に収まっている
+      // It fits inside the frame (0 to 100)
       expect(tip[0]).toBeGreaterThanOrEqual(0);
       expect(snout[0]).toBeLessThanOrEqual(100);
       expect(tailLength / headAndBody).toBeGreaterThanOrEqual(0.85);
       expect(tailLength / headAndBody).toBeLessThanOrEqual(1.3);
     });
 
-    it("FR-004: 肢は 4 本で、回すのは手前の前肢の 1 本だけ", () => {
+    it("FR-004: there are four limbs, and only one, the near foreleg, turns", () => {
       const { frame, css } = setup();
-      // 手前の前肢は、上腕と、ひじから先の 2 つの線。ほかの 3 本は 1 つずつ
+      // The near foreleg is two lines: the upper arm and the part below the elbow. The other three
+      // limbs are one line each
       expect(frame.querySelectorAll(".rs-bd-limb").length).toBe(5);
       expect(frame.querySelectorAll(".rs-bd-arm").length).toBe(1);
       expect(frame.querySelectorAll(".rs-bd-arm .rs-bd-limb").length).toBe(2);
       expect(frame.querySelectorAll(".rs-bd-arm .rs-bd-fore .rs-bd-limb").length).toBe(1);
-      // 肢そのもの（ほかの 3 本）を動かすルールが無い
+      // No rule moves the limbs themselves (the other three)
       expect(css).not.toMatch(/\.rs-bd-limb\{[^}]*animation/);
     });
 
-    it("FR-012: 動きを止めた姿は、四肢を地面につけ、口を閉じ、「ひげ」が淡い色でしぼんでいる", () => {
+    it('FR-012: the rest pose has all four limbs on the ground, the mouth closed, and the "beard" pale and deflated', () => {
       const { css } = setup();
-      // 動かす部位の既定のルールは、回す中心だけを持つ（回転 · 拡大を持たない）
+      // The default rules of the moving parts hold only the center of rotation (no rotation, no
+      // scaling)
       for (const part of ["rs-bd-arm", "rs-bd-fore", "rs-bd-head", "rs-bd-jaw"]) {
         expect(baseRule(css, part), part).toMatch(/^transform-origin:[\d.]+px [\d.]+px$/);
       }
@@ -121,8 +126,8 @@ describe("フトアゴヒゲトカゲ", () => {
     });
   });
 
-  describe("行動: アームウェービング", () => {
-    it("FR-003: 手前の前肢を、肩を中心に 1 周期で 2 回転させる", () => {
+  describe("Behavior: Arm wave", () => {
+    it("FR-003: turns the near foreleg around the shoulder, two full turns per cycle", () => {
       const { css } = setup();
       expect(css).toContain(".rs-bd-b-arm-wave .rs-bd-arm{animation:rs-bd-wave calc(4s / ");
       expect(keyframes(css, "rs-bd-wave")).toBe(
@@ -130,29 +135,29 @@ describe("フトアゴヒゲトカゲ", () => {
       );
     });
 
-    it("FR-003: ひじを曲げるのは回している間だけで、地面に下ろすときは伸びている", () => {
+    it("FR-003: the elbow bends only while the leg is turning, and is straight when the leg is set down on the ground", () => {
       const { css } = setup();
       expect(css).toContain(".rs-bd-b-arm-wave .rs-bd-fore{animation:rs-bd-flex calc(4s / ");
-      // 1 回転の始めと終わり（0 · 32 · 64 %）で伸び、その真ん中（16 · 48 %）でいちばん曲がる
+      // Straight at the start and end of each turn (0, 32, 64 %), and most bent midway (16, 48 %)
       expect(keyframes(css, "rs-bd-flex")).toBe(
         "0%,32%,64%,100%{transform:rotate(0deg)}16%,48%{transform:rotate(-40deg)}",
       );
     });
 
-    it("FR-005: 前肢を下ろしてから、頭をゆっくり 1 回だけ下げて戻す", () => {
+    it("FR-005: after the foreleg is set down, the head slowly lowers just once and comes back", () => {
       const { css } = setup();
       expect(css).toContain(".rs-bd-b-arm-wave .rs-bd-head{animation:rs-bd-bow calc(4s / ");
       const bow = keyframes(css, "rs-bd-bow");
-      // 頭が動き始めるのは 68 %（前肢が下りる 64 % より後）
+      // The head starts moving at 68 % (after the foreleg is down at 64 %)
       expect(bow).toMatch(/^0%,68%,100%\{transform:rotate\(0deg\)\}/);
-      // 下げるのは 1 回だけ（0 以外の角度の区切りが 1 つ）
+      // It lowers only once (a single stop with a non-zero angle)
       expect([...bow.matchAll(/\{transform:rotate\(([\d.-]+)deg\)\}/g)].map((m) => m[1])).toEqual([
         "0",
         "10",
       ]);
     });
 
-    it("FR-006: 速いヘッドボビングをせず、「ひげ」を黒くも膨らませもしない", () => {
+    it('FR-006: no fast head bobbing, and the "beard" neither turns black nor inflates', () => {
       const { css } = setup();
       expect(css).not.toMatch(/\.rs-bd-b-arm-wave [^{]*\.rs-bd-beard/);
       expect(css).not.toMatch(/\.rs-bd-b-arm-wave [^{]*\{[^}]*rs-bd-(bob|flare)/);
@@ -160,24 +165,25 @@ describe("フトアゴヒゲトカゲ", () => {
     });
   });
 
-  describe("行動: ヘッドボビング", () => {
-    it("FR-010: 頭を素早く上下に振る（3 回ずつ、2 度）", () => {
+  describe("Behavior: Head bob", () => {
+    it("FR-010: bobs the head up and down quickly (three bobs, twice)", () => {
       const { css } = setup({ behavior: "head-bob" });
       expect(css).toContain(".rs-bd-b-head-bob .rs-bd-head{animation:rs-bd-bob calc(4s / ");
       const bob = keyframes(css, "rs-bd-bob");
       const down = /([\d%,]+)\{transform:rotate\(9deg\)\}/.exec(bob)?.[1]?.split(",") ?? [];
       expect(down).toEqual(["6%", "18%", "30%", "56%", "68%", "80%"]);
-      // 1 回の上下は 12 %（4 秒の周期で 0.48 秒）。アームウェービングの会釈（下げて戻すのに 1 秒以上）より速い
+      // One bob takes 12 % (0.48 seconds of a 4-second cycle). Faster than the bow in the arm wave
+      // (1 second or more to lower and come back)
       expect(bob).toContain("12%,24%,62%,74%{transform:rotate(-5deg)}");
     });
 
-    it("FR-010: 振っている間、「ひげ」を膨らませて黒くする", () => {
+    it('FR-010: while bobbing, the "beard" is inflated and black', () => {
       const { css } = setup({ behavior: "head-bob" });
       expect(css).toContain(".rs-bd-b-head-bob .rs-bd-beard{animation:rs-bd-flare calc(2s / ");
       const stops = [...keyframes(css, "rs-bd-flare").matchAll(/\{([^}]*)\}/g)].map((m) => m[1]);
       expect(stops.length).toBeGreaterThan(0);
       for (const stop of stops) {
-        // どの時点でも黒く、もとより大きい
+        // Black, and larger than the original, at every point in time
         expect(stop).toContain("fill:var(--rs-flare)");
         const [x = 0, y = 0] = (/scale\(([\d.,]+)\)/.exec(stop ?? "")?.[1] ?? "")
           .split(",")
@@ -187,14 +193,14 @@ describe("フトアゴヒゲトカゲ", () => {
       }
     });
 
-    it("FR-010: 前肢を回さない · 口を開けない", () => {
+    it("FR-010: does not turn the foreleg and does not open the mouth", () => {
       const { css } = setup({ behavior: "head-bob" });
       expect(css).not.toMatch(/\.rs-bd-b-head-bob [^{]*\.rs-bd-(arm|fore|jaw)/);
     });
   });
 
-  describe("行動: 口を開けて体温調節", () => {
-    it("FR-011: 口を開け、1 周期の 3 割以上を開けたままにして、閉じる", () => {
+  describe("Behavior: Gaping", () => {
+    it("FR-011: opens the mouth, keeps it open for 30 % of the cycle or more, then closes it", () => {
       const { frame, css } = setup({ behavior: "gaping" });
       expect(frame.querySelectorAll(".rs-bd-jaw").length).toBe(1);
       expect(frame.querySelectorAll(".rs-bd-mouth").length).toBeGreaterThan(0);
@@ -209,22 +215,22 @@ describe("フトアゴヒゲトカゲ", () => {
       expect(to - from).toBeGreaterThanOrEqual(30);
     });
 
-    it("FR-011: 「ひげ」を膨らませず黒くもしない · 頭を振らない · 前肢を回さない", () => {
+    it('FR-011: does not inflate or blacken the "beard", does not bob the head, and does not turn the foreleg', () => {
       const { css } = setup({ behavior: "gaping" });
       expect(css).not.toMatch(/\.rs-bd-b-gaping [^{]*\.rs-bd-(beard|head|arm|fore)/);
       expect(keyframes(css, "rs-bd-gape")).not.toContain("--rs-flare");
     });
   });
 
-  describe("配色とモルフ", () => {
-    it("FR-007: ノーマルは、砂色の体に濃い色の模様、淡い色の喉", () => {
+  describe("Colors and morphs", () => {
+    it("FR-007: Normal is a sand-colored body with a darker pattern and a pale throat", () => {
       const { frame } = setup();
       expect(frame.style.getPropertyValue("--rs-body")).toBe("#c9a063");
       expect(frame.style.getPropertyValue("--rs-spot")).toBe("#8f6a3e");
       expect(frame.style.getPropertyValue("--rs-beard")).toBe("#dfc38c");
     });
 
-    it("FR-008: 白黒は体と「ひげ」がインク、模様 · 前肢の縁 · 眼 · 口の中が抜き", () => {
+    it('FR-008: in mono, the body and "beard" are ink, and the pattern, the rim of the foreleg, the eye and the inside of the mouth are paper', () => {
       const { frame, css } = setup({ variant: "mono" });
       expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
       expect(frame.style.getPropertyValue("--rs-beard")).toBe("var(--rs-ink)");
@@ -232,13 +238,14 @@ describe("フトアゴヒゲトカゲ", () => {
       expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
       expect(frame.style.getPropertyValue("--rs-mouth")).toBe("var(--rs-paper)");
-      // 回す前肢の下に、模様と同じ色（白黒では抜き）の太い線を敷いて、胴と見分ける
+      // A thick line in the pattern color (paper in mono) lies under the turning foreleg to set it
+      // apart from the torso
       expect(frame.querySelector(".rs-bd-arm .rs-bd-rim")).not.toBeNull();
       expect(css).toMatch(/\.rs-bd-rim\{fill:none;stroke:var\(--rs-spot\)/);
     });
 
     it.each(BEARDED_DRAGON_INFO.morphs.map((m) => [m.id] as const))(
-      "モルフ %s を選べる（「ひげ」は、どのモルフでも既定では淡い色）",
+      'morph %s can be selected (the "beard" is pale by default in every morph)',
       (morph: BeardedDragonMorph) => {
         const { frame, svg } = setup({ morph });
         expect(frame.getAttribute("data-morph")).toBe(morph);
@@ -250,7 +257,7 @@ describe("フトアゴヒゲトカゲ", () => {
       },
     );
 
-    it("モルフごとに体の色が違う", () => {
+    it("each morph has a different body color", () => {
       const colors = BEARDED_DRAGON_INFO.morphs.map((m) => {
         const { frame } = setup({ morph: m.id });
         const color = frame.style.getPropertyValue("--rs-body");
@@ -260,15 +267,15 @@ describe("フトアゴヒゲトカゲ", () => {
       expect(new Set(colors).size).toBe(colors.length);
     });
 
-    it("FR-014: ゼロは背の模様が無い（模様を体と同じ色で塗る。白黒でも抜かない）", () => {
+    it("FR-014: Zero has no pattern on the back (the pattern is painted in the body color; it is not cut out even in mono)", () => {
       const { frame, css } = setup({ morph: "zero" });
       expect(frame.querySelectorAll(".rs-bd-pat").length).toBeGreaterThanOrEqual(4);
       expect(css).toContain(".rs-bd-m-zero .rs-bd-pat{fill:var(--rs-body)}");
-      // ほかのモルフには、模様を消すルールが無い
+      // The other morphs have no rule that removes the pattern
       expect([...css.matchAll(/\.rs-bd-m-([a-z-]+)/g)].map((m) => m[1])).toEqual(["zero"]);
     });
 
-    it("FR-015: ハイポは、体と模様がノーマルより明るい", () => {
+    it("FR-015: Hypo has a lighter body and pattern than Normal", () => {
       const normal = setup().frame;
       const body = normal.style.getPropertyValue("--rs-body");
       const spot = normal.style.getPropertyValue("--rs-spot");
@@ -282,7 +289,7 @@ describe("フトアゴヒゲトカゲ", () => {
       );
     });
 
-    it("color の指定は、どのモルフでも体の色を置き換える", () => {
+    it("the color prop replaces the body color in every morph", () => {
       const { frame } = setup({ morph: "red", color: "#123456" });
       expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
     });
