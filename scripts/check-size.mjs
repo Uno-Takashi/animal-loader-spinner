@@ -1,10 +1,11 @@
-// 1 つの公開名だけを取り込んだときに、利用側のアプリへ増える大きさを測る。
+// Measures how much a consumer's app grows when it imports just one public name.
 //
 //   node scripts/check-size.mjs
 //
-// ビルドした dist/index.js が公開する部品（`…Spinner`）ごとに、それだけを取り込む入口を esbuild で束ね
-// （React は外部）、圧縮後の大きさが上限以下であること（SC-005）と、ほかの種が混ざらないこと
-// （FR-019: tree-shaking）を確かめる。全種を取り込む汎用の部品（ReptileSpinner）は測るだけにする。
+// For each component (`…Spinner`) exported by the built dist/index.js, bundles an entry that
+// imports only that component with esbuild (React is external), and verifies that the compressed
+// size is within the limit (SC-005) and that no other species gets mixed in (FR-019: tree-shaking).
+// The generic component that imports every species (ReptileSpinner) is only measured.
 import { build } from "esbuild";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -16,7 +17,7 @@ const GENERIC = "ReptileSpinner";
 
 const dist = resolve("dist/index.js");
 if (!existsSync(dist)) {
-  console.error("dist/index.js が無い。先に pnpm run build を実行する。");
+  console.error("dist/index.js is missing. Run pnpm run build first.");
   process.exit(1);
 }
 
@@ -24,7 +25,7 @@ const mod = await import(pathToFileURL(dist).href);
 const spinners = Object.keys(mod).filter((name) => name.endsWith("Spinner"));
 
 if (spinners.length === 0) {
-  console.log("公開している部品がまだ無い。測るものが無いので成功とする。");
+  console.log("No components are exported yet. There is nothing to measure, so this succeeds.");
   process.exit(0);
 }
 
@@ -53,30 +54,32 @@ for (const name of spinners) {
   const notes = [];
   if (name !== GENERIC) {
     if (gzip > LIMIT_BYTES) {
-      notes.push(`上限 ${LIMIT_BYTES} B を超えている`);
+      notes.push(`exceeds the limit of ${LIMIT_BYTES} B`);
       failed = true;
     }
-    // 種ごとの CSS は、keyframes 名に種ごとの接頭辞（rs-<略号>-）を持つ。2 種類以上あれば、ほかの種が
-    // 束に混ざっている（tree-shaking が効いていない）。
+    // Per-species CSS carries a per-species prefix (rs-<abbreviation>-) in its keyframes names. Two
+    // or more kinds mean another species is mixed into the bundle (tree-shaking is not working).
     const prefixes = [...new Set([...code.matchAll(/@keyframes rs-([a-z]+)-/g)].map((m) => m[1]))];
     if (prefixes.length !== 1) {
-      notes.push(`種の CSS が ${prefixes.length} 種類ある（${prefixes.join(", ")}）。1 種類のはず`);
+      notes.push(
+        `${prefixes.length} kinds of species CSS found (${prefixes.join(", ")}); expected 1`,
+      );
       failed = true;
     }
   } else {
-    notes.push("全種を含む（上限の対象外）");
+    notes.push("includes every species (not subject to the limit)");
   }
   rows.push({ name, gzip, notes: notes.join(" · ") });
 }
 
 const width = Math.max(...rows.map((r) => r.name.length));
-console.log(`${"部品".padEnd(width)}  圧縮後      備考`);
+console.log(`${"Component".padEnd(width)}  Gzipped     Notes`);
 for (const r of rows) {
   const size = `${(r.gzip / 1024).toFixed(2)} kB`.padStart(8);
   console.log(`${r.name.padEnd(width)}  ${size}    ${r.notes}`);
 }
 console.log(
-  `上限: ${(LIMIT_BYTES / 1024).toFixed(2)} kB（種ごとの部品 1 つ。React を除く · minify + gzip）`,
+  `Limit: ${(LIMIT_BYTES / 1024).toFixed(2)} kB (one per-species component, excluding React · minify + gzip)`,
 );
 
 process.exit(failed ? 1 : 0);
