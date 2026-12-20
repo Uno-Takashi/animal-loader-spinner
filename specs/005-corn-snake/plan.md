@@ -24,12 +24,12 @@ cycle (4 seconds), so nothing jumps at the cycle boundary. The artwork without a
 
 | Principle | Check | Result |
 | --- | --- | --- |
-| I. Spec-first | A per-species spec (005) exists. Shared behavior is left to 001 and not repeated here | PASS |
-| II. Biological accuracy | Lateral undulation (the body follows the head's path), the forked tongue and the tail-vibrating threat display become the motion. No blinking, rattle, vertical slit pupils or fangs are drawn. Locomotion and threat display are not mixed in one behavior | PASS |
-| III. Drop-in spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and mono | Palette tokens (body, blotch, blotch border, eye, tongue). In mono, the body and the border are ink, and the blotches and the eyes are paper. Only real morphs that stand on their own | PASS |
+| I. Spec-First | A per-species spec (005) exists. Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological Accuracy | Lateral undulation (the body follows the head's path), the forked tongue and the tail-vibrating threat display become the motion. No blinking, rattle, vertical slit pupils or fangs are drawn. Locomotion and threat display are not mixed in one behavior | PASS |
+| III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and Mono | Palette tokens (body, blotch, blotch border, eye, tongue). In mono, the body and the border are ink, and the blotches and the eyes are paper. Only real morphs that stand on their own | PASS |
 | V. Accessibility | Handled by the frame. No flashing (only the thin tail tip vibrates; the brightness does not change) | PASS |
-| VI. Small, verifiable changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
+| VI. Small, Verifiable Changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
 
 ## Artwork design (`viewBox="0 0 100 100"`, from directly above)
 

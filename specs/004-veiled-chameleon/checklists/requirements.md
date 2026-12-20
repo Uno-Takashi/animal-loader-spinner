@@ -29,7 +29,7 @@
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
-## Biological accuracy (constitution II)
+## Biological accuracy (Constitution II)
 
 - [x] The signature behavior is written, with sources, as a behavior observed in that species
 - [x] What must not be drawn (features the species does not have, depictions that get the meaning wrong) is

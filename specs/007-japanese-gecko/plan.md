@@ -26,12 +26,12 @@ behavior.
 
 | Principle | Check | Result |
 | --- | --- | --- |
-| I. Spec-first | A per-species spec (007) exists. Shared behavior is left to 001 and not repeated here | PASS |
-| II. Biological accuracy | The wide toes with adhesive toe pads (lamellae), the slender tail and the eyes without eyelids are drawn. Stepping with the diagonal limbs, licking the eyes, and waiting in ambush and lunging become the motion. No eyelids, blinking, sucker-like toe tips or tongue extending toward the prey are drawn. Points that could not be confirmed for this species in primary literature are stated in the Sources of the spec | PASS |
-| III. Drop-in spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and mono | Palette tokens (body, marking, eye, tongue, prey). In mono, the body is ink, and the markings and the eyes are paper. Only the wild-type morph | PASS |
+| I. Spec-First | A per-species spec (007) exists. Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological Accuracy | The wide toes with adhesive toe pads (lamellae), the slender tail and the eyes without eyelids are drawn. Stepping with the diagonal limbs, licking the eyes, and waiting in ambush and lunging become the motion. No eyelids, blinking, sucker-like toe tips or tongue extending toward the prey are drawn. Points that could not be confirmed for this species in primary literature are stated in the Sources of the spec | PASS |
+| III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and Mono | Palette tokens (body, marking, eye, tongue, prey). In mono, the body is ink, and the markings and the eyes are paper. Only the wild-type morph | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the moth only disappears once per cycle, when it is caught) | PASS |
-| VI. Small, verifiable changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
+| VI. Small, Verifiable Changes | One species per PR. Videos and stills in color and mono are attached, and structural tests are added | PASS |
 
 ## Artwork design (`viewBox="0 0 100 100"`, from the back)
 

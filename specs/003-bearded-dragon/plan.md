@@ -27,12 +27,12 @@ waving and head bobbing) are not written under the same behavior class.
 
 | Principle | Check | Result |
 | --- | --- | --- |
-| I. Spec-driven | There is a per-species spec (003). Shared behavior is left to 001 and not repeated here | PASS |
-| II. Biological accuracy | Arm waving (submission), head bobbing (display, with a blackened, inflated "beard") and thermoregulation with the mouth open are separate behaviors. The "beard" is a pouch under the throat, not a frill. The "beard" is not inflated in thermoregulation | PASS |
-| III. Standard as a spinner | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and mono | Palette tokens (body, pattern and edges, beard, black beard, eye, inside of the mouth). In mono the body and the "beard" are ink, and the pattern, the edges, the eye and the inside of the mouth are paper. Only morphs that are actually traded | PASS |
+| I. Spec-First | There is a per-species spec (003). Shared behavior is left to 001 and not repeated here | PASS |
+| II. Biological Accuracy | Arm waving (submission), head bobbing (display, with a blackened, inflated "beard") and thermoregulation with the mouth open are separate behaviors. The "beard" is a pouch under the throat, not a frill. The "beard" is not inflated in thermoregulation | PASS |
+| III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
+| IV. Color and Mono | Palette tokens (body, pattern and edges, beard, black beard, eye, inside of the mouth). In mono the body and the "beard" are ink, and the pattern, the edges, the eye and the inside of the mouth are paper. Only morphs that are actually traded | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the color of the "beard" stays black throughout the behavior) | PASS |
-| VI. Small, verifiable changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
+| VI. Small, Verifiable Changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
 ## Artwork design (`viewBox="0 0 100 100"`, head to the right, ground at y 71)
 

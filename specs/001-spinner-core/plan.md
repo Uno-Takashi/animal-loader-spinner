@@ -47,12 +47,12 @@ with server rendering occurs), tree-shakeable (`sideEffects: false`)
 
 | Principle | Check | Result |
 | --- | --- | --- |
-| I. Spec-driven | There is a spec for the spinner core (001) and per-species specs (002–007). This plan covers only the scope of 001 | PASS |
-| II. Ecological accuracy | The spinner core has no artwork. The species metadata carries the behavior descriptions, and a test checks them against the per-species specs | PASS |
-| III. Standard as a spinner | Named imports only, React as the only dependency, props matched to react-spinners / react-loader-spinner, SSR-safe with no hooks, `sideEffects: false` | PASS |
-| IV. Color and mono | The frame takes care of `variant` and the palette tokens (CSS custom properties). The mono default is `currentColor` | PASS |
+| I. Spec-First | There is a spec for the spinner core (001) and per-species specs (002–007). This plan covers only the scope of 001 | PASS |
+| II. Biological Accuracy | The spinner core has no artwork. The species metadata carries the behavior descriptions, and a test checks them against the per-species specs | PASS |
+| III. A Standard Spinner (Drop-in) | Named imports only, React as the only dependency, props matched to react-spinners / react-loader-spinner, SSR-safe with no hooks, `sideEffects: false` | PASS |
+| IV. Color and Mono | The frame takes care of `variant` and the palette tokens (CSS custom properties). The mono default is `currentColor` | PASS |
 | V. Accessibility | `role="status"` with a label for screen readers, and `prefers-reduced-motion`, are handled in one place in the frame's CSS | PASS |
-| VI. Small, verifiable changes | The tasks are split into PR-sized units (foundation, frame, CI, catalog, publishing). A capture script attaches videos and still images to PRs | PASS |
+| VI. Small, Verifiable Changes | The tasks are split into PR-sized units (foundation, frame, CI, catalog, publishing). A capture script attaches videos and still images to PRs | PASS |
 
 Re-check after design (after Phase 1): no violations. Complexity Tracking is empty.
 
