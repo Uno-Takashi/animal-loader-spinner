@@ -1,217 +1,293 @@
-# Feature Specification: フトアゴヒゲトカゲのスピナー
+# Feature Specification: Central bearded dragon spinner
 
-**Feature Branch**: `003-bearded-dragon`（仕様のディレクトリ名。git のブランチは GitHub Flow で切る）
+**Feature Branch**: `003-bearded-dragon` (the spec directory name; git branches follow GitHub Flow)
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
-**Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。"
+**Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。" (Spinners modeled on
+reptiles that are popular in Japan. Build their characteristic biology in accurately. Color and mono. Split
+the specs per reptile.)
 
-**Depends on**: [001-spinner-core](../001-spinner-core/spec.md)（共通の指定 · カラーと白黒 · アクセシビリティ）
+**Depends on**: [001-spinner-core](../001-spinner-core/spec.md) (shared options, color and mono,
+accessibility)
 
-## 種のプロフィール
+## Species profile
 
 | | |
 | --- | --- |
-| 和名 / 英名 | フトアゴヒゲトカゲ / Central bearded dragon（通称「フトアゴ」） |
-| 学名 | *Pogona vitticeps* |
-| 分類 | 有鱗目 · アガマ科 |
-| 分布 | オーストラリア内陸部の乾いた林や砂漠 |
-| 選んだ理由 | ヒョウモントカゲモドキと並ぶ飼育の定番。昼行性で人に慣れ、しぐさが多彩 |
+| English name / Japanese name | Central bearded dragon / フトアゴヒゲトカゲ (nicknamed "フトアゴ", "Futoago") |
+| Scientific name | *Pogona vitticeps* |
+| Classification | Squamata, Agamidae |
+| Distribution | Dry woodlands and deserts of inland Australia |
+| Why chosen | A staple of reptile keeping alongside the leopard gecko. Diurnal, comfortable with people, and rich in gestures |
 
-この種らしさ（動きと姿に取り込むもの）:
+What makes this species distinctive (what the motion and the shape take in):
 
-- **アームウェービング**: 3 本の肢で立ち、片方の前肢を持ち上げて、ゆっくり円を描くように回す。自分より強い相手に出会ったときなどに見せ、
-  敵意が無いことを示して争いを避ける合図（服従）とされる。
-- **ゆっくりした会釈**: 頭をゆっくり下げる動きも、相手に従う合図として知られる（主にメスがオスに対して見せると記述されている）。
-- **ヘッドボビング**: オスが頭を素早く上下に振る。優位の誇示で、多くの場合「ひげ」を膨らませて黒くする。アームウェービングとは逆の合図。
-- **口を開けての体温調節（ゲイピング）**: 日光浴で体が温まると、口を開けたままにして、蒸発で熱を逃がす。
-- **「ひげ」**: 喉の下の袋（咽喉の袋）に、トゲ状の鱗が並ぶ。ふだんは淡い色で、誇示や威嚇のときに膨らませて黒くする。
-- **トゲの列**: 下あごの後ろと体側にも、トゲ状の鱗が並ぶ（見た目は鋭いが、実際は柔らかい）。頭は三角形で幅が広い。
-- **低く幅の広い体**: 体は平たく、尾は頭と胴を合わせた長さとほぼ同じ。
+- **Arm waving**: it stands on three legs, lifts one forelimb and slowly circles it. It does this, for
+  example, when it meets an animal stronger than itself, and it is regarded as a signal (submission) that
+  shows it means no harm and avoids a fight.
+- **Slow bow**: slowly lowering the head is also known as a signal of deference to the other animal (described
+  as shown mainly by females toward males).
+- **Head bobbing**: males bob the head up and down quickly. It is a dominance display, and in most cases the
+  "beard" is inflated and blackened. It is the opposite signal to arm waving.
+- **Thermoregulation with the mouth open (gaping)**: when basking has warmed the body, it keeps its mouth open
+  and sheds heat by evaporation.
+- **"Beard"**: the pouch under the throat (the gular pouch) carries rows of spiny scales. It is normally pale,
+  and is inflated and blackened in displays and threats.
+- **Rows of spines**: spiny scales also line the back of the lower jaw and the flanks (they look sharp but are
+  in fact soft). The head is triangular and wide.
+- **Low, wide body**: the body is flat, and the tail is about as long as the head and torso combined.
 
-合図の意味を取り違えないこと:
+Do not confuse the meaning of the signals:
 
-- 速いヘッドボビングと、黒く膨らんだ「ひげ」は「優位の誇示」。アームウェービング（服従）と同時に描かない。
-- 口を大きく開けて「ひげ」を膨らませるのは「威嚇」。体温調節のゲイピングでは「ひげ」を膨らませず、黒くもしない。
+- Fast head bobbing and a blackened, inflated "beard" mean "dominance display". They are not drawn together
+  with arm waving (submission).
+- Opening the mouth wide and inflating the "beard" means "threat". In thermoregulatory gaping the "beard" is
+  neither inflated nor blackened.
 
-## 行動（`behavior`）の選択肢
+## Behavior options (`behavior`)
 
-| 識別子 | 名前 | 中身 | 既定 |
+| ID | Name | Description | Default |
 | --- | --- | --- | --- |
-| `arm-wave` | アームウェービング | 3 本の肢で立ち、手前の前肢をゆっくり 2 回まわす。下ろしてから、頭をゆっくり 1 回下げる（服従の合図） | ✔ |
-| `head-bob` | ヘッドボビング | 「ひげ」を膨らませて黒くし、頭を素早く上下に振る（優位の誇示）。四肢は地面につけたまま | |
-| `gaping` | 口を開けて体温調節 | 口をゆっくり開けて、しばらく開けたままにし、閉じる（熱を逃がす）。「ひげ」は淡い色のまま、膨らませない | |
+| `arm-wave` | Arm wave | Stands on three legs and slowly circles the near-side forelimb twice. After lowering it, slowly lowers the head once (a signal of submission) | ✔ |
+| `head-bob` | Head bob | Inflates and blackens the "beard" and bobs the head up and down quickly (a dominance display). The four limbs stay on the ground | |
+| `gaping` | Gaping | Slowly opens the mouth, keeps it open for a while, and closes it (shedding heat). The "beard" stays pale and is not inflated | |
 
-どの行動でも、胴が呼吸でゆっくり上下する。
+In every behavior, the torso slowly rises and falls with breathing.
 
-## モルフ（`morph`）の選択肢
+## Morph options (`morph`)
 
-飼育下で流通している呼び名のうち、広く通っているものを選んだ。配色と模様だけが違い、形と動きは同じ。
-ハイポとゼロは遺伝する形質（どちらも潜性）、レッドとシトラスは選別交配で色を強めた系統の呼び名で、単一の遺伝子による形質ではない。
+These were chosen from the names traded in captivity that are widely used. Only the colors and the pattern
+differ; the shape and the motion are the same. Hypo and Zero are heritable traits (both recessive); Red and
+Citrus are names for lines whose color has been intensified by selective breeding, not traits caused by a
+single gene.
 
-| 識別子 | 名前 | 見た目 | 既定 |
+| ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
-| `normal` | ノーマル | 野生型。砂色から黄褐色の体に、やや濃い色の背の模様。喉と腹は淡い色 | ✔ |
-| `hypo` | ハイポ（ハイポメラニスティック） | 黒い色素（メラニン）が少ない。全体が明るく淡い色で、模様も薄い | |
-| `red` | レッド | 赤から赤橙色の体（選別交配の色の系統） | |
-| `citrus` | シトラス | 鮮やかな黄色から黄橙色の体（選別交配の色の系統） | |
-| `zero` | ゼロ | 模様が無い。全身が銀色がかった灰色から白 | |
+| `normal` | Normal | Wild type. A sandy to yellowish-brown body with a slightly darker pattern on the back. The throat and the belly are pale | ✔ |
+| `hypo` | Hypo (hypomelanistic) | Little black pigment (melanin). Bright and pale overall, and the pattern is faint too | |
+| `red` | Red | A red to red-orange body (a color line from selective breeding) | |
+| `citrus` | Citrus | A vivid yellow to yellow-orange body (a color line from selective breeding) | |
+| `zero` | Zero | No pattern. The whole body is silvery gray to white | |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - アームウェービングで「フトアゴ」だと分かる (Priority: P1)
+### User Story 1 - Recognizable as a bearded dragon by its arm wave (Priority: P1)
 
-スピナーを見た人が、横から見たフトアゴヒゲトカゲが、片方の前肢を持ち上げてゆっくり円を描いて回すのを見る。
-前肢の先が描く円が、スピナーの「ぐるぐる」になる。
+A person looking at the spinner sees a central bearded dragon from the side, lifting one forelimb and slowly
+circling it. The circle traced by the tip of the forelimb becomes the "spin" of the spinner.
 
-**Why this priority**: アームウェービングはこの種を代表するしぐさで、円運動がスピナーの役目と重なる。
+**Why this priority**: Arm waving is the gesture that represents this species, and its circular motion
+coincides with the job of a spinner.
 
-**Independent Test**: スピナーを表示して 1 周期を見て、前肢が円を描いて回ること、回す間ほかの肢が地面についたままであること、
-周期の継ぎ目で姿が飛ばないことを確かめる。
+**Independent Test**: Show the spinner, watch one cycle, and confirm that the forelimb circles, that the other
+limbs stay on the ground while it circles, and that the pose does not jump at the seam of the cycle.
 
 **Acceptance Scenarios**:
 
-1. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** 手前側の前肢が持ち上がり、手先がゆっくり円を描いて回る。
-2. **Given** 前肢を回している間, **When** ほかの肢を見る, **Then** 残りの肢は地面についたまま体を支えている。
-3. **Given** 前肢を回し終えたとき, **When** 続きを見る, **Then** 前肢を地面に下ろし、頭をゆっくり下げて戻す（会釈）。
-4. **Given** 表示中のスピナー, **When** 周期をまたいで見る, **Then** 継ぎ目で前肢や頭の位置が飛ばない。
+1. **Given** a spinner on screen, **When** one cycle is watched, **Then** the near-side forelimb lifts and its
+   tip slowly traces a circle.
+2. **Given** the forelimb is circling, **When** the other limbs are watched, **Then** the remaining limbs stay
+   on the ground and support the body.
+3. **Given** the forelimb has finished circling, **When** what follows is watched, **Then** the forelimb is
+   lowered to the ground, and the head is slowly lowered and raised again (a bow).
+4. **Given** a spinner on screen, **When** it is watched across cycles, **Then** the forelimb and the head do
+   not jump at the seam.
 
 ---
 
-### User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+### User Story 2 - Reads as the same species in color and in mono (Priority: P2)
 
-カラーでは砂色から黄褐色の体色で、白黒では 1 色のシルエットで描かれる。どちらでも、喉のトゲ（ひげ）· 体側のトゲ ·
-三角形の頭という輪郭で、フトアゴヒゲトカゲだと分かる。
+In color it is drawn with a sandy to yellowish-brown body; in mono it is drawn as a single-color silhouette.
+In both, the outline (the spines of the throat (the beard), the spines of the flanks, the triangular head)
+identifies it as a central bearded dragon.
 
-**Why this priority**: 共通基盤が求める 2 通りの表示を、この種で成り立たせる。
+**Why this priority**: It makes the two variants required by the spinner core work for this species.
 
-**Independent Test**: カラーと白黒を、明るい背景と暗い背景で並べ、輪郭と前肢の動きが見えることを確かめる。
+**Independent Test**: Put color and mono side by side on a light and a dark background, and confirm that the
+outline and the motion of the forelimb are visible.
 
 **Acceptance Scenarios**:
 
-1. **Given** カラーの表示, **When** 見る, **Then** 体は砂色から黄褐色、背の模様はやや濃い色、喉は淡い色（黒くない）で描かれる。
-2. **Given** 白黒の表示, **When** 明るい背景と暗い背景で見る, **Then** どちらでもシルエットが見分けられ、回している前肢が胴と重なっても見分けられる。
+1. **Given** the color variant, **When** it is viewed, **Then** the body is sandy to yellowish brown, the
+   pattern on the back is a slightly darker color, and the throat is pale (not black).
+2. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the silhouette
+   is recognizable on both, and the circling forelimb is recognizable even where it overlaps the torso.
 
 ---
 
-### User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+### User Story 3 - Choose a behavior and a morph (Priority: P3)
 
-開発者が、行動（アームウェービング / ヘッドボビング / 口を開けて体温調節）とモルフ（ノーマル · ハイポ · レッド · シトラス · ゼロ）を選ぶ。
-指定しなければ、アームウェービングのノーマルになる。
+A developer chooses a behavior (arm wave / head bob / gaping) and a morph (Normal, Hypo, Red, Citrus, Zero).
+With nothing specified, it is the Normal morph doing the arm wave.
 
-**Why this priority**: 飼育者は自分の個体のモルフに近いものを選びたい。行動の選択肢は、場面に合わせた使い分けになる。
+**Why this priority**: Keepers want to pick the morph closest to their own animal. The behavior options let
+the spinner be matched to the situation.
 
-**Independent Test**: 行動とモルフをそれぞれ切り替えて、動きと配色が変わること、形は変わらないことを確かめる。
+**Independent Test**: Switch the behavior and the morph in turn, and confirm that the motion and the colors
+change and that the shape does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** 行動に「ヘッドボビング」を指定したスピナー, **When** 1 周期を見る, **Then** 「ひげ」が膨らんで黒くなり、頭が素早く上下に振れる（2 回に分けて、3 回ずつ）。
-2. **Given** 行動に「ヘッドボビング」を指定したスピナー, **When** 四肢を見る, **Then** 四肢は地面についたままで、前肢を回さない。
-3. **Given** 行動に「口を開けて体温調節」を指定したスピナー, **When** 1 周期を見る, **Then** 口がゆっくり開き、しばらく開いたままになり、閉じる。
-4. **Given** 行動に「口を開けて体温調節」を指定したスピナー, **When** 「ひげ」を見る, **Then** 淡い色のままで、膨らまない。頭も振らない。
-5. **Given** モルフを指定したスピナー, **When** 見る, **Then** 上の表の見た目で表示され、形と動きは変わらない。
-6. **Given** モルフに「ゼロ」を指定したスピナー, **When** 見る, **Then** 背の模様が無い（白黒でも、模様を抜かない）。
-7. **Given** モルフに「ハイポ」を指定したスピナー, **When** 見る, **Then** 体と模様が、ノーマルより明るい色で描かれる。
+1. **Given** a spinner with the "head bob" behavior, **When** one cycle is watched, **Then** the "beard"
+   inflates and turns black, and the head bobs up and down quickly (in 2 bursts of 3 bobs each).
+2. **Given** a spinner with the "head bob" behavior, **When** the limbs are watched, **Then** the four limbs
+   stay on the ground and the forelimb does not circle.
+3. **Given** a spinner with the "gaping" behavior, **When** one cycle is watched, **Then** the mouth slowly
+   opens, stays open for a while, and closes.
+4. **Given** a spinner with the "gaping" behavior, **When** the "beard" is watched, **Then** it stays pale and
+   does not inflate. The head does not bob either.
+5. **Given** a spinner with a morph specified, **When** it is viewed, **Then** it has the appearance given in
+   the table above, and the shape and the motion are unchanged.
+6. **Given** a spinner with the "Zero" morph, **When** it is viewed, **Then** there is no pattern on the back
+   (in mono too, no pattern is cut out).
+7. **Given** a spinner with the "Hypo" morph, **When** it is viewed, **Then** the body and the pattern are
+   drawn in brighter colors than Normal.
 
 ---
 
 ### Edge Cases
 
-- 小さい表示ではトゲと模様はつぶれてよい。頭を上げたトカゲのシルエットと、回る前肢（または振れる頭 · 開く口）が残ること。
-- 動きを減らす設定では、どの行動でも、四肢を地面につけ、頭を上げ、口を閉じ、「ひげ」が淡い色でしぼんだ姿勢で止まる。
-- 白黒では、回している前肢が胴の前に重なる。前肢の輪郭を抜きの色で縁取るなどして、胴と見分けられること。
-- 白黒では、黒くなった「ひげ」が色では伝わらない。「ひげ」が膨らむこと（形）と頭の動きで、誇示が分かること。
+- At small sizes the spines and the pattern may blur together. The silhouette of a lizard with its head
+  raised, and the circling forelimb (or the bobbing head, or the opening mouth), must remain.
+- With reduced motion (prefers-reduced-motion), in every behavior, it stops in a pose with the four limbs on
+  the ground, the head raised, the mouth closed and the "beard" pale and deflated.
+- In mono, the circling forelimb overlaps the front of the torso. It must be distinguishable from the torso,
+  for example by edging the outline of the forelimb in the paper (cut-out) color.
+- In mono, the blackened "beard" cannot be conveyed by color. The display must be recognizable from the
+  "beard" inflating (its shape) and from the motion of the head.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: スピナーは、フトアゴヒゲトカゲを真横から見た姿（頭が右）で描かなければならない。
-- **FR-002**: 喉の下にトゲ状の鱗の並ぶ「ひげ」、体側と下あごの後ろにトゲの列を描かなければならない。頭は幅の広い三角形で描かなければならない。
-- **FR-003**: 行動「アームウェービング」では、手前側の前肢を持ち上げ、手先が円を描くようにゆっくり回さなければならない（主題の行動）。
-  1 周期に 2 回転。
-- **FR-004**: 前肢を回している間、ほかの 3 本の肢は地面についていなければならない。
-- **FR-005**: 行動「アームウェービング」では、回し終えたら前肢を地面に下ろし、頭をゆっくり 1 回下げて戻さなければならない。
-- **FR-006**: 行動「アームウェービング」では、速いヘッドボビング（頭の素早い上下）を描いてはならない。喉（ひげ）を黒く塗ったり、
-  膨らませたりしてはならない（逆の意味の合図のため）。
-- **FR-007**: カラーの既定（ノーマル）は、砂色から黄褐色の体、やや濃い色の背の模様、淡い色の喉で描かなければならない。
-- **FR-008**: 白黒は、体を 1 色で塗り、眼 · 模様 · 回す前肢の縁を抜きの色で描かなければならない。
-- **FR-009**: どの行動も、1 周期は等倍の速さで 2〜6 秒でなければならない。
-- **FR-010**: 行動「ヘッドボビング」では、頭を素早く上下に振り、その間「ひげ」を膨らませて黒くしなければならない。四肢は地面につけたままとし、
-  前肢を回してはならない（アームウェービングは逆の意味の合図のため）。
-- **FR-011**: 行動「口を開けて体温調節」では、口をゆっくり開け、1 周期の 3 割以上の時間を開けたままにしてから、閉じなければならない。
-  「ひげ」を膨らませたり、黒くしたりしてはならない（口を開けて「ひげ」を膨らませるのは威嚇のため）。頭を振ったり、前肢を回したりしてはならない。
-- **FR-012**: 動きを止めた姿（動きを減らす設定）は、どの行動でも、四肢を地面につけ、口を閉じ、「ひげ」が淡い色でしぼんだ姿勢でなければならない。
-- **FR-013**: 「ひげ」は喉の下の袋として描かなければならない。膨らませたときも、首の周りに広がる襟（エリマキトカゲの襟のような形）に
-  してはならない。
-- **FR-014**: モルフ「ゼロ」は、背の模様を描いてはならない（白黒でも、模様を抜いてはならない）。
-- **FR-015**: モルフ「ハイポ」は、体と模様をノーマルより明るい色で描かなければならない（黒い色素が少ないため）。
-- **FR-016**: モルフは配色と模様だけを変え、形と動きを変えてはならない。上の表に無いモルフを足すときは、実在を確かめて仕様に書く。
-- **FR-017**: 尾は、頭と胴を合わせた長さとほぼ同じ長さ（腰から尾の先までが、腰から鼻先までの 0.85 倍以上）で、先へ細くなる形に
-  描かなければならない。枠に収めるために尾を短く詰めてはならない（収まらなければ、頭と胴を小さく描く）。
+- **FR-001**: The spinner MUST draw the central bearded dragon as seen directly from the side (head to the
+  right).
+- **FR-002**: It MUST draw the "beard" lined with spiny scales under the throat, and rows of spines on the
+  flanks and behind the lower jaw. The head MUST be drawn as a wide triangle.
+- **FR-003**: In the "arm wave" behavior, the near-side forelimb MUST be lifted and circled slowly so that its
+  tip traces a circle (signature behavior). 2 turns per cycle.
+- **FR-004**: While the forelimb is circling, the other 3 limbs MUST be on the ground.
+- **FR-005**: In the "arm wave" behavior, once the circling is finished, the forelimb MUST be lowered to the
+  ground and the head MUST be slowly lowered once and raised again.
+- **FR-006**: In the "arm wave" behavior, fast head bobbing (quick up-and-down movement of the head) MUST NOT
+  be drawn. The throat (the beard) MUST NOT be painted black or inflated (those are signals with the opposite
+  meaning).
+- **FR-007**: The color default (Normal) MUST be drawn with a sandy to yellowish-brown body, a slightly darker
+  pattern on the back and a pale throat.
+- **FR-008**: Mono MUST fill the body with a single color and draw the eye, the pattern and the edge of the
+  circling forelimb in the paper (cut-out) color.
+- **FR-009**: In every behavior, one cycle MUST last 2–6 seconds at 1× speed.
+- **FR-010**: In the "head bob" behavior, the head MUST bob up and down quickly, and the "beard" MUST be
+  inflated and blackened during that time. The four limbs MUST stay on the ground, and the forelimb MUST NOT
+  circle (arm waving is a signal with the opposite meaning).
+- **FR-011**: In the "gaping" behavior, the mouth MUST open slowly, stay open for at least 30 % of one cycle,
+  and then close. The "beard" MUST NOT be inflated or blackened (opening the mouth and inflating the "beard"
+  is a threat). The head MUST NOT bob and the forelimb MUST NOT circle.
+- **FR-012**: The pose with motion stopped (reduced motion) MUST be, in every behavior, a pose with the four
+  limbs on the ground, the mouth closed and the "beard" pale and deflated.
+- **FR-013**: The "beard" MUST be drawn as a pouch under the throat. Even when inflated, it MUST NOT become a
+  frill that spreads around the neck (a shape like the frill of a frilled lizard).
+- **FR-014**: The "Zero" morph MUST NOT draw the pattern on the back (in mono too, the pattern MUST NOT be cut
+  out).
+- **FR-015**: The "Hypo" morph MUST draw the body and the pattern in brighter colors than Normal (it has
+  little black pigment).
+- **FR-016**: A morph MUST change only the colors and the pattern, and MUST NOT change the shape or the
+  motion. When adding a morph that is not in the table above, confirm that it really exists and write it into
+  the spec.
+- **FR-017**: The tail MUST be drawn about as long as the head and torso combined (from the hips to the tail
+  tip is at least 0.85 times the length from the hips to the tip of the snout) and tapering toward the tip.
+  The tail MUST NOT be shortened to fit the frame (if it does not fit, draw the head and the torso smaller).
 
 ### Key Entities
 
-- **フトアゴヒゲトカゲのスピナー**: 共通基盤の「スピナー」の 1 つ。種の識別子は `bearded-dragon`。
-- **配色**: 体（砂色〜黄褐色）· 背の模様と重なりの縁（やや濃い色）· 喉（淡い色）· 黒くなった「ひげ」（黒に近い色）· 眼（暗色）·
-  口の中（黄色）。
+- **Central bearded dragon spinner**: one of the "spinners" of the spinner core. Its species ID is
+  `bearded-dragon`.
+- **Palette**: body (sandy to yellowish brown), pattern on the back and edges of overlapping parts (a slightly
+  darker color), throat (pale), blackened "beard" (near black), eye (dark), inside of the mouth (yellow).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 既定の行動の 1 周期の中に、前肢の円運動 2 回転と、ゆっくりした会釈 1 回が含まれる。
-- **SC-002**: どの行動でも、周期の始めと終わりで、すべての部位の位置が一致する（継ぎ目で飛ばない）。
-- **SC-003**: 行動「アームウェービング」と「口を開けて体温調節」の絵と動きの中に、速いヘッドボビング · 黒い喉 · 膨らんだ喉が無い。
-- **SC-004**: 白黒の表示が、白い背景と黒い背景の両方で、シルエットとして見分けられ、回す前肢が胴と区別できる。
-- **SC-005**: 共通基盤の成功基準（大きさ · 動きを減らす設定 · 転送量）を、この種でも満たす。
-- **SC-006**: 3 つの行動 × 5 つのモルフのどの組み合わせでも表示でき、行動を変えると動きが、モルフを変えると配色と模様が変わる。
+- **SC-001**: One cycle of the default behavior contains 2 turns of the forelimb's circular motion and 1 slow
+  bow.
+- **SC-002**: In every behavior, every part is in the same position at the start and the end of the cycle (no
+  jump at the seam).
+- **SC-003**: The artwork and the motion of the "arm wave" and "gaping" behaviors contain no fast head
+  bobbing, no black throat and no inflated throat.
+- **SC-004**: The mono variant is recognizable as a silhouette on both a white and a black background, and the
+  circling forelimb can be told apart from the torso.
+- **SC-005**: The spinner core's success criteria (size, reduced motion, transfer size) are met for this
+  species too.
+- **SC-006**: Every combination of the 3 behaviors × 5 morphs can be displayed; changing the behavior changes
+  the motion, and changing the morph changes the colors and the pattern.
 
 ## Assumptions
 
-- 既定の配色は、野生型に近い砂色の個体に基づく。
-- モルフは、ノーマルのほかに、流通名として広く通っているものを 4 つ選んだ。組み合わせのモルフ、鱗の形を変える形質（レザーバック · シルクバック）、
-  鱗の質を変える形質（トランスルーセント）、別の模様なしの形質（ウィットブリッツ）は扱わない。色は図案としての代表色で、個体差の再現ではない。
-- ハイポの特徴とされる透明な爪は、図案では描き分けない（指は体と同じ色の細い線）。
-- 頭と「ひげ」は、小さい表示でも見分けられるように、胴に対して実際より大きめに描く（図案としての誇張）。尾の長さは誇張しない（FR-017）。
-- 黒くなった「ひげ」の色は、どのモルフでも同じ色で描く（ハイポやゼロで実際にどこまで黒くなるかは確かめていない）。
-- アームウェービングの速さ · 回数 · 回す向き、ヘッドボビングの回数、口を開けている時間は図案としての表現で、実際の再現ではない。
-- ヘッドボビングは主にオスの、ゆっくりした会釈は主にメスの行動として記述されている。図案では雌雄を描き分けない。
-- 合図の相手（ほかの個体）、日光浴の場所（岩 · 枝）は描かない。
+- The default palette is based on a sandy individual close to the wild type.
+- Besides Normal, four morphs whose trade names are widely used were chosen. Combination morphs, traits that
+  change the shape of the scales (Leatherback, Silkback), a trait that changes the quality of the scales
+  (Translucent) and another patternless trait (Witblits) are out of scope. The colors are representative
+  colors for the design, not a reproduction of individual variation.
+- The clear nails regarded as a feature of Hypo are not drawn differently in the design (the toes are thin
+  lines in the same color as the body).
+- The head and the "beard" are drawn larger than in reality relative to the torso, so that they can be
+  recognized at small sizes (an exaggeration for the design). The length of the tail is not exaggerated
+  (FR-017).
+- The color of the blackened "beard" is the same in every morph (how black it really gets in Hypo and Zero has
+  not been verified).
+- The speed, the number of turns and the direction of the arm wave, the number of head bobs and the time the
+  mouth stays open are a stylization for the design, not a reproduction of the real thing.
+- Head bobbing is described as mainly a male behavior and the slow bow as mainly a female behavior. The design
+  does not distinguish the sexes.
+- The receiver of the signal (another individual) and the basking spot (a rock, a branch) are not drawn.
 
-## 出典
+## Sources
 
-- アームウェービング（3 本の肢で立ち、前肢をゆっくり円を描いて回す。服従の合図で、対立を和らげる）· 速いヘッドボビング
-  （オスの優位の誇示。黒く膨らんだ「ひげ」を伴う）· ゆっくりした会釈（メスがオスに示す服従）:
-  [Central Bearded Dragon — Australian Museum](https://australian.museum/learn/animals/reptiles/central-bearded-dragon/)、
+- Arm waving (standing on three legs and slowly circling a forelimb; a signal of submission that defuses
+  confrontation), fast head bobbing (a male dominance display, accompanied by a blackened, inflated "beard")
+  and the slow bow (submission shown by females to males):
+  [Central Bearded Dragon — Australian Museum](https://australian.museum/learn/animals/reptiles/central-bearded-dragon/),
   [Pogona vitticeps — Animal Diversity Web](https://animaldiversity.org/accounts/Pogona_vitticeps/)
-- 口を開けての体温調節: Australian Museum（上と同じページ。「頭を通る血液を冷やすためと考えられる」）と、
-  Tattersall, G. J. & Gerlach, R. M. (2005) "Hypoxia progressively lowers thermal gaping thresholds in bearded dragons, *Pogona vitticeps*."
-  *Journal of Experimental Biology* 208(17), 3321–3330. [doi:10.1242/jeb.01773](https://doi.org/10.1242/jeb.01773)
-  （書誌は Crossref で確認。要旨を Europe PMC で読んだ: 高温で口を開けるのは蒸発を促すためと考えられ、口を開けている時間が半分になる温度は
-  通常の酸素濃度で 36.9 ℃。本文は読めていない。出版社のページは、自動の取得を拒むことがある）
-- 威嚇では口を大きく開けて「ひげ」を膨らませる: Australian Museum（上と同じページ）。口の中の膜が黄色いこと:
-  [Central bearded dragon — Wikipedia](https://en.wikipedia.org/wiki/Central_bearded_dragon)
-  （Witten 1993, *Fauna of Australia* 2A を引いた記述。原典は確認していない）
-- 形態（幅の広い三角形の頭 · 喉の袋のトゲ · 下あごの後ろと体側のトゲ · 低く幅の広い体 · 尾の長さ · 体色）:
-  Australian Museum、Animal Diversity Web（上と同じページ）
-- 「ひげ」を黒くする · 体色が変わる: Australian Museum（上と同じページ）、Wikipedia（上と同じページ）
-- フトアゴヒゲトカゲ属の社会行動の古典的な記載: Brattstrom, B. H. (1971) "Social and Thermoregulatory Behavior of the Bearded Dragon,
-  *Amphibolurus barbatus*." *Copeia* 1971(3), 484–497. [doi:10.2307/1442446](https://doi.org/10.2307/1442446)
-  （題名 · 誌名 · 著者 · 巻号 · 最初のページは Crossref で確認。終わりのページは Crossref に無く、未確認。本文は読めておらず、
-  題名の種名は当時の分類のもので、*Pogona vitticeps* の個体を扱っているかは未確認。この仕様の記述の根拠にはしていない）
-- モルフ（ノーマルは野生型の見た目 · ハイポはメラニンが少なく明るい色で潜性 · ゼロは模様が無く淡い色で潜性 ·
-  レッドやシトラスは選別交配の色の系統で、遺伝子による「モルフ」ではない）:
-  [Bearded Dragon Colors and Morphs — PetSmart](https://www.petsmart.com/learning-center/reptile-care/beardie-morphs)、
-  [Bearded Dragon Morphs — Reptile Supply](https://reptilesupply.com/blogs/bearded-dragons/bearded-dragon-morphs)、
-  [Bearded Dragon Morphs & Colors — Reptile.Guide](https://reptile.guide/bearded-dragon-morphs)
-  （いずれも販売店 · 飼育者向けの解説。遺伝の一次文献では確認していない。ゼロの色は、出典により銀色 · 灰色 · 白と幅がある。
-  Reptile.Guide は、自動の取得（curl）に 403 を返すことがある。ブラウザでは開ける）
-- シトラスの色（何世代も選別して作った、鮮やかな黄色から黄橙色の系統。遺伝子は報告されていない）:
-  [Citrus Bearded Dragon — creatures.com](https://creatures.com/species/bearded-dragon/citrus)
-  （飼育者向けの解説。呼び名に決まった基準は無く、繁殖者によって色合いが違う。Reptile.Guide は「シトラス」を赤や橙の色合いの名前にも
-  挙げている。図案では黄色で描く）
-- 確かめられなかったこと: アームウェービングで前肢を回す向き · ハイポやゼロの個体で「ひげ」がどこまで黒くなるか。
-  どちらも Assumptions に、図案としての表現と書いた。
+- Thermoregulation with the mouth open: Australian Museum (same page as above; it says this is thought to cool
+  the blood passing through the head) and Tattersall, G. J. & Gerlach, R. M. (2005) "Hypoxia progressively
+  lowers thermal gaping thresholds in bearded dragons, *Pogona vitticeps*." *Journal of Experimental Biology*
+  208(17), 3321–3330. [doi:10.1242/jeb.01773](https://doi.org/10.1242/jeb.01773) (bibliographic details
+  confirmed with Crossref. The abstract was read on Europe PMC: opening the mouth at high temperature is
+  thought to promote evaporation, and the temperature at which the animals spend half of the time with the
+  mouth open is 36.9 °C at normal oxygen levels. The full text could not be read. The publisher's page
+  sometimes refuses automated retrieval)
+- In a threat, it opens the mouth wide and inflates the "beard": Australian Museum (same page as above). The
+  lining of the mouth is yellow:
+  [Central bearded dragon — Wikipedia](https://en.wikipedia.org/wiki/Central_bearded_dragon) (a statement
+  citing Witten 1993, *Fauna of Australia* 2A. The original was not checked)
+- Morphology (wide triangular head, spines of the throat pouch, spines behind the lower jaw and on the flanks,
+  low and wide body, tail length, body color): Australian Museum, Animal Diversity Web (same pages as above)
+- Blackening of the "beard" and changes in body color: Australian Museum (same page as above), Wikipedia (same
+  page as above)
+- The classic description of social behavior in the bearded dragon genus: Brattstrom, B. H. (1971) "Social and
+  Thermoregulatory Behavior of the Bearded Dragon, *Amphibolurus barbatus*." *Copeia* 1971(3), 484–497.
+  [doi:10.2307/1442446](https://doi.org/10.2307/1442446) (the title, journal, author, volume and issue, and
+  first page were confirmed with Crossref. The last page is not in Crossref and is unconfirmed. The full text
+  could not be read; the species name in the title follows the classification of the time, and whether it
+  deals with individuals of *Pogona vitticeps* is unconfirmed. It is not used as the basis for any statement
+  in this spec)
+- Morphs (Normal is the wild-type appearance; Hypo has little melanin, is bright in color and is recessive;
+  Zero has no pattern, is pale and is recessive; Red and Citrus are color lines from selective breeding, not
+  genetic "morphs"):
+  [Bearded Dragon Colors and Morphs — PetSmart](https://www.petsmart.com/learning-center/reptile-care/beardie-morphs),
+  [Bearded Dragon Morphs — Reptile Supply](https://reptilesupply.com/blogs/bearded-dragons/bearded-dragon-morphs),
+  [Bearded Dragon Morphs & Colors — Reptile.Guide](https://reptile.guide/bearded-dragon-morphs) (all are
+  explainers from retailers or for keepers. Not confirmed in the primary genetics literature. The color of
+  Zero varies by source: silver, gray, white. Reptile.Guide sometimes returns 403 to automated retrieval
+  (curl). It opens in a browser)
+- The color of Citrus (a vivid yellow to yellow-orange line made by selecting over many generations. No gene
+  has been reported):
+  [Citrus Bearded Dragon — creatures.com](https://creatures.com/species/bearded-dragon/citrus) (an explainer
+  for keepers. The name has no fixed standard, and the shade differs from breeder to breeder. Reptile.Guide
+  also lists "Citrus" as a name for red and orange shades. The design draws it in yellow)
+- Could not be verified: the direction in which the forelimb circles in the arm wave, and how black the
+  "beard" gets in Hypo and Zero individuals. Both are recorded in Assumptions as stylizations for the design.

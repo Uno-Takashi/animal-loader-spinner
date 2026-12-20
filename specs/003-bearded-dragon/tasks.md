@@ -2,71 +2,112 @@
 description: "Task list for 003-bearded-dragon"
 ---
 
-# Tasks: フトアゴヒゲトカゲのスピナー
+# Tasks: Central bearded dragon spinner
 
-**Input**: Design documents from `/specs/003-bearded-dragon/`（plan.md · spec.md）と、共通基盤 `/specs/001-spinner-core/`
+**Input**: Design documents from `/specs/003-bearded-dragon/` (plan.md, spec.md) and the spinner core
+`/specs/001-spinner-core/`
 
-**Tests**: 憲章 VI に従い、テストのタスクを含める。見た目は PR に付ける動画と静止画で確かめる。
+**Tests**: Following constitution principle VI, test tasks are included. The appearance is verified with the
+videos and stills attached to the PR.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-共通基盤（001）の枠 · カタログ · 撮影スクリプト · 全種共通の書き方の検査（`tests/spinners/helpers.ts`）を使う。追加の準備は無い。
+Uses the frame, the catalog and the capture script of the spinner core (001), and the checks for the
+conventions shared by every species (`tests/spinners/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
-- [X] T001 行動と形態 · 流通しているモルフを調べ、出典の URL が開けること、論文の書誌が Crossref と合うことを確かめて、`specs/003-bearded-dragon/spec.md` の「出典」に書く（確かめられなかったことも書く）
+- [X] T001 Research the behaviors, the morphology and the morphs that are traded, confirm that the source URLs
+  open and that the bibliographic details of the papers match Crossref, and write them under "Sources" in
+  `specs/003-bearded-dragon/spec.md` (also write what could not be verified)
 
-## Phase 3: User Story 1 - アームウェービングで「フトアゴ」だと分かる (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Recognizable as a bearded dragon by its arm wave (Priority: P1) 🎯 MVP
 
-**Goal**: 手前の前肢が円を描いて 2 回まわり、下ろしてから頭をゆっくり 1 回下げる。途切れずに繰り返される
+**Goal**: The near-side forelimb circles twice, is lowered, and then the head is slowly lowered once. It
+repeats without a break
 
-**Independent Test**: Showcase の story を `--at` で止めて撮り、回っている前肢 · 地面についた 3 本の肢 · 会釈を確かめる。`--at 0,4` の 2 枚が同じ絵であること
+**Independent Test**: Freeze the Showcase story with `--at`, capture it, and check the circling forelimb, the
+3 limbs on the ground and the bow. The 2 frames from `--at 0,4` are the same picture
 
 ### Tests for User Story 1
 
-- [X] T002 [P] [US1] `tests/spinners/beardedDragon.test.tsx` に、肢が 4 本で回すのは手前の前肢だけであること（FR-004）· 前肢が 1 周期に 2 回転し、ひじは回している間だけ曲がること（FR-003）· 前肢を下ろしてから頭を 1 回だけ下げること（FR-005）· アームウェービングに速いヘッドボビングと黒い「ひげ」が無いこと（FR-006）のテストを書く
+- [X] T002 [P] [US1] In `tests/spinners/beardedDragon.test.tsx`, write tests that there are 4 limbs and only
+  the near-side forelimb circles (FR-004), that the forelimb makes 2 turns per cycle and the elbow bends only
+  while it circles (FR-003), that the head is lowered only once, after the forelimb is lowered (FR-005), and
+  that the arm wave has no fast head bobbing and no black "beard" (FR-006)
 
 ### Implementation for User Story 1
 
-- [X] T003 [US1] `src/spinners/BeardedDragon.tsx` に、真横から見た絵（頭 · 下あご · 「ひげ」· 下あごの後ろと体側のトゲ · 胴 · 背の模様 · 尾 · 四肢）を描く（FR-001 · FR-002 · FR-013）
-- [X] T004 [US1] `src/spinners/BeardedDragon.tsx` に、前肢の回転（`rs-bd-wave`）· ひじの曲げ（`rs-bd-flex`）· 会釈（`rs-bd-bow`）· 呼吸（`rs-bd-breathe`）の CSS を書く（FR-003〜FR-006 · FR-009）
-- [X] T005 [P] [US1] `src/spinners/BeardedDragon.stories.tsx` に、Playground · Mono · Showcase の story を書く
+- [X] T003 [US1] In `src/spinners/BeardedDragon.tsx`, draw the artwork seen directly from the side (head,
+  lower jaw, "beard", spines behind the lower jaw and on the flanks, torso, pattern on the back, tail, limbs)
+  (FR-001, FR-002, FR-013)
+- [X] T004 [US1] In `src/spinners/BeardedDragon.tsx`, write the CSS for the forelimb rotation (`rs-bd-wave`),
+  the elbow bend (`rs-bd-flex`), the bow (`rs-bd-bow`) and the breathing (`rs-bd-breathe`) (FR-003 to FR-006,
+  FR-009)
+- [X] T005 [P] [US1] In `src/spinners/BeardedDragon.stories.tsx`, write the Playground, Mono and Showcase
+  stories
 
-**Checkpoint**: 動きが 4 秒で継ぎ目なく繰り返される
+**Checkpoint**: The motion repeats seamlessly every 4 seconds
 
-## Phase 4: User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+## Phase 4: User Story 2 - Reads as the same species in color and in mono (Priority: P2)
 
-**Goal**: 砂色の体に濃い色の模様と淡い色の「ひげ」のカラーと、1 色のシルエットに抜きの模様 · 前肢の縁の白黒
+**Goal**: Color with a sandy body, a darker pattern and a pale "beard", and mono with a cut-out pattern and
+forelimb edge on a single-color silhouette
 
-**Independent Test**: Showcase（カラー · 白黒 × 明るい背景 · 暗い背景）で、輪郭と、胴に重なった前肢が見えること
+**Independent Test**: In Showcase (color and mono × light and dark background), the outline and the forelimb
+overlapping the torso are visible
 
-- [X] T006 [P] [US2] `tests/spinners/beardedDragon.test.tsx` に、カラーの配色（FR-007）と、白黒の割り当て（体と「ひげ」がインク、模様 · 前肢の縁 · 眼 · 口の中が抜き。FR-008）のテストを書く
-- [X] T007 [US2] `src/spinners/BeardedDragon.tsx` の配色（体 · 模様と縁 · ひげ · 黒いひげ · 眼 · 口の中）を決め、手前の肢の下に縁の線を敷き、白い背景と暗い背景の両方で見分けられることを Showcase で確かめる
+- [X] T006 [P] [US2] In `tests/spinners/beardedDragon.test.tsx`, write tests for the color palette (FR-007)
+  and the mono assignment (the body and the "beard" are ink; the pattern, the forelimb edge, the eye and the
+  inside of the mouth are paper. FR-008)
+- [X] T007 [US2] Decide the palette (body, pattern and edges, beard, black beard, eye, inside of the mouth) in
+  `src/spinners/BeardedDragon.tsx`, lay the edge lines under the near-side limbs, and confirm in Showcase that
+  it is distinguishable on both a white and a dark background
 
-## Phase 5: User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
 
-**Goal**: 行動 3 つ（アームウェービング / ヘッドボビング / 口を開けて体温調節）とモルフ 5 つを選べる
+**Goal**: 3 behaviors (arm wave / head bob / gaping) and 5 morphs can be chosen
 
-**Independent Test**: story の `Behaviors` と `Morphs`（選べるものをすべて並べる）で、動きと配色の違いを確かめる
+**Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
+check the differences in motion and colors
 
-- [X] T008 [P] [US3] `tests/spinners/beardedDragon.test.tsx` に、行動ごとの動き（頭を振る回数と速さ · 「ひげ」が黒く膨らんだままであること · 口を開けている時間。FR-010 · FR-011）· ほかの行動の動きが混ざらないこと · 動きを止めた姿（FR-012）· モルフごとの配色 · ゼロの模様（FR-014）· ハイポの明るさ（FR-015）· 知らない名前の扱いのテストを書く
-- [X] T009 [US3] `src/spinners/BeardedDragon.tsx` のメタデータに行動とモルフを書き、動きのルールを行動のクラス（`rs-bd-b-<行動>`）の下に置く
-- [X] T010 [US3] `src/spinners/BeardedDragon.tsx` に、行動「ヘッドボビング」の動き（`rs-bd-bob` · `rs-bd-flare`）と、下あごの蝶番 · 口の中（閉じているあいだは隠れる）· 行動「口を開けて体温調節」の動き（`rs-bd-gape`）を足す
-- [X] T011 [US3] `src/spinners/BeardedDragon.tsx` の配色に、モルフの差分（ハイポ · レッド · シトラス · ゼロ）と、ゼロの背の模様を消すルールを足す
-- [X] T012 [P] [US3] `src/spinners/BeardedDragon.stories.tsx` に、`Behaviors` · `Morphs` の story を足す
+- [X] T008 [P] [US3] In `tests/spinners/beardedDragon.test.tsx`, write tests for the motion of each behavior
+  (the number and speed of the head bobs, the "beard" staying black and inflated, the time the mouth stays
+  open; FR-010, FR-011), that the motions of other behaviors are not mixed in, the pose with motion stopped
+  (FR-012), the palette of each morph, the Zero pattern (FR-014), the brightness of Hypo (FR-015) and the
+  handling of unknown names
+- [X] T009 [US3] Write the behaviors and the morphs into the metadata in `src/spinners/BeardedDragon.tsx`, and
+  put the motion rules under the behavior classes (`rs-bd-b-<behavior>`)
+- [X] T010 [US3] In `src/spinners/BeardedDragon.tsx`, add the motion of the "head bob" behavior (`rs-bd-bob`,
+  `rs-bd-flare`), the hinge of the lower jaw, the inside of the mouth (hidden while the mouth is closed) and
+  the motion of the "gaping" behavior (`rs-bd-gape`)
+- [X] T011 [US3] Add the morph differences (Hypo, Red, Citrus, Zero) and the rule that removes Zero's pattern
+  on the back to the palette in `src/spinners/BeardedDragon.tsx`
+- [X] T012 [P] [US3] In `src/spinners/BeardedDragon.stories.tsx`, add the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 
-- [X] T013 Showcase を止めて撮り、画像を見て直す（撮り直しは 7 回。r5 で前肢の回り方、r6 でひじの曲げと「ひげ」の色、r7 で仕上がりを見た）
-- [X] T014 `pnpm run registry` で手元の登録を作り直し、`format` · `lint` · `typecheck` · `test` · `build` · `check:size` を回す（圧縮後 3.33 kB で、上限の 5 kB 以下。生成物はコミットしない）。`check:size` の「種の CSS が 1 種類」の検査は、2 種を登録すると、どちらの部品でも落ちる（ビルドした `var CSS` の中の `${T}` の埋め込みを、利用側のバンドラーが捨てられない。全種に共通の書き方の問題で、この種のファイルでは直せない。共通基盤の課題として報告した）
-- [X] T015 Showcase · Behaviors · Morphs の動画と静止画、動きを減らす設定での動画を撮る（PR のアーティファクトに上げるのは、PR を出す人）
-- [X] T016 別の目での検証で見つかった尾の短さ（頭胴長の約 0.56 倍）を直す: `specs/003-bearded-dragon/spec.md` に FR-017 を足し、`src/spinners/BeardedDragon.tsx` の頭 · 胴 · 肢を 0.78 倍にして右へ寄せ、尾を枠の左端まで伸ばす（約 0.94 倍）。`tests/spinners/beardedDragon.test.tsx` に尾と頭胴の長さの比のテストを足し、撮り直して確かめる
+- [X] T013 Freeze Showcase, capture it, look at the images and fix (7 recaptures: r5 looked at how the
+  forelimb circles, r6 at the elbow bend and the color of the "beard", r7 at the finish)
+- [X] T014 Regenerate the local registry with `pnpm run registry`, and run `format`, `lint`, `typecheck`,
+  `test`, `build` and `check:size` (3.33 kB after compression, under the 5 kB limit. The generated files are
+  not committed). The `check:size` check "one kind of species CSS" fails for either component once 2 species
+  are registered (the consumer's bundler cannot drop the `${T}` interpolation inside the built `var CSS`. It
+  is a problem with the convention shared by every species and cannot be fixed in this species' file. Reported
+  as an issue for the spinner core)
+- [X] T015 Capture the videos and stills of Showcase, Behaviors and Morphs, and a video with reduced motion
+  (uploading them to the PR's artifacts is done by whoever opens the PR)
+- [X] T016 Fix the short tail found by an independent review (about 0.56 times the head-and-torso length): add
+  FR-017 to `specs/003-bearded-dragon/spec.md`, scale the head, the torso and the limbs in
+  `src/spinners/BeardedDragon.tsx` to 0.78 times and shift them right, and extend the tail to the left edge of
+  the frame (about 0.94 times). Add a test for the ratio of tail length to head-and-torso length to
+  `tests/spinners/beardedDragon.test.tsx`, then recapture and check
 
 ## Dependencies & Execution Order
 
-- T001 → T002 以降（出典で確かめた行動とモルフだけを書く）
-- T003 → T004 → T007 → T009 → T010 → T011（同じファイル）
-- T002 · T006 · T008 は同じテストのファイル。T005 → T012 は同じ story のファイル
-- T013 〜 T016 は最後。種の登録（生成物のコミット）は、まとめる人がやる
+- T001 → T002 and later (write only the behaviors and morphs verified in the sources)
+- T003 → T004 → T007 → T009 → T010 → T011 (same file)
+- T002, T006 and T008 are in the same test file. T005 → T012 are in the same story file
+- T013 to T016 come last. The species registration (committing the generated files) is done by the integrator
