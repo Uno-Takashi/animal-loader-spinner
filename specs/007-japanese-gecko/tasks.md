@@ -2,74 +2,74 @@
 description: "Task list for 007-japanese-gecko"
 ---
 
-# Tasks: ニホンヤモリのスピナー
+# Tasks: Japanese gecko spinner
 
-**Input**: Design documents from `/specs/007-japanese-gecko/`（plan.md · spec.md）と、共通基盤 `/specs/001-spinner-core/`
+**Input**: Design documents from `/specs/007-japanese-gecko/` (plan.md, spec.md) and the spinner core `/specs/001-spinner-core/`
 
-**Tests**: 憲章 VI に従い、テストのタスクを含める。見た目は PR に付ける動画と静止画で確かめる。
+**Tests**: Test tasks are included, following Constitution VI. The look is checked with the videos and stills attached to the PR.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-共通基盤（001）の枠 · カタログ · 撮影スクリプトと、全種が守る書き方の検査（`tests/spinners/helpers.ts`）を使う。追加の準備は無い。
+Uses the spinner core's (001) frame, catalog and capture script, and the authoring-rule checks that every species must pass (`tests/spinners/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
-- [X] T001 `specs/007-japanese-gecko/spec.md` の行動 · 形態 · モルフの記述を、出典で確かめる（URL を開く · 論文の書誌を Crossref で突き合わせる）。確かめられなかった点は、出典の節に明記する
+- [X] T001 Verify the descriptions of behavior, morphology and morphs in `specs/007-japanese-gecko/spec.md` against the sources (open the URLs; cross-check the papers' bibliographic details against Crossref). State the points that could not be verified in the Sources section
 
-## Phase 3: User Story 1 - 壁をぐるりと歩く「ヤモリ」だと分かる (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Recognizable as a gecko that walks around in a circle on a wall (Priority: P1) 🎯 MVP
 
-**Goal**: ヤモリが、対角の肢をそろえて出し、胴と尾をくねらせながら、円を 1 周し続ける
+**Goal**: The gecko keeps going around the circle, stepping with its diagonal limbs together and bending its trunk and tail
 
-**Independent Test**: Showcase の story を `--at` で止めて撮り、円の上の位置 · 肢の位置 · 尾の曲がりが時刻ごとに違うこと、`--at 0,4` が同じ絵であることを確かめる
+**Independent Test**: Capture the Showcase story frozen with `--at`, and confirm that the position on the circle, the positions of the limbs and the bend of the tail differ from time to time, and that `--at 0,4` gives the same picture
 
 ### Tests for User Story 1
 
-- [X] T002 [P] [US1] `tests/spinners/japaneseGecko.test.tsx` に、円を 1 周すること（FR-004）· 対角の肢がそろい、同じ側の肢が逆に動くこと（FR-005 · FR-008）· 1 周に 4 歩（SC-001）· 前半身と後半身を逆に振り、尾の節が入れ子で先ほど遅れること（FR-006）· まぶたの要素も、まばたきの動きも無いこと（FR-007）· 指が広い線 5 本で、円盤が無いこと（FR-002 · FR-016）のテストを書く
+- [X] T002 [P] [US1] In `tests/spinners/japaneseGecko.test.tsx`, write tests that it goes once around the circle (FR-004); that the diagonal limbs move together and the limbs on the same side move in opposite directions (FR-005, FR-008); 4 steps per lap (SC-001); that the front half and the rear half swing in opposite directions, and the tail segments are nested and delayed more toward the tip (FR-006); that there is neither an eyelid element nor a blinking motion (FR-007); and that the toes are 5 wide lines with no discs (FR-002, FR-016)
 
 ### Implementation for User Story 1
 
-- [X] T003 [US1] `src/spinners/JapaneseGecko.tsx` に、背中側から見た絵（頭 · 張り出した眼 · 前半身 · 後半身 · 四肢 · 扇形の指 · 3 節の細い尾 · 模様）を、円に沿って曲げて描く（FR-001〜FR-003 · FR-016）
-- [X] T004 [US1] `src/spinners/JapaneseGecko.tsx` に、円を回る動き（`rs-jg-lap`）と、歩み（`rs-jg-step`。節ごとの振れ幅と、尾の遅れ）の CSS を書く（FR-004〜FR-006 · FR-011）
-- [X] T005 [P] [US1] `src/spinners/JapaneseGecko.stories.tsx` に、Playground · Mono · Showcase の story を書く
+- [X] T003 [US1] In `src/spinners/JapaneseGecko.tsx`, draw the artwork seen from the back (head, protruding eyes, front half, rear half, limbs, fan-shaped toes, a slender 3-segment tail, markings), curved along the circle (FR-001–FR-003, FR-016)
+- [X] T004 [US1] In `src/spinners/JapaneseGecko.tsx`, write the CSS for going around the circle (`rs-jg-lap`) and for stepping (`rs-jg-step`; the per-segment amplitude and the tail delay) (FR-004–FR-006, FR-011)
+- [X] T005 [P] [US1] In `src/spinners/JapaneseGecko.stories.tsx`, write the Playground, Mono and Showcase stories
 
-**Checkpoint**: 動きが 4 秒で継ぎ目なく繰り返される
+**Checkpoint**: The motion repeats seamlessly every 4 seconds
 
-## Phase 4: User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+## Phase 4: User Story 2 - Looks like the same species in color and in mono (Priority: P2)
 
-**Goal**: 灰褐色にやや濃い模様のカラーと、1 色のシルエットに抜きの模様と眼の白黒
+**Goal**: Color with slightly darker markings on gray-brown, and mono with paper (cut-out) markings and eyes on a single-color silhouette
 
-**Independent Test**: Showcase（カラー · 白黒 × 明るい背景 · 暗い背景）で、輪郭と歩く動きが見えること
+**Independent Test**: In Showcase (color and mono × light and dark backgrounds), the outline and the walking motion are visible
 
-- [X] T006 [P] [US2] `tests/spinners/japaneseGecko.test.tsx` に、カラーの配色（鮮やかな色を使わない）と、白黒の割り当て（体がインク、模様と眼が抜き）のテストを書く（FR-009 · FR-010）
-- [X] T007 [US2] `src/spinners/JapaneseGecko.tsx` の配色（体 · 模様 · 眼）を決め、白い背景と暗い背景の両方で見分けられることを Showcase で確かめる
+- [X] T006 [P] [US2] In `tests/spinners/japaneseGecko.test.tsx`, write tests for the color palette (no vivid colors) and the mono assignment (the body is ink, the markings and the eyes are paper) (FR-009, FR-010)
+- [X] T007 [US2] Decide the palette in `src/spinners/JapaneseGecko.tsx` (body, marking, eye) and confirm in Showcase that it is distinguishable on both a white and a dark background
 
-## Phase 5: User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+## Phase 5: User Story 3 - Choose the behavior and the morph (Priority: P3)
 
-**Goal**: 行動 3 つ（壁を歩く / 舌で眼を舐める / 虫を待ち伏せる）を選べる。モルフは野生型の 1 つ
+**Goal**: Three behaviors (Wall walk / Eye lick / Ambush) can be chosen. There is one wild-type morph
 
-**Independent Test**: story の `Behaviors`（選べる行動をすべて並べる）と、`--args "behavior:<行動>"` の Showcase で、動きの違いを確かめる
+**Independent Test**: With the `Behaviors` story (which lines up every behavior that can be chosen) and Showcase with `--args "behavior:<behavior>"`, check the difference in motion
 
-- [X] T008 [P] [US3] `tests/spinners/japaneseGecko.test.tsx` に、行動ごとの動き（舌で左右の眼を 1 回ずつ · 出したままにしない。FR-012 / 7 割以上を待って 1 回だけ飛びつく · ガが消える。FR-013 / 獲物へ舌を伸ばさない。FR-014 / ほかの行動の部位を見せない。FR-015）· モルフが 1 つだけであること（FR-017）· 知らない名前の扱いのテストを書く
-- [X] T009 [US3] `src/spinners/JapaneseGecko.tsx` のメタデータに行動とモルフを書き、動きのルールを行動のクラス（`rs-jg-b-<行動>`）の下に置く
-- [X] T010 [US3] `src/spinners/JapaneseGecko.tsx` に、舌（既定では隠す）と、行動「舌で眼を舐める」の動き（`rs-jg-lick` · `rs-jg-turn`）を足す
-- [X] T011 [US3] `src/spinners/JapaneseGecko.tsx` に、獲物のガ（既定では隠す）と、行動「虫を待ち伏せる」の動き（`rs-jg-pounce` · `rs-jg-flit` · `rs-jg-flap`）を足す
-- [X] T012 [US3] `src/spinners/JapaneseGecko.tsx` に、行動ごとの置き場所（`rs-jg-pose` · `rs-jg-stage`）を足し、どの行動のどの瞬間も枠からはみ出さないことを測る
-- [X] T013 [P] [US3] `src/spinners/JapaneseGecko.stories.tsx` に、行動の操作と、`Behaviors` の story を足す（モルフが 1 つなので、`Morphs` は作らない）
+- [X] T008 [P] [US3] In `tests/spinners/japaneseGecko.test.tsx`, write tests for the motion of each behavior (the tongue licks the left and right eyes once each and does not stay out, FR-012 / it waits for 70% or more and lunges only once, and the moth disappears, FR-013 / it does not extend its tongue toward the prey, FR-014 / the parts of the other behaviors are not shown, FR-015); that there is only one morph (FR-017); and the handling of unknown names
+- [X] T009 [US3] Write the behaviors and morphs into the metadata in `src/spinners/JapaneseGecko.tsx`, and put the motion rules under the behavior classes (`rs-jg-b-<behavior>`)
+- [X] T010 [US3] In `src/spinners/JapaneseGecko.tsx`, add the tongue (hidden by default) and the motion of the behavior "Eye lick" (`rs-jg-lick`, `rs-jg-turn`)
+- [X] T011 [US3] In `src/spinners/JapaneseGecko.tsx`, add the prey moth (hidden by default) and the motion of the behavior "Ambush" (`rs-jg-pounce`, `rs-jg-flit`, `rs-jg-flap`)
+- [X] T012 [US3] In `src/spinners/JapaneseGecko.tsx`, add the per-behavior placement (`rs-jg-pose`, `rs-jg-stage`) and measure that nothing extends outside the frame at any moment of any behavior
+- [X] T013 [P] [US3] In `src/spinners/JapaneseGecko.stories.tsx`, add the behavior control and the `Behaviors` story (no `Morphs` story, because there is only one morph)
 
 ## Phase 6: Polish
 
-- [X] T014 Showcase を止めて撮り、画像を見て、絵と動きを直す（壁を歩く体を大きくする · ガを大きくして鼻先の届く所へ寄せる · 枠の使い方をそろえる）
-- [X] T015 `pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build` を通し、`pnpm run check:size` で圧縮後 5 kB 以下であることを確かめる（共通基盤 SC-005。4.16 kB）
-- [X] T016 Showcase · Behaviors の動画と静止画、動きを減らす設定での動画を撮る（PR のアーティファクトに上げるのは、PR を出すとき）
-- [X] T019 見直し: 行動「舌で眼を舐める」で前半身ごと回していたため、前足が壁の上を滑っていた（FR-012）。向けるのを首から先だけにし、`tests/spinners/japaneseGecko.test.tsx` に、動かすのが舌と頭だけであることのテストを足す
-- [ ] T018 2 種を登録した状態では、`pnpm run check:size` が「種の CSS が 2 種類ある（lg, jg）」で失敗する（配布物が 1 つのファイルで、使わない種の CSS のテンプレートリテラルが束に残る。この種のファイルでは直せない）。共通基盤の側で直す
-- [ ] T017 種の登録（`pnpm run registry`。`src/species.ts` · `src/spinners/registry.ts` · `src/index.ts` · README の種の表）は、種のブランチを `main` に取り込んだ後の登録の PR でやる
+- [X] T014 Capture Showcase frozen, look at the images, and fix the artwork and the motion (make the body larger in Wall walk; make the moth larger and bring it within reach of the snout; make the use of the frame consistent)
+- [X] T015 Get `pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build` to pass, and confirm with `pnpm run check:size` that it is 5 kB or less after compression (spinner core SC-005; 4.16 kB)
+- [X] T016 Capture videos and stills of Showcase and Behaviors, and a video under reduced motion (they are uploaded to the PR artifacts when the PR is opened)
+- [X] T019 Review: in the behavior "Eye lick", the whole front half was being rotated, so the front feet slid on the wall (FR-012). Turn only from the neck forward, and add a test to `tests/spinners/japaneseGecko.test.tsx` that only the tongue and the head move
+- [ ] T018 With two species registered, `pnpm run check:size` fails because there are two kinds of species CSS (lg, jg) (the distributable is a single file, and the CSS template literals of the species that are not used remain in the bundle; this cannot be fixed in this species' file). Fix it on the spinner core side
+- [ ] T017 Registering the species (`pnpm run registry`; `src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in the README) is done in the registry PR after the species branches are merged into `main`
 
 ## Dependencies & Execution Order
 
-- T001 → T003（確かめた形態と行動だけを描く）
-- T003 → T004 → T007 → T009〜T012（同じファイル）
-- T002 · T006 · T008 は同じテストのファイル。T005 → T013 は同じ story のファイル
-- T014 は T012 · T013 の後。T015 · T016 は最後
+- T001 → T003 (draw only the morphology and behavior that were verified)
+- T003 → T004 → T007 → T009–T012 (same file)
+- T002, T006 and T008 are in the same test file. T005 → T013 are in the same story file
+- T014 comes after T012 and T013. T015 and T016 come last

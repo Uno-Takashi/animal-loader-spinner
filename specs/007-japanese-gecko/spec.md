@@ -1,221 +1,296 @@
-# Feature Specification: ニホンヤモリのスピナー
+# Feature Specification: Japanese gecko spinner
 
-**Feature Branch**: `007-japanese-gecko`（仕様のディレクトリ名。git のブランチは GitHub Flow で切る）
+**Feature Branch**: `007-japanese-gecko` (the name of the spec directory; the git branch is cut following GitHub Flow)
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
 **Input**: User description: "日本で人気の爬虫類をモチーフにしたスピナー。特徴的な生態を正しく取り込む。カラーと白黒。仕様書は爬虫類ごとに分ける。"
+(Spinners themed on reptiles that are popular in Japan. Capture their characteristic behavior and ecology
+accurately. Color and mono. One spec per reptile.)
 
-**Depends on**: [001-spinner-core](../001-spinner-core/spec.md)（共通の指定 · カラーと白黒 · アクセシビリティ）
+**Depends on**: [001-spinner-core](../001-spinner-core/spec.md) (shared options, color and mono, accessibility)
 
-## 種のプロフィール
+## Species profile
 
 | | |
 | --- | --- |
-| 和名 / 英名 | ニホンヤモリ / Schlegel's Japanese gecko |
-| 学名 | *Gekko japonicus* |
-| 分類 | 有鱗目 · ヤモリ科 |
-| 分布 | 日本（本州 · 四国 · 九州など）· 中国東部 · 朝鮮半島南部。人家の周りにすむ |
-| 選んだ理由 | 日本の人家でよく見かける、身近な爬虫類。「家守」として親しまれている |
+| English name / Japanese name | Schlegel's Japanese gecko / ニホンヤモリ |
+| Scientific name | *Gekko japonicus* |
+| Classification | Squamata, Gekkonidae |
+| Distribution | Japan (Honshu, Shikoku, Kyushu and elsewhere), eastern China, the southern Korean Peninsula. Lives around houses |
+| Why chosen | A familiar reptile often seen on houses in Japan. Fondly known as the "house guardian" (the meaning of its Japanese name, yamori) |
 
-この種らしさ（動きと姿に取り込むもの）:
+What makes this species distinctive (what goes into the motion and the look):
 
-- **壁を歩く**: 指の裏のひだ（趾下薄板）に細かい毛がびっしり生えていて、壁やガラスに貼り付いて歩ける。指は幅が広く、扇形に開く
-  （吸盤ではない）。
-- **ヤモリの歩き方**: 対角の肢（右前と左後、左前と右後）をほぼ同時に出し、歩くたびに胴と尾を左右にくねらせる。
-- **まばたきをしない**: まぶたが無く、眼は透明な鱗に覆われている。まばたきの代わりに、舌で眼の表面を舐めて汚れを拭う。
-  瞳は縦に細長い（夜行性）。
-- **明かりのそばで待ち伏せる**: 夜行性。夜、明かりのそばの壁に現れ、明かりに集まる虫（ガなど）を、じっと待って捕らえる。
-- **地味な体色**: 灰色から灰褐色の地に、不明瞭な暗色の模様がある。壁や樹皮に紛れる。尾は細い。
+- **Walks on walls**: The ridges on the underside of its toes (adhesive toe pads, lamellae) are densely
+  covered with fine hairs, so it can cling to walls and glass and walk on them. The toes are wide and spread
+  like a fan (they are not suction cups).
+- **The gecko gait**: It moves its diagonal limbs (right fore and left hind, left fore and right hind) almost
+  together, and bends its trunk and tail from side to side with every step.
+- **Does not blink**: It has no eyelids, and its eyes are covered by transparent scales. Instead of blinking,
+  it licks the surface of the eye with its tongue to wipe off dirt. The pupils are vertical slits (it is
+  nocturnal).
+- **Ambushes near lights**: It is nocturnal. At night it appears on walls near lights and catches the insects
+  drawn to the light (moths and the like) by waiting motionless.
+- **Plain body color**: Indistinct dark markings on a gray to gray-brown ground. It blends into walls and
+  bark. The tail is slender.
 
-ヒョウモントカゲモドキ（[002](../002-leopard-gecko/spec.md)）との違いを取り違えないこと: ニホンヤモリは、まぶたが無く、
-指先が広がり、尾が細い。ヒョウモントカゲモドキは、まぶたがあり、指が細く、尾が太い。
+Do not confuse it with the leopard gecko ([002](../002-leopard-gecko/spec.md)): the Japanese gecko has no
+eyelids, widened toe tips and a slender tail. The leopard gecko has eyelids, slender toes and a thick tail.
 
-## 行動（`behavior`）の選択肢
+## Behavior options (`behavior`)
 
-| 識別子 | 名前 | 中身 | 既定 |
+| ID | Name | What it does | Default |
 | --- | --- | --- | --- |
-| `wall-walk` | 壁を歩く | 壁に貼り付いたまま、頭を進む向きに向けて円を 1 周する。対角の肢をそろえて出し、胴と尾を左右にくねらせる | ✔ |
-| `eye-lick` | 舌で眼を舐める | その場にとどまり、舌を伸ばして片方の眼を舐め、続いてもう片方の眼を舐める。歩かない | |
-| `ambush` | 虫を待ち伏せる | その場でじっと動かずに待ち、近くを飛ぶ小さなガに一気に飛びついて捕らえる。飛びつくまでは肢も体も動かさない | |
+| `wall-walk` | Wall walk | Clinging to the wall, it goes once around a circle with its head pointing in the direction of travel. It steps with its diagonal limbs together and bends its trunk and tail from side to side | ✔ |
+| `eye-lick` | Eye lick | It stays in place, extends its tongue and licks one eye, then licks the other eye. It does not walk | |
+| `ambush` | Ambush | It waits motionless in place, then lunges at a small moth flying nearby and catches it. Until the lunge, it moves neither its limbs nor its body | |
 
-どの行動でも、まばたきをしない（まぶたが無い）。
+It does not blink in any behavior (it has no eyelids).
 
-## モルフ（`morph`）の選択肢
+## Morph options (`morph`)
 
-ニホンヤモリは野生の種で、品種として固定されたモルフは流通していない。選べるのは野生型の 1 つだけ。
+The Japanese gecko is a wild species, and no morphs fixed as breeds are traded. Only the one wild type can be
+chosen.
 
-| 識別子 | 名前 | 見た目 | 既定 |
+| ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
-| `normal` | ノーマル（野生型） | 灰褐色の地に、やや濃い色の不明瞭な横帯。尾にも細い帯 | ✔ |
+| `normal` | Normal (wild type) | Indistinct, slightly darker crossbands on a gray-brown ground. Thin bands on the tail as well | ✔ |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - 壁をぐるりと歩く「ヤモリ」だと分かる (Priority: P1)
+### User Story 1 - Recognizable as a gecko that walks around in a circle on a wall (Priority: P1)
 
-スピナーを見た人が、壁に貼り付いたニホンヤモリを正面から（背中側から）見て、円を描いて歩き続けるのを見る。対角の肢が
-そろって出て、歩くたびに体と尾が左右にくねる。円を回り続ける動きが、スピナーの「ぐるぐる」になる。
+A person looking at the spinner sees a Japanese gecko clinging to a wall, viewed straight on (from its back),
+walking on and on in a circle. The diagonal limbs step together, and the body and tail bend from side to side
+with every step. Circling is what makes it "spin" as a spinner.
 
-**Why this priority**: 壁を歩くことはヤモリを代表する行動で、円を回る歩みがスピナーの役目と重なる。
+**Why this priority**: Walking on walls is the behavior that represents geckos, and walking around a circle
+matches the job of a spinner.
 
-**Independent Test**: スピナーを表示して 1 周期を見て、ヤモリが円を 1 周すること、対角の肢がそろって動くこと、体が左右にくねること、
-周期の継ぎ目で姿が飛ばないことを確かめる。
+**Independent Test**: Display the spinner, watch one cycle, and confirm that the gecko goes once around the
+circle, that the diagonal limbs move together, that the body bends from side to side, and that the pose does
+not jump at the cycle boundary.
 
 **Acceptance Scenarios**:
 
-1. **Given** 表示中のスピナー, **When** 1 周期を見る, **Then** ヤモリが、頭を進む向きに向けたまま、円を 1 周する。
-2. **Given** 歩いている間, **When** 四肢を見る, **Then** 右前と左後、左前と右後が、それぞれそろって前後に動く。
-3. **Given** 歩いている間, **When** 胴と尾を見る, **Then** 肢の動きに合わせて、胴と尾が左右にくねる。
-4. **Given** 表示中のスピナー, **When** 眼を見る, **Then** 眼は開いたままで、まばたきをしない。
-5. **Given** 表示中のスピナー, **When** 周期をまたいで見る, **Then** 継ぎ目で体や肢の位置が飛ばない。
+1. **Given** a spinner on screen, **When** you watch one cycle, **Then** the gecko goes once around the circle
+   with its head kept pointing in the direction of travel.
+2. **Given** it is walking, **When** you look at the limbs, **Then** right fore and left hind, and left fore
+   and right hind, each move back and forth together.
+3. **Given** it is walking, **When** you look at the trunk and tail, **Then** the trunk and tail bend from
+   side to side in time with the limbs.
+4. **Given** a spinner on screen, **When** you look at the eyes, **Then** the eyes stay open and do not blink.
+5. **Given** a spinner on screen, **When** you watch across cycles, **Then** the body and limbs do not jump at
+   the cycle boundary.
 
 ---
 
-### User Story 2 - カラーでも白黒でも同じ種に見える (Priority: P2)
+### User Story 2 - Looks like the same species in color and in mono (Priority: P2)
 
-カラーでは灰褐色の体に、やや濃い色の不明瞭な模様で描かれる。白黒では 1 色のシルエットで描かれる。どちらでも、
-扇形に広がった指先 · 大きな眼 · 細い尾という輪郭で、ヤモリだと分かる。
+In color, it is drawn as a gray-brown body with indistinct, slightly darker markings. In mono, it is drawn as
+a single-color silhouette. In both, the outline (toe tips spread like a fan, large eyes, a slender tail) reads
+as a gecko.
 
-**Why this priority**: 共通基盤が求める 2 通りの表示を、この種で成り立たせる。
+**Why this priority**: It makes the two display variants required by the spinner core work for this species.
 
-**Independent Test**: カラーと白黒を、明るい背景と暗い背景で並べ、輪郭と歩く動きが見えることを確かめる。
+**Independent Test**: Place color and mono side by side on a light and a dark background, and confirm that the
+outline and the walking motion are visible.
 
 **Acceptance Scenarios**:
 
-1. **Given** カラーの表示, **When** 見る, **Then** 体は灰褐色、模様はやや濃い色、眼は暗色で描かれる。
-2. **Given** 白黒の表示, **When** 明るい背景と暗い背景で見る, **Then** どちらでもシルエットが見分けられ、歩く動きが分かる。
+1. **Given** the color display, **When** you look at it, **Then** the body is drawn in gray-brown, the
+   markings in a slightly darker color and the eyes in a dark color.
+2. **Given** the mono display, **When** you view it on a light and a dark background, **Then** the silhouette
+   is distinguishable on both, and the walking motion is visible.
 
 ---
 
-### User Story 3 - 行動とモルフを選ぶ (Priority: P3)
+### User Story 3 - Choose the behavior and the morph (Priority: P3)
 
-開発者が、行動（壁を歩く / 舌で眼を舐める / 虫を待ち伏せる）を選ぶ。指定しなければ、「壁を歩く」のノーマルになる。
-モルフは野生型の 1 つだけで、ほかの種と同じ指定（`morph`）で受けられる。
+A developer chooses the behavior (Wall walk / Eye lick / Ambush). With nothing specified, it is "Wall walk" in
+Normal. There is only the one wild-type morph, and it is accepted through the same option (`morph`) as for the
+other species.
 
-**Why this priority**: 行動の選択肢は、場面に合わせた使い分けになる（回り続ける動き / その場での静かな動き）。
-モルフの指定は、ほかの種と同じ書き方で使えるようにそろえる。
+**Why this priority**: The behavior options suit different situations (motion that keeps circling / quiet
+motion in place). The morph option is kept the same so that it can be used in the same way as for the other
+species.
 
-**Independent Test**: 行動を切り替えて、動きが変わること、姿（形と配色）は変わらないことを確かめる。
+**Independent Test**: Switch the behavior, and confirm that the motion changes and that the look (shape and
+colors) does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** 行動に「舌で眼を舐める」を指定したスピナー, **When** 1 周期を見る, **Then** 舌が片方の眼に届いて拭い、引っ込み、
-   続いてもう片方の眼を同じように舐める。
-2. **Given** 行動に「舌で眼を舐める」を指定したスピナー, **When** 体を見る, **Then** 円を回らず、肢を動かさない。
-3. **Given** 行動に「虫を待ち伏せる」を指定したスピナー, **When** 1 周期を見る, **Then** 小さなガが鼻先の先を飛び、ヤモリは
-   動かずに待ち、周期の終わり近くに 1 回だけ飛びつき、ガが消える。
-4. **Given** 行動に「壁を歩く」を指定したスピナー, **When** 見る, **Then** 舌もガも見えない。
-5. **Given** モルフを指定しない · 「ノーマル」を指定したスピナー, **When** 見る, **Then** 上の表の見た目で表示される。
+1. **Given** a spinner with the behavior "Eye lick", **When** you watch one cycle, **Then** the tongue reaches
+   one eye, wipes it and retracts, and then licks the other eye in the same way.
+2. **Given** a spinner with the behavior "Eye lick", **When** you look at the body, **Then** it does not go
+   around the circle and does not move its limbs.
+3. **Given** a spinner with the behavior "Ambush", **When** you watch one cycle, **Then** a small moth flies
+   just beyond the snout, the gecko waits without moving, it lunges only once near the end of the cycle, and
+   the moth disappears.
+4. **Given** a spinner with the behavior "Wall walk", **When** you look at it, **Then** neither the tongue nor
+   the moth is visible.
+5. **Given** a spinner with no morph specified, or with "Normal" specified, **When** you look at it, **Then**
+   it is shown with the appearance in the table above.
 
 ---
 
 ### Edge Cases
 
-- 小さい表示では指と模様はつぶれてよい。四肢を広げたトカゲのシルエットが円を回ることが残ること。
-- 動きを減らす設定では、四肢を広げて壁に貼り付いた姿勢で止まる。行動「壁を歩く」は、円の上で止まる。ほかの行動は、枠の中央で止まる。
-  どの行動でも、舌は引っ込め、ガは出さない。
-- 行動「壁を歩く」では、体は枠の中心の周りを回り、中心そのものには何も描かない（内側の肢の先は、中心の近くを通る）。
-- 速さの倍率を上げても、舌が「出たまま」に見えないこと（舌が出ている時間は周期の半分より短い）。
+- At small sizes the toes and the markings may be lost. What must remain is the silhouette of a lizard with
+  its limbs spread, going around a circle.
+- Under reduced motion, it stops in the pose clinging to the wall with its limbs spread. The behavior "Wall
+  walk" stops on the circle. The other behaviors stop in the center of the frame. In every behavior, the
+  tongue is retracted and the moth is not shown.
+- In the behavior "Wall walk", the body circles around the center of the frame, and nothing is drawn at the
+  center itself (the tips of the inner limbs pass close to the center).
+- Raising the speed multiplier must not make the tongue look as if it "stays out" (the tongue is out for less
+  than half of the cycle).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: スピナーは、壁に貼り付いたニホンヤモリを背中側から見た姿で描かなければならない。
-- **FR-002**: 四肢の指は、幅を広く、扇形に開いて描かなければならない（趾下薄板）。
-- **FR-003**: 尾は細く、先に向かって細くならなければならない。頭は首より幅が広く、両側に大きな眼がなければならない。
-- **FR-004**: 行動「壁を歩く」では、ヤモリは、頭を進む向きに向けたまま、円を描いて歩き続けなければならない（主題の行動）。1 周期に 1 周。
-- **FR-005**: 行動「壁を歩く」では、対角の肢（右前と左後、左前と右後）は、それぞれそろって前後に動き、2 組は交互に動かなければならない。
-- **FR-006**: 行動「壁を歩く」では、胴と尾は、肢の動きに合わせて左右にくねらなければならない。
-- **FR-007**: どの行動でも、まばたきをさせてはならない。まぶたを描いてはならない（まぶたが無いため）。
-- **FR-008**: 同じ側の前後の肢をそろえて動かしてはならない（ヤモリの歩き方と違うため）。
-- **FR-009**: カラーは、灰褐色の体に、やや濃い色の不明瞭な模様で描かなければならない。鮮やかな色（緑 · 黄など）を体に使ってはならない。
-- **FR-010**: 白黒は、体を 1 色で塗り、眼と模様を抜きの色で描かなければならない。
-- **FR-011**: どの行動も、1 周期は等倍の速さで 2〜6 秒でなければならない。
-- **FR-012**: 行動「舌で眼を舐める」では、1 周期に、舌で左右の眼を 1 回ずつ、順に舐めなければならない。舌を出したままにしてはならない。
-  円を回ったり、肢を動かしたりしてはならない（止まって行う行動のため）。
-- **FR-013**: 行動「虫を待ち伏せる」では、周期の大半（7 割以上）を、肢も体も動かさずに待ち、周期の終わり近くに 1 回だけ、短い時間で
-  前へ飛びつかなければならない。獲物の小さなガは、この行動のときだけ描き、飛びついたときに消さなければならない。
-- **FR-014**: 行動「虫を待ち伏せる」では、舌を伸ばして獲物を捕る表現をしてはならない（ヤモリは顎でくわえて捕る。舌を撃ち出して捕るのは
-  カメレオン）。待つ間に歩き回らせてはならない（待ち伏せ型の捕食のため）。
-- **FR-015**: 行動「壁を歩く」では、舌と獲物を見せてはならない。行動「舌で眼を舐める」では、獲物を見せてはならない。
-- **FR-016**: 次のものを描いてはならない: まぶた · まばたき（FR-007）· 根元の太い尾（ヒョウモントカゲモドキの特徴）·
-  柄の先に丸い円盤が付いた吸盤のような指先（趾下薄板は吸盤ではなく、幅の広い指の裏のひだ）· 壁 · 窓 · 明かり。
-- **FR-017**: モルフは野生型（`normal`）の 1 つだけとする。実在しない品種を足してはならない。足すときは、実在を確かめて仕様に書く。
+- **FR-001**: The spinner MUST draw the Japanese gecko clinging to a wall, as seen from its back.
+- **FR-002**: The toes of all four limbs MUST be drawn wide and spread like a fan (adhesive toe pads,
+  lamellae).
+- **FR-003**: The tail MUST be slender and taper toward the tip. The head MUST be wider than the neck, with a
+  large eye on each side.
+- **FR-004**: In the behavior "Wall walk", the gecko MUST keep walking in a circle with its head kept pointing
+  in the direction of travel (signature behavior). One lap per cycle.
+- **FR-005**: In the behavior "Wall walk", the diagonal limbs (right fore and left hind, left fore and right
+  hind) MUST each move back and forth together, and the two pairs MUST move alternately.
+- **FR-006**: In the behavior "Wall walk", the trunk and tail MUST bend from side to side in time with the
+  limbs.
+- **FR-007**: It MUST NOT blink in any behavior. Eyelids MUST NOT be drawn (it has no eyelids).
+- **FR-008**: The fore and hind limbs on the same side MUST NOT move together (that is not how geckos walk).
+- **FR-009**: Color MUST be drawn as a gray-brown body with indistinct, slightly darker markings. Vivid colors
+  (green, yellow and so on) MUST NOT be used on the body.
+- **FR-010**: Mono MUST fill the body in one color and draw the eyes and the markings in the paper (cut-out)
+  color.
+- **FR-011**: For every behavior, one cycle MUST be 2–6 seconds at 1× speed.
+- **FR-012**: In the behavior "Eye lick", the tongue MUST lick the left and right eyes once each, in turn, per
+  cycle. The tongue MUST NOT stay out. It MUST NOT go around the circle or move its limbs (the behavior is
+  performed while stationary).
+- **FR-013**: In the behavior "Ambush", it MUST wait for most of the cycle (70% or more) without moving its
+  limbs or its body, and MUST lunge forward only once, in a short time, near the end of the cycle. The prey, a
+  small moth, MUST be drawn only in this behavior and MUST disappear at the lunge.
+- **FR-014**: In the behavior "Ambush", it MUST NOT be shown catching the prey by extending its tongue (geckos
+  seize prey with their jaws; shooting out the tongue to catch prey is what chameleons do). It MUST NOT walk
+  around while it waits (it is a sit-and-wait predator).
+- **FR-015**: In the behavior "Wall walk", the tongue and the prey MUST NOT be shown. In the behavior "Eye
+  lick", the prey MUST NOT be shown.
+- **FR-016**: The following MUST NOT be drawn: eyelids and blinking (FR-007); a tail that is thick at the base
+  (a feature of the leopard gecko); sucker-like toe tips with a round disc on the end of a stalk (adhesive toe
+  pads are not suction cups but ridges on the underside of wide toes); walls, windows, lights.
+- **FR-017**: There MUST be only the one wild-type morph (`normal`). Breeds that do not exist MUST NOT be
+  added. When adding one, confirm that it exists and write it into the spec.
 
 ### Key Entities
 
-- **ニホンヤモリのスピナー**: 共通基盤の「スピナー」の 1 つ。種の識別子は `japanese-gecko`。
-- **配色**: 体（灰褐色）· 模様（やや濃い灰褐色）· 眼（暗色）· 舌（桃色。行動「舌で眼を舐める」だけ）·
-  獲物（くすんだ黄褐色。行動「虫を待ち伏せる」だけ）。
+- **Japanese gecko spinner**: One of the spinner core's "spinners". The species ID is `japanese-gecko`.
+- **Palette**: Body (gray-brown), markings (slightly darker gray-brown), eyes (dark), tongue (pink; only in
+  the behavior "Eye lick"), prey (dull yellow-brown; only in the behavior "Ambush").
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 行動「壁を歩く」の 1 周期の中に、円の 1 周と、4 歩以上の歩み（対角の肢の交互の動き）が含まれる。
-- **SC-002**: どの行動でも、周期の始めと終わりで、体と四肢の位置が一致する（継ぎ目で飛ばない）。
-- **SC-003**: 絵と動きの中に、まぶた · まばたき · 同じ側の肢をそろえた動き · 獲物へ伸びる舌が無い。
-- **SC-004**: 白黒の表示が、白い背景と黒い背景の両方で見分けられる。
-- **SC-005**: 共通基盤の成功基準（大きさ · 動きを減らす設定 · 転送量）を、この種でも満たす。
-- **SC-006**: 3 つの行動のどれでも表示でき、行動を変えると動きが変わり、止めた絵でも行動どうしを見分けられる
-  （円の上を歩く / 舌が眼に届く / ガが居て、体が前へ出る）。
+- **SC-001**: One cycle of the behavior "Wall walk" contains one lap of the circle and 4 or more steps
+  (alternating movement of the diagonal limbs).
+- **SC-002**: In every behavior, the positions of the body and limbs match at the start and the end of the
+  cycle (no jump at the cycle boundary).
+- **SC-003**: The artwork and the motion contain no eyelids, no blinking, no movement with the limbs on the
+  same side together and no tongue extending toward the prey.
+- **SC-004**: The mono display is distinguishable on both a white and a black background.
+- **SC-005**: This species also meets the spinner core's success criteria (size, reduced motion, transfer
+  size).
+- **SC-006**: Any of the three behaviors can be displayed; changing the behavior changes the motion, and the
+  behaviors can be told apart even in a frozen picture (walking on the circle / the tongue reaching an eye /
+  the moth is present and the body has moved forward).
 
 ## Assumptions
 
-- 円を描いて歩くのは図案としての表現で、同じ場所を回る習性があるわけではない。体を円に沿って曲げて描くのも、図案としての表現。
-- 壁 · 窓 · 明かりは描かない。獲物の虫は、行動「虫を待ち伏せる」のときだけ、小さなガの形で描く。
-- 行動「虫を待ち伏せる」で、飛びついたあとに元の位置へ戻るのは、繰り返し表示するための図案としての表現（実際には、その場にとどまる）。
-- 舌で眼を舐める頻度 · 左右の順 · 舐めるときに頭を少し向ける動きは、図案としての表現で、実際の再現ではない。
-- 眼は暗色の丸で描く。縦に細長い瞳は、この大きさでは描き分けない。
-- 体色の濃淡を周りに合わせて変えること · 鳴き声 · 尾の自切と再生は扱わない。
-- 歩幅と速さは図案としての表現で、実際の再現ではない。
+- Walking in a circle is a stylization; the gecko has no habit of circling the same spot. Drawing the body
+  curved along the circle is also a stylization.
+- Walls, windows and lights are not drawn. The prey insect is drawn as a small moth, only in the behavior
+  "Ambush".
+- In the behavior "Ambush", returning to the original position after the lunge is a stylization for the sake
+  of looping (in reality it stays where it is).
+- The frequency of eye licking, the left/right order and the slight turn of the head while licking are
+  stylizations, not reproductions of reality.
+- The eyes are drawn as dark circles. The vertical slit pupil is not drawn separately at this size.
+- Changing the shade of its body color to match its surroundings, its calls, and tail autotomy and
+  regeneration are out of scope.
+- The stride and the speed are stylizations, not reproductions of reality.
 
-## 出典
+## Sources
 
-- 分布（中国東部 · 韓国 · 日本の本州 · 四国 · 九州 · 屋久島 · 琉球）:
+- Distribution (eastern China, South Korea, and in Japan Honshu, Shikoku, Kyushu, Yakushima and the Ryukyus):
   [*Gekko japonicus* — The Reptile Database](https://reptile-database.reptarium.cz/species?genus=Gekko&species=japonicus)
-- 形態（全長 10〜14 cm · 灰色や褐色の体色に不鮮明な暗色の斑紋 · 指ごとの趾下薄板）と、夜行性で、獲物目当てに灯火の周りに現れること:
+- Morphology (total length 10–14 cm; a gray or brown body color with indistinct dark blotches; adhesive toe
+  pads (lamellae) on each toe), and being nocturnal and appearing around lights in search of prey:
   [ニホンヤモリ — Wikipedia](https://ja.wikipedia.org/wiki/%E3%83%8B%E3%83%9B%E3%83%B3%E3%83%A4%E3%83%A2%E3%83%AA)
-- 趾下薄板の細かい毛（剛毛）による接着 · 夜行性の視覚: Liu, Y. et al. (2015) "*Gekko japonicus* genome reveals evolution of
-  adhesive toe pads and tail regeneration." *Nature Communications* 6, 10033.
-  [doi:10.1038/ncomms10033](https://www.nature.com/articles/ncomms10033)（書誌は Crossref で確認）
-- 待ち伏せ型の捕食（sit-and-wait）· 明かりに集まる虫やクモを食べること · 垂直な壁面で見つかること（調べた 46 個体すべて）:
+  (the Japanese-language Wikipedia article on this species)
+- Adhesion by the fine hairs (setae) of the adhesive toe pads (lamellae); nocturnal vision: Liu, Y. et al.
+  (2015) "*Gekko japonicus* genome reveals evolution of adhesive toe pads and tail regeneration."
+  *Nature Communications* 6, 10033. [doi:10.1038/ncomms10033](https://www.nature.com/articles/ncomms10033)
+  (bibliographic details checked against Crossref)
+- Sit-and-wait predation; eating insects and spiders drawn to lights; being found on vertical wall surfaces
+  (all 46 individuals surveyed):
   Kim, D.-I. et al. (2019) "Spring and summer microhabitat use by Schlegel's Japanese gecko, *Gekko japonicus*
   (Reptilia: Squamata: Gekkonidae), in urban areas." *Animal Cells and Systems* 23(1), 64–70.
   [doi:10.1080/19768354.2018.1554542](https://doi.org/10.1080/19768354.2018.1554542)
-  （[PMC6394305](https://pmc.ncbi.nlm.nih.gov/articles/PMC6394305/) で本文を確認。書誌は Crossref で確認）
-- 同じ個体が、同じ明かりのそばに何晩も続けて現れること: Kobayashi, K. & Mori, A. (2020) "Site Fidelity of *Gekko japonicus* to
-  Artificially Lit Environments." *Current Herpetology* 39(2), 184–195.
-  [doi:10.5358/hsj.39.184](https://doi.org/10.5358/hsj.39.184)（書誌は Crossref で確認。読めたのは要旨だけ）
-- 明かりに集まるガなどを食べること: [Japanese gecko — Orbis Pictus](https://orbis-pictus.jp/en/article/nihonyamori.php)
-  （個人の写真図鑑の観察記。獲物をガの形で描く根拠にした。胃内容などの一次文献では確認していない）
-- まぶたが無く、透明な鱗が眼を覆うこと（トカゲモドキ科を除くヤモリ）· まぶたの無い種は舌で眼を舐めて汚れを落とすこと:
+  (full text checked at [PMC6394305](https://pmc.ncbi.nlm.nih.gov/articles/PMC6394305/). Bibliographic details
+  checked against Crossref)
+- The same individual appearing by the same light night after night: Kobayashi, K. & Mori, A. (2020) "Site
+  Fidelity of *Gekko japonicus* to Artificially Lit Environments." *Current Herpetology* 39(2), 184–195.
+  [doi:10.5358/hsj.39.184](https://doi.org/10.5358/hsj.39.184) (bibliographic details checked against
+  Crossref. Only the abstract could be read)
+- Eating moths and other insects drawn to lights:
+  [Japanese gecko — Orbis Pictus](https://orbis-pictus.jp/en/article/nihonyamori.php)
+  (observation notes in a personal photo field guide. Used as the basis for drawing the prey as a moth. Not
+  confirmed in primary literature such as stomach-content studies)
+- Having no eyelids, with a transparent scale covering the eye (geckos other than Eublepharidae); species
+  without eyelids licking their eyes with the tongue to remove dirt:
   [Gecko — Wikipedia](https://en.wikipedia.org/wiki/Gecko)
-- ニホンヤモリが舌で眼を舐めること: 写真「[ニホンヤモリ、目をなめる](https://amanaimages.com/info/infoRM.aspx?SearchKey=32053020749)」
-  （アマナイメージズ。滋賀県長浜市、2023 年 9 月 27 日撮影。このページは自動の取得を断る（403）ことがあり、
-  見直しのときには中身を開き直せていない）、
-  [ニホンヤモリ — いきもの図鑑](https://ikimono.02key.com/archives/2592)（まぶたが無い · 瞳は縦に細長い · 舌で目をなめる の解説）、
-  [飼育者の観察記](https://tmtmkyamotarou.com/0101yamori/1117/)（右眼を舐める動画）。
-  いずれも一般向けの写真 · 解説で、**この行動を扱った行動学の一次文献は確認できていない**
-- ヤモリが、胴と尾を周期的に左右へ曲げて肢の動きと合わせること（垂直面を含む）: Wang, W. et al. (2020) "Kinematics of gecko
-  climbing: the lateral undulation pattern." *Zoology* 140, 125768.
-  [doi:10.1016/j.zool.2020.125768](https://doi.org/10.1016/j.zool.2020.125768)
-  （書誌は Crossref、要旨は PubMed で確認。対象はトッケイヤモリ *Gekko gecko*。**ニホンヤモリでの一次文献は確認していない**）
-- 対角の肢をそろえて出す歩き方（トロット）で垂直面を登ること: Autumn, K. et al. (2006) "Dynamics of geckos running vertically."
-  *Journal of Experimental Biology* 209(2), 260–272. [doi:10.1242/jeb.01980](https://doi.org/10.1242/jeb.01980)
-  （書誌は Crossref、要旨は PubMed で確認。対象はナキヤモリ属の *Hemidactylus garnotii*。
-  **ニホンヤモリでの一次文献は確認していない**）
-- トカゲの歩行で体幹が左右にくねること: Ritter, D. (1992) "Lateral bending during lizard locomotion."
-  *Journal of Experimental Biology* 173, 1–10. [doi:10.1242/jeb.173.1.1](https://doi.org/10.1242/jeb.173.1.1)
-  （書誌は Crossref で確認。本文は読めていない）
-- ヤモリが獲物を顎だけで捕ること（舌を使って捕らない）: Delheusy, V. & Bels, V. L. (1999) "Feeding kinematics of *Phelsuma
-  madagascariensis* (Reptilia: Gekkonidae): testing differences between Iguania and Scleroglossa." *Journal of Experimental
-  Biology* 202(24), 3715–3730. [doi:10.1242/jeb.202.24.3715](https://doi.org/10.1242/jeb.202.24.3715)
-  （書誌は Crossref、要旨は PubMed で確認。対象はヒルヤモリの 1 種。**ニホンヤモリでの一次文献は確認していない**）
-- モルフ: 品種として流通しているモルフの出典は見つからなかった。野生型だけにした。色彩変異の個体（白化など）の報告の有無は調べていない
+- The Japanese gecko licking its eyes with its tongue: the photo
+  "[ニホンヤモリ、目をなめる](https://amanaimages.com/info/infoRM.aspx?SearchKey=32053020749)"
+  ("Japanese gecko licking its eye"; Amana Images. Taken in Nagahama, Shiga Prefecture, on 27 September 2023.
+  This page sometimes refuses automated fetching (403), and its contents could not be reopened at review
+  time),
+  [ニホンヤモリ — いきもの図鑑](https://ikimono.02key.com/archives/2592) (a Japanese-language wildlife guide site;
+  it explains that the species has no eyelids, that the pupils are vertical slits and that it licks its eyes
+  with its tongue), and
+  [a keeper's observation notes](https://tmtmkyamotarou.com/0101yamori/1117/) (a video of it licking its right
+  eye). All of these are photos and explanations for a general audience;
+  **no primary ethological literature on this behavior could be confirmed**
+- Geckos cyclically bending the trunk and tail from side to side in coordination with the limbs (including on
+  vertical surfaces): Wang, W. et al. (2020) "Kinematics of gecko climbing: the lateral undulation pattern."
+  *Zoology* 140, 125768. [doi:10.1016/j.zool.2020.125768](https://doi.org/10.1016/j.zool.2020.125768)
+  (bibliographic details checked against Crossref, the abstract against PubMed. The subject is the tokay gecko
+  *Gekko gecko*. **No primary literature on the Japanese gecko was confirmed**)
+- Climbing vertical surfaces with a gait in which the diagonal limbs step together (a trot): Autumn, K. et al.
+  (2006) "Dynamics of geckos running vertically." *Journal of Experimental Biology* 209(2), 260–272.
+  [doi:10.1242/jeb.01980](https://doi.org/10.1242/jeb.01980)
+  (bibliographic details checked against Crossref, the abstract against PubMed. The subject is
+  *Hemidactylus garnotii*, of the house gecko genus.
+  **No primary literature on the Japanese gecko was confirmed**)
+- The trunk bending from side to side in lizard locomotion: Ritter, D. (1992) "Lateral bending during lizard
+  locomotion." *Journal of Experimental Biology* 173, 1–10.
+  [doi:10.1242/jeb.173.1.1](https://doi.org/10.1242/jeb.173.1.1)
+  (bibliographic details checked against Crossref. The full text was not read)
+- Geckos capturing prey with the jaws alone (not using the tongue to catch it): Delheusy, V. & Bels, V. L.
+  (1999) "Feeding kinematics of *Phelsuma madagascariensis* (Reptilia: Gekkonidae): testing differences
+  between Iguania and Scleroglossa." *Journal of Experimental Biology* 202(24), 3715–3730.
+  [doi:10.1242/jeb.202.24.3715](https://doi.org/10.1242/jeb.202.24.3715)
+  (bibliographic details checked against Crossref, the abstract against PubMed. The subject is a species of
+  day gecko. **No primary literature on the Japanese gecko was confirmed**)
+- Morphs: no source was found for morphs traded as breeds. Only the wild type was adopted. Whether there are
+  reports of individuals with color variations (albinism and the like) was not investigated
 
-`doi.org` のリンクのうち、*Journal of Experimental Biology* と *Animal Cells and Systems* のものは、出版社のサイトが自動の取得を
-断る（403）ため、ブラウザ以外では開けることを確かめられていない。DOI そのものは Crossref に登録されている。
+Of the `doi.org` links, those for *Journal of Experimental Biology* and *Animal Cells and Systems* could not be
+confirmed to open outside a browser, because the publishers' sites refuse automated fetching (403). The DOIs
+themselves are registered with Crossref.
