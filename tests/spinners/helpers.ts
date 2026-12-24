@@ -23,6 +23,14 @@ export function keyframes(css: string, name: string): string {
   return body;
 }
 
+/** Fails unless every value is smaller than the one before it (equal values fail too). */
+export function expectStrictlyDecreasing(values: number[]): void {
+  expect(values.length).toBeGreaterThan(1);
+  values.slice(1).forEach((value, i) => {
+    expect(value, `value ${i + 2} of ${values.join(", ")}`).toBeLessThan(values[i] ?? NaN);
+  });
+}
+
 type Declaration = [property: string, value: string];
 
 function declarations(body: string): Declaration[] {

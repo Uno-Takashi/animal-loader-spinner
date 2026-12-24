@@ -2,7 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "../../src/spinners/LeopardGecko";
 import type { LeopardGeckoBehavior, LeopardGeckoMorph } from "../../src/spinners/LeopardGecko";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import {
+  expectSpinnerConventions,
+  expectStrictlyDecreasing,
+  keyframes,
+  speciesCss,
+} from "./helpers";
 
 // The requirements in specs/002-leopard-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -64,7 +69,7 @@ describe("Leopard gecko", () => {
         ...css.matchAll(/\.rs-lg-b-tail-wave \.rs-lg-s\d\{animation-delay:calc\(-([\d.]+)s/g),
       ].map((m) => Number(m[1]));
       expect(delays.length).toBe(segments.length - 1);
-      expect([...delays].sort((a, b) => b - a)).toEqual(delays);
+      expectStrictlyDecreasing(delays);
       expect(css).toContain(".rs-lg-b-tail-wave .rs-lg-seg{animation:rs-lg-wag ");
     });
 

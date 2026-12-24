@@ -2,7 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../../src/spinners/WaterMonitor";
 import type { WaterMonitorBehavior, WaterMonitorMorph } from "../../src/spinners/WaterMonitor";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import {
+  expectSpinnerConventions,
+  expectStrictlyDecreasing,
+  keyframes,
+  speciesCss,
+} from "./helpers";
 
 // The requirements in specs/030-water-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion, staying inside the frame) is verified with
@@ -118,8 +123,7 @@ describe("Asian water monitor", () => {
       expect(delays.length).toBe(5);
       // The farther toward the tip, the later the phase (the negative delay is smaller in
       // absolute value)
-      expect([...delays].sort((a, b) => b - a)).toEqual(delays);
-      expect(new Set(delays).size).toBe(delays.length);
+      expectStrictlyDecreasing(delays);
       // The swing goes equally to both sides
       expect(keyframes(css, "rs-wm-wag")).toBe(
         "0%,100%{transform:rotate(calc(var(--rs-wm-a) * -1.3))}50%{transform:rotate(calc(var(--rs-wm-a) * 1.3))}",

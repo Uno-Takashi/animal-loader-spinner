@@ -2,7 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { GREEN_BASILISK_INFO, GreenBasiliskSpinner } from "../../src/spinners/GreenBasilisk";
 import type { GreenBasiliskBehavior, GreenBasiliskMorph } from "../../src/spinners/GreenBasilisk";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import {
+  expectSpinnerConventions,
+  expectStrictlyDecreasing,
+  keyframes,
+  speciesCss,
+} from "./helpers";
 
 // The requirements in specs/022-green-basilisk/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -212,7 +217,7 @@ describe("Plumed basilisk", () => {
         ...css.matchAll(/\.rs-gb-b-water-run \.rs-gb-t\d\{animation-delay:calc\(-([\d.]+)s/g),
       ].map((m) => Number(m[1]));
       expect(delays.length).toBe(4);
-      expect([...delays].sort((a, b) => b - a)).toEqual(delays);
+      expectStrictlyDecreasing(delays);
       expect([...css.matchAll(/\.rs-gb-t\d\{[^}]*--rs-gb-a:\d+deg\}/g)].length).toBe(5);
     });
 

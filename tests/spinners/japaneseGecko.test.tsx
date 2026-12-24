@@ -2,7 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { JAPANESE_GECKO_INFO, JapaneseGeckoSpinner } from "../../src/spinners/JapaneseGecko";
 import type { JapaneseGeckoBehavior } from "../../src/spinners/JapaneseGecko";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import {
+  expectSpinnerConventions,
+  expectStrictlyDecreasing,
+  keyframes,
+  speciesCss,
+} from "./helpers";
 
 // The requirements in specs/007-japanese-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -185,7 +190,7 @@ describe("Schlegel's Japanese gecko", () => {
         ...css.matchAll(/\.rs-jg-b-wall-walk \.rs-jg-t\d\{animation-delay:calc\(-([\d.]+)s/g),
       ].map((m) => Number(m[1]));
       expect(delays.length).toBe(3);
-      expect([...delays].sort((a, b) => b - a)).toEqual(delays);
+      expectStrictlyDecreasing(delays);
     });
 
     it("FR-015: shows neither the tongue nor the prey", () => {

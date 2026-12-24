@@ -2,7 +2,13 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SAVANNAH_MONITOR_INFO, SavannahMonitorSpinner } from "../../src/spinners/SavannahMonitor";
 import type { SavannahMonitorBehavior } from "../../src/spinners/SavannahMonitor";
-import { appliedMotion, expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import {
+  appliedMotion,
+  expectSpinnerConventions,
+  expectStrictlyDecreasing,
+  keyframes,
+  speciesCss,
+} from "./helpers";
 
 // The requirements in specs/024-savannah-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -216,7 +222,7 @@ describe("Savannah monitor", () => {
         .slice(1)
         .map((delay) => -delay);
       expect(delays.length).toBe(TAIL.length - 1);
-      expect([...delays].sort((a, b) => b - a)).toEqual(delays);
+      expectStrictlyDecreasing(delays);
       // The tip is less than 0.24 seconds (one whip: 8 % of 3 seconds) behind the base
       expect(3 - (delays.at(-1) ?? 0)).toBeLessThan(0.24);
     });

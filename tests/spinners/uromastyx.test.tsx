@@ -2,7 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { UROMASTYX_INFO, UromastyxSpinner } from "../../src/spinners/Uromastyx";
 import type { UromastyxBehavior, UromastyxMorph } from "../../src/spinners/Uromastyx";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import {
+  expectSpinnerConventions,
+  expectStrictlyDecreasing,
+  keyframes,
+  speciesCss,
+} from "./helpers";
 
 // The requirements in specs/023-uromastyx/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -154,7 +159,7 @@ describe("Spiny-tailed lizard", () => {
         ...css.matchAll(/\.rs-um-b-tail-lash \.rs-um-s\d\{animation-delay:calc\(-([\d.]+)s/g),
       ].map((m) => Number(m[1]));
       expect(delays.length).toBe(segments.length - 1);
-      expect([...delays].sort((a, b) => b - a)).toEqual(delays);
+      expectStrictlyDecreasing(delays);
       expect(css).toContain(".rs-um-b-tail-lash .rs-um-seg{animation:rs-um-lash calc(4s ");
     });
 
