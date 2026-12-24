@@ -151,7 +151,6 @@ const CSS = `
 `;
 
 // Five wide toes fanned out from the wrist or ankle (relative path; it starts from the joint).
-const TOES = "l5.6 .2m-5.6-.2l4.4 2.2m-4.4-2.2l1 3.2m-1-3.2l-2.8 2.8m2.8-2.8l-5.4 1.2";
 
 const ART = (
   <g className="rs-tg-stage">
@@ -171,11 +170,17 @@ const ART = (
     {/* Far-side limbs (behind the trunk) */}
     <g className="rs-tg-leg rs-tg-fh">
       <path className="rs-tg-limb" d="M28 57.5L34 64L29.5 69" />
-      <path className="rs-tg-toe" d={`M29.5 69${TOES}`} />
+      <path
+        className="rs-tg-toe"
+        d="M29.5 69l5.6 .2m-5.6-.2l4.4 2.2m-4.4-2.2l1 3.2m-1-3.2l-2.8 2.8m2.8-2.8l-5.4 1.2"
+      />
     </g>
     <g className="rs-tg-leg rs-tg-ff">
       <path className="rs-tg-limb" d="M66 57L61.5 64L66.5 69" />
-      <path className="rs-tg-toe" d={`M66.5 69${TOES}`} />
+      <path
+        className="rs-tg-toe"
+        d="M66.5 69l5.6 .2m-5.6-.2l4.4 2.2m-4.4-2.2l1 3.2m-1-3.2l-2.8 2.8m2.8-2.8l-5.4 1.2"
+      />
     </g>
 
     {/* Trunk: thick and cylindrical */}
@@ -191,11 +196,17 @@ const ART = (
     {/* Near-side limbs. The toes are wide and fan out (adhesive toe pads) */}
     <g className="rs-tg-leg rs-tg-nh">
       <path className="rs-tg-limb" d="M35 58L42 64.5L37 69" />
-      <path className="rs-tg-toe" d={`M37 69${TOES}`} />
+      <path
+        className="rs-tg-toe"
+        d="M37 69l5.6 .2m-5.6-.2l4.4 2.2m-4.4-2.2l1 3.2m-1-3.2l-2.8 2.8m2.8-2.8l-5.4 1.2"
+      />
     </g>
     <g className="rs-tg-leg rs-tg-nf">
       <path className="rs-tg-limb" d="M59 58L54 64.5L59 69" />
-      <path className="rs-tg-toe" d={`M59 69${TOES}`} />
+      <path
+        className="rs-tg-toe"
+        d="M59 69l5.6 .2m-5.6-.2l4.4 2.2m-4.4-2.2l1 3.2m-1-3.2l-2.8 2.8m2.8-2.8l-5.4 1.2"
+      />
     </g>
 
     {/* Head and throat. The head is large and deeper than the neck */}
