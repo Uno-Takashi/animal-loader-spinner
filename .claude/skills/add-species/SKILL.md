@@ -248,17 +248,24 @@ export function BeardedDragonSpinner(
 
 Copy `src/spinners/LeopardGecko.stories.tsx` and change the three names (the species, the component and
 `<SPECIES>_INFO`). `title` is `Spinners/<Species>`, and there are five stories: `Playground`, `Mono`,
-`Showcase`, `Behaviors`, `Morphs` (omit `Morphs` if there is only one morph; `tests/stories.test.ts` checks
-the title and the five). The story id is `spinners-<lowercase species name>--showcase` (`BeardedDragon` →
-`spinners-beardeddragon--showcase`).
+`Showcase`, `Behaviors`, `Morphs` (omit `Morphs` if there is only one morph). Once the species is
+registered, `tests/stories.test.ts` checks the title and these stories. The story id is
+`spinners-<lowercase species name>--showcase` (`BeardedDragon` → `spinners-beardeddragon--showcase`).
 
 Everything the species have in common comes from `src/stories/speciesStories.tsx`, built from
 `<SPECIES>_INFO`: `speciesMeta` (the controls, the default args and the description at the top of the Docs
 page), `showcaseStory` (the four panels, and a description that names `behavior` and `morph` only when the
 species has more than one) and `variationsStory` (the `Behaviors` and `Morphs` layouts). Do not write a
-`render` in the story file. Keep `title`, `component`, `tags` and the five `export const` lines written out
-in the file, after the `...speciesMeta(…)` spread: Storybook reads them from the source without running it,
-and the story ids come from them.
+`render` in the story file.
+
+- Keep `title`, `component` and `tags` written out in the meta, after the `...speciesMeta(…)` spread (the
+  lint rule `storybook/static-csf-properties` checks the order), and keep each story as its own
+  `export const` line. Storybook reads these from the source without running it, and the story ids come
+  from them.
+- The doc comment (`/** … */`) above `Playground`, `Mono`, `Behaviors` and `Morphs` is that story's
+  description on the Docs page. Reword the one above `Morphs` when the species' morphs are not breeds (as
+  in `JapaneseSkink.stories.tsx`: life stages). The Showcase's description is written by `showcaseStory`, so
+  it has no doc comment.
 
 ## 5. Tests (`tests/spinners/<species>.test.tsx`)
 
