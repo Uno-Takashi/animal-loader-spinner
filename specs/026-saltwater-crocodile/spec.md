@@ -266,8 +266,11 @@ does not.
   along its axis, and the head and the tail are only drawn shorter, to 0.92 and 0.86 of their length (a bend
   of about 23° and 31°). The measured bends (about 49° for the head and 103° for the tail) are much larger;
   drawn in full they would hide most of the tail behind the body, so they are drawn shallow. The shortening
-  is held unchanged through the turns, so no bow ever appears (each part turns around its own axis; that the
-  C keeps its place in space for the whole roll is an assumption, see Sources).
+  is held unchanged through the turns, so no bow ever appears: in the source each part turns around its own
+  axis, and those axes keep their orientation in the tank while the animal turns under them (the tail "starts
+  bent to the left side of the alligator" and is later "bent to the right side of the animal", "although still
+  on the left side of the image"; see Sources). The C therefore keeps its place in space and does not go
+  round with the body.
   The source says the head and the tail "could be flexed laterally, dorsally, or ventrally", so a bend up or
   down exists in real rolls; it is not drawn, because held still while the body flips it reads as a rigid
   bow (the first version of this spinner drew it so, and the owner found it unnatural).
@@ -334,7 +337,16 @@ does not.
   quotations; **the figures were not seen and the PDF could not be downloaded (HTTP 403), so the quotations
   were not checked against the typeset article**. The paper does not say in so many words that the C lies in
   the horizontal plane; that follows from the overhead camera and the two conditions under which the angles
-  were measured. Whether the C keeps its place in space for the whole roll, as drawn here, was not confirmed)
+  were measured)
+- That the C keeps its place in space while the animal turns under it, from the caption of Fig. 3 on the same
+  article page: "During the spinning maneuver, the rotational axes of the head, body and tail maintain a fixed
+  relative orientation to the frame of reference of the aquarium."; "the tail starts bent to the left side of
+  the alligator at 20 ms, but is bent to the right side of the animal by 120 ms, although still on the left
+  side of the image."; "The head, body and tail all spin in the same rotational direction with the same
+  angular speed." (a second automated reading of the page on 2026-12-25 returned these sentences, and the
+  same sentences as above for the camera, the measuring conditions and the straight trunk; the reader gave
+  the caption in pieces, which are joined here. **The figure itself was not seen and the wording was not
+  checked against the typeset article**)
 - Mouth gaping: Carl, N. J., Stewart, H. A. & Paul, J. S. (2020) "Unprovoked Mouth Gaping Behavior in Extant
   Crocodylia." *Journal of Herpetology* 54(4), 418–426. [doi:10.1670/18-157](https://doi.org/10.1670/18-157)
   (bibliographic details and the abstract confirmed with Crossref: gaping is "ubiquitous throughout 24 extant
