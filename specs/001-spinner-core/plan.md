@@ -44,6 +44,12 @@ definitions as written and Node-style resolution rejects them without it (FR-030
 **Scale/Scope**: PoC. About 30 spinner species × 2 display variants. The public components are 1 per species
 + 1 generic + the metadata
 
+**Distribution**: The npm registry, as `reptiles-spinner` (FR-032 to FR-038). Two checks run on the packed
+archive before a change lands: `check:pack` (the file list against an allow-list, and the README as the
+registry shows it) and `check:consumer` (the archive installed into three throwaway projects outside the
+workspace: React 19, the last React 18, and the oldest supported React, `@types/react` and TypeScript). The
+decisions are in `research.md` §12; who publishes and how is in `docs/publishing.md`
+
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
@@ -98,17 +104,25 @@ tests/
 ├── frame.test.tsx            # The common props (loading, size, variant, color, speed, label, attribute passthrough)
 ├── ssr.test.tsx              # Server rendering and hydration
 ├── species.test.ts           # Completeness of the metadata, correspondence with the public names
-└── package.test.ts           # package.json (dependencies, exports) and the `.js` on relative specifiers in src/
+└── package.test.ts           # package.json (dependencies, exports, metadata), the `.js` on relative specifiers in src/, CHANGELOG.md
 
 scripts/
 ├── gen-registry.mjs          # Generates the species list, the mapping and the public names from the species files
 ├── capture.mjs               # Records and captures Storybook stories (attached to PRs)
-└── check-size.mjs            # Measures the compressed size when only one species is imported (SC-005, tree-shaking)
+├── check-size.mjs            # Measures the compressed size when only one species is imported (SC-005, tree-shaking)
+├── pack.mjs                  # Shared by the two checks below: packs dist/ (refusing a missing or stale one) and reads a tarball
+├── check-pack.mjs            # The packed file list against an allow-list, and the packed README's links (FR-032, FR-034)
+└── check-consumer.mjs        # Installs the packed package into throwaway projects and uses it as an app would (FR-037, FR-038)
+
+CHANGELOG.md                  # What changed for users, per version (Keep a Changelog; not shipped)
+docs/
+├── publishing.md             # What is published where, what npm requires, the owner's one-time steps
+└── images/gallery.png        # The README's picture (captured from the catalog; referenced by an absolute URL)
 
 .storybook/                   # Storybook configuration
 .github/workflows/
 ├── package-ci.yml            # Package / CI (format, lint, typecheck, test)
-├── package-build.yml         # Package / Build (build, size, package check, Storybook)
+├── package-build.yml         # Package / Build (build, size, package check, pack check, consumer check, Storybook)
 └── storybook-deploy.yml      # Storybook / Deploy (GitHub Pages)
 ```
 
@@ -116,7 +130,8 @@ scripts/
 `LICENSE`): `index.js` (ESM from `vite build`, not minified, no source map) and the type definitions from
 `tsc -p tsconfig.build.json` (`index.d.ts` and one `.d.ts` per source file, emitted with `module` and
 `moduleResolution` `nodenext`; stories and fixtures are excluded). `check:package` checks the result with
-publint and arethetypeswrong.
+publint and arethetypeswrong, `check:pack` checks the file list of the packed archive, and `check:consumer`
+uses the archive from outside the workspace.
 
 **Structure Decision**: A single package. The common foundation goes in `src/core/`, and the per-species
 implementations go in `src/spinners/` as one file per species, corresponding one-to-one with the per-species

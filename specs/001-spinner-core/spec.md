@@ -229,6 +229,45 @@ confirm that the motion stops (or becomes very faint).
 
 ---
 
+### User Story 7 - Install it from npm (Priority: P2)
+
+An app developer finds the package on the npm registry, reads its page there, and installs it with the
+package manager the app already uses. What arrives is only what an app needs: the code, its type information,
+the README and the license. The page says how to install and use it and what it requires, shows what the
+spinners look like, and every link on it works. When a new version comes out, the developer can read what
+changed for them before updating.
+
+**Why this priority**: A library that can only be built from its repository is not adopted. And what is
+published cannot be taken back: a version number is used once, and the registry shows that version's README
+until the next version. So what goes into the package, and whether it works once installed, is checked before
+every change lands, not after publishing.
+
+**Independent Test**: Pack the package the way it is published, install that archive into new projects
+outside this repository (one with the current React, one with the last React 18, and one with the oldest
+versions the package supports), and there render every spinner on the server, type-check the options, load
+the package both ways, bundle one species, and compile the README's examples. List the archive's files and
+compare them with what is meant to ship.
+
+**Acceptance Scenarios**:
+
+1. **Given** a project on React 19 or on React 18, **When** the packed package is installed and every
+   exported spinner is rendered on the server in color and in mono, **Then** each one renders without an
+   error and without a warning from React.
+2. **Given** a TypeScript project on the oldest supported versions (FR-038), **When** a file that uses every
+   option is type-checked, **Then** it passes, and an option the species does not have is reported as an
+   error.
+3. **Given** the packed package, **When** its files are listed, **Then** they are the manifest, the README,
+   the license, one JavaScript file and the type definitions, and nothing else.
+4. **Given** the package's page on the registry, where the repository's other files are not next to the
+   README, **When** the README is read, **Then** it gives the install command for npm, pnpm and yarn, the
+   requirements, at least one picture of the spinners, and every link and picture opens.
+5. **Given** a developer about to update, **When** they open the changelog, **Then** each released version
+   has a dated section that lists what was added, changed, fixed or removed for users of the package.
+6. **Given** a version that has been published, **When** a problem is found in it, **Then** the fix is a new
+   version; the published one is never replaced.
+
+---
+
 ### Edge Cases
 
 - When the "loading" flag is false, nothing is rendered (not even an empty element is left).
@@ -255,6 +294,11 @@ confirm that the motion stops (or becomes very faint).
 - When the consumer overrides styles or classes such as width, height or margins, those take precedence.
 - On a runtime that cannot require ES modules, `require` of the package fails with that runtime's own
   error. The package ships as ES modules only; there is no second build in another module format.
+- In a TypeScript project whose React type definitions (`@types/react`) are older than 18.2.6, the package's
+  type definitions raise errors: they name `React.JSX`, which older definitions do not have. Rendering is not
+  affected. The supported versions are in FR-038.
+- A change that users of the package cannot see (tests, tooling, documents that do not ship) gets no
+  changelog entry.
 
 ## Requirements *(mandatory)*
 
@@ -327,6 +371,42 @@ confirm that the motion stops (or becomes very faint).
 - **FR-031**: The package MUST be loadable with `import`, and with `require` on a runtime that supports
   requiring ES modules. It MUST ship in a single module format (ES modules), so that both ways of loading
   give the same public names from the same file.
+- **FR-032**: The published package MUST contain only the manifest (`package.json`), `README.md`, `LICENSE`,
+  the one JavaScript file and the type definitions. It MUST NOT contain stories, sample artwork (fixtures),
+  tests, source files, source maps, specs, the changelog, or files whose name starts with a dot. A file
+  outside that list MUST fail a check before the change lands.
+- **FR-033**: The package's manifest MUST say where the catalog is (`homepage`), where to report a problem
+  (`bugs`) and where the source is (`repository`, spelled exactly as the GitHub repository, because the
+  registry compares it when it records where a version was built), MUST carry the words a developer would
+  search for (`keywords`), and MUST mark the package as public. It MUST also name the entry file in the way
+  tools that do not read `exports` look for it (`main`).
+- **FR-034**: The README MUST work as the package's page on the registry, where none of the repository's
+  other files are next to it: it MUST give the install command for npm, pnpm and yarn, the requirements
+  (FR-038), and at least one picture of the spinners, and every link and picture in it MUST be an absolute
+  URL. Its usage examples MUST compile against the packed package.
+- **FR-035**: Versions MUST follow Semantic Versioning. A fix, or an update that users of the package cannot
+  see, is a patch. A new species, morph, behavior or option, or a visible change to a species' artwork or
+  motion, is a minor version. A breaking change (a removed or renamed public name, option, species
+  identifier, morph identifier or behavior identifier; a higher minimum React; a changed `exports` shape) is a
+  minor version while the version is `0.x`, and a major version from `1.0.0` on. A published version MUST
+  NOT be changed or published again; a fix is a new version.
+- **FR-036**: Every change that users of the package can see MUST be recorded in `CHANGELOG.md` (in the Keep
+  a Changelog form) under "Unreleased", in the pull request that makes the change. Each released version
+  MUST have its own dated section, and each section heading MUST link to that version on GitHub. The
+  changelog is read in the repository and is not part of the package (FR-032).
+- **FR-037**: Before a change to the package lands, the packed package MUST be installed into projects
+  outside this repository and checked there, as an app would use it: with the current React, with the last
+  React 18, and with the oldest supported versions (FR-038). In each project, every exported spinner and the
+  generic component for every species MUST render on the server in color and in mono; a file that uses every
+  option MUST type-check under `bundler`, `node16` and `nodenext` with the checking of library types on, and
+  options the species does not have MUST be rejected there; `import` and `require` MUST give the same public
+  names; a bundle that imports one species MUST contain that species only; and the README's usage examples
+  MUST compile.
+- **FR-038**: The package MUST support React 18.0.0 and later. Its type information MUST work with
+  TypeScript 5.0 and later (the first version with the `bundler` resolution mode) and with React type
+  definitions (`@types/react`) 18.2.6 and later (the first that have `React.JSX`, which the type definitions
+  name). The README MUST state these versions, and the consumer check (FR-037) MUST install exactly them in
+  one of its projects, so that the statement cannot go stale unnoticed.
 
 ### Key Entities
 
@@ -342,6 +422,10 @@ confirm that the motion stops (or becomes very faint).
 - **Display variant (Variant)**: Color or mono. Each species has a color palette (body, markings, eyes and so
   on).
 - **Catalog**: The published page that carries the spinners of every species and the species descriptions.
+- **Package**: What a developer installs: the archive on the npm registry under the name `reptiles-spinner`.
+  It has a version, a manifest, the README, the license, one JavaScript file and the type definitions.
+- **Changelog**: The list, per version, of what changed for users of the package. It lives in the
+  repository.
 
 ## Success Criteria *(mandatory)*
 
@@ -369,6 +453,15 @@ confirm that the motion stops (or becomes very faint).
   zero errors under each of `bundler`, `node16` and `nodenext` with library checking on, an option the
   species does not have is reported as an error under each of them, and both `import` and `require` of the
   package give every public name.
+- **SC-012**: The packed package holds `package.json`, `README.md`, `LICENSE`, one JavaScript file and type
+  definition files, and no other file.
+- **SC-013**: In a project with React 19, in one with the last React 18, and in one with the oldest
+  supported React, React type definitions and TypeScript, every exported spinner renders on the server in
+  color and in mono with no error and no warning, and the checks of SC-011 pass.
+- **SC-014**: In the README as packed, every link and picture is an absolute URL, and every usage example
+  compiles against the packed package.
+- **SC-015**: The changelog has an "Unreleased" section, and, once the package has a version to publish, a
+  dated section for that version with at least one entry and a link.
 
 ## Assumptions
 
@@ -388,8 +481,11 @@ confirm that the motion stops (or becomes very faint).
 - The motion shows what is characteristic of the behavior as a design; it does not reproduce the actual speed
   or frequency (the speed can be changed with the multiplier).
 - Progress (what percentage is done) is not shown. The only thing shown is that something is "loading".
-- Publishing to npm is out of scope for the PoC (it goes as far as building as a package that can be
-  imported). Publishing the catalog is in scope.
+- The package is distributed through the npm registry as `reptiles-spinner` (public, unscoped), and the
+  catalog is published on GitHub Pages. What is distributed, and how it is checked, is FR-032 to FR-038. Who
+  publishes a version and through which steps is written in `docs/publishing.md`; what npm requires changes
+  over time, so that document carries the date its statements were checked.
+- The first published version is `0.1.0`. `0.0.0` is the placeholder used until then and is never published.
 - The supported browsers are the current versions of the major browsers (Chrome, Edge, Firefox, Safari).
 - As existing standard libraries, the props of react-spinners (`loading`, `color`, `size`,
   `speedMultiplier`) and react-loader-spinner (`secondaryColor`, `ariaLabel`) are studied, and the names and

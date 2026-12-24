@@ -204,3 +204,85 @@ from keepers' vocabulary (morph) and from the theme of this library (behavior).
 per behavior (`LeopardGeckoTailWaveSpinner`) — too many public names, and hard to switch from the generic
 component that selects a species by name. Expressing morphs as `color` values — cannot express the presence
 or absence of a pattern.
+
+## 12. Distribution on npm
+
+**Decision**: The package is published on the npm registry as `reptiles-spinner`. Two scripts check the
+archive that `pnpm pack` writes, which is the file a release publishes, and both run in `Package / Build`
+and in `gates.sh`:
+
+- `check:pack` (`scripts/check-pack.mjs`) reads the archive itself and compares its file list with an
+  allow-list (`package.json`, `README.md`, `LICENSE`, `dist/index.js`, `dist/**/*.d.ts`), requires the entry
+  files, names stories, fixtures, tests, sources, source maps and dotfiles when it finds them, prints every
+  file with its size and the packed and unpacked totals, and checks that every link and picture in the packed
+  README is an absolute URL (FR-032, FR-034).
+- `check:consumer` (`scripts/check-consumer.mjs`) installs the archive into three projects in a temporary
+  directory and uses it there the way an app does (FR-037).
+
+Both need `dist/` and refuse one that is missing or older than a file under `src/` (`scripts/pack.mjs`).
+They do not build: `check:size` and `check:package` already work on a built `dist/`, the workflow builds
+once before them, and a check that silently rebuilt would hide a release made from a stale build instead of
+reporting it.
+
+**The consumer projects** (versions are constants at the top of the script):
+
+| Project | React | `@types/react` | TypeScript | What it stands for |
+| --- | --- | --- | --- | --- |
+| `react-19` | 19.3.1 | 19.3.4 | 7.1.2 | What a new project gets today (`latest` of each) |
+| `react-18` | 18.3.1 | 18.3.33 | 6.0.3 | The last React 18, with the TypeScript this repository is built with |
+| `floor` | 18.0.0 | 18.2.6 | 5.0.2 | The oldest of each that the package supports (FR-038) |
+
+In each project: `renderToString` of every exported `*Spinner` and of `ReptileSpinner` for every species,
+morph and behavior, in color and mono, with `console.error` counted; `tsc` under `bundler`, `node16` and
+`nodenext` (strict, `skipLibCheck: false`) on a file that uses every prop and holds `@ts-expect-error` lines
+for props that must be rejected, and on every `tsx` block of the packed README; `import()` and `require()`
+compared name by name; and an esbuild bundle of one species, which must contain exactly one species CSS
+prefix.
+
+**Rationale**:
+
+- *Outside the workspace*: inside it, a project would resolve `reptiles-spinner` and React through the
+  repository's `node_modules` and would not go through `exports` in the packed manifest. Each project has
+  its own `pnpm-workspace.yaml`, which makes it a root of its own.
+- *The floors*: `@types/react` 18.2.5 fails with 31 errors TS2694 (`React.JSX` does not exist there) and
+  18.2.6 passes. TypeScript 5.0 is the first with `moduleResolution: bundler`; under `node16` and `nodenext`
+  the definitions also check on 4.7.4, which is not promised because it is not what the gate runs.
+  `@types/react` 18.2.6 depends on `@types/scheduler: *`, which today resolves to a version without the
+  `scheduler/tracing` module it imports, an error in `@types/react` itself when library types are checked;
+  the `floor` project therefore overrides `@types/scheduler` to 0.16.3, the version a lockfile of that time
+  holds.
+- *Pinned versions, pnpm, and the release-age rule*: the versions are exact, so two runs test the same
+  thing, and each project's `pnpm-workspace.yaml` repeats `minimumReleaseAge: 1440`, so a pin (or a
+  transitive dependency such as `scheduler` or `csstype`, which float within their ranges) newer than a day
+  is refused by pnpm with a message that says so. Dependabot does not see these pins; the maintenance run
+  moves them. The script prints a note when a pin of the `react-19` project differs from what the repository
+  itself has installed.
+- *esbuild from the repository*: the bundle check imports the repository's own esbuild and resolves from the
+  consumer project, so no project installs a bundler or runs an install script (`--ignore-scripts`).
+- *The README examples are complete modules*: each `tsx` block is written to a file of its own, as it
+  stands. A fragment that needed wrapping would be checked in a form the reader never sees.
+
+**The README's picture**: `docs/images/gallery.png`, captured from the built catalog
+(`pnpm run capture --story gallery--all-species --out docs/images --name gallery --no-video --viewport 1280x800`)
+and referenced as `https://raw.githubusercontent.com/Uno-Takashi/reptiles-spinner/main/docs/images/gallery.png`.
+The registry's page shows the README of the published version and does not hold the repository's files, so
+the picture needs a URL that stays valid; a file on `main` does as long as it is not moved. It is one PNG of
+about 200 kB, replaced only when the first species of the catalog change.
+
+**Alternatives considered**:
+
+- Building inside the two checks — hides a stale `dist/`, and builds a second time in CI.
+- `npm pack --dry-run --json` for the file list (the sibling repository's approach) — it lists what npm
+  would pack, and the release publishes what pnpm packed; the two differ (pnpm removes `packageManager` from
+  the packed manifest).
+- A lockfile for the consumer projects — it would hold the integrity of the tarball, which changes with
+  every build.
+- Taking the `react-19` versions from the repository's own `node_modules` — it never goes stale, but a major
+  update of React there would silently drop React 19 from the check.
+- Shipping `CHANGELOG.md` in the package — nothing reads it there; the registry's page links to the
+  repository, and the GitHub release carries the section.
+- `publishConfig.provenance: true` — provenance is added without it when a version is published from the
+  workflow, and with it a publish from a person's computer fails, which is how the first version has to be
+  published.
+- Hosting the picture on GitHub Pages with the catalog — the same committed file, plus a deploy that has to
+  succeed before the URL works.

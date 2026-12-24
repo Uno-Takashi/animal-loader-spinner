@@ -35,6 +35,7 @@ below) are shown. The artwork and motion of each species are handled in the task
 | Consumers | The package's types and entry point work for every consumer (FR-030, FR-031) | T059–T067 |
 | Props | The props do what `data-model.md` and `contracts/public-api.md` say (`size` units, empty colors, `role`, the attributes the type accepts) | T068–T076 |
 | Pattern-free morphs | A palette without a pattern stays without it when `color` is passed (FR-028; `Palette` in `data-model.md`) | T077–T082 |
+| Distribution | Everything the npm registry needs except the release workflow: the package's metadata, the changelog, the README as the registry's page, the pack check and the consumer check (FR-032–FR-038) | T083–T092 |
 
 ---
 
@@ -291,6 +292,29 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - [X] T082 [US6] Verify in a browser (the Independent Test above) and compare the server-rendered markup of all species, variants, morphs and behaviors with the previous build: only the color variant of the palettes in T080 differs
 
 **Checkpoint**: Passing `color` never brings a removed pattern back
+## Phase 13: User Story 7 - Install it from npm (Priority: P2)
+
+**Goal**: What would be published is exactly what is meant to ship (FR-032), describes itself on the registry (FR-033, FR-034), follows stated versioning with a changelog (FR-035, FR-036), and is proven to work once installed, on the versions the README names (FR-037, FR-038). The release workflow and the release steps are not part of this phase
+
+**Independent Test**: `pnpm run build && pnpm run check:pack && pnpm run check:consumer`: the first lists the packed files against the allow-list, the second installs the packed archive into three projects in a temporary directory (React 19, the last React 18, the oldest supported versions) and renders, type-checks, loads and bundles there (SC-012–SC-014). `pnpm run test` checks the manifest and the changelog (SC-015)
+
+### Tests for User Story 7
+
+- [ ] T083 [P] [US7] In `tests/package.test.ts`, add tests for the manifest (`homepage`, `bugs`, `repository`, `main` equal to the entry's `default`, `publishConfig` exactly `{ "access": "public" }`, `keywords`, the `react` devDependency pinned while the peer range stays `>=18`; FR-033) and for `CHANGELOG.md` (an "Unreleased" section, a link reference for every section, and a dated section with an entry for `package.json`'s version once that is not `0.0.0`; FR-036, SC-015)
+- [ ] T084 [US7] Write `scripts/pack.mjs` (packs with `pnpm pack` into a temporary directory after refusing a `dist/` that is missing or older than `src/`; reads a tarball's file list and contents) and `scripts/check-pack.mjs` with the script `check:pack` (allow-list, required files, forbidden kinds, the file list with sizes and the packed and unpacked totals, the packed README's links and pictures absolute; FR-032, FR-034, SC-012, SC-014). Confirm that it fails, with a message that names the file, on a missing `dist/`, a stale `dist/`, a source map, a story or a dotfile in `dist/`, a file outside the allow-list and a relative link in the README
+- [ ] T085 [US7] Establish the oldest `@types/react` and TypeScript the type definitions work with (FR-038), then write `scripts/check-consumer.mjs` with the script `check:consumer` (FR-037, SC-013): pinned versions, the repository's release-age rule, the versions printed, a temporary directory removed unless `--keep`. Confirm that it fails when `exports["."]` goes back to an `import` condition, when a relative specifier in the declarations loses its `.js`, when a README example passes a morph the species does not have, and when another species leaks into the bundle
+
+### Implementation for User Story 7
+
+- [ ] T086 [US7] Add `homepage`, `bugs`, `main`, more `keywords` and `publishConfig.access` to `package.json`, and pin the `react` devDependency like `react-dom` (`version` stays `0.0.0` until the release PR)
+- [ ] T087 [P] [US7] Create `CHANGELOG.md` (Keep a Changelog; "Unreleased" lists what the first release contains) and add the changelog line to `.github/PULL_REQUEST_TEMPLATE.md` and to the `add-species` skill
+- [ ] T088 [US7] Rewrite the top of `README.md` for the registry's page: badges, a picture captured from the catalog and referenced by an absolute URL (`docs/images/gallery.png`), install commands (npm, pnpm, yarn), requirements (FR-038), usage examples as complete modules that `check:consumer` compiles, every link absolute (the species table through `scripts/gen-registry.mjs`), and one marked sentence saying the package is not on npm yet, which the first release removes
+- [ ] T089 [P] [US7] Write `docs/publishing.md`: what is published and what is not, the npm rules that matter with their sources and the date they were checked, the owner's one-time steps in order, how to verify a release, the catalog as the second public target
+- [ ] T090 [US7] Run `check:pack` and `check:consumer` in `.github/workflows/package-build.yml` and in the package section of `gates.sh` (the same list in both), add `README.md`, `LICENSE` and `CHANGELOG.md` to the path filters of the workflows whose checks read them, and add the scripts to the tables in `AGENTS.md` and `.github/AGENTS.md`
+- [ ] T091 [P] [US7] Point `quickstart.md` §6 at `check:consumer` in place of the steps by hand, and add the pack check to §2
+- [ ] T092 [US7] Confirm that every check passes, the two new ones and the Storybook build included, and record how long `check:consumer` takes
+
+**Checkpoint**: The repository holds everything a first publish needs except the workflow that publishes
 
 ---
 
@@ -306,6 +330,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - **Polish (Phase 8)**: After the 6 species (002–007) are in place
 - **Consumers (Phase 10)**: After every species is registered. Before the first version is published
 - **Props (Phase 11)**: Independent of Phase 10. Changes only `src/core/` and the core tests
+- **Distribution (Phase 13)**: After Consumers (Phase 10): the consumer check would fail without it. Before the first version is published
 
 ### User Story Dependencies
 
