@@ -136,7 +136,7 @@ Playwright's browser, Spec Kit, zizmor, gitleaks, Actions) are taken in by follo
 never publishes: it asks, then hands over to the skill `release`.
 
 `.claude/skills/maintenance/scripts/pins.sh` lists every place a version is written and flags the places
-that disagree. Run it after changing a version by hand.
+that disagree. Run it inside the Dev Container after changing a version by hand.
 
 ## CI
 
