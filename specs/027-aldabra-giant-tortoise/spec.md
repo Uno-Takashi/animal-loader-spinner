@@ -48,7 +48,7 @@ neck show; the shell is plain.
 | --- | --- | --- | --- |
 | `walk` | Walk with the shell held high | It walks slowly on fully extended, vertical legs with the shell clear of the ground. The touchdown order is left hind → left fore → right hind → right fore, the two diagonal limbs touch down almost together, and the body pitches slightly | ✔ |
 | `neck-stretch` | Stretch the neck up | Standing still, it raises its long neck and extends it fully upward, as when browsing on branches, reaches a little further twice, and lowers it again | |
-| `withdraw` | Withdraw the head | Standing still, it quickly pulls its head straight back into the shell, stays hidden for a moment, brings the head out partway and pauses, then brings it fully out | |
+| `withdraw` | Withdraw the head | Standing still, it quickly lowers its head to the front opening of the shell and pulls it straight back inside, stays hidden for a moment, brings the head out partway and pauses, then brings it fully out and raises the neck again | |
 
 The three are separate behaviors and are not mixed: walking is locomotion, stretching the neck up is feeding
 (reaching for food) and withdrawing the head is defense.
@@ -126,13 +126,15 @@ colors) does not.
 **Acceptance Scenarios**:
 
 1. **Given** a spinner with the behavior "Stretch the neck up", **When** you watch one cycle, **Then** the neck
-   rises and lengthens until the head is higher than the top of the shell, holds there, and comes back down.
+   rises and lengthens until the head is at least as high as the top of the shell, holds there, and comes back
+   down.
 2. **Given** a spinner with the behavior "Stretch the neck up", **When** you look at the legs and the shell,
    **Then** they do not move (it stands still).
 3. **Given** a spinner with the behavior "Withdraw the head", **When** you watch one cycle, **Then** the head
    disappears into the shell quickly, and comes back out slowly with one pause partway.
-4. **Given** a spinner with the behavior "Withdraw the head", **When** you look at the neck, **Then** it moves
-   straight in and out along its own length and does not swing up or down.
+4. **Given** a spinner with the behavior "Withdraw the head", **When** you look at the head, **Then** it goes
+   in and out through the front opening of the shell (below the rim of the carapace), sliding straight along
+   the neck, and never passes through the wall of the shell.
 5. **Given** any behavior, **When** you look at the shell, **Then** its shape and its seams are the same, and
    it does not stretch or shrink.
 
@@ -174,12 +176,14 @@ colors) does not.
   MUST NOT be raised.
 - **FR-008**: One cycle of the behavior "Stretch the neck up" MUST go in the order "neck held forward → rises
   and extends fully upward → holds, reaching a little further twice → lowers". At full stretch the head MUST
-  be higher than the top of the shell. The legs and the shell MUST NOT move. It MUST NOT be drawn rearing up
+  be at least as high as the top of the shell. The legs and the shell MUST NOT move. It MUST NOT be drawn rearing up
   on its hind legs (that is done against a tree, and no tree is drawn).
 - **FR-009**: One cycle of the behavior "Withdraw the head" MUST go in the order "head out → withdraws →
   hidden → comes out partway and pauses → fully out". The withdrawal MUST take no more than a quarter of the
-  time it takes to come out. The head MUST move straight along the length of the neck; the neck MUST NOT be
-  folded sideways or swung (cryptodires pull the head straight back). The legs MUST NOT move.
+  time it takes to come out. The head MUST go in and out through the front opening of the shell, below the
+  rim of the carapace: the neck drops level with the opening and the head slides straight back along it
+  (cryptodires pull the head straight back). The head MUST NOT pass through the wall of the shell, and the
+  neck MUST NOT be folded sideways. The legs MUST NOT move.
 - **FR-010**: The shell MUST be drawn on top of the neck, legs and tail, and what is underneath MUST NOT show
   through. The shell MUST NOT be shown stretching, shrinking or being taken off (it is a rigid case joined to
   the spine and ribs).
@@ -236,8 +240,11 @@ colors) does not.
   tortoises and other chelonians in general; no gait study of this species was found.
 - In "Withdraw the head", the legs stay where they are (the source says the tortoise withdraws its head and
   walks away; pulling the limbs in was not confirmed for this species). The vertical S-bend of the neck is
-  hidden inside the shell, so only "moves straight back" is shown. The pause partway out and the slow
-  re-emergence are stylizations. The cause of the threat is not drawn.
+  hidden inside the shell; what is shown is the neck dropping level with the front opening and shortening as
+  the head goes straight back. The pause partway out and the slow re-emergence are stylizations. The cause of
+  the threat is not drawn.
+- The neck is drawn as one straight piece that gets longer and shorter (in the animal, the folded part inside
+  the shell straightens). The shell itself never changes shape.
 - In "Stretch the neck up", the food is not drawn, and the two small reaches at the top are a stylization.
 - Behaviors that were confirmed but not made into spinner behaviors: resting with the plastron on the ground,
   wallowing in mud and sheltering in shade (motionless); rearing up against trees and knocking over shrubs
