@@ -150,8 +150,8 @@ change and that the shape does not.
 
 - At small sizes (around 16 pixels) the five lines and the toes may blur together. The silhouette of a
   long-tailed lizard with a dark body and a blue tail, and the tail coming away, must remain.
-- With reduced motion (prefers-reduced-motion), it stops as an intact lizard: the tail attached and straight,
-  the regrown tail hidden, the whole figure fully visible.
+- With reduced motion (prefers-reduced-motion), it stops as an intact lizard: the tail attached, in its
+  gently curved resting pose, and the regrown tail hidden.
 - The fade at the end of the "tail autotomy" cycle happens once per cycle and takes a small part of it. It
   must not read as flashing, even with a higher speed multiplier.
 - During the thrashing, the shed tail must stay inside the frame.

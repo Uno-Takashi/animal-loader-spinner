@@ -27,7 +27,7 @@ and the shed tail, the bent shed tail, the regrown tail, and that the pictures a
 
 ### Tests for User Story 1
 
-- [ ] T001 [P] [US1] In `tests/spinners/japaneseSkink.test.tsx`, write tests that the tail is a stump plus a
+- [X] T001 [P] [US1] In `tests/spinners/japaneseSkink.test.tsx`, write tests that the tail is a stump plus a
   shed group of 3 nested segments (FR-007), that the body and the shed tail move by the same distance in
   opposite directions at the same time (FR-007), that the segments thrash only after the separation, with a
   delay growing toward the tip, and die down (FR-008), that the regrown tail is hidden by default, grows only
@@ -36,13 +36,13 @@ and the shed tail, the bent shed tail, the regrown tail, and that the pictures a
 
 ### Implementation for User Story 1
 
-- [ ] T002 [US1] In `src/spinners/JapaneseSkink.tsx`, draw the artwork seen from directly above (head, eyes,
+- [X] T002 [US1] In `src/spinners/JapaneseSkink.tsx`, draw the artwork seen from directly above (head, eyes,
   trunk, 5 lines, limbs with thin toes, tail stump, 3 shed segments, hidden regrown tail, gloss) (FR-001 to
   FR-006, FR-014)
-- [ ] T003 [US1] In `src/spinners/JapaneseSkink.tsx`, write the CSS for the tail autotomy (`rs-js-flee`,
+- [X] T003 [US1] In `src/spinners/JapaneseSkink.tsx`, write the CSS for the tail autotomy (`rs-js-flee`,
   `rs-js-shed`, `rs-js-thrash`, `rs-js-regrow`) and the breathing (`rs-js-breathe`) (FR-007 to FR-010, FR-013,
   FR-017)
-- [ ] T004 [P] [US1] In `src/spinners/JapaneseSkink.stories.tsx`, write the Playground, Mono and Showcase
+- [X] T004 [P] [US1] In `src/spinners/JapaneseSkink.stories.tsx`, write the Playground, Mono and Showcase
   stories
 
 **Checkpoint**: The motion repeats seamlessly every 6 seconds
@@ -55,10 +55,10 @@ single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the separation
 of the tail are visible
 
-- [ ] T005 [P] [US2] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the color palette and the
+- [X] T005 [P] [US2] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the color palette and the
   mono assignment (the body, the tail and the flank band are ink; the lines, the eyes and the gloss are paper)
   (FR-015, FR-016)
-- [ ] T006 [US2] Decide the palette (body, lines, tail, flank band, eyes, gloss) in
+- [X] T006 [US2] Decide the palette (body, lines, tail, flank band, eyes, gloss) in
   `src/spinners/JapaneseSkink.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
   dark background
 
@@ -69,22 +69,22 @@ of the tail are visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [ ] T007 [P] [US3] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the motion of each behavior
+- [X] T007 [P] [US3] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the motion of each behavior
   (bask: head turn and slow curl, nothing shed, FR-011; dart: winding, diagonal limb pairs, a freeze, nothing
   shed, FR-012), the palette of each morph (FR-018, FR-019), what must not be drawn (FR-014) and the handling
   of unknown names
-- [ ] T008 [US3] In `src/spinners/JapaneseSkink.tsx`, add the motion of the "bask" behavior (`rs-js-look`,
+- [X] T008 [US3] In `src/spinners/JapaneseSkink.tsx`, add the motion of the "bask" behavior (`rs-js-look`,
   `rs-js-curl`) and the "dart for cover" behavior (`rs-js-wig`) under the behavior classes
-- [ ] T009 [US3] Add the morph differences (adult female, adult male) to the palette in
+- [X] T009 [US3] Add the morph differences (adult female, adult male) to the palette in
   `src/spinners/JapaneseSkink.tsx`
-- [ ] T010 [P] [US3] In `src/spinners/JapaneseSkink.stories.tsx`, add the `Behaviors` and `Morphs` stories
+- [X] T010 [P] [US3] In `src/spinners/JapaneseSkink.stories.tsx`, add the `Behaviors` and `Morphs` stories
 
 ## Phase 5: Polish
 
-- [ ] T011 Capture the Showcase at fixed times for each behavior, and the `Behaviors` and `Morphs` stories;
+- [X] T011 Capture the Showcase at fixed times for each behavior, and the `Behaviors` and `Morphs` stories;
   look at the stills and fix what does not read (outline on both backgrounds, staying inside the frame, the
   seam of the cycle)
-- [ ] T012 Confirm with `pnpm run registry && pnpm run format && pnpm run lint && pnpm run typecheck &&
+- [X] T012 Confirm with `pnpm run registry && pnpm run format && pnpm run lint && pnpm run typecheck &&
   pnpm run test && pnpm run build && pnpm run check:size` that every check passes and that the component is
   5 kB or less after compression (spinner core SC-005); restore the generated files before committing
 - [ ] T013 (Integrator, after the merge) Regenerate the registry, and capture the Showcase video and stills
