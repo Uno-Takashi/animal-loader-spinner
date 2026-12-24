@@ -169,7 +169,13 @@ describe("CHANGELOG.md (FR-036)", () => {
     // under Unreleased. From then on the version in package.json is one that was, or is about to be,
     // published, and the release fails if its section is missing or empty.
     const section = pkg.version === "0.0.0" ? "Unreleased" : pkg.version;
-    expect(headings.some((line) => line.startsWith(`## [${section}]`))).toBe(true);
-    expect(entries(section).length).toBeGreaterThan(0);
+    expect(
+      headings.some((line) => line.startsWith(`## [${section}]`)),
+      `package.json is at version ${pkg.version}, and CHANGELOG.md has no "## [${section}]" section`,
+    ).toBe(true);
+    expect(
+      entries(section).length,
+      `the "## [${section}]" section of CHANGELOG.md has no entry (a line that starts with "- ")`,
+    ).toBeGreaterThan(0);
   });
 });
