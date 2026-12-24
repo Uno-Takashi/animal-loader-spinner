@@ -42,19 +42,30 @@ What makes this species distinctive (what the motion and the shape take in):
 - **Basks, and bolts when startled**: it is active by day and lives on the ground. It comes out to bask on
   stone walls and open ground on sunny mornings, and when startled it runs for cover at once. It is quick.
 
+**A spinner is a loop.** The owner of the library looked at the first version, whose default was the tail
+autotomy ending in a fade of the whole figure and a restart, and found that a spinner that does not loop looks
+unnatural. Shedding a tail is an event with a beginning and an end: a tail can be shed once, and a new one
+takes weeks to grow. A loop and this fact are reconciled as follows. The default is the quick dash, a motion
+that can go on without end, and the species is identified in it by the blue tail of the young (the very tail
+that draws the attack and is shed). The tail autotomy stays selectable and is staged as a scene that passes
+through the frame again and again, so that nothing is ever undone on screen: the tail never reattaches and
+never regrows in seconds.
+
 ## Behavior options (`behavior`)
 
 | ID | Name | Description | Default |
 | --- | --- | --- | --- |
-| `tail-autotomy` | Tail autotomy | The tail breaks off near its base and the lizard darts away. The shed tail thrashes where it fell, slows and is gone. A shorter, duller tail grows from the stump. The scene then fades and starts again | ✔ |
+| `dart` | Dart for cover | Runs without a stop, round and round a circle with its head pointing where it is going. The body and the tail wind from side to side, the limbs work in diagonal pairs, and the tail (blue in the young) trails along the curve behind it | ✔ |
+| `tail-autotomy` | Tail autotomy | Runs in from the edge of the frame and stops. The tail breaks off near its base and the lizard darts out through the opposite edge. The shed tail thrashes where it fell, slows, twitches once more and lies still. It is gone by the time the next pass runs in from the edge | |
 | `bask` | Bask | Lies still in the sun. It turns its head to one side and then the other, and the tail curls slowly. Nothing is shed and it does not run | |
-| `dart` | Dart for cover | Runs in a short burst with the body and the tail winding from side to side and the limbs working in diagonal pairs, then freezes, and runs again | |
 
-In every behavior the flanks move with its breathing.
+In every behavior the flanks move with its breathing, and every behavior is a seamless loop: the figure as a
+whole never fades out and the scene never restarts.
 
-"Tail autotomy" is the default because the tail that is shed and keeps moving, together with the blue tail of
-the young, is what this species is known for. Basking and darting are everyday behaviors that it shares with
-the Japanese grass lizard.
+"Dart for cover" is the default because it is the behavior that can loop without end, and because the blue
+tail of the young, which is what the species is recognized by, is in view the whole time. Tail autotomy is
+what the species is famous for, but it cannot be an endless motion (see above), so it is the second option.
+Basking is an everyday behavior that it shares with the Japanese grass lizard.
 
 ## Morph options (`morph`)
 
@@ -69,35 +80,36 @@ are the same.
 | `adult-female` | Adult female | Brown, keeping the pale lines of the young, with a dark brown band along each flank. The blue of the tail has faded to a grayish brown | |
 | `adult-male` | Adult male | Brown with no lines, a dark brown band along each flank and a brown tail | |
 
-The juvenile is the default because it is the form by which the species is recognized, and because the blue
-tail belongs to the default behavior (the tail that draws the attack and is shed).
+The juvenile is the default because it is the form by which the species is recognized, and because its blue
+tail is what identifies the species in the default behavior (and is the tail that draws the attack and is
+shed in "tail autotomy").
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Recognizable as a Japanese skink by the blue tail that is shed and keeps thrashing (Priority: P1)
+### User Story 1 - Recognizable as a Japanese skink by the blue tail trailing behind a dark, golden-lined body as it darts (Priority: P1)
 
 A person looking at the spinner sees a small dark lizard with golden lines and a blue tail from directly
-above. The tail breaks off, the lizard darts forward, and the blue tail thrashes on its own where it was left.
-The tail slows and disappears, a short dull tail grows from the stump, and the scene fades and starts again.
+above, running round and round a circle. Its body and tail wind from side to side, its short limbs work in
+diagonal pairs, and the blue tail trails along the curve behind it. It never stops, fades or starts over.
 
-**Why this priority**: Shedding the tail and the tail that keeps moving are what this species is known for,
-and they are the subject of this spinner.
+**Why this priority**: A spinner has to loop, and the quick dash is the behavior of this species that can go
+on without end. The blue tail of the young, in view the whole time, is what tells the species apart.
 
-**Independent Test**: Show the spinner, watch one cycle, and confirm the order: intact → the tail separates
-and the lizard moves away → the shed tail thrashes → the shed tail is gone → a shorter tail in a different
-color grows → fade → intact.
+**Independent Test**: Show the spinner, watch several cycles, and confirm that the lizard keeps running round
+the circle head first, that the tail is blue and trails behind it, and that no moment can be told apart as
+the start or the end of the cycle.
 
 **Acceptance Scenarios**:
 
-1. **Given** a spinner on screen, **When** the start of the cycle is watched, **Then** the tail separates
-   from a short stump and the lizard moves forward, leaving a gap between the stump and the shed tail.
-2. **Given** a spinner on screen, **When** the shed tail is watched, **Then** it bends rapidly from side to
-   side with a wave traveling toward the tip, while the lizard keeps still away from it.
-3. **Given** a spinner on screen, **When** the second half of the cycle is watched, **Then** the shed tail
-   has disappeared and a tail that is shorter than the original and not blue has grown from the stump.
-4. **Given** a spinner on screen, **When** the end of the cycle is watched, **Then** the whole figure fades
-   out and an intact lizard fades in. The shed tail is never seen reattaching, and the regrown tail is never
-   seen turning into the original tail.
+1. **Given** a spinner on screen, **When** one cycle is watched, **Then** the lizard goes once round the
+   circle, head first, at a constant speed.
+2. **Given** a spinner on screen, **When** the body is watched, **Then** the head, the trunk and the tail
+   swing from side to side one after another (the swing reaches the tail tip last), and the fore limb of one
+   side moves together with the hind limb of the other.
+3. **Given** a spinner on screen, **When** the tail is watched, **Then** it is attached the whole time, it is
+   blue in the default (juvenile), and it curves toward the inside of the circle.
+4. **Given** a spinner on screen, **When** the end of a cycle is watched, **Then** the next cycle follows
+   without a fade, a pause or a jump.
 
 ---
 
@@ -110,38 +122,49 @@ wider than the neck, evenly tapering tail) identifies it as a skink.
 **Why this priority**: It makes the two variants required by the spinner core work for this species.
 
 **Independent Test**: Put color and mono side by side on a light and a dark background, and confirm that the
-outline and the separation of the tail are visible.
+outline is visible, and that in the "tail autotomy" behavior the separation of the tail is visible.
 
 **Acceptance Scenarios**:
 
 1. **Given** the color variant, **When** it is viewed, **Then** the head, body and limbs are dark brown-black,
    five golden lines run along the body, and the tail is blue.
 2. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the silhouette
-   stands out from the background on both, and the gap between the stump and the shed tail can be seen.
+   stands out from the background on both, and in the "tail autotomy" behavior the gap between the stump and
+   the shed tail can be seen.
 
 ---
 
 ### User Story 3 - Choose a behavior and a life stage (Priority: P3)
 
-A developer chooses a behavior (tail autotomy / bask / dart for cover) and a life stage (juvenile, adult
-female, adult male). With nothing specified, it is the juvenile shedding its tail.
+A developer chooses a behavior (dart for cover / tail autotomy / bask) and a life stage (juvenile, adult
+female, adult male). With nothing specified, it is the juvenile darting.
 
-**Why this priority**: A calm spinner (bask) or a busy one (dart) can be matched to the situation, and the
-brown adult is the form people see most often outside the breeding season of the young.
+**Why this priority**: The tail that is shed and keeps moving is what this species is known for, and it can
+be shown where a short scene suits better than an endless run; a calm spinner (bask) can be matched to the
+situation; and the brown adult is the form people see most often outside the breeding season of the young.
 
 **Independent Test**: Switch the behavior and the morph in turn, and confirm that the motion and the colors
-change and that the shape does not.
+change and that the shape does not. For "tail autotomy", watch one cycle and confirm the order: the lizard
+runs in → stops → the tail separates and the lizard darts out → the shed tail thrashes → it lies still → it
+is gone → the next pass runs in.
 
 **Acceptance Scenarios**:
 
-1. **Given** a spinner with the "bask" behavior, **When** one cycle is watched, **Then** the lizard stays
+1. **Given** a spinner with the "tail autotomy" behavior, **When** the start of the cycle is watched,
+   **Then** an intact lizard is standing in the frame, the tail separates from a short stump, and the lizard
+   darts out of the frame, leaving the shed tail where it was.
+2. **Given** a spinner with the "tail autotomy" behavior, **When** the shed tail is watched, **Then** it bends
+   rapidly from side to side with a wave traveling toward the tip, the bending dies down, it twitches once
+   more and then lies still.
+3. **Given** a spinner with the "tail autotomy" behavior, **When** the end of the cycle is watched, **Then**
+   the still tail disappears and, at that moment, a lizard with an intact tail runs in from the edge of the
+   frame and stops. The whole figure never fades, the shed tail is never seen reattaching, and no tail is
+   seen growing back.
+4. **Given** a spinner with the "bask" behavior, **When** one cycle is watched, **Then** the lizard stays
    where it is, turns its head to each side once and curls its tail slowly; the tail is not shed.
-2. **Given** a spinner with the "dart for cover" behavior, **When** one cycle is watched, **Then** the body
-   and the tail wind from side to side and the limbs swing in diagonal pairs for a short burst, and then
-   everything except the breathing stops; the tail is not shed.
-3. **Given** a spinner with a morph specified, **When** it is viewed, **Then** it has the appearance given in
+5. **Given** a spinner with a morph specified, **When** it is viewed, **Then** it has the appearance given in
    the table above, and the shape and the motion are unchanged.
-4. **Given** a spinner with the "adult male" morph, **When** it is viewed, **Then** there are no lines on the
+6. **Given** a spinner with the "adult male" morph, **When** it is viewed, **Then** there are no lines on the
    body (in mono too, no lines are cut out) and the tail is not blue.
 
 ---
@@ -149,12 +172,16 @@ change and that the shape does not.
 ### Edge Cases
 
 - At small sizes (around 16 pixels) the five lines and the toes may blur together. The silhouette of a
-  long-tailed lizard with a dark body and a blue tail, and the tail coming away, must remain.
-- With reduced motion (prefers-reduced-motion), it stops as an intact lizard: the tail attached, in its
-  gently curved resting pose, and the regrown tail hidden.
-- The fade at the end of the "tail autotomy" cycle happens once per cycle and takes a small part of it. It
-  must not read as flashing, even with a higher speed multiplier.
-- During the thrashing, the shed tail must stay inside the frame.
+  long-tailed lizard with a dark body and a blue tail going round the circle must remain, and in "tail
+  autotomy" the tail coming away.
+- With reduced motion (prefers-reduced-motion), it stops as an intact lizard at full size in the middle of the
+  frame, in every behavior: the tail attached, in its gently curved resting pose.
+- In "tail autotomy" the only thing that fades is the shed tail, once per cycle, after it has come to rest.
+  It must not read as flashing, even with a higher speed multiplier, and the frame must not stay empty: the
+  next pass enters as the tail disappears.
+- During the thrashing, the shed tail must stay inside the frame. The lizard itself leaves and enters through
+  the edge of the frame in "tail autotomy" (that is the staging); in the other behaviors it stays inside the
+  frame at every moment.
 
 ## Requirements *(mandatory)*
 
@@ -171,22 +198,27 @@ change and that the shape does not.
 - **FR-006**: The default (juvenile) MUST be drawn with five pale lines along the body (one down the middle
   of the back and two on each side) and a tail in a different color from the body (blue).
 - **FR-007**: In the "tail autotomy" behavior, the tail MUST separate at a fixed point near its base, leaving
-  a short stump on the body, and the body MUST move forward away from the shed tail (signature behavior).
+  a short stump on the body, and the body MUST dart away from the shed tail and out of the frame, while the
+  shed tail stays where it was.
 - **FR-008**: In the "tail autotomy" behavior, the shed tail MUST bend rapidly from side to side several
-  times after it separates, with the bending delayed toward the tip, and the bending MUST die down before the
-  shed tail disappears (signature behavior). The tail MUST NOT thrash before it has separated.
-- **FR-009**: In the "tail autotomy" behavior, after the shed tail has disappeared, a regrown tail MUST grow
-  from the stump. It MUST be shorter than the original and MUST NOT be in the tail color (it is drawn in the
-  body color, without lines and without gloss).
-- **FR-010**: The "tail autotomy" cycle MUST restart by fading the whole figure out and back in. The shed
-  tail MUST NOT be shown reattaching, and the regrown tail MUST NOT be shown turning into the original tail
-  (everything is put back only while the figure is invisible).
+  times after it separates, with the bending delayed toward the tip; the bending MUST die down, and after one
+  more twitch the shed tail MUST lie still. The tail MUST NOT thrash before it has separated (while the
+  lizard runs in, it may only wind gently with the run).
+- **FR-009**: The "tail autotomy" cycle MUST be one pass of the scene: a lizard with an intact tail runs in
+  from one edge of the frame, stops, sheds its tail and leaves through the opposite edge, and the next cycle
+  begins with the next pass running in from the first edge. A regrown tail MUST NOT be drawn (regrowth takes
+  weeks to months and cannot be part of a loop without being undone).
+- **FR-010**: The "tail autotomy" cycle MUST repeat without fading the figure as a whole. Only the shed tail
+  may fade, after it has come to rest, and the next pass MUST enter the frame as it disappears. The shed tail
+  MUST NOT be shown reattaching: it is put back on the figure only while it is invisible and the figure's
+  tail is outside the frame. The figure MUST NOT be seen traveling back to the edge it enters from.
 - **FR-011**: In the "bask" behavior, the head MUST turn to each side once per cycle and the tail MUST curl
-  slowly. The tail MUST NOT separate, the regrown tail MUST NOT appear, and the limbs MUST NOT move.
-- **FR-012**: In the "dart for cover" behavior, the body, the head and the tail MUST swing from side to side
-  several times with the swing delayed toward the tail tip, the fore limbs and the hind limbs MUST swing in
-  opposite directions (diagonal pairs move together), and then all of it MUST stop for the rest of the cycle.
-  The tail MUST NOT separate and the regrown tail MUST NOT appear.
+  slowly. The tail MUST NOT separate, and the limbs MUST NOT move.
+- **FR-012**: In the "dart for cover" behavior (the default), the lizard MUST run round a circle without
+  stopping, once per cycle at a constant speed, with its head pointing in the direction of travel. The head,
+  the body and the tail MUST swing from side to side with the swing delayed toward the tail tip, the fore
+  limbs and the hind limbs MUST swing in opposite directions (diagonal pairs move together), and the tail
+  MUST trail along the circle (curved toward its inside). The tail MUST NOT separate.
 - **FR-013**: In every behavior, the trunk MUST widen and narrow slightly (breathing).
 - **FR-014**: What MUST NOT be drawn:
   - keeled, rough or matte scales (rows of keels on the back), or a tail much longer than the head and body
@@ -195,7 +227,7 @@ change and that the shape does not.
   - a head wider than the neck, spines, a crest, a frill or a dewlap;
   - a tongue display (the blue-tongued skink's threat is a different animal's behavior);
   - a predator, blood or a wound (the cut end of the tail is a plain rounded end);
-  - the regrown tail in blue or with the five lines.
+  - a shed tail reattaching, or a tail growing back within the scene.
 - **FR-015**: The color default (juvenile) MUST be drawn with a dark brown-black body, golden lines and a blue
   tail.
 - **FR-016**: Mono MUST fill the body, the limbs and the tail with a single color and draw the lines, the
@@ -208,6 +240,8 @@ change and that the shape does not.
 - **FR-020**: A morph MUST change only the colors and the pattern, and MUST NOT change the shape or the
   motion. The options are life stages and sexes of the wild animal and MUST NOT be presented as bred
   varieties.
+- **FR-021**: Every behavior MUST be a seamless loop. The figure as a whole MUST NOT fade out, and the scene
+  MUST NOT restart from a blank frame. The default behavior MUST be a motion without a beginning or an end.
 
 ### Key Entities
 
@@ -219,8 +253,10 @@ change and that the shape does not.
 
 ### Measurable Outcomes
 
-- **SC-001**: One "tail autotomy" cycle contains, in this order, one separation of the tail, the thrashing of
-  the shed tail, its disappearance, the growth of a shorter tail in a different color, and one fade.
+- **SC-001**: One "dart for cover" cycle is exactly one lap of the circle, and the pictures at the start and
+  the end of the cycle are identical. One "tail autotomy" cycle contains, in this order, a stop, one
+  separation of the tail, the lizard leaving the frame, the thrashing of the shed tail, its coming to rest,
+  its disappearance, and the next lizard running in; at no moment is the whole figure faded.
 - **SC-002**: Every part is in the same position at the start and the end of the cycle in every behavior (no
   jump at the seam).
 - **SC-003**: The artwork contains no keels, no toe pads, no tongue, no predator and no wound.
@@ -229,6 +265,8 @@ change and that the shape does not.
   species too.
 - **SC-006**: Every combination of the 3 behaviors × 3 morphs can be displayed; changing the behavior changes
   the motion, and changing the morph changes the colors and the pattern.
+- **SC-007**: In no behavior is there a moment at which the whole figure is faded or the frame is left blank
+  for longer than the instant between the shed tail disappearing and the next pass entering.
 
 ## Assumptions
 
@@ -237,18 +275,28 @@ change and that the shape does not.
   breeding season, the pale belly, and the gradual change between the stages are out of scope.
 - The sources give the juvenile as "black or dark brown". It is drawn in a dark brown that is not too close
   to black, so that the outline survives on a dark background.
-- Regrowing a tail takes weeks to months. Showing it within one cycle is a time-lapse stylization. The sources
-  say only that the regrown tail "differs in color and is often shorter"; drawing it in the body color is a
-  design choice.
+- Regrowing a tail takes weeks to months. It is not drawn: the first version showed it as a time-lapse inside
+  the cycle, which forced the scene to fade out and restart. The fact stays in the species profile above.
 - The point where the tail separates is fixed near the base for the design (a real tail can break at any of
-  several fracture planes). The number and speed of the thrashes are a stylization.
-- The fade at the end of the "tail autotomy" cycle is a device for repeating the scene, not a behavior.
+  several fracture planes). The number and speed of the thrashes, and the single last twitch, are a
+  stylization of a tail that "goes on moving for a while".
+- In "tail autotomy", the lizard that runs in at the end of the cycle is the next pass of the same scene (the
+  scene is shown again and again); it is not the lizard that left, with its tail back. Running in, stopping
+  and running out through the opposite edge, and the shed tail fading once it lies still, are devices for
+  repeating the scene without undoing anything on screen; a real shed tail does not fade.
+  The stop before the tail separates stands for the moment of the attack; the predator is not drawn.
+- In "tail autotomy" the lizard is drawn at three quarters of its size, so that it can stand inside the frame
+  with the point where the tail separates near the middle, and the shed tail thrashes near the middle.
 - In "bask", the head turn and the slow curl of the tail are small movements added so that the spinner is
   visibly running; a real basking skink can stay motionless for long periods. Flattening the body to catch
   more sun is not drawn because it was not confirmed for this species.
-- In "dart for cover", the lizard runs in place (it does not cross the frame). The winding of the body, the
-  diagonal limb pairs, and the number and length of the bursts are a stylization of an ordinary lizard run,
-  not a measurement of this species.
+- In "dart for cover", running round a circle is a stylization that turns a dash into an endless loop; the
+  skink has no habit of circling, and a real dash is short and ends under cover. The lizard is drawn at two
+  thirds of its size so that the circle fits in the frame, and mirrored so that the resting curve of its tail
+  bends toward the inside of the circle. The winding of the body, the diagonal limb pairs and the number of
+  strides per lap are a stylization of an ordinary lizard run, not a measurement of this species. (The first
+  version ran in place in bursts with a freeze between them; the freeze was dropped with the move to a
+  continuous loop.)
 - The gloss is drawn as a few small highlights; flat artwork cannot show the sheen of the whole body.
 - Predators and the stone wall are not drawn.
 
@@ -312,5 +360,6 @@ What could not be confirmed:
   for basking (Japanese Wikipedia) and the use of stone walls as shelter (Kyoto Red Data Book) were found.
 - Whether the tail of adult females keeps any blue was not settled: one source says the blue disappears in
   adults, and the Japanese Wikipedia summary was ambiguous. The adult female is drawn with the blue faded.
-- The exact color of a regrown tail in this species was not found ("differs in color" only).
+- The exact color of a regrown tail in this species was not found ("differs in color" only). The regrown tail
+  is no longer drawn.
 - The two Wiley DOIs return HTTP 403 to automated requests; they were checked through Crossref instead.

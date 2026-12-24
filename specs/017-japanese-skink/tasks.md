@@ -90,8 +90,45 @@ check the differences in motion and colors
 - [ ] T013 (Integrator, after the merge) Regenerate the registry, and capture the Showcase video and stills
   and a video with reduced motion for the PR
 
+## Phase 6: Loop fix (branch `fix/japanese-skink-loop`)
+
+**Why**: The owner looked at the published catalog and found that the default animation is not a loop, which
+is unnatural for a spinner (the "tail autotomy" cycle ended with the whole figure fading out and the scene
+starting again). This phase replaces the staging described in Phases 2 and 4: the user stories, FR-007 to
+FR-012, FR-014, FR-021, SC-001 and SC-007 in the spec are the current ones, and where a task above says
+otherwise (the regrown tail, the fade of the whole figure, the burst and freeze of "dart"), this phase wins.
+
+**Goal**: Every behavior is a seamless loop. The default is "dart for cover" as an endless lap round a circle
+with the blue tail trailing; "tail autotomy" stays selectable as a scene that passes through the frame again
+and again, with no fade of the whole figure, no regrown tail and no reattaching tail
+
+**Independent Test**: Capture the Showcase with `--at 0,<cycle>` for each behavior and confirm that the two
+stills are the same file; capture "tail autotomy" at 5.1, 5.4 and 5.7 seconds and confirm that only the shed
+tail fades and that the next lizard is already entering from the bottom edge
+
+- [X] T014 Capture the state before the fix at 0, 0.9, 4.5, 5.55 and 5.7 seconds (the whole figure is faded
+  at 5.55 seconds and the frame is blank at 5.7 seconds)
+- [X] T015 Update `spec.md` (behavior table and default, user stories 1 and 3, edge cases, FR-007 to FR-012,
+  FR-014, FR-021, SC-001, SC-007, assumptions) and `plan.md` (artwork and motion tables) for the new staging
+- [X] T016 [P] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the new default and order of the
+  behaviors, the lap (`rs-js-lap`: one full turn, linear, no pause), the winding and its delays, the pass
+  (`rs-js-pass`: stand, dart out, a step below the frame, run in), the shed tail staying where it was
+  (72 × 0.75 = 54), the thrash with its last twitch, that only `rs-js-shed` changes opacity (FR-021), that the
+  shed tail is put back only while invisible and below the frame (FR-010), and that no regrown tail exists
+  (FR-009, FR-014)
+- [X] T017 In `src/spinners/JapaneseSkink.tsx`, make "dart" the first behavior and rewrite it as a lap
+  (`rs-js-lap`, `rs-js-wig`, `rs-js-sway`); add the body group `rs-js-bod` inside `rs-js-all`; restage "tail
+  autotomy" (`rs-js-pass`, `rs-js-scurry`, `rs-js-shed`, `rs-js-thrash`); remove the regrown tail and
+  `rs-js-flee` / `rs-js-regrow`; update the behavior descriptions
+- [X] T018 Capture the same moments after the fix, every behavior (including the seam with `--at 0,<cycle>`),
+  the `Behaviors` and `Morphs` stories and reduced motion; look at the stills (nothing leaves the frame except
+  the lizard entering and leaving in "tail autotomy"; the seams are identical; reduced motion shows the intact
+  lizard at full size)
+- [X] T019 Run every check of T012 again (the component stays under 5 kB) and restore the generated files
+
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T008 → T009 (same file)
 - T001, T005, T007 use `tests/spinners/helpers.ts` (already present)
 - T011 comes after T002–T010. T012 comes last. T013 is outside this branch
+- T014 → T015 → T016 and T017 → T018 → T019 (Phase 6, after everything above)
