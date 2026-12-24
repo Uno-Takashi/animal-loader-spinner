@@ -1,0 +1,96 @@
+---
+description: "Task list for 016-japanese-grass-lizard"
+---
+
+# Tasks: Japanese grass lizard spinner
+
+**Input**: Design documents from `/specs/016-japanese-grass-lizard/` (plan.md, spec.md) and the spinner core
+`/specs/001-spinner-core/`
+
+**Tests**: Following constitution principle VI, test tasks are included. The appearance is verified with the
+videos and stills attached to the PR.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+Uses the frame, the catalog and the capture script of the spinner core (001), and the checks for the
+conventions every species follows (`tests/spinners/helpers.ts`). No additional setup.
+
+## Phase 2: User Story 1 - Recognizable as a Japanese grass lizard basking in the sun (Priority: P1) 🎯 MVP
+
+**Goal**: A slender lizard with a very long tail along a circle flattens its body, spreads its limbs, holds
+and relaxes, without a break
+
+**Independent Test**: Freeze the Showcase story with `--at`, capture it, and check the wider torso and the
+spread limbs, and that the captures at 0 and 6 seconds are the same picture
+
+### Tests for User Story 1
+
+- [X] T001 [P] [US1] In `tests/spinners/japaneseGrassLizard.test.tsx`, write tests that the head, the torso
+  and the tail lie along one circle (FR-001), that the tail is five nested segments, takes up two thirds or
+  more of the length and tapers (FR-002), that there are two eyes (FR-003), keel rows and side bands (FR-004,
+  FR-005), and four limbs with five thin toes each and no round toe tips (FR-006)
+- [X] T002 [P] [US1] In `tests/spinners/japaneseGrassLizard.test.tsx`, write tests that in "Bask" the torso
+  widens once per cycle, holds with two breaths and returns, that the limbs spread, and that nothing goes
+  round, steps or shows the tongue (FR-007)
+
+### Implementation for User Story 1
+
+- [X] T003 [US1] In `src/spinners/JapaneseGrassLizard.tsx`, draw the artwork seen from directly above (head,
+  eyes, torso, bands, keel rows, limbs, five-segment tail) (FR-001 to FR-006, FR-010)
+- [X] T004 [US1] In `src/spinners/JapaneseGrassLizard.tsx`, write the CSS for the flattening (`rs-gl-flat`)
+  and the spreading of the limbs (`rs-gl-splay`) (FR-007, FR-013)
+- [X] T005 [P] [US1] In `src/spinners/JapaneseGrassLizard.stories.tsx`, write the Playground, Mono and
+  Showcase stories
+
+**Checkpoint**: The motion repeats seamlessly every 6 seconds
+
+## Phase 3: User Story 2 - Reads as the same species in color and in mono (Priority: P2)
+
+**Goal**: Color in matte browns with dark side bands, and mono with cut-out keel rows and eyes on a
+single-color silhouette
+
+**Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
+visible
+
+- [X] T006 [P] [US2] In `tests/spinners/japaneseGrassLizard.test.tsx`, write tests for the color palette (all
+  browns, no green) and the mono assignment (the body, the bands and the tongue are ink; the keels and the
+  eyes are paper) (FR-011, FR-012)
+- [X] T007 [US2] Decide the palette (body, band, keel, eye, tongue) in `src/spinners/JapaneseGrassLizard.tsx`,
+  and confirm in Showcase that it is distinguishable on both a white and a dark background
+
+## Phase 4: User Story 3 - Choose a behavior (Priority: P3)
+
+**Goal**: 3 behaviors (bask / dash / tongue flick) can be chosen; the one wild-type morph is accepted
+
+**Independent Test**: With the `Behaviors` story (which lays out everything that can be chosen), check the
+differences in motion
+
+- [X] T008 [P] [US3] In `tests/spinners/japaneseGrassLizard.test.tsx`, write tests for "Dash" (one lap in two
+  dashes with pauses, head first, diagonal steps only while running, the tail swing delayed toward the tip;
+  FR-008), "Tongue flick" (the head turns to each side, two flicks per side, never left out; FR-009), the
+  single morph (FR-014) and the handling of unknown names
+- [X] T009 [US3] Write the behaviors and the morph into the metadata in
+  `src/spinners/JapaneseGrassLizard.tsx`, and put the motion rules under the behavior classes
+  (`rs-gl-b-<behavior>`)
+- [X] T010 [US3] In `src/spinners/JapaneseGrassLizard.tsx`, add the motion of "Dash" (`rs-gl-lap`,
+  `rs-gl-step`) and of "Tongue flick" (`rs-gl-look`, `rs-gl-flick`, `rs-gl-breathe`) and the tongue (hidden
+  by default)
+- [X] T011 [P] [US3] In `src/spinners/JapaneseGrassLizard.stories.tsx`, add the behavior control and the
+  `Behaviors` story (no `Morphs` story: there is one morph)
+
+## Phase 5: Polish
+
+- [X] T012 Freeze and capture every behavior, look at the images, and fix what is off (the torso was slimmed,
+  the tail and the limbs thickened for small sizes, the flattening and the tongue flick made easier to see)
+- [X] T013 Confirm with `pnpm run registry && pnpm run build && pnpm run check:size` that it is 5 kB or less
+  after compression (spinner core SC-005), then restore the generated files
+- [ ] T014 Regenerate the registry after the merge and capture the Showcase video and stills and a video with
+  reduced motion for the PR (done by the integrator)
+
+## Dependencies & Execution Order
+
+- T003 → T004 → T007 → T009 → T010 (same file)
+- T001, T002, T006, T008 use the checks in `tests/spinners/helpers.ts`
+- T012 comes after T010 and T011. T013 and T014 come last
