@@ -3,8 +3,16 @@ import { describe, expect, it } from "vitest";
 
 // Tests run at the repository root (in the jsdom environment, import.meta.url is not a file URL).
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
+  version: string;
+  keywords?: string[];
+  homepage?: string;
+  bugs?: unknown;
+  repository?: unknown;
+  main?: string;
   dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
+  publishConfig?: Record<string, unknown>;
   sideEffects?: boolean;
   type?: string;
   exports?: Record<string, unknown>;
@@ -34,6 +42,43 @@ describe("package.json", () => {
       ["types", "./dist/index.d.ts"],
       ["default", "./dist/index.js"],
     ]);
+  });
+});
+
+describe("package.json as the registry reads it (FR-033)", () => {
+  const REPOSITORY = "https://github.com/Uno-Takashi/reptiles-spinner";
+
+  it("says where the catalog, the issues and the source are", () => {
+    expect(pkg.homepage).toBe("https://uno-takashi.github.io/reptiles-spinner/");
+    expect(pkg.bugs).toEqual({ url: `${REPOSITORY}/issues` });
+    // npm compares this with the GitHub repository, case-sensitively, when a version is published
+    // from the workflow (trusted publishing and provenance). `git+` and `.git` are the form publint
+    // asks for. Do not reformat it.
+    expect(pkg.repository).toEqual({ type: "git", url: `git+${REPOSITORY}.git` });
+  });
+
+  it("names the entry for tools that do not read `exports`", () => {
+    expect(pkg.main).toBe((pkg.exports?.["."] as Record<string, string>).default);
+  });
+
+  it("is public, and asks for nothing else at publish time", () => {
+    // Not `provenance: true`: provenance is added on its own when the workflow publishes, and with
+    // the flag a publish from a person's computer fails, which is how the first version is published
+    // (docs/publishing.md).
+    expect(pkg.publishConfig).toEqual({ access: "public" });
+  });
+
+  it("can be found by the words a developer searches for", () => {
+    expect(pkg.keywords).toEqual(
+      expect.arrayContaining(["react", "spinner", "loading", "loader", "reptile"]),
+    );
+    expect(new Set(pkg.keywords).size).toBe(pkg.keywords?.length);
+  });
+
+  it("develops on a pinned React while accepting React 18 and later as a peer", () => {
+    expect(pkg.peerDependencies?.react).toBe(">=18");
+    expect(pkg.devDependencies?.react).toMatch(/^\^\d+\.\d+\.\d+$/);
+    expect(pkg.devDependencies?.react).toBe(pkg.devDependencies?.["react-dom"]);
   });
 });
 
