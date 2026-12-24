@@ -16,12 +16,14 @@ const meta = {
       control: "select",
       options: [...EGG_BEHAVIORS],
       description: "Behavior (the kind of animation). Each species defines the names you can pick.",
+      table: { defaultValue: { summary: EGG_BEHAVIORS[0] } },
     },
     morph: {
       control: "select",
       options: [...EGG_MORPHS],
       description:
         "Morph (a color and pattern variety). Each species defines the names you can pick.",
+      table: { defaultValue: { summary: EGG_MORPHS[0] } },
     },
   },
   args: spinnerArgs,

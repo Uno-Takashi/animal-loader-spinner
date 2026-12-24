@@ -43,7 +43,7 @@ function showcaseDescription(info: SpeciesInfo): string {
 
 /**
  * The Showcase story: color and mono on light and dark backgrounds, the composition attached to
- * PRs.
+ * PRs. Only the three controls the layout passes on are shown.
  *
  * With the species metadata it also writes the story's description. Without it, the description is
  * the doc comment above the export.
@@ -55,6 +55,7 @@ export function showcaseStory<Morph extends string, Behavior extends string>(
   return {
     parameters: {
       layout: "fullscreen",
+      controls: { include: ["behavior", "morph", "speedMultiplier"] },
       ...(info && { docs: { description: { story: showcaseDescription(info) } } }),
     },
     render: (args: ReptileSpinnerProps<Morph, Behavior>) => (
