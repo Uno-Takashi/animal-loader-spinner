@@ -92,8 +92,35 @@ motion
 - [ ] T013 Register the species (`pnpm run registry`) and capture the videos for the PR (done by the
   integrator after the species branches are merged)
 
+## Phase 7: Fix - the wave must really travel down the tail (code review, 2026-12-25)
+
+**Goal**: The code review found that in the walk and in the dig all five tail segments swing in step. The
+delays of 0.25 s per segment were written in the base rules `.rs-sm-s2` to `.rs-sm-s5`, and the `animation`
+shorthand of the behavior rules (`.rs-sm-b-walk .rs-sm-sw`, `.rs-sm-b-dig .rs-sm-seg`) reset them to 0 s, so
+the tail swung as one arc, against FR-007. The delays must apply, so that a wave travels from the base to the
+tip. The tail lash, whose delays already sit under its behavior class, must not change
+
+**Independent Test**: In headless Chromium, the computed `animation-delay` of the tail segments is
+0 / -1.75 / -1.5 / -1.25 / -1 s in the walk and in the dig (it was 0 s for all five). Freeze the Showcase at
+0, 0.5, 1 and 1.5 seconds before and after: the tail is an S-shaped wave where it was one arc or a straight
+line; the stills at 0 s and at the end of the cycle are equal; the stills of the tail lash are unchanged
+
+- [X] T014 Update `spec.md` (FR-007: each part turns later than the part nearer the base; FR-010: the tail of
+  the dig carries the same wave) and `plan.md` (where a delay is written so that it applies; the angles of
+  the tail wave are ±5–7°, not ±4–7°) before the code
+- [ ] T015 [US1] In `src/spinners/SavannahMonitor.tsx`, take `animation-delay` out of the base rules
+  `.rs-sm-s2` to `.rs-sm-s5` and write the four delays in rules under `rs-sm-b-walk` and `rs-sm-b-dig`, after
+  both rules that start `rs-sm-sway` on the tail (FR-007, FR-010)
+- [ ] T016 [P] [US1] In `tests/spinners/savannahMonitor.test.tsx`, make the FR-007 test resolve which
+  declaration wins the cascade for each tail segment (the `animation` shorthand resets the delay) in the walk
+  and in the dig, so that it fails when a delay is written where it cannot apply; check the tail lash
+  (FR-008) the same way
+- [ ] T017 Check the computed delays in headless Chromium, capture the walk, the dig and the tail lash at the
+  same times before and after (`--at`), the seam of each cycle and reduced motion, and look at the stills
+
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T008 → T009 (same file)
 - T001, T005, T007 (same file) can be written alongside the implementation
 - T011 comes after T003, T008 and T009. T012 comes last; T013 is left to the integrator
+- T014 → T015; T016 can be written alongside T015 (it fails without it); T017 comes after both
