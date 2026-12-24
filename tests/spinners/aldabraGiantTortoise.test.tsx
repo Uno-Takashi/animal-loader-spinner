@@ -410,9 +410,12 @@ describe("Aldabra giant tortoise", () => {
     it("FR-012: in color, the edge of the near legs is whatever color the skin is (it does not show)", () => {
       // The edge has no color of its own: it refers to the skin token, which is set on the same
       // element, so it cannot be left behind in the default gray when the skin is recolored.
-      const { frame } = setup();
+      const { frame, css } = setup();
       expect(frame.style.getPropertyValue("--rs-skin")).toBe("#8f897f");
       expect(frame.style.getPropertyValue("--rs-gap")).toBe("var(--rs-skin)");
+      // The edge and the leg on top of it are painted with those two tokens, not with a fixed color
+      expect(css).toContain(".rs-ag-gap{fill:var(--rs-gap)}");
+      expect(css).toContain(".rs-ag-skin{fill:var(--rs-skin)}");
       document.body.innerHTML = "";
 
       const recolored = setup({ secondaryColor: "#654321" }).frame;
