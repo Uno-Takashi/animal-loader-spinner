@@ -26,8 +26,8 @@ accessibility)
 What makes this species distinctive (what the motion and the shape take in):
 
 - **Upturned snout**: the scale at the tip of the snout (the rostral scale) curves upward and ends in a point.
-  It is the origin of both the English and the Japanese name. From directly above it shows as a small point
-  sticking out of the tip of a wide head; from the side it shows as a tip that turns up.
+  It is the origin of both the English and the Japanese name. From directly above, and from directly below,
+  it shows as the point that a short, broad head narrows to; from the side it shows as a tip that turns up.
 - **Short, stout body**: a stocky snake, mostly 40–60 cm in total length (large females grow longer). The
   tail is short.
 - **Playing dead**: when bluffing does not work, it writhes, rolls onto its back, opens its mouth, lets its
@@ -46,7 +46,7 @@ What makes this species distinctive (what the motion and the shape take in):
 
 | ID | Name | Description | Default |
 | --- | --- | --- | --- |
-| `play-dead` | Play dead | Writhes, then rolls belly-up from head to tail, showing the black belly. It opens its mouth, lets its tongue hang out and lies still, and then rights itself from the head (no spread neck, no lunge) | ✔ |
+| `play-dead` | Play dead | Writhes, then turns about its long axis, from head to tail, until it lies belly-up and shows the black belly. It opens its mouth, lets its tongue hang out and lies still, and then turns on the same way, from the head, until it lies on its belly again (no spread neck, no lunge) | ✔ |
 | `hood-bluff` | Hood bluff | Lying on its belly, it flattens its neck and ripples it slightly with each hiss. Twice per cycle it lunges a short way with the mouth closed and pulls back (it does not roll over and does not open its mouth) | |
 | `dig` | Dig with the snout | Lying on its belly, it sweeps its head from side to side while pushing the snout forward, throwing grains of sand to either side (no spread neck, it does not roll over) | |
 
@@ -71,29 +71,37 @@ widely used. Only the colors and the number of blotches differ; the shape and th
 
 ### User Story 1 - Recognizable as a hognose snake by playing dead on its back (Priority: P1)
 
-A person looking at the spinner sees a western hognose snake from directly above. It writhes, rolls belly-up
-from the head, shows its black belly, opens its mouth and lets its tongue hang out, lies still for a while,
-and then rights itself from the head (the default behavior, "play dead"). The repetition conveys that
-something is loading.
+A person looking at the spinner sees a western hognose snake from directly above. It writhes, turns over
+about its long axis starting at the head, shows its black belly, opens its mouth and lets its tongue hang
+out, lies still for a while, and then rights itself from the head (the default behavior, "play dead"). The
+turn reads as the animal rolling over, not as a face being mirrored or swapped for another one. The
+repetition conveys that something is loading.
 
 **Why this priority**: Playing dead is the behavior the hognose snakes are known for, and it is what tells
 this species apart from other pet snakes.
 
 **Independent Test**: Show the spinner, watch one cycle, and confirm that it goes belly-down → belly-up (the
-belly appears from head to tail, the mouth opens, the tongue comes out) → belly-down, and that the pose does
-not jump at the seam of the cycle.
+head turns with its outline kept, the belly appears from head to tail, the mouth opens, the tongue comes
+out) → belly-down, and that the pose does not jump at the seam of the cycle.
 
 **Acceptance Scenarios**:
 
 1. **Given** a spinner on screen, **When** the start of the cycle is watched, **Then** it lies on its belly
-   with the dorsal blotches showing, and writhes slightly from side to side.
-2. **Given** a spinner on screen, **When** it is watched further, **Then** the head turns over and the black
-   belly appears from head to tail (the dorsal blotches are hidden in the same order).
-3. **Given** a spinner that has rolled belly-up, **When** the head is watched, **Then** the mouth is wide
-   open and the tongue hangs out of it. The snout shows its upturned tip. The eye is open.
-4. **Given** a spinner that has rolled belly-up, **When** it is watched further, **Then** it lies still for a
-   while, and then the back returns from the head.
-5. **Given** a spinner on screen, **When** it is watched across cycles, **Then** the pose does not jump at
+   with the dorsal blotches showing, and writhes slightly from side to side. The head is short and broad,
+   barely wider than the neck it continues, and narrows to a pointed snout; the eyes are on its sides.
+2. **Given** a spinner on screen, **When** the head turns over, **Then** its outline stays (a little
+   narrower halfway, when it is seen from its side): the markings of the back slide off by one edge while
+   the underside slides in from the other, and one eye crosses the head. The head never shrinks to nothing
+   and is never replaced by a different drawing.
+3. **Given** a spinner whose head has turned, **When** it is watched further, **Then** the black belly
+   appears from head to tail (the dorsal blotches are hidden in the same order), behind a narrower stretch
+   of body that travels along with it.
+4. **Given** a spinner that has rolled belly-up, **When** the head is watched, **Then** it is seen from
+   below, with the same outline and the same pointed snout: the mouth is wide open, with its lining showing
+   around the lower jaw, and the tongue hangs out of it. Both eyes are open.
+5. **Given** a spinner that has rolled belly-up, **When** it is watched further, **Then** it lies still for a
+   while, and then the back returns from the head, turning on in the same direction.
+6. **Given** a spinner on screen, **When** it is watched across cycles, **Then** the pose does not jump at
    the seam.
 
 ---
@@ -102,7 +110,7 @@ not jump at the seam of the cycle.
 
 In color it is drawn with a row of dark brown squarish blotches on a tan body, and the black belly shows when
 it is belly-up. In mono it is drawn as a single-color body with the blotches cut out, and the belly shows as
-a cut-out band. In both, the outline (a short, stout body, a head about as wide as the neck, a small pointed
+a cut-out band. In both, the outline (a short, stout body, a short head barely wider than the neck, a pointed
 snout) identifies it as a hognose snake.
 
 **Why this priority**: It makes the two variants required by the spinner core work for this species.
@@ -113,7 +121,8 @@ outline and the difference between the back and the belly are visible.
 **Acceptance Scenarios**:
 
 1. **Given** the color variant, **When** it is viewed, **Then** the body is tan and the blotches are dark
-   brown. There is a dark band across the top of the head and there are large blotches on the neck.
+   brown. There is a dark band across the top of the head between the eyes, a dark stripe behind each eye,
+   and there are large blotches on the neck.
 2. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the body
    stands out from the background on both, and the difference between the back (cut-out blotches) and the
    belly (a cut-out band) shows that it has rolled over.
@@ -165,25 +174,50 @@ change and that the shape does not.
 - It must not leave the frame when the neck is spread, when the head lunges, when the tongue hangs out or
   when the grains of sand fly.
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: Reviewing the published catalog, the owner found that the animation in which the face flips over looks
+  unnatural, and that the face in the first state, seen from above, looks unnatural too. How should the
+  head and the turn be drawn? → A: The head is drawn from above as a short, broad head that continues the
+  neck and narrows to the pointed snout, with the eyes on its sides and the dark head markings (FR-003,
+  FR-004). The turn onto the back is drawn as a roll about the long axis that travels from the head along
+  the body, with the outline of the head kept (FR-005a). Belly-up, the head is drawn from below instead of
+  in profile, still with the open mouth and the lolling tongue (FR-001, FR-006, FR-007).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The spinner MUST draw the western hognose snake as seen from directly above (only the head of
-  the belly-up pose is drawn in profile, lying on its side).
+- **FR-001**: The spinner MUST draw the western hognose snake as seen from directly above, in every pose.
+  When it is belly-up, what is seen from above is its underside (of the body and of the head). No part MUST
+  be drawn in profile.
 - **FR-002**: The body MUST be short and stout and bent into an S. The tail MUST be short and taper to a fine
   point.
-- **FR-003**: The head MUST be about as wide as the neck, and MUST have at its tip a small pointed snout that
-  sticks out (the upturned rostral scale). There MUST be a round eye on each side.
+- **FR-003**: The head MUST be short and barely wider than the neck (wider by less than a fifth), MUST
+  continue the neck without a step, and MUST narrow to a pointed snout at its tip (the upturned rostral
+  scale, seen from above). There MUST be a round eye on each side, inside the outline.
 - **FR-004**: The back MUST have a row of dark squarish blotches from the neck to the tail. The head MUST
-  have a dark band across its top, and the neck MUST have large blotches.
+  have a dark band across its top between the eyes and a dark stripe behind each eye, and the neck MUST have
+  large blotches.
 - **FR-005**: In the "play dead" behavior, it MUST go belly-down → writhing → belly-up → lying still →
   belly-down, in this order (signature behavior). When it rolls over and when it rights itself, the dorsal
   blotches and the belly MUST be swapped in order from head to tail.
-- **FR-006**: While it is belly-up, the mouth MUST be wide open and the tongue MUST hang out of it. The snout
-  of the profile MUST be drawn with its tip turned up.
+- **FR-005a**: The roll MUST read as a turn about the long axis of the body. On the head and the neck, the
+  outline MUST stay while what is drawn on the back leaves by one edge and what is drawn on the underside
+  enters from the opposite edge; halfway, the head is seen from its side and MAY be a little narrower.
+  Righting MUST turn on in the same direction. The head MUST NOT be squashed to nothing, mirrored, or
+  replaced by a different drawing of a head. Along the body, the stretch that is turning MUST be drawn
+  narrower, and it MUST travel from head to tail together with the front between back and belly.
+- **FR-006**: While it is belly-up, the head MUST be drawn from below, with the same outline and the same
+  pointed snout as from above. The mouth MUST be wide open (its lining shows around the lower jaw, which is
+  pulled back) and the tongue MUST hang out of it, over the lip.
 - **FR-007**: The eyes MUST stay open while it is belly-up. The eyes MUST NOT be drawn closed or as "×" (it
   has no eyelids, and it keeps watching the threat while it plays dead). It MUST NOT blink in any behavior.
+  The eyes are on the sides of the head, so both MUST show from above and from below; an eye MUST NOT be out
+  of sight while the snake lies still (during the turn one eye crosses the head and the other passes around
+  its edge).
 - **FR-008**: In the "hood bluff" behavior, the neck MUST flatten out to both sides and ripple slightly while
   spread, and the head MUST lunge a short way forward and pull back twice per cycle. The mouth MUST NOT open,
   and no fangs and no bite MUST be drawn (the lunge is a bluff made with the mouth closed).
@@ -206,7 +240,7 @@ change and that the shape does not.
   not black either). The eyes MUST be drawn in a reddish color.
 - **FR-017**: The "Anaconda" morph MUST make the dorsal blotches smaller and sparser. The blotches MUST NOT
   disappear completely (a patternless body is the Superconda, which carries two copies of Anaconda and is a
-  different thing). The markings of the head and the neck MUST remain.
+  different thing). The markings of the head and the pair of long blotches of the neck MUST remain.
 - **FR-018**: The "Axanthic" morph MUST NOT use yellow or brown tints for the body, the blotches, the belly
   or the eyes. The "Arctic" morph MUST have a lighter ground and darker blotches than Normal (high contrast).
 - **FR-019**: A morph MUST change only the colors and the number of blotches, and MUST NOT change the shape
@@ -249,7 +283,17 @@ change and that the shape does not.
   one black band. The yellow, orange and white patches along the edge of the belly are not drawn.
 - When really playing dead, the body lies in a loose loop or an irregular shape. There is one artwork
   whatever the behavior, so the S pose is kept and the back and the belly are swapped. The order of righting
-  (from the head) and the allotment of time within the cycle are a stylization for the design.
+  (from the head), the direction of the turn (righting turns on the same way instead of turning back) and
+  the allotment of time within the cycle are a stylization for the design.
+- The narrower stretch that travels along the body, and the slightly narrower head halfway through the
+  turn, mark the part that is on its side at that moment. They are a stylization: how much narrower a real
+  hognose snake looks from its side was not measured, and a real body does not pinch.
+- Seen from above, a snake lying on its back shows the underside of its head. The lower jaw is drawn in the
+  body color, shorter than the upper jaw because the mouth is agape, with the lining of the mouth around
+  it. The eyes are drawn at the same places as from above, because they are on the sides of the head. The
+  real colors of the chin and the throat were not looked up; they are drawn in the body color.
+- The large blotches of the neck are drawn as a long blotch on each side and a shorter one between them.
+  Their number and shape are a choice for the design.
 - When really spreading the neck, it raises its head and neck a little off the ground. Seen from directly
   above, only the change in width is drawn. The hiss is shown by rippling the neck slightly. The frequency of
   the lunges is a stylization for the design too.
@@ -345,6 +389,12 @@ What could not be confirmed:
   one circle, so the shape of the pupil is not drawn.
 - The order of righting after playing dead (from the head) was not confirmed in a source. The only basis is
   that Durso & Mullin (2014) measured the "duration", so the behavior has an end (the snake rights itself).
+  Which way a snake turns when it rolls over and when it rights itself was not confirmed either.
+- What the head looks like from below while it plays dead (the color of the chin and the throat, how far the
+  lower jaw is pulled back) was not confirmed in a source that describes it; the sources say only that the
+  mouth is agape and the tongue lolls. The exact number and shape of the neck blotches were not confirmed
+  either (Animal Diversity Web says only that there are dark bands across the top of the head and behind
+  the eyes).
 - The well-known statement that a snake turned upright while playing dead rolls back onto its back is given
   by Wikipedia for the genus *Heterodon* (citing Burghardt & Greene 1988, which was not opened); it was not
   confirmed for the western hognose snake in particular, and it is not drawn.

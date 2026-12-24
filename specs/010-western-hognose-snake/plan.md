@@ -6,10 +6,12 @@
 
 Draw a western hognose snake seen from directly above, in SVG, inside the spinner core's frame
 (`SpinnerFrame`). The short, stout body is a thick line bent into an S; the row of dorsal blotches is a dashed
-line on the same center line. To roll belly-up, a line in the body color (hiding the blotches) and a line in
-the belly color are revealed along the center line from head to tail with `stroke-dashoffset`, while the head
-flips between a dorsal side (seen from above, mouth closed) and a ventral side (a profile with the mouth
-agape and the tongue lolling). There are three behaviors (play dead / hood bluff / dig with the snout) with
+line on the same center line. Rolling belly-up is drawn as a turn about the long axis that travels from head
+to tail. The head keeps one outline: its dorsal markings slide to one edge and are squashed away there while
+its ventral side (seen from below: the mouth agape, the lower jaw, the tongue lolling) slides in from the
+other edge, and one eye crosses the head. Along the body, a gap travels along the full-width line and leaves
+a narrower core (the stretch that is on its side); behind it a line in the body color (hiding the blotches)
+and a line in the belly color are revealed with `stroke-dashoffset`. There are three behaviors (play dead / hood bluff / dig with the snout) with
 cycles of 6, 4 and 2 seconds. There are five morphs, expressed as palette differences; only Anaconda also
 thins out the blotches.
 
@@ -39,17 +41,20 @@ its belly, neck not spread, mouth closed, no sand).
 
 | Part | Position | How it is drawn |
 | --- | --- | --- |
-| Body | Center line `M58 18H36A16 16 0 0 0 36 50H62A16 16 0 0 1 62 82H44` (three bars at y 18, 50 and 82 joined by two half circles of radius 16) | A line of width 18 in the body color. `pathLength` normalizes its length to 100 |
+| Body | Center line `M58 18H36A16 16 0 0 0 36 50H62A16 16 0 0 1 62 82H44` (three bars at y 18, 50 and 82 joined by two half circles of radius 16) | Two lines in the body color on the same center line: a core of width 14, and over it a line of width 18 with round ends whose `pathLength` is normalized to 100. The wide line is one dash of 100 followed by a gap of 16; by default the gap lies beyond the end of the line |
 | Tail | x 13–46, y 73–91 | A filled shape that continues the body and tapers to a fine point at (13, 84.5). No rattle, no segments |
 | Dorsal blotches | The same center line, starting at x 37.5 (behind the neck) | A dashed line of width 10.5 (dash 6, gap 6.5): 12 squarish blotches. On the tail, 3 short crossbars (`M38.5 77V87.4M31 78.5V86.4M24 80.4V85.6`, width 3.4) |
-| Neck (hood) | x 40–73, centered on y 18 | A teardrop 31 wide (widest toward the head) in the body color with 3 blotches (ellipses). By default it is squashed to the width of the body (`scaleY(.58)`) and it is spread only in "hood bluff" |
-| Head (dorsal) | x 68–89.2, width 18.4 | About as wide as the neck. The snout is a small point (base x 85.3, tip at (89.2, 18)). A dark band across the top (x 74.6–77.2) and 2 round eyes at (80, 12.2) and (80, 23.8), radius 1.8 |
-| Belly side of the body | The same center line | Two lines revealed from head to tail: body color, width 13 (hides the blotches), and belly color, width 8.5. On the tail, a copy of the tail with a belly band, shown while belly-up |
-| Head (ventral) | x 47–93.4 | The belly band of the neck, and the head lying on its side in profile (back down): two jaws in the body color around a pink mouth opening, one eye at (80.6, 24.3), the upturned tip of the snout at (88.8, 28.2), and a forked tongue (a line of width 1.6) hanging out to x 93.4. By default it is squashed away (`scaleY(0)`) |
+| Neck | x 41–72.5, y 9–27 | A bar in the body color that joins the body and the head (it hides the start of the center line when the head and neck move). Its rear end is a half circle of radius 9, like the ends of the full-width line, so that the narrow stretch leaves it with a round shoulder |
+| Neck (hood) | x 40–73, centered on y 18 | A teardrop 31 wide (widest toward the head) in the body color with 3 blotches: a long one on each side of the axis (ellipses 13 long at y 18 ± 9 before squashing) and a shorter one between them, further back. By default it is squashed to the width of the body (`scaleY(.58)`) and it is spread only in "hood bluff" |
+| Head (outline) | x 66–90, widest at x 74.5 (y 7.7–28.3, width 20.6) | One shape in the body color, used from above and from below. It leaves the neck at a shallow angle, is 14 % wider than the neck at the jaws, and narrows in a convex curve that turns slightly concave before the pointed snout at (90, 18) |
+| Head (dorsal) | On the head | A dark band across the top between the eyes (x 77.4–82.6, bowed forward) and a short dark stripe behind each eye, slanting outward toward the back |
+| Eyes | (80, 11.5) and (80, 24.5), radius 1.5 | Two circles on the sides of the head, 0.9 inside the outline. They belong to neither the dorsal nor the ventral side |
+| Belly side of the body | The same center line | Two lines revealed from head to tail: body color, width 12 (hides the blotches), and belly color, width 8.5. On the tail, a copy of the tail with a belly band, shown while belly-up |
+| Head (ventral) | x 40–91.8 | Seen from below. On the neck, the end of the belly band (x 40–71.5, rounded at the throat). On the head, the lining of the mouth (a rounded wedge, x 72–87.6), on it the lower jaw in the body color (x 71.8–79.6, narrower and shorter than the upper jaw), and a forked tongue (a line of width 1.6) that starts at the tip of the lower jaw and hangs out over the lip to (91, 12.6). By default the ventral side is squashed away against the edge (`translateY(-9px) scaleY(0)` on the neck, `skewY(26.6deg) scaleY(0)` about the tip of the snout on the head) and transparent (`opacity:0`), so that it leaves no hairline when another behavior turns or widens the head |
 | Sand grains | Either side of the snout (around (89.5, 8) and mirrored about y 18) | 3 small circles per side in the body color. Hidden by default (`opacity:0`), thrown only in "dig with the snout" |
 
-At rest the artwork spans x 10.4–89.2 and y 7.9–91.3. At the extremes of the motion it reaches y 1.7 (the
-spread neck) and x 95.4 (the lunge), and stays inside the frame.
+At rest the artwork spans x 10.4–90 and y 7.7–91.3. At the extremes of the motion it reaches y 1.7 (the
+spread neck) and x 96 (the lunge), and stays inside the frame.
 
 ## Motion design (at 1× speed)
 
@@ -58,9 +63,13 @@ The behavior is switched by rules under the SVG class `rs-wh-b-<behavior>`. Ther
 | Behavior | Motion | Target | keyframes | Period | Description |
 | --- | --- | --- | --- | --- | --- |
 | Play dead | Writhing | The whole snake | `rs-wh-writhe` | 6 s | Rotates ±4.5° about the center three times, at 2–16 % of the cycle |
-| Play dead | Head turning over | Dorsal and ventral side of the head | `rs-wh-over`, `rs-wh-under` | 6 s | The dorsal side is squashed away at 16–20 % and the ventral side unfolds at 20–24 %. They swap back at 66–74 % |
-| Play dead | Back and belly swapping | The two belly-side lines | `rs-wh-roll` | 6 s | The dash offset goes 105 → 0 at 22–36 % (the belly appears from head to tail), holds until 70 %, and goes 0 → -105 at 70–84 % (the back returns from head to tail). The dash period is 210, so the start and the end are the same picture |
-| Play dead | Tail turning over | The belly side of the tail | `rs-wh-tail` | 6 s | Shown at 36–83 %, when the front has reached the tail |
+| Play dead | Head and neck turning over | Dorsal and ventral side of the head and of the neck | `rs-wh-over`, `rs-wh-under` | 6 s | At 16–24 % the dorsal side is squashed against the +y edge (`translateY(9px) scaleY(0)`) while the ventral side grows from the -y edge; the two always add up to the full width. The ventral side is opaque from 17 % to 73 %. At 66–74 % the ventral side leaves by the +y edge and the dorsal side returns from the -y edge (the turn goes on in the same direction) |
+| Play dead | Underside of the head turning in | Ventral side of the head | `rs-wh-chin` | 6 s | Over the same times as `rs-wh-under`, but sheared about the tip of the snout at (90, 18) instead of shifted (`skewY(26.6deg) scaleY(0)` → `skewY(0deg) scaleY(1)` → `skewY(-26.6deg) scaleY(0)`): the head narrows to a point, and a shift would carry the mouth and the tongue outside the outline near the snout |
+| Play dead | Head seen from its side | Head | `rs-wh-side` | 6 s | Narrows to 86 % halfway through each turn (20 % and 70 %) |
+| Play dead | Eyes following the turn | The two eyes | `rs-wh-eye1`, `rs-wh-eye2` | 6 s | In each turn one eye crosses the head by 13 in +y, and the other passes around the +y edge (squashed away within the first 2.5 %) and comes back at the -y edge (in the last 2.5 %). They swap roles in the second turn, so each ends where it started |
+| Play dead | Narrow stretch travelling | The full-width line of the body | `rs-wh-pinch` | 6 s | The dash offset goes 116 → 0 at 22–36 % and 0 → -116 at 70–84 %: the gap of 16 travels from head to tail, leaving the core. The dash period is 116, so every stop is the same picture |
+| Play dead | Back and belly swapping | The two belly-side lines | `rs-wh-roll` | 6 s | Dash 108, gap 116. The dash offset goes 116 → 0 at 22–36 % (the belly appears from head to tail; its front is the middle of the narrow stretch), drifts 0 → 8 while it lies still (nothing changes on screen), and goes 8 → -108 at 70–84 % (the back returns from head to tail, again at the middle of the narrow stretch). The dash period is 224, so the start and the end are the same picture |
+| Play dead | Tail turning over | The tail (both sides), and its belly side | `rs-wh-thin`, `rs-wh-tail` | 6 s | The tail narrows to 78 % (the proportion of the core) at 34.8 % and 82.8 %, when the narrow stretch reaches it; its belly side is shown at 35.3–82.3 % |
 | Play dead | Tongue lolling | Tongue | `rs-wh-loll` | 6 s | Comes out at 26–32 %, stays out, goes back in at 62–66 %. It lies still at 36–62 % |
 | Hood bluff | Neck spreading and rippling | Neck | `rs-wh-hood` | 4 s | Spreads at 4–14 %, ripples (narrows to 86 % and back) twice until 38 %, stays spread until 88 % and closes by 98 % |
 | Hood bluff | Head flattening | Head | `rs-wh-flat` | 4 s | 14 % wider while the neck is spread |
@@ -78,7 +87,7 @@ differences in `Palette.morphs`.
 | --- | --- | --- | --- | --- | --- |
 | `normal` | Tan `#c9a063` | Dark brown `#5a4028` | Near black `#2d2622` | `#231a12` | Mouth `#eeb0ae`, tongue `#b13a52` |
 | `albino` | Pale yellow-orange `#f0c284` | Orange `#e07f33` | Cream `#fff1dc` | Red `#d6455c` | Tongue `#e2708b` |
-| `anaconda` | Same as Normal | Same as Normal | Same as Normal | Same as Normal | Under `rs-wh-m-anaconda` the dorsal dashes become 6 small blotches (width 6, dash 4, gap 21), the tail crossbars and 2 of the 3 neck blotches are hidden. The head band and 1 neck blotch remain |
+| `anaconda` | Same as Normal | Same as Normal | Same as Normal | Same as Normal | Under `rs-wh-m-anaconda` the dorsal dashes become 6 small blotches (width 6, dash 4, gap 21), the tail crossbars and the middle neck blotch are hidden. The head markings and the pair of long neck blotches remain |
 | `arctic` | Pale gray-beige `#cdc8be` | Blackish brown `#3f3531` | `#262220` | `#1c1917` | |
 | `axanthic` | Gray `#a3a19d` | Dark gray `#48474a` | `#232325` | `#19191b` | |
 
