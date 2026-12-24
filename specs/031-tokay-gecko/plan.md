@@ -84,6 +84,10 @@ in `Palette.morphs`; there are no morph rules in the CSS.
 | `granite` | Gray `#8a9098` | Near black `#30343a` | Same as normal | Same as normal | Same as normal |
 | `leucistic` | Off-white `#d9d3ca` | Same as the body (they disappear) | Dark `#2a2623` | `#2a2623` (the eye is solid dark) | The spots are ink too (not cut out) |
 
+"Same as the body" in the spots column is written as a reference to the body token (`var(--rs-body)`), not as
+the body's hex again, so the spots of `powder-blue` and `leucistic` stay hidden when the `color` prop replaces
+the body ([data-model.md](../001-spinner-core/data-model.md), Palette).
+
 The mouth (`#e0647a`) and the wall (`#9b9489`) are the same in every morph.
 
 ## Project Structure

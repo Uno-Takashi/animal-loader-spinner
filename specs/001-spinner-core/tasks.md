@@ -34,6 +34,7 @@ below) are shown. The artwork and motion of each species are handled in the task
 | Last | README and polish | T045–T047 |
 | Consumers | The package's types and entry point work for every consumer (FR-030, FR-031) | T059–T067 |
 | Props | The props do what `data-model.md` and `contracts/public-api.md` say (`size` units, empty colors, `role`, the attributes the type accepts) | T068–T076 |
+| Pattern-free morphs | A palette without a pattern stays without it when `color` is passed (FR-028; `Palette` in `data-model.md`) | T077–T082 |
 
 ---
 
@@ -268,6 +269,28 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - [X] T076 Confirm that every check passes, that the server-rendered markup of all species × variant × morph × behavior combinations is unchanged, and how much `check:size` grew
 
 **Checkpoint**: What the contract says about `size`, the colors, `role` and the accepted attributes is what the frame does, and each is pinned by a test
+
+---
+
+## Phase 12: User Story 6 - A palette without a pattern keeps none when `color` is passed (Priority: P3)
+
+**Goal**: A morph that has no pattern (and a default that lacks a marking the other morphs show) stays that way when the consumer passes `color` (FR-028 together with each species' "MUST NOT draw" requirement). The token of the removed pattern points at the primary token instead of repeating its hex (`Palette` in `data-model.md`)
+
+**Independent Test**: Render each such palette with `color="#c0392b"` in a browser: the computed paint of every element of the removed pattern equals the body's. Without `color`, and in mono, the pixels are the same as before
+
+### Tests for User Story 6 (pattern-free palettes)
+
+- [ ] T077 [P] [US6] In `tests/frame.test.tsx`, expect the sample artwork's `plain` morph to point the speck token at the shell token, and add the case of `plain` with `color` (the specks stay the shell's color) and with `secondaryColor` (it still replaces the speck token)
+- [ ] T078 [P] [US6] In the tests of each species that has such a palette (`tests/spinners/`: leopard gecko, Japanese skink, Japanese rat snake, Chinese softshell turtle, Japanese mamushi, water monitor, tokay gecko), expect the reference to the primary token, and check with `color` passed, in every morph of the species, that the primary token is replaced and that a token that points at it still does
+
+### Implementation for User Story 6 (pattern-free palettes)
+
+- [ ] T079 [US6] In `src/stories/fixtures/EggSpinner.tsx`, point the speck token of `plain` at the shell token
+- [ ] T080 [US6] In the species files (`src/spinners/`), point the token of the removed pattern at the primary token: leopard gecko `blizzard` (spots, tail), Japanese skink `juvenile` (flank band) and `adult-male` (lines), Japanese rat snake `albino` (stripes), Chinese softshell turtle `albino` (blotches), Japanese mamushi `melanistic` (middle of the blotches), water monitor `black-dragon` (spots), tokay gecko `powder-blue` and `leucistic` (spots)
+- [ ] T081 [P] [US6] Write the rule in the `add-species` skill (how a morph hides a pattern) and in the morph tables of the affected species' `plan.md`
+- [ ] T082 [US6] Verify in a browser (the Independent Test above) and compare the server-rendered markup of all species, variants, morphs and behaviors with the previous build: only the color variant of the palettes in T080 differs
+
+**Checkpoint**: Passing `color` never brings a removed pattern back
 
 ---
 

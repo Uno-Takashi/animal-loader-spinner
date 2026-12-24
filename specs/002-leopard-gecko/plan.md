@@ -73,6 +73,10 @@ color of the spots or of the eye; in mono it is ink, so it is not drawn.
 | `tangerine` | Orange `#f08a2c` | Orange `#f3a04a` | Brown `#8a4a1c` | `#2a1d12` | `#c5691c` | Same |
 | `black-night` | Near black `#3d3638` | `#474043` | `#1d191a` | `#0f0d0e` | `#6b6165` (lighter than the body; a darker one would be black) | Same |
 
+"Same as the body" is written as a reference to the body token (`var(--rs-body)`), not as the body's hex
+again, so the tail bands and the spots of `blizzard` stay hidden when the `color` prop replaces the body
+([data-model.md](../001-spinner-core/data-model.md), Palette).
+
 ## Project Structure
 
 ```text

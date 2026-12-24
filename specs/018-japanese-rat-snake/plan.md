@@ -84,6 +84,10 @@ differences in `Palette.morphs`; the trunk tokens are the same in every morph.
 | `albino` | Off-white `#e4dac2` | Same as the body (they disappear) | Red `#cc3348` | Pink `#e58a9b` | None | The stripes are ink too (not cut out) |
 | `juvenile` | Gray `#aaa89d` | Brown `#6f5238` | Same as Normal | Same as Normal | Crossbars shown, stripes hidden (`rs-jr-m-juvenile`) | Same as Normal (the crossbars are cut out) |
 
+"Same as the body" is written as a reference to the body token (`var(--rs-body)`), not as the body's hex
+again, so the stripes and the eye streak of `albino` stay hidden when the `color` prop replaces the body
+([data-model.md](../001-spinner-core/data-model.md), Palette).
+
 Trunk: face `#7a5740`, edges and marks `#4e3728`; in mono the face is paper and the edges and marks are ink.
 
 ## Project Structure
