@@ -386,7 +386,7 @@ describe("Alligator snapping turtle", () => {
         el.getAttribute("class"),
       );
       expect(classes).toEqual([
-        "rs-as-dark rs-as-gape",
+        "rs-as-mouth rs-as-gape",
         "rs-as-wisp",
         "rs-as-wisp rs-as-tip",
         "rs-as-wisp",
@@ -457,6 +457,7 @@ describe("Alligator snapping turtle", () => {
         "rs-as-head",
         "rs-as-jaw",
         "rs-as-gape",
+        "rs-as-mouth",
         "rs-as-dark",
         "rs-as-bait",
         "rs-as-worm",
@@ -530,13 +531,14 @@ describe("Alligator snapping turtle", () => {
   });
 
   describe("Colors and morphs", () => {
-    it("FR-015: a dark brown shell with lighter keels on its face, yellowish-brown skin, a dark mouth and a pink lure", () => {
+    it("FR-015: a dark brown shell with lighter keels on its face, yellowish-brown skin, a gray mouth, a dark eye and a pink lure", () => {
       const { frame } = setup();
       const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
       expect(token("shell")).toBe("#6f5a45");
       expect(token("shade")).toBe("#57452f");
       expect(token("keel")).toBe("#b39c74");
       expect(token("skin")).toBe("#9b8560");
+      expect(token("mouth")).toBe("#6c6663");
       expect(token("dark")).toBe("#3d302c");
       expect(token("lure")).toBe("#ea6f8b");
       expect(luminance(token("keel"))).toBeGreaterThan(luminance(token("shell")));
@@ -549,9 +551,36 @@ describe("Alligator snapping turtle", () => {
       );
       expect(r).toBeGreaterThan(b);
       expect(b).toBeGreaterThan(g);
-      // The inside of the mouth and the eye share the dark token; the tail is skin
-      expect(frame.querySelector(".rs-as-gape")?.classList.contains("rs-as-dark")).toBe(true);
+      // The eye is the dark token, the darkest of all; the tail is skin
+      expect(frame.querySelector("circle.rs-as-dark")).not.toBeNull();
       expect(frame.querySelector(".rs-as-tail")?.classList.contains("rs-as-skin")).toBe(true);
+    });
+
+    it("FR-020: the inside of the mouth is a mid gray of its own, not the black of the eye and not pink", () => {
+      const { frame, css } = setup();
+      const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
+      // The wedge has its own token; the eye is the only thing drawn in the dark token
+      const gape = frame.querySelector(".rs-as-gape");
+      expect(gape?.classList.contains("rs-as-mouth")).toBe(true);
+      expect(gape?.classList.contains("rs-as-dark")).toBe(false);
+      expect(frame.querySelectorAll(".rs-as-mouth").length).toBe(1);
+      expect(frame.querySelectorAll(".rs-as-dark").length).toBe(1);
+      expect(css).toContain(".rs-as-mouth{fill:var(--rs-mouth)}");
+      expect(token("mouth")).not.toBe(token("dark"));
+      // Darker than the skin and than the lure, so it reads as the inside and the lure stands out
+      expect(luminance(token("mouth"))).toBeLessThan(luminance(token("skin")));
+      expect(luminance(token("mouth"))).toBeLessThan(luminance(token("lure")));
+      // Not black: no darker than the shell, and well clear of the eye and of a dark page
+      expect(luminance(token("mouth"))).toBeGreaterThanOrEqual(luminance(token("shell")));
+      expect(luminance(token("mouth"))).toBeGreaterThan(3 * luminance(token("dark")));
+      const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      expect(contrast(luminance(token("mouth")), luminance("#0d1117"))).toBeGreaterThanOrEqual(3);
+      expect(contrast(luminance(token("mouth")), luminance("#ffffff"))).toBeGreaterThanOrEqual(3);
+      // Gray: the three channels are within 16 of each other (the skin's are 59 apart)
+      const [r = 0, g = 0, b = 0] = (/^#(..)(..)(..)$/.exec(token("mouth"))?.slice(1) ?? []).map(
+        (v) => Number.parseInt(v, 16),
+      );
+      expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(16);
     });
 
     it("FR-016: in mono, the shell, the far keels, the skin and the lure are ink, and the near keels, the mouth and the eye are paper", () => {
@@ -562,6 +591,7 @@ describe("Alligator snapping turtle", () => {
       expect(token("skin")).toBe("var(--rs-ink)");
       expect(token("lure")).toBe("var(--rs-ink)");
       expect(token("keel")).toBe("var(--rs-paper)");
+      expect(token("mouth")).toBe("var(--rs-paper)");
       expect(token("dark")).toBe("var(--rs-paper)");
       // The rim that separates the shell from the neck and the limbs is drawn with the keel token
       expect(css).toMatch(/\.rs-as-rim\{[^}]*stroke:var\(--rs-keel\)/);
