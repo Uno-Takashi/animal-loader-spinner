@@ -11,6 +11,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { speciesPrefixes } from "./species-prefixes.mjs";
 
 const LIMIT_BYTES = 5 * 1024;
 const GENERIC = "ReptileSpinner";
@@ -57,15 +58,9 @@ for (const name of spinners) {
       notes.push(`exceeds the limit of ${LIMIT_BYTES} B`);
       failed = true;
     }
-    // Every class and keyframes name of a species carries its prefix (rs-<abbreviation>-), in the CSS
-    // and in the artwork alike. Two or more prefixes mean another species' CSS or artwork is mixed into
-    // the bundle (tree-shaking is not working). `rs-svg` and friends belong to the shared frame.
-    const shared = new Set(["svg", "pulse", "speed", "ink", "paper"]);
-    const prefixes = [
-      ...new Set(
-        [...code.matchAll(/\brs-([a-z]+)-/g)].map((m) => m[1]).filter((p) => !shared.has(p)),
-      ),
-    ];
+    // Two or more species prefixes mean another species' CSS or artwork is mixed into the bundle
+    // (tree-shaking is not working).
+    const prefixes = speciesPrefixes(code);
     if (prefixes.length !== 1) {
       notes.push(`${prefixes.length} species prefixes found (${prefixes.join(", ")}); expected 1`);
       failed = true;
