@@ -8,8 +8,9 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 // compressed torso with vertical bars and a whitish stripe along the side, a spiral tail, and
 // feet that clasp the branch.
 // Behaviors: tongue strike (the eye searches and locks forward, the body leans in, the tongue
-// shoots out in an instant and is pulled back slowly) / excited colours (the skin brightens, the
-// bars turn whitish and the torso inflates, as a male does on meeting a rival or a female) / sway
+// shoots out in an instant and is pulled back slowly) / excited colours (the skin brightens, blue
+// bars turn whitish, red bars only brighten, and the torso inflates, as a male does on meeting a
+// rival or a female) / sway
 // and scan (the body rocks on the branch while the eye jumps between directions).
 // Morphs: locales (the color forms of the males of one locality; not breeds). Only the colors
 // differ.
@@ -36,9 +37,9 @@ export const PANTHER_CHAMELEON_INFO = {
       nameJa: "興奮して体色が鮮やかになる",
       nameEn: "Excited colours",
       descriptionJa:
-        "オスがほかのオスや受け入れ態勢のメスに出会ったときのように、体を膨らませながら体色を明るく鮮やかにし、帯を白っぽくする。実際には数分かけて起こり、元に戻る変化を、縮めて見せる。",
+        "オスがほかのオスや受け入れ態勢のメスに出会ったときのように、体を膨らませながら体色を明るく鮮やかにし、青い帯を白っぽくする（赤い帯は明るくなるだけ）。実際には数分かけて起こり、元に戻る変化を、縮めて見せる。",
       descriptionEn:
-        "Brightens its skin and turns its bars whitish while puffing up its body, as an adult male does on meeting a rival male or a receptive female. The change, which really takes minutes and reverses, is shown sped up.",
+        "Brightens its skin and turns its blue bars whitish (red bars only brighten) while puffing up its body, as an adult male does on meeting a rival male or a receptive female. The change, which really takes minutes and reverses, is shown sped up.",
       cycleSeconds: 4,
     },
     {
@@ -75,36 +76,41 @@ const MORPHS = ["ambilobe", "nosy-be", "ambanja", "sambava", "tamatave"] as cons
 const BEHAVIORS = ["tongue-strike", "excited-colour", "sway-scan"] as const;
 
 // glow is the body color when excited (always lighter than body). stripe is the whitish side
-// stripe, and also the color the bars turn when excited. In mono glow is ink and stripe is paper,
-// the same as body and bar, so nothing changes color.
-const PALETTE: Palette<"body" | "bar" | "stripe" | "glow" | "eye" | "branch" | "flesh"> = {
-  color: {
-    body: "#cf4630",
-    bar: "#2f7ec6",
-    stripe: "#eef0e4",
-    glow: "#f5713f",
-    eye: "#2a1f1c",
-    branch: "#8a623e",
-    flesh: "#ec93a6",
-  },
-  mono: {
-    body: "ink",
-    bar: "paper",
-    stripe: "paper",
-    glow: "ink",
-    eye: "paper",
-    branch: "ink",
-    flesh: "ink",
-  },
-  primary: "body",
-  secondary: "bar",
-  morphs: {
-    "nosy-be": { color: { body: "#2c9fb4", bar: "#2a62ad", glow: "#6fd6cb" } },
-    ambanja: { color: { body: "#35a57e", bar: "#6b55b9", glow: "#a9d44c" } },
-    sambava: { color: { body: "#4c9b3c", bar: "#c9452f", glow: "#e6c530" } },
-    tamatave: { color: { body: "#b3302b", bar: "#7c1d26", glow: "#e5503a" } },
-  },
-};
+// stripe. shine is the color the bars turn when excited: blue and purple bars turn as whitish as
+// the stripe, and red bars (Sambava, Tamatave) stay red and only brighten (red pigment does not
+// whiten). In mono glow is ink and shine is paper, the same as body and bar, so nothing changes
+// color.
+const PALETTE: Palette<"body" | "bar" | "stripe" | "glow" | "shine" | "eye" | "branch" | "flesh"> =
+  {
+    color: {
+      body: "#cf4630",
+      bar: "#2f7ec6",
+      stripe: "#eef0e4",
+      glow: "#f5713f",
+      shine: "#eef0e4",
+      eye: "#2a1f1c",
+      branch: "#8a623e",
+      flesh: "#ec93a6",
+    },
+    mono: {
+      body: "ink",
+      bar: "paper",
+      stripe: "paper",
+      glow: "ink",
+      shine: "paper",
+      eye: "paper",
+      branch: "ink",
+      flesh: "ink",
+    },
+    primary: "body",
+    secondary: "bar",
+    morphs: {
+      "nosy-be": { color: { body: "#2c9fb4", bar: "#2a62ad", glow: "#6fd6cb" } },
+      ambanja: { color: { body: "#35a57e", bar: "#6b55b9", glow: "#a9d44c" } },
+      sambava: { color: { body: "#4c9b3c", bar: "#c9452f", glow: "#e6c530", shine: "#ec5f40" } },
+      tamatave: { color: { body: "#b3302b", bar: "#7c1d26", glow: "#e5503a", shine: "#a8262f" } },
+    },
+  };
 
 // The speed multiplier (var(--rs-speed)) is written directly in the CSS. Interpolating a constant
 // with `${…}` makes the bundler treat this string as "possibly having side effects", and the CSS
@@ -114,7 +120,7 @@ const PALETTE: Palette<"body" | "bar" | "stripe" | "glow" | "eye" | "branch" | "
 // Tongue (the stalk and the pad at the tip): hidden inside the head by default (the artwork
 // without animation = the rest pose) and shown only in the tongue strike.
 // Excited colours: the fills and strokes in the body color go to the glow color, and the bars go
-// to the stripe color. They only ever get lighter.
+// to the shine color. They only ever get lighter.
 const CSS = `
 .rs-pc-body{fill:var(--rs-body)}
 .rs-pc-limb{fill:none;stroke:var(--rs-body);stroke-linecap:round;stroke-linejoin:round}
@@ -144,7 +150,7 @@ const CSS = `
 @keyframes rs-pc-tip{0%,62%,82%,100%{transform:translateX(-19px)}64.5%,69%{transform:translateX(0px)}}
 @keyframes rs-pc-fill{0%,100%{fill:var(--rs-body)}35%,70%{fill:var(--rs-glow)}}
 @keyframes rs-pc-line{0%,100%{stroke:var(--rs-body)}35%,70%{stroke:var(--rs-glow)}}
-@keyframes rs-pc-pale{0%,100%{stroke:var(--rs-bar)}35%,70%{stroke:var(--rs-stripe)}}
+@keyframes rs-pc-pale{0%,100%{stroke:var(--rs-bar)}35%,70%{stroke:var(--rs-shine)}}
 @keyframes rs-pc-puff{0%,100%{transform:scale(1)}35%,70%{transform:scale(1.03,1.16)}}
 @keyframes rs-pc-rock{0%,100%{transform:skewX(4deg)}50%{transform:skewX(-4deg)}}
 @keyframes rs-pc-scan{0%,12%,90%,100%{transform:rotate(0deg)}18%,34%{transform:rotate(-110deg)}40%,58%{transform:rotate(80deg)}64%,82%{transform:rotate(-45deg)}}

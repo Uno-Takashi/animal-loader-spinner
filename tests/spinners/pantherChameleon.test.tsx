@@ -31,7 +31,7 @@ function stops(css: string, name: string, value: string): number[] {
 function tokens(morph: PantherChameleonMorph): Record<string, string> {
   const { frame } = setup({ morph });
   const values = Object.fromEntries(
-    ["body", "bar", "stripe", "glow", "eye", "branch", "flesh"].map((t) => [
+    ["body", "bar", "stripe", "glow", "shine", "eye", "branch", "flesh"].map((t) => [
       t,
       frame.style.getPropertyValue(`--rs-${t}`),
     ]),
@@ -245,7 +245,7 @@ describe("Panther chameleon", () => {
   });
 
   describe("Behavior: Excited colours", () => {
-    it("FR-010: the body color goes smoothly to the excited color and back, and the bars go to the whitish stripe color and back", () => {
+    it("FR-010: the body color goes smoothly to the excited color and back, and the bars go to their excited color and back", () => {
       const { css } = setup({ behavior: "excited-colour" });
       expect(css).toContain(".rs-pc-b-excited-colour .rs-pc-body{animation:rs-pc-fill ");
       expect(css).toContain(
@@ -259,7 +259,7 @@ describe("Panther chameleon", () => {
         "0%,100%{stroke:var(--rs-body)}35%,70%{stroke:var(--rs-glow)}",
       );
       expect(keyframes(css, "rs-pc-pale")).toBe(
-        "0%,100%{stroke:var(--rs-bar)}35%,70%{stroke:var(--rs-stripe)}",
+        "0%,100%{stroke:var(--rs-bar)}35%,70%{stroke:var(--rs-shine)}",
       );
       // One slow change per cycle (4 seconds), eased: nothing flashes
       for (const name of ["fill", "line", "pale"]) {
@@ -270,13 +270,33 @@ describe("Panther chameleon", () => {
     });
 
     it.each(MORPH_IDS.map((m) => [m] as const))(
-      "FR-010, FR-014: in %s the excited color is lighter than the resting body color, and the stripe color is lighter than the bars (nothing ever darkens)",
+      "FR-010, FR-014: in %s the excited color is lighter than the resting body color, and the excited bars are lighter than the resting bars (nothing ever darkens)",
       (morph) => {
         const t = tokens(morph);
         expect(luminance(t.glow ?? "")).toBeGreaterThan(luminance(t.body ?? "") * 1.2);
-        expect(luminance(t.stripe ?? "")).toBeGreaterThan(luminance(t.bar ?? "") * 2);
+        expect(luminance(t.shine ?? "")).toBeGreaterThan(luminance(t.bar ?? "") * 1.2);
       },
     );
+
+    it("FR-010: blue and purple bars turn as whitish as the side stripe; red bars stay red and only brighten", () => {
+      const channel = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
+      for (const morph of ["ambilobe", "nosy-be", "ambanja"] as const) {
+        const t = tokens(morph);
+        // The resting bars are bluish (more blue than red)
+        expect(channel(t.bar ?? "", 5), morph).toBeGreaterThan(channel(t.bar ?? "", 1));
+        expect(t.shine, morph).toBe(t.stripe);
+      }
+      for (const morph of ["sambava", "tamatave"] as const) {
+        const t = tokens(morph);
+        // Red dominates the bars at rest and when excited: red pigment does not whiten
+        expect(channel(t.bar ?? "", 1), morph).toBeGreaterThan(channel(t.bar ?? "", 5) * 2);
+        expect(channel(t.shine ?? "", 1), morph).toBeGreaterThan(channel(t.shine ?? "", 5) * 2);
+        expect(channel(t.shine ?? "", 1), morph).toBeGreaterThan(channel(t.shine ?? "", 3) * 2);
+        expect(t.shine, morph).not.toBe(t.stripe);
+        // The excited bars stay distinct from the excited body
+        expect(t.shine, morph).not.toBe(t.glow);
+      }
+    });
 
     it("FR-010: no other color is used in the color change (no darkening, no third color)", () => {
       const { css } = setup({ behavior: "excited-colour" });
@@ -284,7 +304,7 @@ describe("Panther chameleon", () => {
         .flatMap((m) => [...m[0].matchAll(/(?:fill|stroke):([^;}]+)/g)])
         .map((m) => m[1]);
       expect(new Set(colors)).toEqual(
-        new Set(["var(--rs-body)", "var(--rs-glow)", "var(--rs-bar)", "var(--rs-stripe)"]),
+        new Set(["var(--rs-body)", "var(--rs-glow)", "var(--rs-bar)", "var(--rs-shine)"]),
       );
     });
 
@@ -348,12 +368,12 @@ describe("Panther chameleon", () => {
       expect(channel(t.bar ?? "", 5)).toBeGreaterThan(channel(t.bar ?? "", 1) * 2);
     });
 
-    it("FR-015: in mono, the body, the excited color, the branch and the tongue are ink, and the bars, the stripe and the eye are paper (so the colors do not change)", () => {
+    it("FR-015: in mono, the body, the excited color, the branch and the tongue are ink, and the bars, their excited color, the stripe and the eye are paper (so the colors do not change)", () => {
       const { frame } = setup({ variant: "mono", behavior: "excited-colour" });
       for (const token of ["body", "glow", "branch", "flesh"]) {
         expect(frame.style.getPropertyValue(`--rs-${token}`), token).toBe("var(--rs-ink)");
       }
-      for (const token of ["bar", "stripe", "eye"]) {
+      for (const token of ["bar", "shine", "stripe", "eye"]) {
         expect(frame.style.getPropertyValue(`--rs-${token}`), token).toBe("var(--rs-paper)");
       }
     });

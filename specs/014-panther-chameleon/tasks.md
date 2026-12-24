@@ -62,7 +62,7 @@ visible
 
 - [X] T006 [P] [US2] In `tests/spinners/pantherChameleon.test.tsx`, write tests for the default palette
   (FR-014), the mono assignment (FR-015), and that the background color is not used on the body (FR-013)
-- [X] T007 [US2] Decide the palette (body, bars, stripe, excited color, pupil, branch, tongue) in
+- [X] T007 [US2] Decide the palette (body, bars, stripe, excited body and bar colors, pupil, branch, tongue) in
   `src/spinners/PantherChameleon.tsx`, and confirm in Showcase that it is distinguishable on both a white and
   a dark background
 

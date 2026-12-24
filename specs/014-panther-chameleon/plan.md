@@ -8,8 +8,8 @@ Draw an adult male panther chameleon perched on a branch, seen directly from the
 SVG, inside the spinner core's frame (`SpinnerFrame`). The body above the branch is one group, and skewing it
 around the height of the branch leans or rocks the body while the feet stay fixed on the branch. The tongue is
 hidden inside the head and comes out only in the tongue strike. The excited colors are color keyframes: the
-fills and strokes in the body color go to a lighter excited color, and the bars go to the color of the whitish
-side stripe. There are three behaviors (tongue strike / excited colours / sway and scan; 4 seconds each).
+fills and strokes in the body color go to a lighter excited color, and the bars go to their excited color (the
+whitish of the side stripe for blue or purple bars, a brighter red for red bars). There are three behaviors (tongue strike / excited colours / sway and scan; 4 seconds each).
 There are five morphs, the locales, expressed only as palette differences.
 
 ## Technical Context
@@ -31,7 +31,7 @@ that a consumer's bundler can drop the CSS of unused species).
 | I. Spec-First | There is a per-species spec (014). Shared behavior is left to 001 and not repeated here | PASS |
 | II. Biological Accuracy | The ballistic tongue, the excited brightening of adult males (with the body inflating) and the eye that moves without the head become the motion. A tall casque, horns, a severed tail, toes spread out one by one, darkening and camouflage against the background are not drawn. The morphs are locales that exist in the trade and are presented as localities, not breeds | PASS |
 | III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and Mono | Palette tokens (body, bars, stripe, excited body color, pupil, branch, tongue). In mono the body, the excited color, the branch and the tongue are ink, and the bars, the stripe and the pupil are paper, so the color keyframes change nothing; "excited colours" comes across through the torso growing taller | PASS |
+| IV. Color and Mono | Palette tokens (body, bars, stripe, excited body color, excited bar color, pupil, branch, tongue). In mono the body, the excited body color, the branch and the tongue are ink, and the bars, their excited color, the stripe and the pupil are paper, so the color keyframes change nothing; "excited colours" comes across through the torso growing taller | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the colors change once per 4 seconds, eased. The tongue is a small part going out and in once per cycle) | PASS |
 | VI. Small, Verifiable Changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
@@ -68,7 +68,7 @@ The behavior is switched by rules under the SVG class `rs-pc-b-<behavior>`. Ther
 | Tongue strike | Tongue | The tongue stalk and the tip circle | `rs-pc-shoot`, `rs-pc-tip` | 4 s | Fully extends at 62 → 64.5 % (0.1 s), holds until 69 %, and returns by 82 % (over 0.52 s). Constant speed |
 | Excited colours | Body color | Every fill in the body color (torso, head, eyelid) | `rs-pc-fill` | 4 s | `fill` from the body color to the excited color at 35–70 % and back |
 | Excited colours | Body color | Every line in the body color (tail, limbs, feet) | `rs-pc-line` | 4 s | The same for `stroke` |
-| Excited colours | Bars turning whitish | Bars and the rim of the eye | `rs-pc-pale` | 4 s | `stroke` from the bar color to the stripe color at 35–70 % and back |
+| Excited colours | Bars turning whitish (blue, purple) or brighter (red) | Bars and the rim of the eye | `rs-pc-pale` | 4 s | `stroke` from the bar color to the excited bar color (`shine`) at 35–70 % and back |
 | Excited colours | Inflating | Torso (with its bars) | `rs-pc-puff` | 4 s | 1.16 times vertically and 1.03 times horizontally, centered on (46, 51), at 35–70 % (the back stays below the casque) |
 | Sway and scan | Rocking | The body above the branch | `rs-pc-rock` | 2 s | Skews ±4° around the height of the branch. The feet and the branch do not move |
 | Sway and scan | Scanning | Pupil | `rs-pc-scan` | 4 s | Forward until 12 %, −110° at 18–34 %, 80° at 40–58 %, −45° at 64–82 %, forward from 90 %. Each move takes 6–8 % of the cycle |
@@ -78,22 +78,22 @@ only ever go between a resting color and a lighter color; there is no darkening.
 
 ## Morph design
 
-The palette tokens are `body`, `bar`, `stripe`, `glow`, `eye`, `branch` and `flesh` (7; one more than the 3–6
-the style guide suggests, because the excited color needs a token of its own and the species cannot do
-without the stripe, the branch or the tongue). Morphs are expressed as differences in `Palette.morphs`; there
+The palette tokens are `body`, `bar`, `stripe`, `glow`, `shine`, `eye`, `branch` and `flesh` (8; two more than
+the 3–6 the style guide suggests, because the excited colors of the body and of the bars each need a token of
+their own and the species cannot do without the stripe, the branch or the tongue). Morphs are expressed as differences in `Palette.morphs`; there
 are no rules under a morph class.
 
-| Morph (locale) | Body | Bars | Excited body (`glow`) |
-| --- | --- | --- | --- |
-| `ambilobe` | Red `#cf4630` | Blue `#2f7ec6` | Bright orange-red `#f5713f` |
-| `nosy-be` | Turquoise blue `#2c9fb4` | Deeper blue `#2a62ad` | Pale turquoise `#6fd6cb` |
-| `ambanja` | Bluish green `#35a57e` | Bluish purple `#6b55b9` | Yellow-green `#a9d44c` |
-| `sambava` | Green `#4c9b3c` | Red `#c9452f` | Bright yellow `#e6c530` |
-| `tamatave` | Deep red `#b3302b` | Darker red `#7c1d26` | Bright red `#e5503a` |
+| Morph (locale) | Body | Bars | Excited body (`glow`) | Excited bars (`shine`) |
+| --- | --- | --- | --- | --- |
+| `ambilobe` | Red `#cf4630` | Blue `#2f7ec6` | Bright orange-red `#f5713f` | Whitish `#eef0e4` |
+| `nosy-be` | Turquoise blue `#2c9fb4` | Deeper blue `#2a62ad` | Pale turquoise `#6fd6cb` | Whitish `#eef0e4` |
+| `ambanja` | Bluish green `#35a57e` | Bluish purple `#6b55b9` | Yellow-green `#a9d44c` | Whitish `#eef0e4` |
+| `sambava` | Green `#4c9b3c` | Red `#c9452f` | Bright yellow `#e6c530` | Brighter red `#ec5f40` |
+| `tamatave` | Deep red `#b3302b` | Darker red `#7c1d26` | Bright red `#e5503a` | Brighter red `#a8262f` |
 
-Shared by every locale: stripe `#eef0e4` (also the excited color of the bars), pupil and mouth `#2a1f1c`,
-branch `#8a623e`, tongue `#ec93a6`. Mono: `body`, `glow`, `branch` and `flesh` are ink; `bar`, `stripe` and
-`eye` are paper.
+Blue and purple bars turn as whitish as the stripe; red bars stay red and only brighten (FR-010). Shared by
+every locale: stripe `#eef0e4`, pupil and mouth `#2a1f1c`, branch `#8a623e`, tongue `#ec93a6`. Mono: `body`,
+`glow`, `branch` and `flesh` are ink; `bar`, `shine`, `stripe` and `eye` are paper.
 
 ## Project Structure
 
@@ -111,4 +111,4 @@ README) consists of generated files and does not go into the species branch (the
 
 | Deviation | Why | Simpler alternative rejected because |
 | --- | --- | --- |
-| 7 palette tokens (the style guide suggests 3–6) | The excited body color differs per locale and must be ink in mono, so it needs its own token | Layering a second copy of the body in the excited color would double the artwork; reusing another token would give a wrong color for the tongue, the branch or the pupil |
+| 8 palette tokens (the style guide suggests 3–6) | The excited body color differs per locale and must be ink in mono, so it needs its own token. The excited bar color differs between blue-barred locales (whitish) and red-barred ones (brighter red) and must be paper in mono, so it needs one too | Layering a second copy of the body in the excited color would double the artwork; reusing another token would give a wrong color for the tongue, the branch or the pupil |
