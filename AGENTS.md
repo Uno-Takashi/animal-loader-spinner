@@ -101,7 +101,7 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 | `pnpm run test` | Vitest (jsdom) |
 | `pnpm run build` | ESM (Vite library mode) and type definitions (tsc) into `dist/` |
 | `pnpm run check:size` | Bundles the built components one at a time and checks that each is 5 kB or less compressed and that no other species is mixed in |
-| `pnpm run check:package` | publint (`exports` and type definitions) |
+| `pnpm run check:package` | publint (`exports` and the files they point to), then arethetypeswrong (packs the built package and resolves its type definitions the way a consumer's TypeScript does) |
 | `pnpm run registry` / `registry:check` | Regenerates the species registry (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`) from the species files / checks that it is not stale |
 | `pnpm run storybook` / `build-storybook` | Runs the catalog (Storybook) on :6006 / builds it into `storybook-static/` |
 | `pnpm run capture --story <id> --out <dir>` | Records and captures a story of the built Storybook (webm and png) |

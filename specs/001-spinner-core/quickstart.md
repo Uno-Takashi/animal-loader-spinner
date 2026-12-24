@@ -29,8 +29,9 @@ pnpm run check:package  # publint (exports) and arethetypeswrong (the types, as 
 ```
 
 Expected: `dist/index.js` and `dist/index.d.ts` are produced (no source map), `check:size` prints the size of
-each species as a table and succeeds, publint prints "All good!", and arethetypeswrong prints "No problems
-found".
+each species as a table and succeeds, publint prints "All good!", and arethetypeswrong prints its table
+with `node16 (from ESM)` and `bundler` green and exits with 0 (`node10` and `node16 (from CJS)` are shown as
+ignored: the package has no CommonJS build).
 
 ## 3. Catalog (US4)
 
