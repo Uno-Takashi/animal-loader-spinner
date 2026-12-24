@@ -89,7 +89,9 @@ const PALETTE: Palette<"body" | "spot" | "eye" | "tongue" | "prey"> = {
 // The tongue and the prey are hidden by default (the artwork without animation = the rest pose)
 // and shown only in their behavior.
 // When licking an eye, only the part from the neck forward turns toward the side being licked
-// (rs-jg-turn). The limbs stay on the wall and do not move.
+// (rs-jg-turn). The limbs stay on the wall and do not move. Every frame of rs-jg-lick writes both
+// functions (scale and rotate), the hidden ones too, so each step is interpolated function by
+// function.
 // In the behaviors without walking, the body is moved toward the center of the frame and shown
 // larger (rs-jg-stage; a placement, not a motion).
 // In the walking behavior, the body is scaled 1.15× and moved toward the inside of the circle
@@ -148,7 +150,7 @@ const CSS = `
 @keyframes rs-jg-plant{0%,100%{transform:rotate(0deg)}30%{transform:rotate(-13.5deg);animation-timing-function:ease-in-out}70%{transform:rotate(13.5deg)}}
 @keyframes rs-jg-reach{0%,100%{transform:rotate(0deg)}30%{transform:rotate(var(--rs-jg-a));animation-timing-function:ease-in-out}70%{transform:rotate(var(--rs-jg-b))}}
 @keyframes rs-jg-step{0%,100%{transform:rotate(calc(var(--rs-jg-a) * -1))}50%{transform:rotate(var(--rs-jg-a))}}
-@keyframes rs-jg-lick{0%,12%,34%,100%{transform:scale(0)}17%,29%{transform:scale(1) rotate(-8deg)}23%{transform:scale(1) rotate(8deg)}}
+@keyframes rs-jg-lick{0%,12%,34%,100%{transform:scale(0) rotate(0deg)}17%,29%{transform:scale(1) rotate(-8deg)}23%{transform:scale(1) rotate(8deg)}}
 @keyframes rs-jg-turn{0%,6%,40%,56%,90%,100%{transform:rotate(0deg)}14%,32%{transform:rotate(6deg)}64%,82%{transform:rotate(-6deg)}}
 @keyframes rs-jg-pounce{0%,72%,96%,100%{transform:rotate(0deg)}76%,80%{transform:rotate(10deg)}}
 @keyframes rs-jg-lunge{0%,72%,96%,100%{transform:rotate(0deg)}76%,80%{transform:rotate(var(--rs-jg-a))}}
