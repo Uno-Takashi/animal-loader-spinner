@@ -6,8 +6,9 @@
 
 Draw a leopard gecko seen from directly above, in SVG, inside the spinner core's frame (`SpinnerFrame`). The
 tail is made of nested segments; the same swing is layered with a delay that grows from base to tip, so that
-the wave travels toward the tip. The blink is the opening and closing of eyelids that cover the eyes. There
-are two behaviors (tail wave / tongue flick), and one cycle is 4 seconds in both. There are six morphs,
+the wave travels toward the tip. The blink is the eye itself narrowing to nothing and widening again (the lids
+are the head's own body color closing in from both sides), with a soft line where the lids meet. There are two
+behaviors (tail wave / tongue flick), and one cycle is 4 seconds in both. There are six morphs,
 expressed only as palette differences.
 
 ## Technical Context
@@ -26,7 +27,7 @@ The artwork without animation is the rest pose (tail straight, eyes open).
 | I. Spec-First | There is a per-species spec (002). Shared behavior is left to 001 and not repeated here | PASS |
 | II. Biological Accuracy | The tail wave, the blink and the tail-tip rattle become the motion. The toes are drawn as thin lines, with no adhesive toe pads. Nothing depicts a wall surface | PASS |
 | III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and Mono | Palette tokens (body, tail, spots, eyes, tongue). In mono the body and the tail are ink, and the spots and the eyes are paper. Only morphs that really exist | PASS |
+| IV. Color and Mono | Palette tokens (body, tail, spots, eyes, tongue, lid line). In mono the body, the tail and the lid line are ink, and the spots and the eyes are paper. Only morphs that really exist | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the blink is a small part opening and closing) | PASS |
 | VI. Small, Verifiable Changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
@@ -35,7 +36,8 @@ The artwork without animation is the rest pose (tail straight, eyes open).
 | Part | Position | How it is drawn |
 | --- | --- | --- |
 | Head | y 7–30. Width 22 | A rounded triangle that is wide at the back. Wider than the neck (width 12) |
-| Eyes | (41.6, 19.5) and (58.4, 19.5) | A bulge that sticks out slightly from the outline of the head + a dark ellipse + an eyelid (an ellipse in the body color, and a line for when it is closed) |
+| Eyes | (41.6, 19.5) and (58.4, 19.5) | A bulge in the body color that sticks out slightly from the outline of the head + a dark ellipse (2.2 × 3.1) on top of it. Nothing is drawn over the eye: the blink scales the ellipse itself, so the "eyelid" is the bulge showing through |
+| Lid line | Under each eye, x ±0.5 around the eye's center, y 17.3–21.7 | A shallow arc of width 0.8 that bows outward, in the `lid` color. It is drawn before the eye, so the open eye hides it completely and it shows only while the eye is closed |
 | Torso | y 27–65. Width 24 at the widest point | Widens from the neck to the belly and narrows at the hips. The lower end is rounded |
 | Limbs | Shoulders y 35, hips y 57 | Polylines of width 4.6 (elbows and knees pointing outward). The toes are 5 lines of width 1.5. The toe tips are not spread |
 | Tail | y 59–97 | 5 nested segments. The 2nd segment is the thickest (width 15.6), and it tapers toward the tip. A dark band on each segment |
@@ -53,22 +55,23 @@ The behavior is switched by rules under the SVG class `rs-lg-b-<behavior>`. Ther
 | Tongue flick | Tongue in and out | Tongue | `rs-lg-flick` | 4 s | At 18–30 % and 58–70 % of the cycle, it extends, pulls back a little, extends again and retracts |
 | Tongue flick | Head forward and back | Head | `rs-lg-nod` | 4 s | While the tongue is out, the head moves forward by just 1 |
 | Tongue flick | Gentle tail sway | The 5 tail segments | `rs-lg-sway` | 4 s | 40 % of the amplitude of the tail wave, with each segment delayed by another 0.4 s |
-| Both | Blink | The eyelids of both eyes | `rs-lg-blink` | 4 s | Closes and opens at 43–52 % of the cycle (fully closed for 3 %) |
+| Both | Blink | The two eye ellipses (pivot at each eye's center) | `rs-lg-blink` | 4 s | `scaleX` 1 → 0 at 43–46 % of the cycle (closing), 0 at 46–49 % (fully closed for 3 %; nothing of the eye is painted), 0 → 1 at 49–54 % (opening, a little slower). Without animation the eye has no transform (open) |
 | Both | Breathing | Torso | `rs-lg-breathe` | 2 s | The width grows by 4 % and returns |
 
 ## Morph design
 
-The palette tokens are `body`, `tail`, `spot`, `eye` and `tongue`. Morphs are expressed as differences in
-`Palette.morphs`.
+The palette tokens are `body`, `tail`, `spot`, `eye`, `tongue` and `lid`. Morphs are expressed as differences
+in `Palette.morphs`. `lid` (the line where the closed lids meet) is a darker shade of the body, never the
+color of the spots or of the eye; in mono it is ink, so it is not drawn.
 
-| Morph | Body | Tail | Spots | Eyes | Mono |
-| --- | --- | --- | --- | --- | --- |
-| `normal` | Yellow `#f0be3c` | Pale purplish white `#ddd0e3` | Dark brown `#3a2a1c` | `#2a1d12` | The body and the tail are ink; the spots and the eyes are paper |
-| `albino` | Pale orange `#f5c98b` | `#efcdb8` | Brown `#b47c5c` | Reddish `#a8483f` | Same |
-| `mack-snow` | Whitish gray `#d3cfcb` | `#e0dbe2` | Black `#2a2625` | `#1c1a19` | Same |
-| `blizzard` | Grayish pale purple `#cbc7d6` | Same as the body | Same as the body (they disappear) | `#2a2433` | The spots are ink too (not cut out) |
-| `tangerine` | Orange `#f08a2c` | Orange `#f3a04a` | Brown `#8a4a1c` | `#2a1d12` | Same |
-| `black-night` | Near black `#3d3638` | `#474043` | `#1d191a` | `#0f0d0e` | Same |
+| Morph | Body | Tail | Spots | Eyes | Lid line | Mono |
+| --- | --- | --- | --- | --- | --- | --- |
+| `normal` | Yellow `#f0be3c` | Pale purplish white `#ddd0e3` | Dark brown `#3a2a1c` | `#2a1d12` | `#c9942a` | The body, the tail and the lid line are ink; the spots and the eyes are paper |
+| `albino` | Pale orange `#f5c98b` | `#efcdb8` | Brown `#b47c5c` | Reddish `#a8483f` | `#d9a468` | Same |
+| `mack-snow` | Whitish gray `#d3cfcb` | `#e0dbe2` | Black `#2a2625` | `#1c1a19` | `#aaa49f` | Same |
+| `blizzard` | Grayish pale purple `#cbc7d6` | Same as the body | Same as the body (they disappear) | `#2a2433` | `#a39eb4` | The spots are ink too (not cut out) |
+| `tangerine` | Orange `#f08a2c` | Orange `#f3a04a` | Brown `#8a4a1c` | `#2a1d12` | `#c5691c` | Same |
+| `black-night` | Near black `#3d3638` | `#474043` | `#1d191a` | `#0f0d0e` | `#6b6165` (lighter than the body; a darker one would be black) | Same |
 
 ## Project Structure
 

@@ -88,8 +88,32 @@ check the differences in motion and colors
 - [X] T010 Capture the Showcase video and stills and a video with reduced motion, and upload them to the PR's
   artifacts
 
+## Phase 6: Fix - the blink leaves nothing dark around a closed eye (owner feedback on the published catalog)
+
+**Goal**: The blink reads as eyelids closing over the eye and opening again; while the eyes are closed nothing
+in the eye's color is visible and the closed line is not black (FR-006, FR-017, FR-018)
+
+**Independent Test**: Freeze the Showcase with `--at 1.78,1.9,2.02` (just before, at and just after the closed
+moment), also enlarged, in both behaviors and in the Albino, Blizzard and Black Night morphs
+
+- [X] T016 [US1] Capture the blink as published and write down what is wrong: the eyelid was a body-colored
+  ellipse that grew from the middle of the eye, so the dark eye showed as two crescents either side of it; the
+  closed line used the spot color (near black); and at the display size a faint dark ring stayed around the
+  closed lid
+- [X] T017 [US1] In `specs/002-leopard-gecko/`, write the new requirements (FR-006 amended, FR-017, FR-018,
+  SC-007, the acceptance scenarios and the assumptions) and the artwork, motion and morph tables of the plan
+- [X] T018 [US1] In `src/spinners/LeopardGecko.tsx`, remove the eyelid cover; animate the eye ellipses
+  themselves with `rs-lg-blink` (`scaleX` 1 → 0 → 1 about each eye's center); draw the lid line under each eye
+  in a new `lid` palette token (a shade of each morph's body; ink in mono)
+- [X] T019 [P] [US1] In `tests/spinners/leopardGecko.test.tsx`, rewrite the FR-006 test for the new blink and
+  add tests for FR-017 (nothing is drawn over the eyes; the eye color is used by the two eyes only) and FR-018
+  (the lid line's color per morph is not near black and is neither the spot nor the eye color; ink in mono)
+- [X] T020 Capture the same moments again, the other behavior, the `Behaviors` and `Morphs` stories, reduced
+  motion and the seam of the cycle, and compare with the captures of T016
+
 ## Dependencies & Execution Order
 
 - T001 → T002, T006 (the tests use the checks)
 - T003 → T004 → T007 (same file)
 - T008 comes after T003. T009 and T010 come last
+- T016 → T017 → T018 → T019 → T020 (the fix; spec first)
