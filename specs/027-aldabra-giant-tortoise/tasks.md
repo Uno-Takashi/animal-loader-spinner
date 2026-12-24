@@ -94,11 +94,11 @@ differ and the artwork does not
 **Independent Test**: Render the Playground story in color with `secondaryColor` set, and check that each near
 leg is one color from side to side; without `secondaryColor`, the stills are the same as before
 
-- [ ] T013 In `tests/spinners/aldabraGiantTortoise.test.tsx`, require the `gap` token in color to refer to the
+- [X] T013 In `tests/spinners/aldabraGiantTortoise.test.tsx`, require the `gap` token in color to refer to the
   skin token, with and without `secondaryColor` (FR-012); the test fails before T014
-- [ ] T014 In `src/spinners/AldabraGiantTortoise.tsx`, make the color value of `gap` a reference to the skin
+- [X] T014 In `src/spinners/AldabraGiantTortoise.tsx`, make the color value of `gap` a reference to the skin
   token (`var(--rs-skin)`)
-- [ ] T015 Capture color and mono with and without `secondaryColor` before and after, and confirm that only
+- [X] T015 Capture color and mono with and without `secondaryColor` before and after, and confirm that only
   color with `secondaryColor` changes
 
 ## Dependencies & Execution Order
