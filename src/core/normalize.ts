@@ -1,12 +1,29 @@
 /** Default size (px). */
 export const DEFAULT_SIZE = 64;
 
-const CSS_LENGTH = /^(\d*\.?\d+)(px|em|rem|%|vw|vh|vmin|vmax|ch|ex|cm|mm|in|pt|pc)$/;
-const CSS_FUNCTION = /^(calc|min|max|clamp|var)\(.+\)$/;
+/**
+ * A positive number followed by `%` or a CSS length unit, in any letter case. The units are those of
+ * CSS Values and Units Level 4: absolute (`px`, `cm`, `mm`, `Q`, `in`, `pt`, `pc`), font-relative
+ * (`em`, `ex`, `ch`, `cap`, `ic`, each also with `r` in front, and `rlh`), viewport (`vw`, `vh`,
+ * `vi`, `vb`, `vmin`, `vmax`, each also with `s`, `l` or `d` in front) and container (`cqw`, `cqh`,
+ * `cqi`, `cqb`, `cqmin`, `cqmax`).
+ *
+ * `lh` is left out: it is measured against the element's own line height, and the frame sets its
+ * line height to 0, so a size in `lh` would always compute to 0.
+ *
+ * The list is explicit on purpose. A browser drops a declaration whose unit it does not know, which
+ * would leave the frame without a size; a suffix that is not on the list gets the default instead.
+ * When CSS gains a length unit, add it here and to `LENGTH_UNITS` in tests/frame.test.tsx.
+ */
+const CSS_LENGTH =
+  /^(\d*\.?\d+)(%|px|cm|mm|q|in|pt|pc|rlh|r?(?:em|ex|ch|cap|ic)|(?:[sld]?v|cq)(?:[whib]|min|max))$/i;
+const CSS_FUNCTION = /^(calc|min|max|clamp|var)\(.+\)$/i;
 
 /**
- * Turns `size` into a CSS length. Numbers are px.
- * Negative values, 0, non-numbers, and unitless strings become the default size.
+ * Turns `size` into a CSS length. Numbers are px. A string is used as written when it is a length
+ * (see `CSS_LENGTH`) or a `calc()`, `min()`, `max()`, `clamp()` or `var()` expression.
+ * Negative values, 0, non-numbers, unitless strings, and strings with a suffix that is not a length
+ * unit become the default size.
  */
 export function normalizeSize(size: unknown): string {
   if (typeof size === "number") {
