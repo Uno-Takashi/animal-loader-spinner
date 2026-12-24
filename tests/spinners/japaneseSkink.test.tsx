@@ -30,16 +30,21 @@ describe("Japanese five-lined skink", () => {
     expect(JAPANESE_SKINK_INFO.scientificName).toBe("Plestiodon japonicus");
   });
 
-  it("follows the conventions shared by all species (cycles of 6, 6 and 2 seconds)", () => {
+  it("follows the conventions shared by all species (cycles of 2, 6 and 6 seconds)", () => {
     expectSpinnerConventions(setup().css, "js", JAPANESE_SKINK_INFO);
-    expect(JAPANESE_SKINK_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([6, 6, 2]);
+    expect(JAPANESE_SKINK_INFO.behaviors.map((b) => b.id)).toEqual([
+      "dart",
+      "tail-autotomy",
+      "bask",
+    ]);
+    expect(JAPANESE_SKINK_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([2, 6, 6]);
   });
 
-  it('the default behavior is "Tail autotomy" and the default morph is "Juvenile"', () => {
+  it('the default behavior is "Dart for cover" and the default morph is "Juvenile"', () => {
     const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("tail-autotomy");
+    expect(frame.getAttribute("data-behavior")).toBe("dart");
     expect(frame.getAttribute("data-morph")).toBe("juvenile");
-    expect(svg?.classList.contains("rs-js-b-tail-autotomy")).toBe(true);
+    expect(svg?.classList.contains("rs-js-b-dart")).toBe(true);
     expect(svg?.classList.contains("rs-js-m-juvenile")).toBe(true);
   });
 
@@ -54,8 +59,23 @@ describe("Japanese five-lined skink", () => {
 
   it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
     const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("tail-autotomy");
+    expect(frame.getAttribute("data-behavior")).toBe("dart");
     expect(frame.getAttribute("data-morph")).toBe("juvenile");
+  });
+
+  it("FR-021: no behavior fades the figure as a whole; only the shed tail ever changes opacity", () => {
+    const { frame, css } = setup();
+    const fading = [...css.matchAll(/@keyframes (rs-js-[\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)]
+      .filter(([, , body = ""]) => body.includes("opacity"))
+      .map(([, name]) => name);
+    expect(fading).toEqual(["rs-js-shed"]);
+    // That keyframes rule is used by the shed tail alone, and only in "Tail autotomy"
+    expect(css.match(/animation:rs-js-shed /g)?.length).toBe(1);
+    expect(css).toContain(".rs-js-b-tail-autotomy .rs-js-shed{animation:rs-js-shed ");
+    // The shed tail is a part of the figure, not the figure
+    expect(frame.querySelector(".rs-js-shed")?.querySelector(".rs-js-body")).toBeNull();
+    expect(frame.querySelectorAll(".rs-js-all").length).toBe(1);
+    expect(frame.querySelector(".rs-js-all")?.querySelector(".rs-js-torso")).not.toBeNull();
   });
 
   it("every behavior and morph has a Japanese and an English name", () => {
@@ -124,7 +144,7 @@ describe("Japanese five-lined skink", () => {
       expect(frame.querySelector(".rs-js-s1 .rs-js-stripe")).toBeNull();
     });
 
-    it("FR-014: nothing that must not be drawn (keels, toe pads, tongue, crest, predator, wound)", () => {
+    it("FR-014: nothing that must not be drawn (keels, toe pads, tongue, crest, predator, wound, regrowth)", () => {
       const { frame, css } = setup();
       for (const name of [
         "keel",
@@ -135,6 +155,9 @@ describe("Japanese five-lined skink", () => {
         "blood",
         "wound",
         "predator",
+        // No tail grows back within the scene
+        "regen",
+        "regrow",
       ]) {
         expect(frame.querySelector(`[class*="rs-js-${name}"]`), name).toBeNull();
         expect(css, name).not.toContain(`rs-js-${name}`);
@@ -147,36 +170,117 @@ describe("Japanese five-lined skink", () => {
     });
   });
 
-  describe("Behavior: Tail autotomy", () => {
-    it("FR-007: the body darts forward while the shed tail stays where it was", () => {
+  describe("Behavior: Dart for cover (default)", () => {
+    it("FR-012: goes once round a circle per cycle, at a constant speed, without a stop", () => {
       const { css } = setup();
-      expect(css).toContain(".rs-js-b-tail-autotomy .rs-js-all{animation:rs-js-flee ");
+      expect(css).toContain(
+        ".rs-js-b-dart .rs-js-all{animation:rs-js-lap calc(2s / var(--rs-speed)) linear infinite}",
+      );
+      // One full turn about the middle of the frame, with nothing between the two ends (no pause)
+      expect(css).toContain(".rs-js-all{transform-origin:50px 50px}");
+      expect(keyframes(css, "rs-js-lap")).toBe(
+        "0%{transform:rotate(0deg) translateX(-30px) rotate(10deg) scale(-.66,.66)}100%{transform:rotate(360deg) translateX(-30px) rotate(10deg) scale(-.66,.66)}",
+      );
+    });
+
+    it("FR-012: a winding travels from the head to the tail tip, all the time", () => {
+      const { css } = setup();
+      expect(css).toContain(
+        ".rs-js-b-dart .rs-js-head,.rs-js-b-dart .rs-js-bod,.rs-js-b-dart .rs-js-leg{animation:rs-js-wig calc(.4s / var(--rs-speed)) ease-in-out infinite}",
+      );
+      expect(css).toContain(
+        ".rs-js-b-dart .rs-js-s1,.rs-js-b-dart .rs-js-seg{animation:rs-js-sway calc(.4s / var(--rs-speed)) ease-in-out infinite}",
+      );
+      // A plain swing with no rest in it
+      expect(keyframes(css, "rs-js-wig")).toBe(
+        "0%,100%{transform:rotate(calc(var(--rs-js-a) * .5))}50%{transform:rotate(calc(var(--rs-js-a) * -.5))}",
+      );
+      // The tail swings less, about a curve that is deeper toward the inside of the circle
+      expect(keyframes(css, "rs-js-sway")).toBe(
+        "0%,100%{transform:rotate(calc(var(--rs-js-a) * .5))}50%{transform:rotate(calc(var(--rs-js-a) * -.1))}",
+      );
+      // The head leads (no delay); the body and limbs, then each tail part, follow 0.05 s apart
+      expect(css).not.toMatch(/\.rs-js-b-dart \.rs-js-head\{animation-delay/);
+      expect(css).toContain(
+        ".rs-js-b-dart .rs-js-bod,.rs-js-b-dart .rs-js-leg{animation-delay:calc(-.35s / var(--rs-speed))}",
+      );
+      const delays = [
+        ...css.matchAll(/\.rs-js-b-dart \.rs-js-s\d\{animation-delay:calc\(-([\d.]+)s/g),
+      ].map((m) => Number(m[1]));
+      expect(delays).toEqual([0.3, 0.25, 0.2, 0.15]);
+    });
+
+    it("FR-012: the fore and hind limbs swing in opposite directions (diagonal pairs together)", () => {
+      const { css } = setup();
+      const amplitude = (name: string) =>
+        Number(new RegExp(`\\.rs-js-${name}\\{[^}]*--rs-js-a:(-?\\d+)deg`).exec(css)?.[1]);
+      // Seen from above, the same rotation moves the left foot forward and the right foot back
+      expect(amplitude("fl")).toBe(40);
+      expect(amplitude("fr")).toBe(40);
+      expect(amplitude("hl")).toBe(-40);
+      expect(amplitude("hr")).toBe(-40);
+    });
+
+    it("the whole figure is one group for the travel, with the winding on a group inside it", () => {
+      const { frame } = setup();
+      const all = frame.querySelector(".rs-js-all");
+      const body = frame.querySelector(".rs-js-bod");
+      expect(body?.parentElement).toBe(all);
+      for (const part of [".rs-js-head", ".rs-js-torso", ".rs-js-s1", ".rs-js-leg"]) {
+        expect(body?.querySelector(part), part).not.toBeNull();
+      }
+    });
+
+    it("does not shed the tail", () => {
+      const { css } = setup();
+      expect(css).not.toMatch(/\.rs-js-b-dart [^{]*\.rs-js-shed[,{]/);
+      expect(keyframes(css, "rs-js-lap")).not.toContain("opacity");
+      expect(keyframes(css, "rs-js-wig")).not.toContain("opacity");
+      expect(keyframes(css, "rs-js-sway")).not.toContain("opacity");
+    });
+  });
+
+  describe("Behavior: Tail autotomy", () => {
+    it("FR-007: the body darts out of the frame while the shed tail stays where it was", () => {
+      const { css } = setup({ behavior: "tail-autotomy" });
+      expect(css).toContain(".rs-js-b-tail-autotomy .rs-js-all{animation:rs-js-pass ");
       expect(css).toContain(".rs-js-b-tail-autotomy .rs-js-shed{animation:rs-js-shed ");
-      const flee = keyframes(css, "rs-js-flee");
+      const pass = keyframes(css, "rs-js-pass");
       const shed = keyframes(css, "rs-js-shed");
-      // Both are still until 12 % and have moved 8 in opposite directions by 15 %
-      expect(flee).toMatch(/^0%,12%\{transform:translateY\(0\);opacity:1\}/);
-      expect(shed).toMatch(/^0%,12%\{transform:translate\(0,0\) rotate\(0deg\);opacity:1\}/);
-      expect(stops(flee, "translateY(-8px);opacity:1")).toEqual([15, 90]);
-      expect(stops(shed, "translate(0,8px)")).toEqual([15]);
+      // The figure stands from 96 % through 6 %, and has moved 54 up on screen by 10 %
+      expect(stops(pass, "translateY(-12px) scale(.75)")).toEqual([0, 6, 96, 100]);
+      expect(stops(pass, "translateY(-66px) scale(.75)")).toEqual([10]);
+      // The shed tail is attached until 6 % and has moved 72 down inside the figure by 10 %:
+      // 72 × 0.75 = 54, so on screen it has not moved
+      expect(shed).toMatch(/^0%,6%,100%\{transform:translate\(0,0\) rotate\(0deg\)\}/);
+      expect(stops(shed, "translate(0,72px) rotate(-12deg)")).toEqual([10]);
+      expect(72 * 0.75).toBe(66 - 12);
       // Both use the same timing function, so the two moves cancel at every moment
-      expect(css).toMatch(/rs-js-flee calc\(6s \/ var\(--rs-speed\)\) linear infinite/);
+      expect(css).toMatch(/rs-js-pass calc\(6s \/ var\(--rs-speed\)\) linear infinite/);
       expect(css).toMatch(/rs-js-shed calc\(6s \/ var\(--rs-speed\)\) linear infinite/);
+      // By then the whole figure is above the frame: its lowest part, the end of the stump
+      // (y 63.2), is at 50 + (63.2 - 50) × 0.75 - 66 on screen
+      expect(50 + (63.2 - 50) * 0.75 - 66).toBeLessThan(0);
     });
 
     it("FR-008: the shed segments thrash only after the separation, later toward the tip, and die down", () => {
-      const { css } = setup();
+      const { css } = setup({ behavior: "tail-autotomy" });
       expect(css).toContain(".rs-js-b-tail-autotomy .rs-js-seg{animation:rs-js-thrash ");
       const thrash = keyframes(css, "rs-js-thrash");
-      // Still before the separation and after the thrashing
-      expect(thrash).toMatch(/^0%,12%,60%,100%\{transform:rotate\(0deg\)\}/);
+      // Still while the figure stands, and once the thrashing and the last twitch are over
+      expect(thrash).toMatch(/^0%,6%,54%,60%,66%,88%,96%,100%\{transform:rotate\(0deg\)\}/);
       const right = stops(thrash, "rotate(var(--rs-js-a))");
       const left = stops(thrash, "rotate(calc(var(--rs-js-a) * -1))");
       expect(right.length).toBe(6);
       expect(left.length).toBe(6);
-      expect(Math.min(...right, ...left)).toBeGreaterThan(12);
-      // The last swings get smaller
-      expect(thrash).toMatch(/51%\{[^}]*\* \.6\)\)\}54%\{[^}]*\* -\.4\)\)\}57%\{[^}]*\* \.2\)\)\}/);
+      expect(Math.min(...right, ...left)).toBeGreaterThan(6);
+      expect(Math.max(...right, ...left)).toBeLessThan(54);
+      // The last swings get smaller, and one small twitch follows after a rest
+      expect(thrash).toMatch(/45%\{[^}]*\* \.6\)\)\}48%\{[^}]*\* -\.4\)\)\}51%\{[^}]*\* \.2\)\)\}/);
+      expect(stops(thrash, "* .3))")).toEqual([63]);
+      // While the figure runs in, the attached tail only winds gently (0.15 of the thrash)
+      expect(stops(thrash, "* .15))")).toEqual([90, 94]);
+      expect(stops(thrash, "* -.15))")).toEqual([92]);
       // Delay: the farther toward the tip, the later (a negative delay just under one cycle)
       const delays = [
         ...css.matchAll(/\.rs-js-b-tail-autotomy \.rs-js-s\d\{animation-delay:calc\(-([\d.]+)s/g),
@@ -187,49 +291,58 @@ describe("Japanese five-lined skink", () => {
         Number(new RegExp(`\\.rs-js-s${n}\\{[^}]*--rs-js-a:(\\d+)deg`).exec(css)?.[1]),
       );
       expect([...amplitudes].sort((a, b) => a - b)).toEqual(amplitudes);
-      // The shed tail has faded out after the thrashing has died down
-      expect(stops(keyframes(css, "rs-js-shed"), "opacity:0")).toEqual([66, 93]);
-    });
-
-    it("FR-009: a regrown tail in the body color grows from the stump after the shed tail is gone", () => {
-      const { frame, css } = setup();
-      const regrown = frame.querySelectorAll(".rs-js-regen");
-      expect(regrown.length).toBe(1);
-      // In the body color, not the tail color, with no lines and no gloss
-      expect(css).toMatch(/\.rs-js-regen\{fill:var\(--rs-body\)/);
-      expect(regrown[0]?.classList.contains("rs-js-tail")).toBe(false);
-      expect(regrown[0]?.tagName.toLowerCase()).toBe("path");
-      // Not part of what is shed
-      expect(frame.querySelector(".rs-js-shed")?.contains(regrown[0] ?? null)).toBe(false);
-      // Hidden when motion is stopped, and until the shed tail has started to fade
-      expect(css).toMatch(/\.rs-js-regen\{[^}]*transform:scaleY\(0\)\}/);
-      const regrow = keyframes(css, "rs-js-regrow");
-      expect(regrow).toMatch(/^0%,64%\{transform:scaleY\(0\)\}86%,93%\{transform:scaleY\(1\)\}/);
-      // Shorter than the original: it ends at y 77.1, the original at about y 95
-      expect(regrown[0]?.getAttribute("d")).toBe(
-        "M44.4 61L47.4 74.5A2.6 2.6 0 0 0 52.6 74.5L55.6 61Z",
+      // The shed tail comes to rest, and only then fades
+      const shed = keyframes(css, "rs-js-shed");
+      expect(shed).toContain(
+        "54%{transform:translate(0,72px) rotate(-3deg)}80%{transform:translate(0,72px) rotate(-3deg);opacity:1}88%{transform:translate(0,72px) rotate(-3deg);opacity:0}",
       );
+      expect(stops(shed, "opacity:0")).toEqual([88]);
     });
 
-    it("FR-010: everything is put back only while the whole figure is invisible", () => {
-      const { css } = setup();
-      const flee = keyframes(css, "rs-js-flee");
-      // Invisible from 93 % to 95 %; the body returns in that window
-      expect(flee).toContain("93%{transform:translateY(-8px);opacity:0}");
-      expect(flee).toContain("95%{transform:translateY(0);opacity:0}");
-      expect(flee).toMatch(/100%\{transform:translateY\(0\);opacity:1\}$/);
-      // The shed tail and the regrown tail change between the same two moments
+    it("FR-009: one pass per cycle: in from the bottom, a stop, out through the top", () => {
+      const { frame, css } = setup({ behavior: "tail-autotomy" });
+      const pass = keyframes(css, "rs-js-pass");
+      // Enters from below the frame: the head top (y 10) starts at 50 - 40 × 0.75 + 82
+      expect(stops(pass, "translateY(82px) scale(.75)")).toEqual([88]);
+      expect(50 + (10 - 50) * 0.75 + 82).toBeGreaterThan(100);
+      // The head and the limbs move only while the figure travels
+      expect(css).toContain(
+        ".rs-js-b-tail-autotomy .rs-js-head,.rs-js-b-tail-autotomy .rs-js-leg{animation:rs-js-scurry ",
+      );
+      const scurry = keyframes(css, "rs-js-scurry");
+      expect(scurry).toMatch(/^0%,6%,10%,88%,96%,100%\{transform:rotate\(0deg\)\}/);
+      expect(stops(scurry, "* .5))")).toEqual([7, 90, 94]);
+      expect(stops(scurry, "* -.5))")).toEqual([9, 92]);
+      // No tail grows back
+      expect(frame.querySelector(".rs-js-regen")).toBeNull();
+      expect(css).not.toContain("scaleY");
+    });
+
+    it("FR-010: repeats without a whole-figure fade, and the shed tail is never seen reattaching", () => {
+      const { css } = setup({ behavior: "tail-autotomy" });
+      const pass = keyframes(css, "rs-js-pass");
+      // The figure never changes opacity
+      expect(pass).not.toContain("opacity");
+      // From the top it goes below the frame in one step, at 88 %, not by moving through the frame
+      expect(pass).toContain(
+        "10%{transform:translateY(-66px) scale(.75);animation-timing-function:steps(1)}88%{",
+      );
+      // The shed tail is invisible at that moment, and is back on the stump by 90 %
       expect(keyframes(css, "rs-js-shed")).toMatch(
-        /66%,93%\{[^}]*opacity:0\}95%,100%\{transform:translate\(0,0\) rotate\(0deg\);opacity:1\}$/,
+        /88%\{[^}]*opacity:0\}90%\{transform:translate\(0,0\) rotate\(0deg\);opacity:1\}$/,
       );
-      expect(keyframes(css, "rs-js-regrow")).toMatch(
-        /86%,93%\{transform:scaleY\(1\)\}95%,100%\{transform:scaleY\(0\)\}$/,
-      );
+      // At 90 % the figure has come up 94 × 2 / 8 from 82: the top of the shed part (y 58.8) is
+      // still below the bottom edge of the frame
+      const y = 82 - (94 * 2) / 8;
+      expect(50 + (58.8 - 50) * 0.75 + y).toBeGreaterThan(100);
     });
 
-    it("does not turn the head, curl the tail or swing the limbs", () => {
-      const { css } = setup();
-      expect(css).not.toMatch(/\.rs-js-b-tail-autotomy [^{]*\.rs-js-(head|leg|s1)[,{]/);
+    it("does not go round the circle, wind the body or curl the tail", () => {
+      const { css } = setup({ behavior: "tail-autotomy" });
+      expect(css).not.toMatch(/\.rs-js-b-tail-autotomy [^{]*\.rs-js-(bod|s1)[,{]/);
+      expect(css).not.toMatch(
+        /\.rs-js-b-tail-autotomy [^{]*animation:rs-js-(lap|wig|sway|look|curl) /,
+      );
     });
   });
 
@@ -255,49 +368,9 @@ describe("Japanese five-lined skink", () => {
       expect(delays).toEqual([5.6, 5.2, 4.8]);
     });
 
-    it("does not shed the tail, regrow it, fade or move the limbs", () => {
+    it("does not travel, shed the tail, fade or move the limbs", () => {
       const { css } = setup({ behavior: "bask" });
-      expect(css).not.toMatch(/\.rs-js-b-bask [^{]*\.rs-js-(all|shed|regen|leg)[,{]/);
-    });
-  });
-
-  describe("Behavior: Dart for cover", () => {
-    it("FR-012: a burst of swings travels from the head to the tail tip, then everything stops", () => {
-      const { css } = setup({ behavior: "dart" });
-      expect(css).toContain(
-        ".rs-js-b-dart .rs-js-head,.rs-js-b-dart .rs-js-all,.rs-js-b-dart .rs-js-leg,.rs-js-b-dart .rs-js-s1,.rs-js-b-dart .rs-js-seg{animation:rs-js-wig ",
-      );
-      const wig = keyframes(css, "rs-js-wig");
-      // Still for the last 40 % of the cycle
-      expect(wig).toMatch(/^0%,60%,100%\{transform:rotate\(0deg\)\}/);
-      expect(stops(wig, "* .5))").length).toBe(4);
-      expect(stops(wig, "* -.5))").length).toBe(3);
-      // The head leads (no delay); the body and limbs, then each tail part, follow 0.05 s apart
-      expect(css).not.toMatch(/\.rs-js-b-dart \.rs-js-head\{animation-delay/);
-      expect(css).toContain(
-        ".rs-js-b-dart .rs-js-all,.rs-js-b-dart .rs-js-leg{animation-delay:calc(-1.95s / var(--rs-speed))}",
-      );
-      const delays = [
-        ...css.matchAll(/\.rs-js-b-dart \.rs-js-s\d\{animation-delay:calc\(-([\d.]+)s/g),
-      ].map((m) => Number(m[1]));
-      expect(delays).toEqual([1.9, 1.85, 1.8, 1.75]);
-    });
-
-    it("FR-012: the fore and hind limbs swing in opposite directions (diagonal pairs together)", () => {
-      const { css } = setup({ behavior: "dart" });
-      const amplitude = (name: string) =>
-        Number(new RegExp(`\\.rs-js-${name}\\{[^}]*--rs-js-a:(-?\\d+)deg`).exec(css)?.[1]);
-      // Seen from above, the same rotation moves the left foot forward and the right foot back
-      expect(amplitude("fl")).toBe(40);
-      expect(amplitude("fr")).toBe(40);
-      expect(amplitude("hl")).toBe(-40);
-      expect(amplitude("hr")).toBe(-40);
-    });
-
-    it("does not shed the tail, regrow it or fade", () => {
-      const { css } = setup({ behavior: "dart" });
-      expect(css).not.toMatch(/\.rs-js-b-dart [^{]*\.rs-js-(shed|regen)[,{]/);
-      expect(keyframes(css, "rs-js-wig")).not.toContain("opacity");
+      expect(css).not.toMatch(/\.rs-js-b-bask [^{]*\.rs-js-(all|bod|shed|leg)[,{]/);
     });
   });
 
