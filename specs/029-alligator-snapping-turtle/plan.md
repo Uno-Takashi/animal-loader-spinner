@@ -7,7 +7,7 @@
 Draw an alligator snapping turtle seen from the side (head to the left), in SVG, inside the spinner core's
 frame (`SpinnerFrame`). The limbs, the tail, the neck and the head are drawn first, and the shell is laid on
 top of them. The head is two parts that turn about the jaw joint: a skull drawn raised and a lower jaw drawn
-dropped, with the inside of the mouth as a dark wedge between them and the lure standing on the lower jaw.
+dropped, with the inside of the mouth as a gray wedge between them and the lure standing on the lower jaw.
 There are three behaviors. "Lure" (the default; a 2-second cycle) moves only the lure: its two free ends bend
 up and down, out of step. "Snap" (a 4-second cycle) keeps the lure wriggling, then shuts the jaws in 0.16
 seconds, holds them shut, and opens them again over 1.2 seconds. "Walk" (a 3-second cycle) holds the mouth
@@ -32,9 +32,9 @@ the behavior class, so it holds under reduced motion.
 | Principle | Check | Result |
 | --- | --- | --- |
 | I. Spec-First | There is a per-species spec (029). Shared behavior is left to 001 and not repeated here | PASS |
-| II. Biological Accuracy | Luring with the appendage on the tongue while lying motionless, shutting the jaws at great speed, and walking on the bottom instead of swimming become the motion. Three rows of keels, a very large head with a hooked beak, an eye on the side of the head, and a long tail with bumps are drawn. Teeth, a tongue outside the mouth, flippers, swimming strokes and prey are not drawn. What could not be confirmed for this species (the gait, the details of the lure's motion, how the jaws shut, the serrated rear edge) is written in the Sources of the spec. The legal status in Japan is written in the Assumptions | PASS |
+| II. Biological Accuracy | Luring with the appendage on the tongue while lying motionless, shutting the jaws at great speed, and walking on the bottom instead of swimming become the motion. Three rows of keels, a very large head with a hooked beak, an eye on the side of the head, and a long tail with bumps are drawn. Teeth, a tongue outside the mouth, flippers, swimming strokes and prey are not drawn. The inside of the mouth is the gray the sources give it, not black, and the lure is the only pink in it. What could not be confirmed for this species (the gait, the details of the lure's motion, how the jaws shut, the serrated rear edge, the pattern of the lining of the mouth) is written in the Sources of the spec. The legal status in Japan is written in the Assumptions | PASS |
 | III. A Standard Spinner (Drop-in) | Using the frame is enough for the shared options to work as they are. No dependencies are added | PASS |
-| IV. Color and Mono | Palette tokens (shell, shade, keel, skin, dark, lure). In mono the shell, the far keels, the skin and the lure are ink, and the near keels, the rim, the inside of the mouth and the eye are paper. Only the wild-type morph | PASS |
+| IV. Color and Mono | Palette tokens (shell, shade, keel, skin, mouth, dark, lure): seven, one more than the usual six, because the eye has to stay dark while the inside of the mouth must not be. In mono the shell, the far keels, the skin and the lure are ink, and the near keels, the rim, the inside of the mouth and the eye are paper. Only the wild-type morph | PASS |
 | V. Accessibility | Handled by the frame. No flashing (the fastest change, the shutting of the jaws, happens once per 4-second cycle) | PASS |
 | VI. Small, Verifiable Changes | 1 species, 1 PR. Color and mono videos and stills are attached, and structural tests are added | PASS |
 
@@ -54,7 +54,7 @@ coordinates below are the ones written in the artwork (before that shift). At re
 | Neck and throat | A disc of radius 11 about the jaw joint (31, 56) | A circle in the skin color. The skull and the lower jaw turn on it without opening a gap; its right half is under the shell |
 | Skull | Drawn level from the jaw joint (31, 56) to the beak tip (8.8, 60), 11 high, then turned up 30° about the joint | One path in the skin color: the jaw line, the beak hooked 4 below it, the rounded snout and the flat top. The eye is a circle of radius 1.3 in the dark color |
 | Lower jaw | Drawn level from the joint to x 11, 6 deep, then turned down 14° about the joint | One path in the skin color; its tip rises 2 above the jaw line and sits behind the hook of the beak |
-| Inside of the mouth | Between the jaws (44° at rest) | A triangle in the dark color with its corner at the joint, drawn in the lower jaw's coordinates: along the jaw to x 12.5 and up to (17.3, 42.8), under the skull |
+| Inside of the mouth | Between the jaws (44° at rest) | A triangle in the mouth color (one flat mid gray; no pattern, no darker throat) with its corner at the joint, drawn in the lower jaw's coordinates: along the jaw to x 12.5 and up to (17.3, 42.8), under the skull |
 | Lure | On the lower jaw, at x 14.6–26.8 | A body (an ellipse 3.6 × 2.4 at (20.5, 55.5)) and two ends in the lure color, each two segments of width 1.9 with round caps: one toward the front and one toward the back, each curling up. Every point is inside the wedge of the mouth |
 | Limbs | Bases at y 62 under the shell (near fore x 41, far fore x 46, far hind x 61, near hind x 66) | A line of width 6.5 (round caps) and length 5.6–6.3 to the ankle, then 3 claws (width 1.3) pointing forward and down. The far pair shows between the near pair |
 | Tail | x 69–93.5, 10 thick at the base | One path in the skin color: a tapering shape that curves down to the tip, with 4 half-disc bumps (radius 1.6 to 1.1) along its upper side |
@@ -85,12 +85,23 @@ agape for 54% of the cycle, shutting for 4%, shut for 12% and opening for 30%.
 
 ## Morph design
 
-The palette tokens are `shell`, `shade`, `keel`, `skin`, `dark` and `lure`. There is only the wild-type
-morph, so there are no overrides. `primary` is `shell` and `secondary` is `skin`.
+The palette tokens are `shell`, `shade`, `keel`, `skin`, `mouth`, `dark` and `lure`. There is only the
+wild-type morph, so there are no overrides. `primary` is `shell` and `secondary` is `skin`.
 
-| Morph | Shell | Shade (far keels) | Keel (near keels, rim) | Skin (head, neck, limbs, tail) | Dark (mouth, eye) | Lure | Mono |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `normal` | Dark brown `#6f5a45` | Darker brown `#57452f` | Light brown `#b39c74` | Yellowish brown `#9b8560` | Dark gray-brown `#3d302c` | Pink `#ea6f8b` | The shell, the shade, the skin and the lure are ink; the keel and the dark are paper |
+| Morph | Shell | Shade (far keels) | Keel (near keels, rim) | Skin (head, neck, limbs, tail) | Mouth (inside of the mouth) | Dark (eye) | Lure | Mono |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `normal` | Dark brown `#6f5a45` | Darker brown `#57452f` | Light brown `#b39c74` | Yellowish brown `#9b8560` | Warm gray `#6c6663` | Dark gray-brown `#3d302c` | Pink `#ea6f8b` | The shell, the shade, the skin and the lure are ink; the keel, the mouth and the dark are paper |
+
+The mouth color (spec FR-020) was chosen by rendering candidates on both backgrounds. It is a gray whose
+three channels are within 9 of each other, so it has almost no hue next to the yellowish-brown skin. Its
+relative luminance (0.136) is between the shell (0.111) and the skin (0.246): darker than the jaws around
+it, so it reads as the inside, and far from the eye (0.033). Contrast ratios: 3.3 against the dark background
+`#0d1117` (the former near-black gave 1.5 and merged with the page), 5.6 against white, 1.6 against the
+skin, and 1.9 against the lure, which is both lighter and the only saturated color in the mouth. Rejected
+after looking at them: lighter grays (too close to the skin), a mauve gray (reads as flesh, but the sources
+say gray), dark flecks for the camouflage (noise beside the lure at spinner sizes), and a darker throat
+behind the lure (shading, which the flat style does not use). The eye keeps the `dark` token. The closed
+mouth of "snap" and "walk" is the same wedge squeezed to a line, so it is now a gray line.
 
 ## Project Structure
 

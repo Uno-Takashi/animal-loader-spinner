@@ -57,7 +57,7 @@ picture
 
 ## Phase 4: User Story 2 - Reads as the same species in color and in mono (Priority: P2)
 
-**Goal**: Color with a dark brown shell, lighter keels, yellowish-brown skin, a dark mouth and a pink lure,
+**Goal**: Color with a dark brown shell, lighter keels, yellowish-brown skin, a gray mouth and a pink lure,
 and mono with paper (cut-out) keels, rim, mouth and eye on a single-color silhouette, the lure in ink
 
 **Independent Test**: In Showcase (color and mono × light and dark background), the spiked back, the gaping
@@ -65,7 +65,7 @@ hooked beak, the lure and its motion are visible
 
 - [X] T006 [P] [US2] In `tests/spinners/alligatorSnappingTurtle.test.tsx`, write tests for the color palette
   (FR-015) and the mono assignment (FR-016)
-- [X] T007 [US2] Decide the palette (shell, shade, keel, skin, dark, lure) in
+- [X] T007 [US2] Decide the palette (shell, shade, keel, skin, mouth, dark, lure) in
   `src/spinners/AlligatorSnappingTurtle.tsx`, and confirm in Showcase that it is distinguishable on both a
   white and a dark background
 
@@ -106,11 +106,37 @@ Showcase with `behavior:snap` and `behavior:walk`, check the difference in motio
 - [ ] T015 Capture a video and stills of Showcase, a video and stills of `Behaviors`, and a video under
   reduced motion (for the PR artifacts; done by whoever integrates the branches)
 
+## Phase 6: Fix - the inside of the mouth is not black
+
+**Goal**: In color, the inside of the open mouth is the gray the sources describe instead of the near-black
+it shared with the eye (the owner found the black mouth unnatural; on the dark background it merged with the
+page). Mono is unchanged
+
+**Independent Test**: In Showcase, on the light and on the dark background, the inside of the mouth is a
+gray that is darker than the jaws and lighter than the eye, the pink lure stands out in it, and the mono
+panels are the same as before
+
+- [X] T016 Capture Showcase before the change ("lure" at 0 and 0.5 s, "snap" at 1, 2 and 3.2 s, "walk" at
+  1 s) and write down what looks wrong
+- [X] T017 Check what the sources say about the inside of the mouth (gray; camouflaged) and write the
+  requirement (FR-020), the acceptance scenario, SC-009, the assumptions and what could not be confirmed
+  into `spec.md`; write the token, the chosen color and the rejected candidates into `plan.md`
+- [X] T018 [P] In `tests/spinners/alligatorSnappingTurtle.test.tsx`, write tests that the inside of the mouth
+  has its own token, is a gray darker than the skin and the lure and no darker than the shell, stands off
+  both backgrounds, and does not share the eye's color (FR-015, FR-020); and that it is paper in mono
+  (FR-016)
+- [X] T019 In `src/spinners/AlligatorSnappingTurtle.tsx`, add the `mouth` token (`#6c6663`, paper in mono)
+  and fill the wedge with it; the eye keeps `dark`
+- [X] T020 Capture the same moments after the change, every behavior, the `Behaviors` story, the seam of each
+  cycle and reduced motion, and compare with the captures of T016 by looking at them
+- [X] T021 Run the checks of T014 again
+
 ## Dependencies & Execution Order
 
 - T003 → T004 → T007 → T009 → T010 → T011 (same file)
 - T001, T002, T006 and T008 are in the same test file. They can be written alongside the implementation
 - T005 → T012 (same file)
 - T013 → T014 → T015 (last)
+- T016 → T017 → T018 → T019 → T020 → T021 (the fix, after everything else)
 - Registering the species (`src/species.ts` and so on) is not included in these tasks. Whoever integrates the
   branches does it after the species branches are merged into `main`
