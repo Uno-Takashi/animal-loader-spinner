@@ -98,6 +98,15 @@ describe("SPECIES", () => {
     },
   );
 
+  it("every per-species spec in specs/ is registered (FR-011)", () => {
+    const specs = readdirSync("specs").filter(
+      (dir) =>
+        /^\d{3}-/.test(dir) && dir !== "001-spinner-core" && existsSync(`specs/${dir}/spec.md`),
+    );
+    expect(specs.length).toBeGreaterThan(0);
+    expect([...SPECIES.map((s) => s.spec)].sort()).toEqual(specs.sort());
+  });
+
   it("the order follows the spec numbers", () => {
     const specs = SPECIES.map((s) => s.spec);
     expect([...specs].sort()).toEqual(specs);
