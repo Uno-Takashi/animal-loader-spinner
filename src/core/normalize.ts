@@ -4,9 +4,9 @@ const DEFAULT_SIZE = 64;
 /**
  * A positive number followed by `%` or a CSS length unit, in any letter case. The units are those of
  * CSS Values and Units Level 4: absolute (`px`, `cm`, `mm`, `Q`, `in`, `pt`, `pc`), font-relative
- * (`em`, `ex`, `ch`, `cap`, `ic`, each also with `r` in front, and `rlh`), viewport (`vw`, `vh`,
- * `vi`, `vb`, `vmin`, `vmax`, each also with `s`, `l` or `d` in front) and container (`cqw`, `cqh`,
- * `cqi`, `cqb`, `cqmin`, `cqmax`).
+ * (`em`, `ex`, `ch`, `cap`, `ic`, each also with `r` in front, and `rlh`) and viewport (`vw`, `vh`,
+ * `vi`, `vb`, `vmin`, `vmax`, each also with `s`, `l` or `d` in front); and the container query
+ * units of CSS Conditional Rules Level 5 (`cqw`, `cqh`, `cqi`, `cqb`, `cqmin`, `cqmax`).
  *
  * `lh` is left out: it is measured against the element's own line height, and the frame sets its
  * line height to 0, so a size in `lh` would always compute to 0.
