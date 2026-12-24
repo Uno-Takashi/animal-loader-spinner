@@ -254,18 +254,18 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Tests for the props
 
-- [ ] T068 [P] [US1] In `tests/frame.test.tsx`, add to the `size` tables the units and spellings in `data-model.md`, "Size strings" (newer units, upper case, functions in upper case → used as written; a number with a suffix that is not a length unit, and `lh` → default)
-- [ ] T069 [P] [US2] In `tests/frame.test.tsx`, add tests that an empty `color` / `secondaryColor` is treated as not passed, in mono (`--rs-ink`, `--rs-paper`) and in color (the tokens keep the species' colors)
-- [ ] T070 [P] [US5] In `tests/frame.test.tsx`, add a test that a `role` passed by the consumer replaces `status`, and that the class `reptiles-spinner` and `data-species` / `data-variant` / `data-morph` / `data-behavior` cannot be overridden (`contracts/public-api.md`, "What may be relied on")
-- [ ] T071 [P] [US1] In `tests/ssr.test.tsx`, hydrate a shipped species as well as the sample artwork (FR-017 on what is published)
-- [ ] T072 [P] Remove the assertions that cannot fail for the reason they name: the speed test in `tests/frame.test.tsx` that reads a literal from the sample artwork (FR-005 is checked per species in `tests/spinners/helpers.ts`), the second assertion of the reduced-motion test in `tests/baseCss.test.ts`, and the assumption in `tests/reptileSpinner.test.tsx` that the first entry of `SPECIES` is the leopard gecko
+- [X] T068 [P] [US1] In `tests/frame.test.tsx`, add to the `size` tables the units and spellings in `data-model.md`, "Size strings" (newer units, upper case, functions in upper case → used as written; a number with a suffix that is not a length unit, and `lh` → default)
+- [X] T069 [P] [US2] In `tests/frame.test.tsx`, add tests that an empty `color` / `secondaryColor` is treated as not passed, in mono (`--rs-ink`, `--rs-paper`) and in color (the tokens keep the species' colors)
+- [X] T070 [P] [US5] In `tests/frame.test.tsx`, add a test that a `role` passed by the consumer replaces `status`, and that the class `reptiles-spinner` and `data-species` / `data-variant` / `data-morph` / `data-behavior` cannot be overridden (`contracts/public-api.md`, "What may be relied on")
+- [X] T071 [P] [US1] In `tests/ssr.test.tsx`, hydrate a shipped species as well as the sample artwork (FR-017 on what is published)
+- [X] T072 [P] Remove the assertions that cannot fail for the reason they name: the speed test in `tests/frame.test.tsx` that reads a literal from the sample artwork (FR-005 is checked per species in `tests/spinners/helpers.ts`), the second assertion of the reduced-motion test in `tests/baseCss.test.ts`, and the assumption in `tests/reptileSpinner.test.tsx` that the first entry of `SPECIES` is the leopard gecko
 
 ### Implementation for the props
 
-- [ ] T073 [US1] In `src/core/normalize.ts`, make `normalizeSize` accept the CSS length units listed in `data-model.md`, "Size strings" (all of them except `lh`) and the functions in any letter case, keeping an explicit list of units so that a number with any other suffix still gives the default
-- [ ] T074 [US2] In `src/core/palette.ts`, treat an empty `color` / `secondaryColor` as not passed in mono, as in color
-- [ ] T075 [US1] In `src/core/types.ts`, leave `dangerouslySetInnerHTML` and `prefix` out of `ReptileSpinnerProps` (`contracts/public-api.md`, "Props"), and give `Palette` an optional second type parameter for the species' morph names so that a palette can have its `morphs` keys checked (type only; the species files adopt it later). Pin both with type tests in `tests/frame.test.tsx`
-- [ ] T076 Confirm that every check passes, that the server-rendered markup of all species × variant × morph × behavior combinations is unchanged, and how much `check:size` grew
+- [X] T073 [US1] In `src/core/normalize.ts`, make `normalizeSize` accept the CSS length units listed in `data-model.md`, "Size strings" (all of them except `lh`) and the functions in any letter case, keeping an explicit list of units so that a number with any other suffix still gives the default
+- [X] T074 [US2] In `src/core/palette.ts`, treat an empty `color` / `secondaryColor` as not passed in mono, as in color
+- [X] T075 [US1] In `src/core/types.ts`, leave `dangerouslySetInnerHTML` and `prefix` out of `ReptileSpinnerProps` (`contracts/public-api.md`, "Props"), and give `Palette` an optional second type parameter for the species' morph names so that a palette can have its `morphs` keys checked (type only; the species files adopt it later). Pin both with type tests in `tests/frame.test.tsx`
+- [X] T076 Confirm that every check passes, that the server-rendered markup of all species × variant × morph × behavior combinations is unchanged, and how much `check:size` grew
 
 **Checkpoint**: What the contract says about `size`, the colors, `role` and the accepted attributes is what the frame does, and each is pinned by a test
 
