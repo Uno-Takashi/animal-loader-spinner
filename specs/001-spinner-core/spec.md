@@ -265,6 +265,15 @@ compare them with what is meant to ship.
    has a dated section that lists what was added, changed, fixed or removed for users of the package.
 6. **Given** a version that has been published, **When** a problem is found in it, **Then** the fix is a new
    version; the published one is never replaced.
+7. **Given** a commit on `main` whose version has a changelog section, **When** the tag `v<version>` is
+   pushed and a maintainer approves the publication, **Then** the registry has that version, built from that
+   commit by the release workflow and saying so (provenance), and GitHub has a release for the tag with the
+   changelog section as its notes and the published archive attached.
+8. **Given** a tag that does not equal `v` + the version in the manifest, a pre-release version, a tag on a
+   commit that is not on `main`, or a version without a changelog section, **When** the tag is pushed,
+   **Then** the release stops before anything is published and says which of these it found.
+9. **Given** a release that stopped after the registry accepted the version, **When** it is run again,
+   **Then** the version is not published a second time and the GitHub release is created.
 
 ---
 
@@ -299,6 +308,14 @@ compare them with what is meant to ship.
   affected. The supported versions are in FR-038.
 - A change that users of the package cannot see (tests, tooling, documents that do not ship) gets no
   changelog entry.
+- Pre-release versions (such as `0.2.0-rc.1`) are not published. The registry points new installs at the
+  version published last unless told otherwise, so a pre-release would become what `npm install` gives. A
+  tag for one is refused.
+- A version lower than the newest one on the registry is not published either, for the same reason: a fix
+  is the next version after the newest, not a patch to an older line.
+- The first version cannot be published by the release workflow: the registry lets a workflow publish only
+  to a package that already exists. A maintainer publishes it by hand, and the release run for its tag finds
+  it on the registry and creates only the GitHub release. That version has no provenance.
 
 ## Requirements *(mandatory)*
 
@@ -407,6 +424,24 @@ compare them with what is meant to ship.
   definitions (`@types/react`) 18.2.6 and later (the first that have `React.JSX`, which the type definitions
   name). The README MUST state these versions, and the consumer check (FR-037) MUST install exactly them in
   one of its projects, so that the statement cannot go stale unnoticed.
+- **FR-039**: A version MUST be released by pushing the tag `v<version>` on a commit of `main`, and by
+  nothing else. The release MUST run every check that guards a change to the package (formatting, lint,
+  types, tests, build, size, FR-032, FR-037) on the tagged commit, and MUST publish the very archive those
+  checks ran on, not a second build. It MUST stop before publishing, saying why, when the tag does not equal
+  `v` + the version in the manifest; when the version is not of the form `X.Y.Z` (no pre-release versions)
+  or is `0.0.0`; when the tagged commit is not on `main`; when the changelog has no section with an entry
+  for the version (FR-036); or when the registry already has a newer version. Run again after it stopped
+  partway, it MUST NOT publish the version a second time and MUST finish what is missing.
+- **FR-040**: Publishing a version MUST need a maintainer's approval at the time of the release, and MUST
+  NOT need a credential that is stored anywhere (no registry token in the repository, in its settings or on
+  a maintainer's computer between releases). The part of the release that can publish MUST NOT run code
+  from the package's dependencies. A version published by the release MUST carry a statement, verifiable by
+  anyone, of the repository, the commit and the workflow run it was built by (provenance). The first
+  version is the one exception: the registry accepts a workflow only for a package that already exists, so
+  a maintainer publishes it by hand, without provenance.
+- **FR-041**: Every published version MUST have a GitHub release for its tag, with the version's changelog
+  section as its notes and the published archive attached. A tag that has been pushed MUST NOT be moved or
+  deleted.
 
 ### Key Entities
 
@@ -462,6 +497,12 @@ compare them with what is meant to ship.
   compiles against the packed package.
 - **SC-015**: The changelog has an "Unreleased" section, and, once the package has a version to publish, a
   dated section for that version with at least one entry and a link.
+- **SC-016**: For every published version, the registry's answer for that version, the tag `v<version>` and
+  a GitHub release of that tag exist; the release's notes are the version's changelog section and its
+  attachment is the package archive. From the first version the release workflow publishes, a signature
+  check in a project that installed the version (`npm audit signatures`) reports a verified attestation.
+- **SC-017**: A tag for a version that must not be released (FR-039) ends with nothing published: the
+  registry has no new version and GitHub has no new release.
 
 ## Assumptions
 
@@ -482,9 +523,10 @@ compare them with what is meant to ship.
   or frequency (the speed can be changed with the multiplier).
 - Progress (what percentage is done) is not shown. The only thing shown is that something is "loading".
 - The package is distributed through the npm registry as `reptiles-spinner` (public, unscoped), and the
-  catalog is published on GitHub Pages. What is distributed, and how it is checked, is FR-032 to FR-038. Who
-  publishes a version and through which steps is written in `docs/publishing.md`; what npm requires changes
-  over time, so that document carries the date its statements were checked.
+  catalog is published on GitHub Pages. What is distributed, and how it is checked, is FR-032 to FR-038;
+  how a version is released is FR-039 to FR-041. Who publishes a version and through which steps is written
+  in `docs/publishing.md` and in the `release` skill; what npm requires changes over time, so that document
+  carries the date its statements were checked.
 - The first published version is `0.1.0`. `0.0.0` is the placeholder used until then and is never published.
 - The supported browsers are the current versions of the major browsers (Chrome, Edge, Firefox, Safari).
 - As existing standard libraries, the props of react-spinners (`loading`, `color`, `size`,

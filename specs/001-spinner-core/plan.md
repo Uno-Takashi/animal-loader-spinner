@@ -50,6 +50,16 @@ registry shows it) and `check:consumer` (the archive installed into three throwa
 workspace: React 19, the last React 18, and the oldest supported React, `@types/react` and TypeScript). The
 decisions are in `research.md` §12; who publishes and how is in `docs/publishing.md`
 
+**Release**: A version is released by the tag `v<version>` on `main` (FR-039 to FR-041). The workflow
+`Package / Release` (`.github/workflows/package-release.yml`) has two jobs. `build` has read access only: it
+refuses a tag that must not be released, runs every check of `Package / CI` and `Package / Build` on the
+tagged commit, packs once, runs `check:pack` and `check:consumer` on that tarball and hands it on. `publish`
+runs in the GitHub environment `npm` (a required reviewer, tags `v*` only), installs nothing, and has the
+two permissions a release needs: it publishes the tarball with npm trusted publishing (OIDC, no token;
+provenance comes with it) unless the registry already has the version, then creates the GitHub release from
+the version's section of `CHANGELOG.md`. The steps an agent follows are the skill
+`.claude/skills/release/`; the decisions are in `research.md` §13
+
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
@@ -61,7 +71,7 @@ decisions are in `research.md` §12; who publishes and how is in `docs/publishin
 | III. A Standard Spinner (Drop-in) | Named imports only, React as the only dependency, props matched to react-spinners / react-loader-spinner, SSR-safe with no hooks, `sideEffects: false` | PASS |
 | IV. Color and Mono | The frame takes care of `variant` and the palette tokens (CSS custom properties). The mono default is `currentColor` | PASS |
 | V. Accessibility | `role="status"` with a label for screen readers, and `prefers-reduced-motion`, are handled in one place in the frame's CSS | PASS |
-| VI. Small, Verifiable Changes | The tasks are split into PR-sized units (foundation, frame, CI, catalog, publishing). A capture script attaches videos and still images to PRs | PASS |
+| VI. Small, Verifiable Changes | The tasks are split into PR-sized units (foundation, frame, CI, catalog, publishing). A capture script attaches videos and still images to PRs. A release changes `main` only through a pull request (the version and the changelog section); the tag is pushed after that PR's checks pass | PASS |
 
 Re-check after design (after Phase 1): no violations. Complexity Tracking is empty.
 
@@ -123,7 +133,9 @@ docs/
 .github/workflows/
 ├── package-ci.yml            # Package / CI (format, lint, typecheck, test)
 ├── package-build.yml         # Package / Build (build, size, package check, pack check, consumer check, Storybook)
+├── package-release.yml       # Package / Release (on a v* tag: every check, pack, publish to npm, GitHub release)
 └── storybook-deploy.yml      # Storybook / Deploy (GitHub Pages)
+.claude/skills/release/       # The steps of a release (version, release PR, tag, verification, failures)
 ```
 
 **Build output** (`dist/`, the only directory that ships besides `package.json`, `README.md` and
