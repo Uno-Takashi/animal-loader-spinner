@@ -11,9 +11,11 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 // Behaviors: dart (runs round and round a circle without a stop, body and tail winding, diagonal
 // limb pairs, the blue tail trailing along the curve) / tail autotomy (runs in from the edge of
 // the frame, stops, the tail breaks off near the base, the lizard darts out, the shed tail
-// thrashes, twitches once more and lies still; it is gone as the next pass comes in from the
-// edge) / bask (the head turns, the tail curls slowly). The trunk breathes in all of them.
-// Every behavior is a seamless loop: the figure as a whole never fades out and never restarts.
+// thrashes, twitches once more and lies still; it fades while the next pass is already coming
+// in from the edge) / bask (the head turns, the tail curls slowly). The trunk breathes in all
+// of them.
+// Every behavior is a seamless loop: the figure as a whole never fades out, the frame is never
+// empty and nothing restarts.
 // Morphs: life stages and sexes of the wild animal, not breeds. Expressed only as palette
 // overrides (the adult male hides the five lines by giving them the body's color).
 
@@ -32,7 +34,7 @@ export const JAPANESE_SKINK_INFO = {
         "驚くと、体と尾を左右にくねらせながらすばやく走って物陰へ逃げ込む。動きはとても敏捷で、幼体では青い尾がよく目立つ。",
       descriptionEn:
         "When startled it dashes for cover, quick and agile, with its body and tail winding from side to side. In the young the bright blue tail trails behind.",
-      cycleSeconds: 2,
+      cycleSeconds: 3,
     },
     {
       id: "tail-autotomy",
@@ -117,18 +119,23 @@ const PALETTE: Palette<"body" | "stripe" | "tail" | "side" | "eye" | "shine"> = 
 
 // Swings that share keyframes take their amplitude from --rs-js-a, set on each part.
 // Dart: the whole figure, at two thirds of its size and mirrored so that the resting curve of the
-//   tail bends toward the center, goes once round a circle of radius 30 (rs-js-lap). A winding of
-//   0.4 s travels from the head to the tail tip (each part 0.05 s later), with the fore and hind
-//   limbs swinging in opposite directions (diagonal pairs together). The tail swings less, and
-//   about a deeper curve (rs-js-sway), so that it trails along the circle.
+//   tail bends toward the center, goes once round a circle of radius 30 in 3 s (rs-js-lap). A
+//   winding of 0.2 s travels from the head to the tail tip (each part 0.025 s later), with the
+//   fore and hind limbs swinging in opposite directions (diagonal pairs together). The stride is
+//   matched to the travel so that the feet do not slide: one lap is 2π × 30 = 188, so each of the
+//   15 strides covers 12.6, and a foot sweeps 2 × 7.25 × sin 26° = 6.4 (half of that) per step.
+//   The tail swings less, and about a deeper curve (rs-js-sway), so that it trails along the
+//   circle.
 // Tail autotomy: one pass of the scene per cycle (rs-js-pass). The figure, at three quarters of
 //   its size, waits in the frame, darts out through the top (54 up on screen = 72 in its own
 //   coordinates), jumps below the frame while it is out of sight (a step, never an interpolation)
-//   and runs back in. The shed tail (nested in the figure) moves 72 the other way at the same
-//   time, so it stays where it was; its three segments thrash only after the separation, die
-//   down, twitch once more and lie still. Only the shed tail fades, just before the next pass
-//   enters, and it is put back on the figure while both are below the frame, so it is never seen
-//   reattaching.
+//   and runs back in. The shed tail (nested in the figure) moves the other way at the same time,
+//   so it stays where it was: 72 while the figure leaves, and from -125.33 (= -94 / .75) while
+//   the next pass comes up from below. Its three segments thrash only after the separation, die
+//   down, twitch once more and lie still. Only the shed tail fades (rs-js-fade, on a group inside
+//   it), and it does so while the head of the next pass is already in the frame, so the frame is
+//   never empty. It is put back on the figure while it is invisible and the figure's own tail is
+//   still below the frame, so it is never seen reattaching.
 // Bask: the head turns to each side once and the tail slowly straightens and curls (the swing is
 //   lopsided because it is added to the resting curve of the tail).
 // Do not embed expressions in the CSS (with a `${…}`, the consumer's bundler cannot drop the CSS
@@ -145,27 +152,28 @@ const CSS = `
 .rs-js-all{transform-origin:50px 50px}
 .rs-js-bod{transform-origin:50px 40px;--rs-js-a:8deg}
 .rs-js-head{transform-origin:50px 24px;--rs-js-a:12deg}
-.rs-js-fl{transform-origin:44.5px 28px;--rs-js-a:40deg}
-.rs-js-fr{transform-origin:55.5px 28px;--rs-js-a:40deg}
-.rs-js-hl{transform-origin:45px 49.5px;--rs-js-a:-40deg}
-.rs-js-hr{transform-origin:55px 49.5px;--rs-js-a:-40deg}
+.rs-js-fl{transform-origin:44.5px 28px;--rs-js-a:52deg}
+.rs-js-fr{transform-origin:55.5px 28px;--rs-js-a:52deg}
+.rs-js-hl{transform-origin:45px 49.5px;--rs-js-a:-52deg}
+.rs-js-hr{transform-origin:55px 49.5px;--rs-js-a:-52deg}
 .rs-js-s1{transform-origin:50px 52px;--rs-js-a:8deg}
 .rs-js-s2{transform-origin:50px 61px;--rs-js-a:24deg}
 .rs-js-s3{transform-origin:50px 72px;--rs-js-a:38deg}
 .rs-js-s4{transform-origin:50px 83px;--rs-js-a:44deg}
 .rs-js-shed{transform-origin:50px 77px}
-.rs-js-torso{transform-origin:50px 38px;animation:rs-js-breathe calc(2s / var(--rs-speed)) ease-in-out infinite}
-.rs-js-b-dart .rs-js-all{animation:rs-js-lap calc(2s / var(--rs-speed)) linear infinite}
-.rs-js-b-dart .rs-js-head,.rs-js-b-dart .rs-js-bod,.rs-js-b-dart .rs-js-leg{animation:rs-js-wig calc(.4s / var(--rs-speed)) ease-in-out infinite}
-.rs-js-b-dart .rs-js-s1,.rs-js-b-dart .rs-js-seg{animation:rs-js-sway calc(.4s / var(--rs-speed)) ease-in-out infinite}
-.rs-js-b-dart .rs-js-bod,.rs-js-b-dart .rs-js-leg{animation-delay:calc(-.35s / var(--rs-speed))}
-.rs-js-b-dart .rs-js-s1{animation-delay:calc(-.3s / var(--rs-speed))}
-.rs-js-b-dart .rs-js-s2{animation-delay:calc(-.25s / var(--rs-speed))}
-.rs-js-b-dart .rs-js-s3{animation-delay:calc(-.2s / var(--rs-speed))}
-.rs-js-b-dart .rs-js-s4{animation-delay:calc(-.15s / var(--rs-speed))}
+.rs-js-torso{transform-origin:50px 38px;animation:rs-js-breathe calc(3s / var(--rs-speed)) ease-in-out infinite}
+.rs-js-b-dart .rs-js-all{animation:rs-js-lap calc(3s / var(--rs-speed)) linear infinite}
+.rs-js-b-dart .rs-js-head,.rs-js-b-dart .rs-js-bod,.rs-js-b-dart .rs-js-leg{animation:rs-js-wig calc(.2s / var(--rs-speed)) ease-in-out infinite}
+.rs-js-b-dart .rs-js-s1,.rs-js-b-dart .rs-js-seg{animation:rs-js-sway calc(.2s / var(--rs-speed)) ease-in-out infinite}
+.rs-js-b-dart .rs-js-bod,.rs-js-b-dart .rs-js-leg{animation-delay:calc(-.175s / var(--rs-speed))}
+.rs-js-b-dart .rs-js-s1{animation-delay:calc(-.15s / var(--rs-speed))}
+.rs-js-b-dart .rs-js-s2{animation-delay:calc(-.125s / var(--rs-speed))}
+.rs-js-b-dart .rs-js-s3{animation-delay:calc(-.1s / var(--rs-speed))}
+.rs-js-b-dart .rs-js-s4{animation-delay:calc(-.075s / var(--rs-speed))}
 .rs-js-b-tail-autotomy .rs-js-all{animation:rs-js-pass calc(6s / var(--rs-speed)) linear infinite}
 .rs-js-b-tail-autotomy .rs-js-head,.rs-js-b-tail-autotomy .rs-js-leg{animation:rs-js-scurry calc(6s / var(--rs-speed)) linear infinite}
 .rs-js-b-tail-autotomy .rs-js-shed{animation:rs-js-shed calc(6s / var(--rs-speed)) linear infinite}
+.rs-js-b-tail-autotomy .rs-js-fade{animation:rs-js-fade calc(6s / var(--rs-speed)) linear infinite}
 .rs-js-b-tail-autotomy .rs-js-seg{animation:rs-js-thrash calc(6s / var(--rs-speed)) linear infinite}
 .rs-js-b-tail-autotomy .rs-js-s3{animation-delay:calc(-5.97s / var(--rs-speed))}
 .rs-js-b-tail-autotomy .rs-js-s4{animation-delay:calc(-5.94s / var(--rs-speed))}
@@ -176,11 +184,12 @@ const CSS = `
 .rs-js-b-bask .rs-js-s4{animation-delay:calc(-4.8s / var(--rs-speed))}
 @keyframes rs-js-lap{0%{transform:rotate(0deg) translateX(-30px) rotate(10deg) scale(-.66,.66)}100%{transform:rotate(360deg) translateX(-30px) rotate(10deg) scale(-.66,.66)}}
 @keyframes rs-js-wig{0%,100%{transform:rotate(calc(var(--rs-js-a) * .5))}50%{transform:rotate(calc(var(--rs-js-a) * -.5))}}
-@keyframes rs-js-sway{0%,100%{transform:rotate(calc(var(--rs-js-a) * .5))}50%{transform:rotate(calc(var(--rs-js-a) * -.1))}}
-@keyframes rs-js-pass{0%,6%,96%,100%{transform:translateY(-12px) scale(.75)}10%{transform:translateY(-66px) scale(.75);animation-timing-function:steps(1)}88%{transform:translateY(82px) scale(.75)}}
-@keyframes rs-js-scurry{0%,6%,10%,88%,96%,100%{transform:rotate(0deg)}7%,90%,94%{transform:rotate(calc(var(--rs-js-a) * .5))}9%,92%{transform:rotate(calc(var(--rs-js-a) * -.5))}}
-@keyframes rs-js-shed{0%,6%,100%{transform:translate(0,0) rotate(0deg)}10%{transform:translate(0,72px) rotate(-12deg)}19%{transform:translate(4px,70px) rotate(16deg)}28%{transform:translate(-3px,73px) rotate(-18deg)}37%{transform:translate(3px,71px) rotate(12deg)}46%{transform:translate(0,72px) rotate(-8deg)}54%{transform:translate(0,72px) rotate(-3deg)}80%{transform:translate(0,72px) rotate(-3deg);opacity:1}88%{transform:translate(0,72px) rotate(-3deg);opacity:0}90%{transform:translate(0,0) rotate(0deg);opacity:1}}
-@keyframes rs-js-thrash{0%,6%,54%,60%,66%,88%,96%,100%{transform:rotate(0deg)}9%,15%,21%,27%,33%,39%{transform:rotate(var(--rs-js-a))}12%,18%,24%,30%,36%,42%{transform:rotate(calc(var(--rs-js-a) * -1))}45%{transform:rotate(calc(var(--rs-js-a) * .6))}48%{transform:rotate(calc(var(--rs-js-a) * -.4))}51%{transform:rotate(calc(var(--rs-js-a) * .2))}63%{transform:rotate(calc(var(--rs-js-a) * .3))}90%,94%{transform:rotate(calc(var(--rs-js-a) * .15))}92%{transform:rotate(calc(var(--rs-js-a) * -.15))}}
+@keyframes rs-js-sway{0%,100%{transform:rotate(calc(var(--rs-js-a) * .4))}50%{transform:rotate(0deg)}}
+@keyframes rs-js-pass{0%,14%,93%,100%{transform:translateY(-12px) scale(.75)}20%{transform:translateY(-66px) scale(.75);animation-timing-function:steps(1)}81%{transform:translateY(82px) scale(.75)}}
+@keyframes rs-js-scurry{0%,14%,20%,81%,93%,100%{transform:rotate(0deg)}15%,17%,19%,82%,84%,86%,88%,90%,92%{transform:rotate(calc(var(--rs-js-a) * .5))}16%,18%,83%,85%,87%,89%,91%{transform:rotate(calc(var(--rs-js-a) * -.5))}}
+@keyframes rs-js-shed{0%,14%,84.5%,100%{transform:translate(0,0) rotate(0deg)}20%{transform:translate(0,72px) rotate(-12deg)}28%{transform:translate(4px,70px) rotate(16deg)}36%{transform:translate(-3px,73px) rotate(-18deg)}44%{transform:translate(3px,71px) rotate(12deg)}52%{transform:translate(0,72px) rotate(-8deg)}60%{transform:translate(0,72px) rotate(-3deg);animation-timing-function:steps(1)}81%{transform:translate(0,-125.33px) rotate(-3deg)}84%{transform:translate(0,-94px) rotate(-3deg);animation-timing-function:steps(1)}}
+@keyframes rs-js-fade{0%,78%,85%,100%{opacity:1}84%{opacity:0;animation-timing-function:steps(1)}}
+@keyframes rs-js-thrash{0%,14%,62%,66%,72%,85%,93%,100%{transform:rotate(0deg)}17%,23%,29%,35%,41%,47%{transform:rotate(var(--rs-js-a))}20%,26%,32%,38%,44%,50%{transform:rotate(calc(var(--rs-js-a) * -1))}53%{transform:rotate(calc(var(--rs-js-a) * .6))}56%{transform:rotate(calc(var(--rs-js-a) * -.4))}59%{transform:rotate(calc(var(--rs-js-a) * .2))}69%{transform:rotate(calc(var(--rs-js-a) * .3))}87%,91%{transform:rotate(calc(var(--rs-js-a) * .15))}89%{transform:rotate(calc(var(--rs-js-a) * -.15))}}
 @keyframes rs-js-look{0%,15%,85%,100%{transform:rotate(0deg)}30%,45%{transform:rotate(-14deg)}60%,72%{transform:rotate(12deg)}}
 @keyframes rs-js-curl{0%,100%{transform:rotate(calc(var(--rs-js-a) * -.35))}50%{transform:rotate(calc(var(--rs-js-a) * .2))}}
 @keyframes rs-js-breathe{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.04)}}
@@ -229,7 +238,8 @@ const ART = (
           d="M43.75 52L44.4 61A5.6 2.2 0 0 0 55.6 61L56.25 52A6.25 6.25 0 0 0 43.75 52Z"
         />
         <g className="rs-js-shed">
-          <g transform="rotate(5 50 61)">
+          {/* The only group that ever fades (tail autotomy, once the shed tail lies still) */}
+          <g className="rs-js-fade" transform="rotate(5 50 61)">
             <g className="rs-js-seg rs-js-s2">
               <path
                 className="rs-js-tail"
