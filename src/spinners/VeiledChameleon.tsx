@@ -84,8 +84,8 @@ const PALETTE: Palette<"body" | "band" | "glow" | "eye" | "branch" | "flesh"> = 
   primary: "body",
   secondary: "band",
   morphs: {
-    // The body and band colors are the same as Normal. The unpigmented patches are a paler pink
-    // than the tongue.
+    // The body and band colors are the same as Normal. The unpigmented color (flesh: the patches
+    // and the tongue) is a paler pink.
     translucent: { color: { flesh: "#eeaaa6" } },
   },
 };

@@ -10,8 +10,9 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 // Behaviors: arm wave (a submissive signal) / head bob (a dominance display; the beard inflates
 // and turns black) / gaping to regulate body temperature (the beard does not inflate). Signals
 // with opposite meanings are not mixed within one behavior.
-// Morphs: expressed only as palette overrides (the patternless Zero hides the back pattern by
-// giving it the body's color).
+// Morphs: palette overrides, plus one CSS rule: the patternless Zero repaints the back pattern in
+// the body's color (the spot token also paints the limb rims and the mouth line, so it cannot be
+// changed in the palette).
 
 /** Species metadata. */
 export const BEARDED_DRAGON_INFO = {
