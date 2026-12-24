@@ -5,7 +5,7 @@ All workflows live in `workflows/`.
 | Workflow | name | What it does | paths, when |
 | --- | --- | --- | --- |
 | `package-ci.yml` | `Package / CI` | format:check, lint, typecheck, test (Vitest) | `src/**` `tests/**` `scripts/**` `specs/**` + the package's config |
-| `package-build.yml` | `Package / Build` | build (ESM and type definitions), check:size (compressed size of one species, tree-shaking), check:package (publint), Storybook build | `src/**` `scripts/**` + the package's config |
+| `package-build.yml` | `Package / Build` | build (ESM and type definitions), check:size (compressed size of one species, tree-shaking), check:package (publint, arethetypeswrong), Storybook build | `src/**` `scripts/**` + the package's config |
 | `storybook-deploy.yml` | `Storybook / Deploy` | Publishes the catalog (Storybook) to GitHub Pages (<https://uno-takashi.github.io/reptiles-spinner/>) | main only (`src/**` `.storybook/**` + the package's config), manual |
 | `repo-ci.yml` | `Repo / CI` | actionlint, shellcheck, yamllint, zizmor (workflow security), gitleaks (the whole history reachable from the checked-out commit), CodeQL (`actions`, `javascript-typescript`, `python`) | PRs, main, weekly |
 

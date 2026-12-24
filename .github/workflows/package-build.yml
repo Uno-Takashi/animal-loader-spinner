@@ -68,8 +68,10 @@ jobs:
       - name: Check the size of each spinner
         run: pnpm run check:size
 
-      # Whether exports and the type declarations match the contents that are distributed.
-      - name: Check the package (publint)
+      # Whether exports and the type declarations match the contents that are distributed (publint), and
+      # whether the type declarations resolve the way a consumer's TypeScript looks them up
+      # (arethetypeswrong, on the packed tarball).
+      - name: Check the package (publint, arethetypeswrong)
         run: pnpm run check:package
 
       # That the catalog (Storybook) builds. Publishing is done by Storybook / Deploy.
