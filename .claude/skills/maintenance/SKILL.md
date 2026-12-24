@@ -39,7 +39,7 @@ The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-
   other package is a devDependency that either builds `dist/`, builds the catalog, or only checks.
 - **Merging to `main` does not publish to npm.** It does redeploy the public catalog: `Storybook / Deploy`
   runs on every push to `main` that touches `src/**`, `.storybook/**`, `package.json`, the lockfile,
-  `pnpm-workspace.yaml` or `tsconfig*.json`.
+  `pnpm-workspace.yaml`, `tsconfig*.json` or its own workflow file.
 - **Dependabot** opens version-update PRs weekly for three ecosystems: `github-actions` (one group), `npm`
   (minor and patch in one group, majors one by one, TypeScript majors ignored), `devcontainers`. Its alerts
   and security updates are **disabled** on GitHub today ([security.md](security.md)). Nothing bumps the rest
@@ -58,10 +58,11 @@ The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-
 
   | Session | How a `# container` command is run |
   | --- | --- |
-  | On the host | `devcontainer exec --workspace-folder . <command>`; several at once: `devcontainer exec --workspace-folder . bash -lc '<commands>'` |
+  | On the host | `devcontainer exec --workspace-folder . bash -lc '<the commands of the block>'` (always through `bash -lc`: a `VAR=value` prefix, a pipe or `&&` needs the shell) |
   | Inside the container | As written (`git` and `gh` work there too, in the main checkout) |
   | bulk-maintenance subagent | Through the `dexec.sh` the parent names |
 
+  `depdiff.sh lock` (git and `jq`) works in either place.
 - `<W>` is **`.maintenance/`** at the repository root. Host and container both see it; git, ESLint, Prettier
   and yamllint ignore it. Shell variables do not survive between Bash calls: a value needed later goes in a
   file there.
@@ -75,25 +76,30 @@ The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-
 - **A release is irreversible.** An npm version can never be reused or taken back. This skill does not bump
   the version, tag or publish. §6 asks, then follows the skill `release`.
 
-Never (if one of these looks necessary, say why and **ask**):
+Never, whatever the reason (there is nothing to ask; report what was needed instead):
+
+- Write `version` in `package.json`, create or move a tag, create a GitHub release, run `npm publish`,
+  `npm unpublish` or `npm login`, read `~/.npmrc`, ask for or store an npm token. A release is done by the
+  skill `release`, after the ask of §6.
+- Push to `main`.
+- Edit generated files by hand: `src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species
+  table in `README.md` (regenerate with `pnpm run registry`); `.specify/` except the constitution, and
+  `.claude/skills/speckit-*` (regenerate with the Spec Kit CLI, [toolchain.md](toolchain.md)).
+
+Never without asking (if one of these looks necessary, say why and **ask**):
 
 - Shorten or remove `minimumReleaseAge` (`pnpm-workspace.yaml`), the Dependabot `cooldown` or zizmor's
   `dependabot-cooldown` (the three say 1 day and must agree). Install a version published less than a day
   ago, or a pre-release.
 - Add to `allowBuilds` (install scripts of dependencies stay off; esbuild is the one exception).
-- Put anything in `dependencies`, or change the React peer range (`react >=18`). `tests/package.test.ts` and
-  the constitution hold both.
+- Put anything in `dependencies`, or change the React peer range (`react >=18`). `tests/package.test.ts`
+  holds that `dependencies` is empty and React is the only peer; the constitution holds both.
 - Lift the TypeScript hold (the `ignore` of TypeScript majors in `.github/dependabot.yml`) before its
   condition holds. The condition is not the major number: it is that the `typescript` peer range of the
   typescript-eslint installed here contains the new version and lint runs ([toolchain.md](toolchain.md)).
-- Edit generated files by hand: `src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species
-  table in `README.md` (regenerate with `pnpm run registry`); `.specify/` except the constitution, and
-  `.claude/skills/speckit-*` (regenerate with the Spec Kit CLI, [toolchain.md](toolchain.md)).
 - Change how a spinner looks or moves, or the public API. That needs a spec first (constitution I). If an
   update cannot go in without it, leave the PR open.
-- Write `version` in `package.json`, create or move a tag, create a GitHub release, run `npm publish` or
-  `npm login`, read `~/.npmrc`.
-- Push to `main`. Change a repository setting.
+- Change a repository setting.
 - Rebuild, stop or remove the Dev Container (the user and other sessions work in it).
 - Dismiss an alert. Close a Dependabot PR (a deferred PR stays open, with a comment that says why).
 
@@ -142,8 +148,8 @@ Do not let long output into the conversation. No step is skipped for this; less 
 git rev-parse --git-dir                          # must print ".git" (a longer path is a worktree: stop)
 git status --porcelain --untracked-files=no      # prints anything: stop and ask
 git branch --show-current                        # not "main": stop and ask
-find .maintenance -mindepth 1 -maxdepth 1 ! -name reports -exec rm -rf {} + 2>/dev/null   # an earlier run's leftovers
 mkdir -p .maintenance
+find .maintenance -mindepth 1 -maxdepth 1 ! -name reports -exec rm -rf {} +    # an earlier run's leftovers
 git branch --show-current > .maintenance/orig    # empty (detached): git rev-parse HEAD > .maintenance/orig
 git fetch --prune --tags origin
 git switch --detach origin/main
@@ -212,11 +218,12 @@ and what is unreleased.
   ```bash
   # container, after gates.sh (it builds storybook-static/)
   pnpm run capture --story spinners-leopardgecko--showcase --out .maintenance/control/capture --no-video --at 0,1,2,3
-  (cd .maintenance/control/capture && sha256sum ./*.png) > .maintenance/control/capture.sha256
+  (cd .maintenance/control/capture && sha256sum ./*-t*.png) > .maintenance/control/capture.sha256
   ```
 
   Do the same into the other directory and `diff` the two `.sha256` files. Identical hashes are identical
-  pixels. Otherwise open both images and look.
+  pixels. Otherwise open both images and look. Only the stills paused by `--at` (`…-t<s>.png`) are compared:
+  the still without `-t` is taken while the animation runs and differs from one run to the next.
 
 ## 2. Dependabot PRs
 
@@ -449,7 +456,7 @@ git branch -D maint/verify                   # and every other local branch this
 ```bash
 # container
 pnpm install --frozen-lockfile                                 # node_modules back in line with the checkout
-.claude/skills/maintenance/scripts/pins.sh | tail -n 3         # a browser WARN after a Playwright bump: reinstall it (§2)
+.claude/skills/maintenance/scripts/pins.sh | grep -E 'WARN|warning'    # a browser WARN after a Playwright bump: reinstall it (§2)
 ```
 
 ```bash
