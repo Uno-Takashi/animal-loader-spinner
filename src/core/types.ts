@@ -37,11 +37,14 @@ export interface ReptileSpinnerProps<
   morph?: Morph;
   /** Behavior (the kind of animation). Defaults to the species' first behavior. */
   behavior?: Behavior;
-  /** Mono: the drawing color (defaults to `currentColor`). Color: replaces the main body color. */
+  /**
+   * Mono: the drawing color (defaults to `currentColor`). Color: replaces the main body color. An
+   * empty string is the same as not passing it.
+   */
   color?: string;
   /**
    * Mono: the cut-out color (defaults to `Canvas`). Color: replaces the second color (markings and
-   * the like).
+   * the like). An empty string is the same as not passing it.
    */
   secondaryColor?: string;
   /** Speed multiplier for the motion. Defaults to `1`. */

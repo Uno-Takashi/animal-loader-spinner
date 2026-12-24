@@ -13,6 +13,8 @@ export const DEFAULT_PAPER = "var(--reptiles-spinner-paper, Canvas)";
  *   `color` replaces the primary token and `secondaryColor` replaces the secondary token.
  * - Mono: sets `--rs-ink` (the text color by default) and `--rs-paper`, and points each token at
  *   one of the two (if the morph removes the pattern, that assignment is layered on as well).
+ *
+ * An empty `color` or `secondaryColor` is treated as not passed, in both variants.
  */
 export function paletteVars(
   palette: Palette,
@@ -24,8 +26,8 @@ export function paletteVars(
   const vars: Record<string, string> = {};
   const overrides = morph ? palette.morphs?.[morph] : undefined;
   if (variant === "mono") {
-    vars["--rs-ink"] = color ?? "currentColor";
-    vars["--rs-paper"] = secondaryColor ?? DEFAULT_PAPER;
+    vars["--rs-ink"] = color || "currentColor";
+    vars["--rs-paper"] = secondaryColor || DEFAULT_PAPER;
     for (const [token, role] of Object.entries({ ...palette.mono, ...overrides?.mono })) {
       if (role) vars[`--rs-${token}`] = `var(--rs-${role})`;
     }
