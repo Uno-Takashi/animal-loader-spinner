@@ -46,7 +46,7 @@ The coordinates below are those of the artwork. The whole scene is drawn 3 highe
 | Branch | x 4–96, y 60–65 | A rounded bar. It fades out in the water run |
 | Torso | From the hips (40, 55) to the chest (71, 49) | A tapered blob, slightly raised at the front. 5 pale spots on the flank, in front of the thigh |
 | Back sail | Along the back, x 46–65, 11 high | One continuous fin with 4 thin rays in the line color |
-| Head and neck | Neck base (67, 45), snout tip (92, 41) | A wedge with the neck in one path; a mouth line; a yellow eye with a dark pupil at (82.5, 37.3); an eyelid in the body color squashed flat (`scaleY(0)`) |
+| Head and neck | Neck base (67, 45), snout tip (92, 41) | A wedge with the neck in one path; a mouth line; a yellow eye with a dark pupil at (83, 37.2); an eyelid in the body color squashed flat (`scaleY(0)`) |
 | Head crest | Behind the head, peak at (68, 21); a small lobe above the eye | Two rounded fins (the large one leans backward) with 2 rays. One group, scaled down for the female |
 | Tail | From (45, 56), hanging in front of the branch to (8, 86) | 5 nested segments, each a tapering quadrilateral that starts with a round joint (radius 3.3 down to 1.3), so that the outline stays smooth at any angle |
 | Tail sail | On the first tail segment, 6 high | A low fin with 2 rays; moves with the segment |
@@ -76,7 +76,7 @@ The behavior is switched by rules under the SVG class `rs-gb-b-<behavior>`. Ther
 | Water run | Water streams back | Water line | `rs-gb-flow` | 0.5 s | `stroke-dashoffset` 0 → 16 (one dash period) |
 | Water run | Branch gone | Branch | `rs-gb-gone` | 2 s | `opacity` held at 0 |
 | Perching | Breathing | Torso | `rs-gb-breathe` | 3 s | The height grows by 4 % and returns |
-| Perching | Blink | Eyelid | `rs-gb-blink` | 6 s | Closes and opens at 46–52 % of the cycle |
+| Perching | Blink | Eyelid | `rs-gb-blink` | 6 s | Closes from 45 % to 47 % of the cycle, stays closed until 51 % and is open again by 53 % |
 | Perching | Tail tip sways | Tail segments 3–5 | `rs-gb-hang` | 6 s | ±2.5°, each segment 0.6 s later |
 | Perching | Water drifts | Water line | `rs-gb-flow` | 6 s | `stroke-dashoffset` 0 → 16 |
 

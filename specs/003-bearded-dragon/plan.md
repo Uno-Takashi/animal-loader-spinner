@@ -9,8 +9,8 @@ core's frame (`SpinnerFrame`). The near-side forelimb rotates as a whole around 
 the elbow down is a nested segment that bends only while it passes over the top. The head, the lower jaw and
 the "beard" are nested, so that the bow, the head bob, opening the mouth and inflating the "beard" are each
 the motion of a separate segment. There are three behaviors (arm wave / head bob / gaping), and one cycle is 4
-seconds in all of them. There are five morphs, expressed only as palette differences (only Zero makes the
-pattern on the back the same color as the body so that it disappears).
+seconds in all of them. There are five morphs, expressed as palette differences plus one CSS rule (for Zero
+alone, the rule paints the pattern on the back in the body's color so that it disappears).
 
 ## Technical Context
 
