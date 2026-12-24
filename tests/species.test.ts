@@ -37,6 +37,17 @@ describe("How species files are written", () => {
       expect(css).not.toContain("${");
     },
   );
+
+  it.each(files.map((file) => [file] as const))(
+    "%s: no template literal with an expression anywhere in the code (a path built from a shared constant in a JSX prop keeps the whole artwork in every consumer bundle)",
+    (file) => {
+      const code = readFileSync(`src/spinners/${file}`, "utf8")
+        .split("\n")
+        .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+        .join("\n");
+      expect(code).not.toContain("${");
+    },
+  );
 });
 
 describe("SPECIES", () => {

@@ -197,6 +197,10 @@ export function BeardedDragonSpinner(
 
 ### Rules for CSS (checked by `tests/spinners/helpers.ts`)
 
+- **No template literal with an expression (`${…}`) anywhere in the species file, in the CSS or in the
+  artwork.** A path built as `` d={`M10 20${SHARED}`} `` looks harmless, but the consumer's bundler cannot
+  prove it has no side effects, so the whole artwork stays in every bundle (`check:size` and
+  `tests/species.test.ts` catch it). Write repeated path data out in full.
 - Write the CSS in a single template literal and **embed no expressions** (no `${…}`; an array's
   `.join("")` is not allowed either). With an expression, the consumer's bundler treats it as possibly
   having side effects and cannot drop the CSS of unused species from the bundle (`check:size` and
