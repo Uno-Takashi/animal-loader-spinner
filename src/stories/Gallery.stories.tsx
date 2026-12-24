@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { SPECIES } from "../species.js";
 import { ReptileSpinner } from "../spinners/ReptileSpinner.js";
+import { BORDER, DARK, LIGHT } from "./theme.js";
 
 // Lays out every available species in color and mono. It is built from the species metadata
 // (SPECIES), so it grows automatically when a species is added.
@@ -12,14 +13,14 @@ const GRID: CSSProperties = {
   gap: 20,
   padding: 24,
   fontFamily: "system-ui, sans-serif",
-  color: "#1f2328",
+  color: LIGHT.color,
 };
 
 const CARD: CSSProperties = {
-  border: "1px solid #d1d9e0",
+  border: BORDER,
   borderRadius: 12,
   overflow: "hidden",
-  background: "#ffffff",
+  background: LIGHT.background,
 };
 
 const PAIR: CSSProperties = { display: "grid", gridTemplateColumns: "1fr 1fr" };
@@ -32,20 +33,20 @@ function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: num
       {SPECIES.map((species) => (
         <section key={species.id} style={CARD}>
           <div style={PAIR}>
-            <div style={{ ...CELL, background: "#ffffff" }}>
+            <div style={{ ...CELL, background: LIGHT.background }}>
               <ReptileSpinner species={species.id} size={size} speedMultiplier={speedMultiplier} />
             </div>
-            <div style={{ ...CELL, background: "#0d1117", color: "#e6edf3" }}>
+            <div style={{ ...CELL, ...DARK }}>
               <ReptileSpinner
                 species={species.id}
                 variant="mono"
-                secondaryColor="#0d1117"
+                secondaryColor={DARK.background}
                 size={size}
                 speedMultiplier={speedMultiplier}
               />
             </div>
           </div>
-          <div style={{ padding: "12px 16px 16px", borderTop: "1px solid #d1d9e0" }}>
+          <div style={{ padding: "12px 16px 16px", borderTop: BORDER }}>
             <h3 style={{ margin: 0, fontSize: 16 }}>{species.nameEn}</h3>
             <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.7 }}>
               {species.nameJa} · <i>{species.scientificName}</i>

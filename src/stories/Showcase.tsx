@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { ReptileSpinnerProps, SpinnerVariant } from "../core/types.js";
+import { DARK, FRAME_SIZE, LIGHT } from "./theme.js";
 
 // Lays out one spinner in color and mono on light and dark backgrounds.
 // The per-species stories and the capture of the images and videos attached to PRs
@@ -12,20 +13,20 @@ const CELLS: {
   color: string;
   caption: string;
 }[] = [
-  { variant: "color", scheme: "light", background: "#ffffff", color: "#1f2328", caption: "color" },
-  { variant: "color", scheme: "dark", background: "#0d1117", color: "#e6edf3", caption: "color" },
-  { variant: "mono", scheme: "light", background: "#ffffff", color: "#1f2328", caption: "mono" },
-  { variant: "mono", scheme: "dark", background: "#0d1117", color: "#e6edf3", caption: "mono" },
+  { variant: "color", scheme: "light", ...LIGHT, caption: "color" },
+  { variant: "color", scheme: "dark", ...DARK, caption: "color" },
+  { variant: "mono", scheme: "light", ...LIGHT, caption: "mono" },
+  { variant: "mono", scheme: "dark", ...DARK, caption: "mono" },
 ];
 
-/** Capture frame size (px). Kept in line with the default in capture.mjs. */
-export const SHOWCASE_SIZE = 640;
+/** Size of each spinner (px): the square a species has to stay inside in each panel. */
+const SPINNER_SIZE = 240;
 
 const GRID: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "1fr 1fr",
-  width: SHOWCASE_SIZE,
-  height: SHOWCASE_SIZE,
+  width: FRAME_SIZE,
+  height: FRAME_SIZE,
   boxSizing: "border-box",
 };
 
@@ -40,8 +41,6 @@ const CAPTION: CSSProperties = {
 export interface ShowcaseProps<Morph extends string, Behavior extends string> {
   /** The spinner to lay out. */
   Spinner: ComponentType<ReptileSpinnerProps<Morph, Behavior>>;
-  /** Size of each one (px). */
-  size?: number;
   /** Speed multiplier. */
   speedMultiplier?: number;
   /** Morph. */
@@ -52,13 +51,12 @@ export interface ShowcaseProps<Morph extends string, Behavior extends string> {
 
 export function Showcase<Morph extends string, Behavior extends string>({
   Spinner,
-  size = 240,
   speedMultiplier,
   morph,
   behavior,
 }: ShowcaseProps<Morph, Behavior>) {
   return (
-    <div style={GRID} data-showcase="">
+    <div style={GRID}>
       {CELLS.map((cell) => (
         <div
           key={`${cell.variant}-${cell.scheme}`}
@@ -74,7 +72,7 @@ export function Showcase<Morph extends string, Behavior extends string>({
         >
           <Spinner
             variant={cell.variant}
-            size={size}
+            size={SPINNER_SIZE}
             speedMultiplier={speedMultiplier}
             morph={morph}
             behavior={behavior}
