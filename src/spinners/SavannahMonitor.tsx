@@ -83,7 +83,9 @@ const PALETTE: Palette<"body" | "spot" | "eye" | "tongue" | "soil"> = {
 // Limbs (walk): left fore + right hind swing together; right fore + left hind are half a stride
 // later.
 // Tail: nested segments; the same motion is delayed more toward the tip, so a wave (walk, dig) or
-// a whip (tail lash) travels to the tip.
+// a whip (tail lash) travels to the tip. The `animation` shorthand resets `animation-delay`, so
+// each delay is written under the behavior class, after the rule that starts the motion (in a
+// segment's base rule it would never apply).
 // Tongue and soil: hidden by default (the artwork without animation = the rest pose). The tongue
 // comes out only in the walk, the soil only in the dig.
 // Do not embed expressions in the CSS (with a `${…}`, the consumer's bundler cannot drop the CSS
@@ -106,10 +108,10 @@ const CSS = `
 .rs-sm-lh{transform-origin:43px 53.5px;--rs-sm-a:20deg}
 .rs-sm-rh{transform-origin:57px 53.5px;--rs-sm-a:-20deg}
 .rs-sm-s1{transform-origin:50px 57.5px;--rs-sm-a:5deg}
-.rs-sm-s2{transform-origin:50px 64.5px;--rs-sm-a:6deg;animation-delay:calc(-1.75s / var(--rs-speed))}
-.rs-sm-s3{transform-origin:50px 72px;--rs-sm-a:7deg;animation-delay:calc(-1.5s / var(--rs-speed))}
-.rs-sm-s4{transform-origin:50px 79.5px;--rs-sm-a:7deg;animation-delay:calc(-1.25s / var(--rs-speed))}
-.rs-sm-s5{transform-origin:50px 86.5px;--rs-sm-a:7deg;animation-delay:calc(-1s / var(--rs-speed))}
+.rs-sm-s2{transform-origin:50px 64.5px;--rs-sm-a:6deg}
+.rs-sm-s3{transform-origin:50px 72px;--rs-sm-a:7deg}
+.rs-sm-s4{transform-origin:50px 79.5px;--rs-sm-a:7deg}
+.rs-sm-s5{transform-origin:50px 86.5px;--rs-sm-a:7deg}
 .rs-sm-b-walk .rs-sm-sw{animation:rs-sm-sway calc(2s / var(--rs-speed)) ease-in-out infinite}
 .rs-sm-b-walk .rs-sm-rf,.rs-sm-b-walk .rs-sm-lh{animation-delay:calc(-1s / var(--rs-speed))}
 .rs-sm-b-walk .rs-sm-tongue{animation:rs-sm-flick calc(4s / var(--rs-speed)) linear infinite}
@@ -124,6 +126,10 @@ const CSS = `
 .rs-sm-b-dig .rs-sm-front{--rs-sm-a:-2deg;animation:rs-sm-sway calc(.5s / var(--rs-speed)) ease-in-out infinite}
 .rs-sm-b-dig .rs-sm-head{animation:rs-sm-nod calc(1s / var(--rs-speed)) ease-in-out infinite}
 .rs-sm-b-dig .rs-sm-seg{animation:rs-sm-sway calc(2s / var(--rs-speed)) ease-in-out infinite}
+.rs-sm-b-walk .rs-sm-s2,.rs-sm-b-dig .rs-sm-s2{animation-delay:calc(-1.75s / var(--rs-speed))}
+.rs-sm-b-walk .rs-sm-s3,.rs-sm-b-dig .rs-sm-s3{animation-delay:calc(-1.5s / var(--rs-speed))}
+.rs-sm-b-walk .rs-sm-s4,.rs-sm-b-dig .rs-sm-s4{animation-delay:calc(-1.25s / var(--rs-speed))}
+.rs-sm-b-walk .rs-sm-s5,.rs-sm-b-dig .rs-sm-s5{animation-delay:calc(-1s / var(--rs-speed))}
 @keyframes rs-sm-sway{0%,100%{transform:rotate(calc(var(--rs-sm-a) * -1))}50%{transform:rotate(var(--rs-sm-a))}}
 @keyframes rs-sm-flick{0%,8%,24%,58%,74%,100%{transform:scaleY(0)}12%,20%,62%,70%{transform:scaleY(1)}16%,66%{transform:scaleY(.6)}}
 @keyframes rs-sm-lash{0%,100%{transform:rotate(calc(var(--rs-sm-a) * -2))}42%{transform:rotate(calc(var(--rs-sm-a) * -2.6))}50%{transform:rotate(calc(var(--rs-sm-a) * 2))}92%{transform:rotate(calc(var(--rs-sm-a) * 2.6))}}

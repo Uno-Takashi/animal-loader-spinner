@@ -36,6 +36,40 @@ function stops(body: string): number[] {
 
 const TAIL = ["s1", "s2", "s3", "s4", "s5"] as const;
 
+/**
+ * The `animation-delay` (seconds at 1× speed) that wins the cascade for each tail segment, from the
+ * base to the tip. jsdom does not resolve it, so this does: of the species rules that match the
+ * segment, the one with the most classes wins (every selector here is classes joined by descendant
+ * combinators), and among equals the later one. The `animation` shorthand resets the delay to 0, so
+ * a delay counts only when no shorthand comes after it. A delay that a shorthand overrides is dead
+ * text, which reading the CSS for `animation-delay` would not notice, so it fails here.
+ */
+function tailDelays(frame: HTMLElement, css: string): number[] {
+  const rules = css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
+  return [...frame.querySelectorAll(".rs-sm-seg")].map((segment) => {
+    const matching: { selector: string; classes: number; delay: number | undefined }[] = [];
+    for (const [, selectors = "", body = ""] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const delay = /(?:^|;)animation-delay:calc\((-?[\d.]+)s \/ var\(--rs-speed\)\)/.exec(body);
+      if (!delay && !/(?:^|;)animation:/.test(body)) continue;
+      for (const selector of selectors.trim().split(",")) {
+        expect(selector).toMatch(/^\.[\w-]+( \.[\w-]+)*$/);
+        if (!segment.matches(selector)) continue;
+        const classes = selector.split(".").length - 1;
+        matching.push({ selector, classes, delay: delay ? Number(delay[1]) : undefined });
+      }
+    }
+    // The sort is stable, so rules with the same number of classes stay in source order
+    matching.sort((a, b) => a.classes - b.classes);
+    const shorthand = matching.map((rule) => rule.delay === undefined).lastIndexOf(true);
+    const overridden = matching.slice(0, shorthand).filter((rule) => rule.delay !== undefined);
+    expect(
+      overridden.map((rule) => rule.selector),
+      `delays reset by the animation shorthand of ${matching[shorthand]?.selector}`,
+    ).toEqual([]);
+    return matching.at(-1)?.delay ?? 0;
+  });
+}
+
 describe("Savannah monitor", () => {
   it("the species id is savannah-monitor and the spec is 024", () => {
     expect(setup().frame.getAttribute("data-species")).toBe("savannah-monitor");
@@ -149,22 +183,19 @@ describe("Savannah monitor", () => {
       expect(2 * (24 - 8)).toBeLessThan(50);
     });
 
-    it("FR-007: the tail is nested segments that follow with a delay growing toward the tip, and does not thrash", () => {
+    it("FR-007: the tail is nested segments, each a quarter of a second behind the one before it (a wave from base to tip), and does not thrash", () => {
       const { frame, css } = setup();
       const segments = frame.querySelectorAll(".rs-sm-seg");
       expect(segments.length).toBe(TAIL.length);
       segments.forEach((segment, i) => {
         if (i > 0) expect(segments[i - 1]?.contains(segment)).toBe(true);
         expect(segment.classList.contains("rs-sm-sw")).toBe(true);
+        expect(segment.classList.contains(`rs-sm-${TAIL[i] ?? ""}`)).toBe(true);
       });
       expect(frame.querySelector(".rs-sm-rear .rs-sm-seg")).not.toBeNull();
-      // The farther toward the tip, the later the phase (the negative delay is smaller in absolute
-      // value)
-      const delays = [...css.matchAll(/\n\.rs-sm-s\d\{[^}]*animation-delay:calc\(-([\d.]+)s/g)].map(
-        (m) => Number(m[1]),
-      );
-      expect(delays.length).toBe(TAIL.length - 1);
-      expect([...delays].sort((a, b) => b - a)).toEqual(delays);
+      // The delays that apply (not merely the ones that are written): a segment that starts 1.75 s
+      // into the 2-second sway is 0.25 s behind the base, and so on down to the tip, 1 s behind
+      expect(tailDelays(frame, css)).toEqual([0, -1.75, -1.5, -1.25, -1]);
       expect(css).not.toMatch(/\.rs-sm-b-walk [^{]*\{[^}]*rs-sm-lash/);
     });
 
@@ -199,10 +230,11 @@ describe("Savannah monitor", () => {
     });
 
     it("FR-008: the whip travels from the base of the tail to the tip in a fraction of a second", () => {
-      const { css } = setup({ behavior: "tail-lash" });
-      const delays = [
-        ...css.matchAll(/\.rs-sm-b-tail-lash \.rs-sm-s\d\{animation-delay:calc\(-([\d.]+)s/g),
-      ].map((m) => Number(m[1]));
+      const { frame, css } = setup({ behavior: "tail-lash" });
+      // The delays that apply to the segments after the base, as seconds into the 3-second cycle
+      const delays = tailDelays(frame, css)
+        .slice(1)
+        .map((delay) => -delay);
       expect(delays.length).toBe(TAIL.length - 1);
       expect([...delays].sort((a, b) => b - a)).toEqual(delays);
       // The tip is less than 0.24 seconds (one whip: 8 % of 3 seconds) behind the base
@@ -273,6 +305,12 @@ describe("Savannah monitor", () => {
       expect(css).toContain(
         ".rs-sm-b-dig .rs-sm-seg{animation:rs-sm-sway calc(2s / var(--rs-speed)) ",
       );
+    });
+
+    it("FR-010: the tail carries the same wave from base to tip as in the walk", () => {
+      const { frame, css } = setup({ behavior: "dig" });
+      // The delays that apply, as in the FR-007 test of the walk
+      expect(tailDelays(frame, css)).toEqual([0, -1.75, -1.5, -1.25, -1]);
     });
   });
 
