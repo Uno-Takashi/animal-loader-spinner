@@ -16,6 +16,7 @@ export default tseslint.config(
       ".specify/",
       ".claude/",
       ".captures/",
+      ".maintenance/",
     ],
   },
   js.configs.recommended,
