@@ -19,7 +19,7 @@ description: Use when adding a new reptile spinner to reptiles-spinner ("add a s
 | 5 | Tests | `tests/spinners/<species>.test.tsx` |
 | 6 | Visual check | Stop the Showcase, capture it, look at the images and fix (as many times as it takes) |
 | 7 | Checks | format, lint, typecheck, test, build, check:size |
-| 8 | Registry | `pnpm run registry` (when working in parallel, the integrator does this) |
+| 8 | Registry and changelog | `pnpm run registry`, and a line in `CHANGELOG.md` (when working in parallel, the integrator does both) |
 | 9 | PR | The skill `open-pull-request`. Attach videos and stills in color and mono |
 
 Naming rules: the identifier `<id>` is the English name in kebab-case (`bearded-dragon`); the file and the
@@ -53,7 +53,8 @@ devcontainer exec --workspace-folder <repository root> bash -lc \
 - Put captured images in the worktree's `.captures/` (git ignores it; they can be read directly from the
   host).
 - **When working in parallel, do not touch shared files**: `src/species.ts`, `src/spinners/registry.ts`,
-  `src/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`. Touch only the
+  `src/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`, `CHANGELOG.md`.
+  Touch only the
   four places that belong to your species (`specs/<NNN>-<id>/`, `src/spinners/<Species>.tsx`,
   `<Species>.stories.tsx`, `tests/spinners/<species>.test.tsx`).
 
@@ -363,14 +364,31 @@ pnpm run build && pnpm run check:size      # each species' component is 5 kB or 
 `pnpm run registry` locally before measuring, and restore the generated files before committing. If it
 exceeds 5 kB, simplify the artwork (fewer digits in coordinates, fewer parts, fewer behaviors).
 
-## 8. Registry
+## 8. Registry and changelog
 
 ```bash
 pnpm run registry        # regenerates src/species.ts, src/spinners/registry.ts, src/index.ts and the species table in README.md
 pnpm run test            # the species list, generic component and Gallery tests must pass with the new species
 ```
 
-When working in parallel, do not commit the registration (the generated files would conflict). Running
+A species becomes part of the package when it is registered, and from then on users can see it. In the
+same PR, add a line to `CHANGELOG.md` under `## [Unreleased]` (create the group heading if it is not there
+yet), in words a user of the package understands:
+
+- A new species goes under `### Added`: the English name, the component, its behaviors and its morphs, for
+  example "Gila monster (`GilaMonsterSpinner`): behaviors `tongue-flick` and `dig`; morph `normal`."
+- A new behavior or morph of an existing species also goes under `### Added`.
+- A change to an existing species' artwork or motion that a user can see goes under `### Changed`; a
+  correction (something was drawn or moved wrongly) goes under `### Fixed`. Say what looks different.
+- A removed or renamed species, behavior or morph goes under `### Removed` or `### Changed`. It is a
+  breaking change (`specs/001-spinner-core/contracts/public-api.md`, "Versioning promise").
+
+A change nobody using the package can see (tests, stories, a refactor with the same output) gets no line.
+`tests/package.test.ts` checks the shape of the file, not whether a line was added: that is the checkbox in
+the PR template.
+
+When working in parallel, do not commit the registration or the changelog line (the generated files and
+`CHANGELOG.md` would conflict; the integrator writes the lines for the species being registered). Running
 `pnpm run registry` locally to check is fine, but restore the files with
 `git checkout -- src/species.ts src/spinners/registry.ts src/index.ts README.md` before committing. The
 integrator opens the registry PR after the species branches have been merged into `main`. `registry:check`
