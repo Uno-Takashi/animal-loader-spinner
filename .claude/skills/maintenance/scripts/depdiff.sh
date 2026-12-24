@@ -9,12 +9,13 @@
 #                                       them and when, the manifest, the files. Needs curl, jq and tar.
 #
 # `npm` only downloads and unpacks; nothing from a tarball is run. The two trees are left in
-# .maintenance/depdiff/<name>-<old>..<new>/{old,new} (git, ESLint, Prettier and yamllint ignore
-# .maintenance/). Read on with `git diff --no-index <dir>/old/<path> <dir>/new/<path>`.
+# .maintenance/depdiff/<name>-<old>..<new>/{old,new} (the `/` of a scoped name is written `__`; git,
+# ESLint, Prettier and yamllint ignore .maintenance/). Read on with
+# `git diff --no-index <dir>/old/<path> <dir>/new/<path>`.
 set -euo pipefail
 
 usage() {
-  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 }
 
