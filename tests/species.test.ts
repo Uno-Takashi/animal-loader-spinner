@@ -1,9 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { render } from "@testing-library/react";
+import { createElement } from "react";
+import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
-import type { SpeciesInfo } from "../src/core/types";
+import type { ReptileSpinnerProps, SpeciesInfo } from "../src/core/types";
 import * as api from "../src/index";
 import { SPECIES } from "../src/species";
+import { expectDelaysApply, speciesCss, styleSelectors } from "./spinners/helpers";
 
 // Species metadata (SpeciesInfo in specs/001-spinner-core/data-model.md).
 
@@ -60,6 +64,45 @@ describe("How species files are written", () => {
     for (const prefix of prefixes) expect(prefix).toMatch(/^[a-z]+$/);
     expect([...new Set(prefixes)]).toEqual(prefixes);
   });
+
+  // Listed from the files and not from the registry, so that a species that is not registered yet
+  // is checked too.
+  it.each(files.map((file) => [file] as const))(
+    "%s: rendered in every behavior and morph, every selector of its CSS selects an element and no animation-delay is reset by the animation shorthand",
+    async (file) => {
+      const name = file.replace(/\.tsx$/, "");
+      const exports = (await import(`../src/spinners/${name}.tsx`)) as Record<string, unknown>;
+      const named = (suffix: string) =>
+        Object.entries(exports)
+          .filter(([key]) => key.endsWith(suffix))
+          .map(([, value]) => value);
+      const [info, ...otherInfos] = named("_INFO") as SpeciesInfo[];
+      const [Spinner, ...otherSpinners] = named("Spinner") as ComponentType<ReptileSpinnerProps>[];
+      expect(info && Spinner, "exports <SPECIES>_INFO and <Species>Spinner").toBeTruthy();
+      expect([...otherInfos, ...otherSpinners]).toEqual([]);
+      if (!info || !Spinner) return;
+
+      let unmatched: string[] | undefined;
+      for (const behavior of info.behaviors) {
+        for (const morph of info.morphs) {
+          const { container, unmount } = render(
+            createElement(Spinner, { behavior: behavior.id, morph: morph.id }),
+          );
+          const frame = container.firstElementChild as HTMLElement;
+          expect(frame.getAttribute("data-behavior")).toBe(behavior.id);
+          expect(frame.getAttribute("data-morph")).toBe(morph.id);
+          // A delay written where the shorthand resets it is in the CSS text and does nothing
+          expectDelaysApply(frame);
+          unmatched = (unmatched ?? styleSelectors(speciesCss(frame))).filter(
+            (selector) => frame.querySelector(selector) === null,
+          );
+          unmount();
+        }
+      }
+      // A rule whose selector is on no element in any behavior or morph styles and moves nothing
+      expect(unmatched).toEqual([]);
+    },
+  );
 });
 
 describe("SPECIES", () => {

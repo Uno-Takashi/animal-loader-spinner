@@ -48,6 +48,11 @@ function styleRules(css: string): StyleRule[] {
   }));
 }
 
+/** Every selector of the rules outside keyframes (a selector list counts once per selector). */
+export function styleSelectors(css: string): string[] {
+  return styleRules(css).flatMap((rule) => rule.selectors);
+}
+
 /**
  * The only form accepted for motion: the duration divided by the speed multiplier, one of the
  * easing keywords (or a cubic-bezier) and `infinite`, with nothing after it. Motion that plays a
@@ -125,6 +130,10 @@ const KEYFRAME_PROPERTIES = [
  * - For each behavior, the period of every motion divides that behavior's cycle evenly (the pose
  *   does not jump at the seam between cycles), and the longest period equals the cycle. A cycle is
  *   2 to 6 seconds.
+ *
+ * What needs the rendered artwork (a selector that selects nothing, a delay that loses the cascade)
+ * is checked for every species file in tests/species.test.ts, with `styleSelectors` and
+ * `expectDelaysApply`.
  */
 export function expectSpinnerConventions(css: string, prefix: string, info: SpeciesInfo): void {
   expect(css).not.toMatch(/[<>&]/);
@@ -204,4 +213,76 @@ export function expectSpinnerConventions(css: string, prefix: string, info: Spec
       ).toBe(true);
     }
   }
+}
+
+/** The motion that applies to an element. */
+export interface AppliedMotion {
+  /** The keyframes name. */
+  name: string;
+  /** The period in seconds at speed 1. */
+  seconds: number;
+  /** The delay in seconds at speed 1 (negative: that far into the motion at the start); 0 if none. */
+  delay: number;
+}
+
+/**
+ * The motion the cascade leaves on an element: of the rules that select it, the most specific
+ * wins, and among equally specific ones the last. `undefined` if no `animation` selects it.
+ *
+ * The `animation` shorthand sets every animation property, the delay included. So an
+ * `animation-delay` applies only if it comes after the shorthand in that order; one that comes
+ * before it is reset to 0 although it is there in the CSS text. That fails here, naming both rules.
+ *
+ * Specificity is taken as the number of classes, so a selector made of anything but classes and
+ * the descendant combinator fails too (teach this function before using one in a rule with motion).
+ */
+export function appliedMotion(element: Element, css: string): AppliedMotion | undefined {
+  const cascade: { selector: string; classes: number; property: string; value: string }[] = [];
+  for (const rule of styleRules(css)) {
+    const motion = rule.declarations.filter(
+      ([property]) => property === "animation" || property === "animation-delay",
+    );
+    if (motion.length === 0) continue;
+    // Of a selector list, the most specific selector that matches is the one that counts
+    let selector: string | undefined;
+    let classes = 0;
+    for (const candidate of rule.selectors) {
+      expect(candidate, "a selector the cascade check cannot weigh").toMatch(
+        /^\.[\w-]+(\.[\w-]+)*( \.[\w-]+(\.[\w-]+)*)*$/,
+      );
+      const count = candidate.split(".").length - 1;
+      if (count > classes && element.matches(candidate)) [selector, classes] = [candidate, count];
+    }
+    if (selector === undefined) continue;
+    // Inside one rule the declarations apply in the order they are written
+    for (const [property, value] of motion) cascade.push({ selector, classes, property, value });
+  }
+  // The sort is stable, so declarations of the same specificity stay in source order
+  cascade.sort((a, b) => a.classes - b.classes);
+
+  let applied: AppliedMotion | undefined;
+  let pending: { selector: string; seconds: number } | undefined;
+  for (const { selector, property, value } of cascade) {
+    if (property === "animation") {
+      expect(
+        pending?.selector,
+        `animation-delay reset by the animation shorthand of ${selector}`,
+      ).toBeUndefined();
+      const [, name = "", seconds = ""] = MOTION.exec(value) ?? [];
+      applied = { name, seconds: Number(seconds), delay: 0 };
+    } else {
+      pending = { selector, seconds: -Number(DELAY.exec(value)?.[1]) };
+    }
+  }
+  if (applied && pending) applied.delay = pending.seconds;
+  return applied;
+}
+
+/**
+ * No element of the rendered spinner has an `animation-delay` that the `animation` shorthand
+ * resets (see `appliedMotion`). Depends on the behavior and the morph, so call it for each.
+ */
+export function expectDelaysApply(frame: HTMLElement): void {
+  const css = speciesCss(frame);
+  for (const element of frame.querySelectorAll("svg, svg *")) appliedMotion(element, css);
 }

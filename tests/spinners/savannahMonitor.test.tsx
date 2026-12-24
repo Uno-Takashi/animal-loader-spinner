@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SAVANNAH_MONITOR_INFO, SavannahMonitorSpinner } from "../../src/spinners/SavannahMonitor";
 import type { SavannahMonitorBehavior } from "../../src/spinners/SavannahMonitor";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { appliedMotion, expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
 
 // The requirements in specs/024-savannah-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -37,38 +37,16 @@ function stops(body: string): number[] {
 const TAIL = ["s1", "s2", "s3", "s4", "s5"] as const;
 
 /**
- * The `animation-delay` (seconds at 1× speed) that wins the cascade for each tail segment, from the
- * base to the tip. jsdom does not resolve it, so this does: of the species rules that match the
- * segment, the one with the most classes wins (every selector here is classes joined by descendant
- * combinators), and among equals the later one. The `animation` shorthand resets the delay to 0, so
- * a delay counts only when no shorthand comes after it. A delay that a shorthand overrides is dead
- * text, which reading the CSS for `animation-delay` would not notice, so it fails here. So does a
- * segment that no shorthand reaches: without motion there is nothing to delay.
+ * The `animation-delay` (seconds at 1× speed) that applies to each tail segment, from the base to
+ * the tip: what the cascade leaves, not what is written (`appliedMotion` fails on a delay that the
+ * `animation` shorthand resets). A segment that no animation reaches fails too: without motion there
+ * is nothing to delay.
  */
 function tailDelays(frame: HTMLElement, css: string): number[] {
-  const rules = css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
   return [...frame.querySelectorAll(".rs-sm-seg")].map((segment) => {
-    const matching: { selector: string; classes: number; delay: number | undefined }[] = [];
-    for (const [, selectors = "", body = ""] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      const delay = /(?:^|;)animation-delay:calc\((-?[\d.]+)s \/ var\(--rs-speed\)\)/.exec(body);
-      if (!delay && !/(?:^|;)animation:/.test(body)) continue;
-      for (const selector of selectors.trim().split(",")) {
-        expect(selector).toMatch(/^\.[\w-]+( \.[\w-]+)*$/);
-        if (!segment.matches(selector)) continue;
-        const classes = selector.split(".").length - 1;
-        matching.push({ selector, classes, delay: delay ? Number(delay[1]) : undefined });
-      }
-    }
-    // The sort is stable, so rules with the same number of classes stay in source order
-    matching.sort((a, b) => a.classes - b.classes);
-    const shorthand = matching.map((rule) => rule.delay === undefined).lastIndexOf(true);
-    expect(shorthand, `no animation on .${[...segment.classList].join(".")}`).not.toBe(-1);
-    const overridden = matching.slice(0, shorthand).filter((rule) => rule.delay !== undefined);
-    expect(
-      overridden.map((rule) => rule.selector),
-      `delays reset by the animation shorthand of ${matching[shorthand]?.selector}`,
-    ).toEqual([]);
-    return matching.at(-1)?.delay ?? 0;
+    const motion = appliedMotion(segment, css);
+    expect(motion, `no animation on .${[...segment.classList].join(".")}`).toBeDefined();
+    return motion?.delay ?? 0;
   });
 }
 
