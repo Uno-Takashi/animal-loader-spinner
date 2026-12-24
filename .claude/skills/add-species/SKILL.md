@@ -185,8 +185,10 @@ export function BeardedDragonSpinner(
   kebab-case (`mack-snow`).
 - **A morph changes only colors and pattern.** It does not change shape or motion. In `Palette.morphs`,
   write the diff from the default (only the tokens that change).
-- For a morph that removes the pattern, give the spot token the same color as the body, and make the mono
-  assignment `mono: { spot: "ink" }` as well.
+- For a morph that removes the pattern, point the spot token at the body token (`spot: "var(--rs-body)"`),
+  and make the mono assignment `mono: { spot: "ink" }` as well. Do not repeat the body's hex in the spot
+  token: the `color` prop replaces only the body token, and the pattern would come back in the morph's own
+  body color. The same goes for any token that is meant to be the body's color.
 - Only when the shape of the pattern needs to change (switching between stripes and patternless, and so
   on), write the showing and hiding of elements in the species' CSS under `rs-<abbreviation>-m-<morph>`.
 - A near-black or near-white morph has a weak outline against one of the backgrounds. Do not use pure black
