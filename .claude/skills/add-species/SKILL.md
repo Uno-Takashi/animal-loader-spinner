@@ -246,11 +246,19 @@ export function BeardedDragonSpinner(
 
 ## 4. Story (`src/spinners/<Species>.stories.tsx`)
 
-Copy `src/spinners/LeopardGecko.stories.tsx` and change the names. `title` is `Spinners/<Species>`, and
-there are five stories: `Playground`, `Mono`, `Showcase`, `Behaviors`, `Morphs` (omit `Morphs` if there is
-only one morph). The description is `speciesDocs(<SPECIES>_INFO)` and the controls are
-`speciesArgTypes(<SPECIES>_INFO)`. The story id is `spinners-<lowercase species name>--showcase`
-(`BeardedDragon` → `spinners-beardeddragon--showcase`).
+Copy `src/spinners/LeopardGecko.stories.tsx` and change the three names (the species, the component and
+`<SPECIES>_INFO`). `title` is `Spinners/<Species>`, and there are five stories: `Playground`, `Mono`,
+`Showcase`, `Behaviors`, `Morphs` (omit `Morphs` if there is only one morph; `tests/stories.test.ts` checks
+the title and the five). The story id is `spinners-<lowercase species name>--showcase` (`BeardedDragon` →
+`spinners-beardeddragon--showcase`).
+
+Everything the species have in common comes from `src/stories/speciesStories.tsx`, built from
+`<SPECIES>_INFO`: `speciesMeta` (the controls, the default args and the description at the top of the Docs
+page), `showcaseStory` (the four panels, and a description that names `behavior` and `morph` only when the
+species has more than one) and `variationsStory` (the `Behaviors` and `Morphs` layouts). Do not write a
+`render` in the story file. Keep `title`, `component`, `tags` and the five `export const` lines written out
+in the file, after the `...speciesMeta(…)` spread: Storybook reads them from the source without running it,
+and the story ids come from them.
 
 ## 5. Tests (`tests/spinners/<species>.test.tsx`)
 
