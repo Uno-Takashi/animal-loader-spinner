@@ -21,7 +21,7 @@ accessibility)
 | Scientific name | *Ouroborus cataphractus* (formerly *Cordylus cataphractus*) |
 | Classification | Squamata, Cordylidae (girdled lizards). The only species of the genus *Ouroborus* |
 | Distribution | Rock outcrops and mountain slopes of the Succulent Karoo in the Northern Cape and Western Cape of South Africa. It lives in rock crevices |
-| Why chosen | Widely known in Japan as the lizard that bites its own tail and becomes a ring, like the ouroboros and like a small dragon |
+| Why chosen | The lizard that bites its own tail and becomes a ring, like the ouroboros. The Japanese name ("armadillo lizard") comes from this armored ball |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -29,8 +29,7 @@ What makes this species distinctive (what the motion and the shape take in):
   forms a tight, armored ball. The spiny back and tail face outward and the soft underside is hidden inside.
   The genus name *Ouroborus* comes from this posture.
 - **Armor of spiny scales**: rows of thick, squarish, spiny scales with bony plates (osteoderms) cover the
-  neck, the body, the tail and the limbs. The tail carries whorls of large spines, and the back of the head
-  has spines too.
+  neck, the body, the tail and the limbs. The tail is spiny.
 - **Soft belly**: the underside is not armored. It is yellow with a blackish pattern. It is the part the ring
   protects.
 - **Stocky and flattened**: the head and the tail are flattened (it squeezes into rock crevices). The tail
@@ -260,3 +259,7 @@ Not confirmed:
 - **Color morphs.** A web search found no captive-bred color morph of this species. Breeders' catalogues were
   not searched one by one.
 - **The position of the limbs and the state of the eyes in the ring** were not found in a text source.
+- **The size and placement of the spines.** The sources read say that spiny scales cover the neck, the body,
+  the tail and the limbs and that the tail is spiny. That the largest spines are on the tail and at the back
+  of the head (FR-003), and how many there are, follows the general appearance of the species and is not
+  confirmed in a text source read here. The spines on the limbs are left out.
