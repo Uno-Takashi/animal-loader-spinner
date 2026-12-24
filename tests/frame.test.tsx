@@ -343,6 +343,34 @@ describe('US5: Everyone can tell that it is "waiting"', () => {
     expect(frame().getAttribute("aria-busy")).toBe("true");
     expect(frame().getAttribute("aria-describedby")).toBe("hint");
   });
+
+  // contracts/public-api.md, "What may be relied on": `role` is the one attribute of the frame a
+  // consumer can replace (a spinner inside the consumer's own live region).
+  it("a role passed by the consumer replaces status", () => {
+    render(<EggSpinner role="presentation" data-testid="loader" />);
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByTestId("loader").getAttribute("role")).toBe("presentation");
+    // The label is still there for whoever reads the text
+    expect(screen.getByTestId("loader").contains(screen.getByText("Loading…"))).toBe(true);
+  });
+
+  it("the class and the data attributes that describe what is drawn cannot be replaced", () => {
+    render(
+      <EggSpinner
+        className="mine"
+        data-species="x"
+        data-variant="y"
+        data-morph="z"
+        data-behavior="w"
+      />,
+    );
+    const el = frame();
+    expect(el.classList.contains("reptiles-spinner")).toBe(true);
+    expect(el.getAttribute("data-species")).toBe("egg");
+    expect(el.getAttribute("data-variant")).toBe("color");
+    expect(el.getAttribute("data-morph")).toBe("cream");
+    expect(el.getAttribute("data-behavior")).toBe("wobble");
+  });
 });
 
 // The `@ts-expect-error` lines below are the checks on the types: `pnpm run typecheck` fails when one
