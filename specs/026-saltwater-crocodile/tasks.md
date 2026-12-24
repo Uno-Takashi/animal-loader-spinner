@@ -117,6 +117,10 @@ the tail lie on one level line in every still
   limbs rotates in the plane of the picture and that the whole animal is not moved during the roll (FR-008)
 - [X] T017 Capture the same times before and after, every other behavior, the `Behaviors` story, reduced
   motion and the seam (`--at 0,4`), and look at them
+- [X] T018 Second look (review): capture the roll at other times (0.45, 0.82, 0.88, 1.02, 1.22, 1.3, 1.42,
+  2.62, 3.16, 3.45 seconds) and the `Behaviors` story, and read the article page a second time; record in
+  `spec.md` (Assumptions, Sources) the caption of Fig. 3, which says that the axes of the head, the body and
+  the tail keep their orientation in the tank, so that the C keeps its place in space as drawn
 
 ## Dependencies & Execution Order
 
