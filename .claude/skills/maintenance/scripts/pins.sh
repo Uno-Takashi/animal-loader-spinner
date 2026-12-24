@@ -14,7 +14,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd) || exit 2
 cd "$ROOT" || exit 2
 
 usage() {
-  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 }
 
@@ -122,7 +122,7 @@ image_env() { grep -rhoE "$1: *[^ ]+" "$WF" 2>/dev/null | sed -E "s/^$1: *//" | 
 
 # ── list ─────────────────────────────────────────────────────────────────────
 list_node() {
-  local feature types doc here v
+  local feature types doc here v majors=()
   group "node  (feature: Dependabot devcontainers · @types/node: Dependabot npm · the rest: nobody)"
   feature=$(feature_option 'features/node:')
   row "$DC feature node \"version\"" "$feature"
@@ -134,13 +134,27 @@ list_node() {
   row "AGENTS.md" "$doc"
   here=$(node -v 2>/dev/null)
   row "here (node -v, and the npm bundled with it)" "$here, npm $(npm -v 2>/dev/null)"
-  # shellcheck disable=SC2046  # one argument per workflow value
+  while IFS= read -r v; do
+    if [[ $v =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+      majors+=("${v%%.*}")
+    else
+      warn "node-version \"$v\" floats (lts/*, latest, a range)"
+    fi
+  done < <(grep -rhoE '^ +node-version: *[^#]+' "$WF" 2>/dev/null | sed -E 's/^.*: *//' | tr -d "\"' " | sort -u)
+  # shellcheck disable=SC2046  # one argument per version named in AGENTS.md
   agree "Node majors" "$(major "$feature")" "$(major "$types")" "$(major "$here")" \
-    $(grep -rhoE '^ +node-version: *[^#]+' "$WF" 2>/dev/null | grep -oE '[0-9]+' | sort -u) \
-    $(grep -oE 'Node [0-9]+' AGENTS.md | grep -oE '[0-9]+' | sort -u)
-  for v in $(grep -rhoE '^ +node-version: *[^#]+' "$WF" 2>/dev/null | sed -E 's/^.*: *//' | tr -d "\"' " | sort -u); do
-    [[ $v =~ ^[0-9]+(\.[0-9]+)*$ ]] || warn "node-version \"$v\" floats (lts/*, latest, a range)"
-  done
+    ${majors[@]+"${majors[@]}"} $(grep -oE 'Node [0-9]+' AGENTS.md | grep -oE '[0-9]+' | sort -u)
+}
+
+# The pnpm that runs for this package.json. Asked from a copy in an empty directory: inside the
+# checkout any pnpm command, `pnpm -v` included, switches to packageManager and rewrites the first
+# document of pnpm-lock.yaml when the two differ, which would hide the disagreement and dirty the tree.
+pnpm_here() {
+  local dir version
+  dir=$(mktemp -d) || return 0
+  cp package.json "$dir/" && version=$(cd "$dir" && pnpm -v 2>/dev/null)
+  rm -rf "$dir"
+  printf '%s' "${version:-}"
 }
 
 list_pnpm() {
@@ -150,8 +164,8 @@ list_pnpm() {
   row "package.json packageManager" "$field"
   lock=$(awk '/packageManagerDependencies:/ { hit = 1 } hit && $1 == "version:" { print $2; exit }' pnpm-lock.yaml)
   row "pnpm-lock.yaml packageManagerDependencies" "$lock"
-  here=$(pnpm -v 2>/dev/null)
-  row "here (pnpm -v)" "$here"
+  here=$(pnpm_here)
+  row "here (pnpm -v for this packageManager)" "$here"
   agree "pnpm versions" "${field#pnpm@}" "$lock" "$here"
 }
 
@@ -390,7 +404,11 @@ cmd_latest() {
   now=$(date -u +%s)
   fetch https://registry.npmjs.org/pnpm >"$tmp/pnpm.json"
   while read -r name version note; do
-    age=$(((now - $(date -u -d "$note" +%s)) / 3600))
+    if ! age=$(date -u -d "$note" +%s 2>/dev/null); then
+      latest_line "pnpm ($name)" "$cur" "$version  published ? (no publish time: check it before using it)"
+      continue
+    fi
+    age=$(((now - age) / 3600))
     [ "$age" -lt 24 ] && note="$note: too new (under a day)"
     latest_line "pnpm ($name)" "$cur" "$version  published ${note/T*Z/} ($age h ago)"
   done < <(jq -r --arg m "latest-${cur%%.*}" '
@@ -410,9 +428,12 @@ cmd_latest() {
   [ -z "$ts" ] || [ -z "$peer" ] || printf '  %-28s %s\n' "" "$note"
   vite=$(npm_latest vite .version)
   latest_line vite "$(installed vite)" "${vite:-lookup failed}  peer esbuild $(npm_latest vite .peerDependencies.esbuild)"
-  latest_line esbuild "$(installed esbuild)" "$(npm_latest esbuild .version)"
-  latest_line react "$(installed react)" "$(npm_latest react .version)  (peer range here: $(pkg .peerDependencies.react))"
-  latest_line playwright "$(installed playwright)" "$(npm_latest playwright .version)"
+  note=$(npm_latest esbuild .version)
+  latest_line esbuild "$(installed esbuild)" "${note:-lookup failed}"
+  note=$(npm_latest react .version)
+  latest_line react "$(installed react)" "${note:-lookup failed}  (peer range here: $(pkg .peerDependencies.react))"
+  note=$(npm_latest playwright .version)
+  latest_line playwright "$(installed playwright)" "${note:-lookup failed}"
 
   for name in "spec kit:github/spec-kit:$(jq -r '.speckit_version // empty' .specify/init-options.json 2>/dev/null)" \
     "zizmor:zizmorcore/zizmor:$(image_env ZIZMOR_IMAGE | sed 's/.*://')" \
