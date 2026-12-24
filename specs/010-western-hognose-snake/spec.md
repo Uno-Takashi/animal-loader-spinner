@@ -185,6 +185,14 @@ change and that the shape does not.
   FR-004). The turn onto the back is drawn as a roll about the long axis that travels from the head along
   the body, with the outline of the head kept (FR-005a). Belly-up, the head is drawn from below instead of
   in profile, still with the open mouth and the lolling tongue (FR-001, FR-006, FR-007).
+- Q: Looking at the redrawn head with fresh eyes, three things still looked off: the pair of oval blotches
+  on the neck could be taken for a second, larger pair of eyes (and, with the neck spread, for the
+  spectacle marking of a cobra's hood, which FR-011 forbids); the narrow stretch that travels along the body left a
+  visible notch on the inside of each bend; and the eye that passes around the edge of the head showed
+  for a moment as a hairline outside the outline. How are they drawn? → A: The long blotch on each side
+  of the neck is a streak that is blunt behind the head and tapers to a point toward the body. The narrow
+  stretch is only a little narrower than the body (the same proportion as the head halfway through its
+  turn). The eye that passes around the edge is squashed away just inside the outline.
 
 ## Requirements *(mandatory)*
 
@@ -287,13 +295,17 @@ change and that the shape does not.
   the allotment of time within the cycle are a stylization for the design.
 - The narrower stretch that travels along the body, and the slightly narrower head halfway through the
   turn, mark the part that is on its side at that moment. They are a stylization: how much narrower a real
-  hognose snake looks from its side was not measured, and a real body does not pinch.
+  hognose snake looks from its side was not measured, and a real body does not pinch. The stretch is
+  therefore only a little narrower than the rest of the body (the same proportion as the head halfway
+  through its turn), so that the outline of the body stays smooth around the bends.
 - Seen from above, a snake lying on its back shows the underside of its head. The lower jaw is drawn in the
   body color, shorter than the upper jaw because the mouth is agape, with the lining of the mouth around
   it. The eyes are drawn at the same places as from above, because they are on the sides of the head. The
   real colors of the chin and the throat were not looked up; they are drawn in the body color.
 - The large blotches of the neck are drawn as a long blotch on each side and a shorter one between them.
-  Their number and shape are a choice for the design.
+  Each long blotch is a streak, blunt behind the head and tapering to a point toward the body, so that it
+  reads as a marking and is not taken for an eye or, when the neck is spread, for an eye spot. Their number
+  and shape are a choice for the design.
 - When really spreading the neck, it raises its head and neck a little off the ground. Seen from directly
   above, only the change in width is drawn. The hiss is shown by rippling the neck slightly. The frequency of
   the lunges is a stylization for the design too.

@@ -133,7 +133,8 @@ const TAIL = "M46 73C36 73.2 24 77 13 84.5C24 88 36 90.9 46 91Z";
 // the other passes around the edge. Halfway the head is seen from its side and is narrower
 // (rs-wh-sq). Righting turns on in the same direction.
 // Body: the full-width line (rs-wh-ln) has a gap that travels along it (rs-wh-pinch), leaving only
-// the narrower core (rs-wh-co) there: the stretch that is on its side. Behind that front the body
+// the slightly narrower core (rs-wh-co, 86 % like the head) there: the stretch that is on its
+// side. Behind that front the body
 // color hides the dorsal blotches and the belly band shows (rs-wh-roll). The dash periods equal the
 // distance each offset travels in a cycle, so nothing jumps at the seam.
 // Tail (rs-wh-tq): narrows as the front reaches it and swaps to its belly side (rs-wh-tu).
@@ -148,7 +149,7 @@ const CSS = `
 .rs-wh-eye{fill:var(--rs-eye)}
 .rs-wh-mouth{fill:var(--rs-mouth)}
 .rs-wh-ln{fill:none;stroke:var(--rs-body);stroke-width:18;stroke-linecap:round;stroke-dasharray:100 16;stroke-dashoffset:116px}
-.rs-wh-co{fill:none;stroke:var(--rs-body);stroke-width:14}
+.rs-wh-co{fill:none;stroke:var(--rs-body);stroke-width:15.5}
 .rs-wh-bl{fill:none;stroke:var(--rs-blotch);stroke-width:10.5;stroke-dasharray:6 6.5}
 .rs-wh-tb{fill:none;stroke:var(--rs-blotch);stroke-width:3.4}
 .rs-wh-m-anaconda .rs-wh-bl{stroke-width:6;stroke-dasharray:4 21;stroke-dashoffset:-6}
@@ -192,11 +193,11 @@ const CSS = `
 @keyframes rs-wh-under{0%,16%{transform:translateY(-9px) scaleY(0);opacity:0}17%,73%{opacity:1}24%,66%{transform:translateY(0) scaleY(1)}74%,100%{transform:translateY(9px) scaleY(0);opacity:0}}
 @keyframes rs-wh-chin{0%,16%{transform:skewY(26.6deg) scaleY(0);opacity:0}17%,73%{opacity:1}24%,66%{transform:skewY(0deg) scaleY(1)}74%,100%{transform:skewY(-26.6deg) scaleY(0);opacity:0}}
 @keyframes rs-wh-side{0%,16%,24%,66%,74%,100%{transform:scaleY(1)}20%,70%{transform:scaleY(.86)}}
-@keyframes rs-wh-eye1{0%,16%{transform:translateY(0) scaleY(1)}24%,66%{transform:translateY(13px) scaleY(1)}68.5%{transform:translateY(15.6px) scaleY(0)}71.5%{transform:translateY(-2.6px) scaleY(0)}74%,100%{transform:translateY(0) scaleY(1)}}
-@keyframes rs-wh-eye2{0%,16%{transform:translateY(0) scaleY(1)}18.5%{transform:translateY(2.6px) scaleY(0)}21.5%{transform:translateY(-15.6px) scaleY(0)}24%,66%{transform:translateY(-13px) scaleY(1)}74%,100%{transform:translateY(0) scaleY(1)}}
+@keyframes rs-wh-eye1{0%,16%{transform:translateY(0) scaleY(1)}24%,66%{transform:translateY(13px) scaleY(1)}68.5%{transform:translateY(14.2px) scaleY(0)}71.5%{transform:translateY(-1.2px) scaleY(0)}74%,100%{transform:translateY(0) scaleY(1)}}
+@keyframes rs-wh-eye2{0%,16%{transform:translateY(0) scaleY(1)}18.5%{transform:translateY(1.2px) scaleY(0)}21.5%{transform:translateY(-14.2px) scaleY(0)}24%,66%{transform:translateY(-13px) scaleY(1)}74%,100%{transform:translateY(0) scaleY(1)}}
 @keyframes rs-wh-pinch{0%,22%{stroke-dashoffset:116px}36%,70%{stroke-dashoffset:0px}84%,100%{stroke-dashoffset:-116px}}
 @keyframes rs-wh-roll{0%,22%{stroke-dashoffset:116px}36%{stroke-dashoffset:0px}70%{stroke-dashoffset:8px}84%,100%{stroke-dashoffset:-108px}}
-@keyframes rs-wh-thin{0%,33.4%,36%,81.4%,84%,100%{transform:scaleY(1)}34.8%,82.8%{transform:scaleY(.78)}}
+@keyframes rs-wh-thin{0%,33.4%,36%,81.4%,84%,100%{transform:scaleY(1)}34.8%,82.8%{transform:scaleY(.86)}}
 @keyframes rs-wh-tail{0%,34.3%,83.3%,100%{opacity:0}35.3%,82.3%{opacity:1}}
 @keyframes rs-wh-loll{0%,26%,66%,100%{transform:scale(0)}32%,62%{transform:scale(1)}}
 @keyframes rs-wh-hood{0%,4%,98%,100%{transform:scaleY(.58)}14%,26%,38%,88%{transform:scaleY(1)}20%,32%{transform:scaleY(.86)}}
@@ -250,16 +251,19 @@ const ART = (
           full-width line of the body */}
       <path className="rs-wh-body" d="M50 9H72.5V27H50A9 9 0 0 1 50 9Z" />
 
-      {/* The back of the neck: it can spread; a long blotch on each side and a shorter one
-          between them */}
+      {/* The back of the neck: it can spread. A long blotch on each side, blunt behind the head
+          and tapering to a point toward the body (a streak, so that it is not taken for an eye or
+          an eye spot), and a shorter blotch between them */}
       <g className="rs-wh-d">
         <g className="rs-wh-hood">
           <path
             className="rs-wh-body"
             d="M40 18C44 9.5 53 2.5 62 2.5C69 2.5 72 9.5 73 18C72 26.5 69 33.5 62 33.5C53 33.5 44 26.5 40 18Z"
           />
-          <ellipse className="rs-wh-blotch" cx="59.5" cy="9" rx="6.5" ry="3" />
-          <ellipse className="rs-wh-blotch" cx="59.5" cy="27" rx="6.5" ry="3" />
+          <path
+            className="rs-wh-blotch"
+            d="M49 10.5C54 7 60 6 64 6C67.5 6 67.5 12 64 12C60 12 54 11.5 49 10.5ZM49 25.5C54 29 60 30 64 30C67.5 30 67.5 24 64 24C60 24 54 24.5 49 25.5Z"
+          />
           <ellipse className="rs-wh-blotch rs-wh-nx" cx="47" cy="18" rx="3.6" ry="4.4" />
         </g>
       </g>

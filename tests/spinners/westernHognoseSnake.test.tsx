@@ -93,7 +93,7 @@ describe("Western hognose snake", () => {
       expect(css).toMatch(/\.rs-wh-ln\{fill:none;stroke:var\(--rs-body\);stroke-width:18;/);
       // Under it lies a narrower core on the same line (what is left where the body is on its side)
       expect(frame.querySelector(".rs-wh-co")?.getAttribute("d")).toBe(body?.getAttribute("d"));
-      expect(css).toMatch(/\.rs-wh-co\{fill:none;stroke:var\(--rs-body\);stroke-width:14\}/);
+      expect(css).toMatch(/\.rs-wh-co\{fill:none;stroke:var\(--rs-body\);stroke-width:15\.5\}/);
       // The tail is a single closed shape whose two edges meet in one point
       const tail = frame.querySelector(".rs-wh-all path.rs-wh-body");
       expect(tail?.getAttribute("d")).toMatch(/^M46 73C[\d. ]+ 13 84\.5C[\d. ]+ 46 91Z$/);
@@ -132,12 +132,13 @@ describe("Western hognose snake", () => {
       );
       // Crossbars on the tail
       expect(frame.querySelector(".rs-wh-tb")?.getAttribute("d")?.match(/M/g)?.length).toBe(3);
-      // Blotches on the neck: a long one on each side of the axis and one between them
-      const neck = [...frame.querySelectorAll(".rs-wh-hood ellipse.rs-wh-blotch")];
-      expect(neck.map((blotch) => blotch.getAttribute("cy"))).toEqual(["9", "27", "18"]);
-      expect(Number(neck[0]?.getAttribute("rx"))).toBeGreaterThan(
-        Number(neck[0]?.getAttribute("ry")),
-      );
+      // Blotches on the neck: a long streak on each side of the axis (mirror images about y = 18,
+      // each ending in a point toward the body) and a shorter blotch between them, on the axis
+      const streaks = frame.querySelector(".rs-wh-hood path.rs-wh-blotch")?.getAttribute("d");
+      expect(streaks).toMatch(/^M49 10\.5C[\dC. ]+ 49 10\.5ZM49 25\.5C[\dC. ]+ 49 25\.5Z$/);
+      const middle = frame.querySelectorAll(".rs-wh-hood ellipse.rs-wh-blotch");
+      expect(middle.length).toBe(1);
+      expect(middle[0]?.getAttribute("cy")).toBe("18");
       // On the head: the band between the eyes, and the pair of stripes behind the eyes
       const marks = frame.querySelectorAll(".rs-wh-hd .rs-wh-d path.rs-wh-blotch");
       expect(marks.length).toBe(2);
@@ -183,9 +184,10 @@ describe("Western hognose snake", () => {
       expect(css).not.toMatch(/rattle|fang|pupil|spectacle/);
       // The tail holds only its outline, its crossbars and its belly: no circles or segments
       expect(frame.querySelectorAll(".rs-wh-tu circle, .rs-wh-tu ellipse").length).toBe(0);
-      // The neck holds only its outline and the three blotches of the back: no rings or eye spots
+      // The neck holds only its outline and the three blotches of the back (the pair of streaks
+      // is one path): no rings or eye spots
       const hood = frame.querySelector(".rs-wh-hood");
-      expect(hood?.children.length).toBe(4);
+      expect(hood?.children.length).toBe(3);
       expect(hood?.querySelectorAll("circle").length).toBe(0);
       // Every circle in the artwork is an eye or a grain of sand
       frame.querySelectorAll("circle").forEach((circle) => {
@@ -283,8 +285,8 @@ describe("Western hognose snake", () => {
       expect(keyframes(css, "rs-wh-pinch")).toBe(
         "0%,22%{stroke-dashoffset:116px}36%,70%{stroke-dashoffset:0px}84%,100%{stroke-dashoffset:-116px}",
       );
-      // The tail narrows to the same proportion as the core (14 / 18) when the front reaches it
-      expect(stops(keyframes(css, "rs-wh-thin"), "transform:scaleY(.78)")).toEqual([
+      // The tail narrows to the same proportion as the core (15.5 / 18) when the front reaches it
+      expect(stops(keyframes(css, "rs-wh-thin"), "transform:scaleY(.86)")).toEqual([
         "34.8%",
         "82.8%",
       ]);
@@ -465,7 +467,10 @@ describe("Western hognose snake", () => {
       // The crossbars of the tail and the middle neck blotch are hidden; the pair of long neck
       // blotches and the markings of the head stay
       expect(css).toContain(".rs-wh-m-anaconda .rs-wh-tb,.rs-wh-m-anaconda .rs-wh-nx{opacity:0}");
-      expect(frame.querySelectorAll(".rs-wh-hood .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(2);
+      // The pair of long neck streaks is one path with two shapes
+      const streaks = frame.querySelectorAll(".rs-wh-hood .rs-wh-blotch:not(.rs-wh-nx)");
+      expect(streaks.length).toBe(1);
+      expect(streaks[0]?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
       expect(frame.querySelectorAll(".rs-wh-hd .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(2);
       // The colors are those of Normal
       expect(frame.style.getPropertyValue("--rs-blotch")).toBe("#5a4028");
