@@ -187,9 +187,9 @@ also the same: `CI` is lint, types and tests, and `Build` is whether the shipped
 and `rs-<abbreviation>-b-<behavior>`.
 
 - A **morph** is expressed as a palette diff (`Palette.morphs`). Only the tokens written are replaced, and a
-  morph that removes the pattern sets the spot token to the same color as the body (`ink` in mono). When the
-  shape of the pattern itself needs to change, the species' CSS shows and hides elements under
-  `rs-<abbreviation>-m-<morph>`.
+  morph that removes the pattern points the spot token at the body token (`var(--rs-body)`; `ink` in mono), so
+  the pattern stays hidden when the `color` prop replaces the body. When the shape of the pattern itself needs
+  to change, the species' CSS shows and hides elements under `rs-<abbreviation>-m-<morph>`.
 - A **behavior** is switched by the species' CSS writing its motion rules under
   `rs-<abbreviation>-b-<behavior>`. There is one artwork (the SVG elements) regardless of the behavior. The
   artwork with no animation is the "rest pose" for every behavior.
