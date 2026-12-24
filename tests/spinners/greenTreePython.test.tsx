@@ -91,11 +91,7 @@ describe("Green tree python", () => {
       "caudal-lure",
       "tongue-flick",
     ]);
-    expect(GREEN_TREE_PYTHON_INFO.morphs.map((m) => m.id)).toEqual([
-      "normal",
-      "yellow-juvenile",
-      "red-juvenile",
-    ]);
+    expect(GREEN_TREE_PYTHON_INFO.morphs.map((m) => m.id)).toEqual(["normal", "yellow-juvenile"]);
   });
 
   it.each(GREEN_TREE_PYTHON_INFO.behaviors.map((b) => [b.id] as const))(
@@ -115,6 +111,14 @@ describe("Green tree python", () => {
       expect(svg?.classList.contains(`rs-gt-m-${morph}`)).toBe(true);
     },
   );
+
+  it("FR-016: there is no red juvenile morph (red hatchlings are Morelia azurea, not this species)", () => {
+    expect(GREEN_TREE_PYTHON_INFO.morphs.some((morph) => /red/i.test(morph.id))).toBe(false);
+    const { frame, svg, css } = setup({ morph: "red-juvenile" as never });
+    expect(frame.getAttribute("data-morph")).toBe("normal");
+    expect(svg?.classList.contains("rs-gt-m-red-juvenile")).toBe(false);
+    expect(css).not.toContain("red-juvenile");
+  });
 
   it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
     const { frame } = setup({ behavior: "strike" as never, morph: "biak" as never });
@@ -438,28 +442,22 @@ describe("Green tree python", () => {
       }
     });
 
-    it("FR-014: the juveniles are yellow and brick red, with no green anywhere on the animal", () => {
+    it("FR-014: the juvenile is yellow, with no green anywhere on the animal", () => {
       const yellow = tokensOf("yellow-juvenile");
-      const red = tokensOf("red-juvenile");
       expect(yellow.body).toBe("#f0c52c");
-      expect(red.body).toBe("#c8482e");
-      for (const colors of [yellow, red]) {
-        for (const token of ["body", "seam", "spot", "tongue"] as const) {
-          const [r, g] = channels(colors[token] ?? "");
-          expect(r, token).toBeGreaterThan(g);
-        }
-        // The branch does not change
-        expect(colors.branch).toBe("#8b5e3c");
+      for (const token of ["body", "seam", "spot", "tongue"] as const) {
+        const [r, g] = channels(yellow[token] ?? "");
+        expect(r, token).toBeGreaterThan(g);
       }
-      // Yellow: red and green both high, blue low. Red: red far above green
+      // The branch does not change
+      expect(yellow.branch).toBe("#8b5e3c");
+      // Yellow: red and green both high, blue low
       const [yr, yg, yb] = channels(yellow.body ?? "");
       expect(yg).toBeGreaterThan(yr * 0.7);
       expect(yb).toBeLessThan(yg / 2);
-      const [rr, rg] = channels(red.body ?? "");
-      expect(rr).toBeGreaterThan(rg * 2);
     });
 
-    it("FR-014: the juveniles have a row of white blotches edged in a dark color; the adult has no edge", () => {
+    it("FR-014: the juvenile has a row of white blotches edged in a dark color; the adult has no edge", () => {
       const { frame, css } = setup({ morph: "yellow-juvenile" });
       // The dark edge lies under each row of pale dots, on the same line, and is hidden by default
       const edges = [...frame.querySelectorAll(".rs-gt-coil path.rs-gt-rm")];
@@ -477,13 +475,11 @@ describe("Green tree python", () => {
           css,
         );
       expect(edge).not.toBeNull();
-      expect(css).toContain(
-        ".rs-gt-m-yellow-juvenile .rs-gt-rm,.rs-gt-m-red-juvenile .rs-gt-rm{opacity:1}",
-      );
+      expect(css).toContain(".rs-gt-m-yellow-juvenile .rs-gt-rm{opacity:1}");
       expect(css).not.toMatch(/\.rs-gt-m-normal/);
-      // In the juveniles the pale dots use the same spacing as their edge and are smaller than it
+      // In the juvenile the pale dots use the same spacing as their edge and are smaller than it
       const dots =
-        /\.rs-gt-m-yellow-juvenile \.rs-gt-sp,\.rs-gt-m-red-juvenile \.rs-gt-sp\{stroke-width:([\d.]+);stroke-dasharray:([\d. ]+)\}/.exec(
+        /\.rs-gt-m-yellow-juvenile \.rs-gt-sp\{stroke-width:([\d.]+);stroke-dasharray:([\d. ]+)\}/.exec(
           css,
         );
       expect(dots?.[2]).toBe(edge?.[2]);
@@ -496,12 +492,10 @@ describe("Green tree python", () => {
       });
       // The edge is darker than the body, and the dots are near white
       document.body.innerHTML = "";
-      for (const morph of ["yellow-juvenile", "red-juvenile"] as const) {
-        const colors = tokensOf(morph);
-        const sum = (hex: string) => channels(hex).reduce((total, channel) => total + channel, 0);
-        expect(sum(colors.seam ?? "")).toBeLessThan(sum(colors.body ?? ""));
-        expect(sum(colors.spot ?? "")).toBeGreaterThan(700);
-      }
+      const colors = tokensOf("yellow-juvenile");
+      const sum = (hex: string) => channels(hex).reduce((total, channel) => total + channel, 0);
+      expect(sum(colors.seam ?? "")).toBeLessThan(sum(colors.body ?? ""));
+      expect(sum(colors.spot ?? "")).toBeGreaterThan(700);
     });
 
     it("FR-015: a morph changes only colors and pattern (the same elements and the same motion)", () => {
@@ -513,8 +507,8 @@ describe("Green tree python", () => {
         document.body.innerHTML = "";
         return { markup, css };
       });
+      expect(shapes.length).toBe(2);
       expect(shapes[1]).toEqual(shapes[0]);
-      expect(shapes[2]).toEqual(shapes[0]);
       // The only rules under a morph class change the opacity, width and spacing of the dots
       const css = shapes[0]?.css ?? "";
       const morphRules = [...css.matchAll(/([^{}]*\.rs-gt-m-[^{}]*)\{([^{}]*)\}/g)];

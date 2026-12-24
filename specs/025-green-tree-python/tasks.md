@@ -68,8 +68,8 @@ head are visible
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
 
-**Goal**: 3 behaviors (rest in a saddle coil / lure with the tail tip / tongue flick) and 3 morphs (the adult
-and the two juvenile colors) can be chosen
+**Goal**: 3 behaviors (rest in a saddle coil / lure with the tail tip / tongue flick) and 2 morphs (the green
+adult and the yellow juvenile) can be chosen
 
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
@@ -82,7 +82,7 @@ check the differences in motion and colors
   (Japanese and English names and descriptions)
 - [X] T010 [US3] In `src/spinners/GreenTreePython.tsx`, add the lure (`rs-gt-dangle`, `rs-gt-sway`,
   `rs-gt-wrig`, `rs-gt-tip`) and the tongue flick (the tongue, hidden by default; `rs-gt-flick`, `rs-gt-nod`)
-- [X] T011 [US3] Add the morph differences (Yellow juvenile, Red juvenile) to the palette in
+- [X] T011 [US3] Add the morph difference (Yellow juvenile) to the palette in
   `src/spinners/GreenTreePython.tsx`, and switch on the dark edge of the blotches under the juvenile morph
   classes
 - [X] T012 [P] [US3] In `src/spinners/GreenTreePython.stories.tsx`, add the `Behaviors` and `Morphs` stories
@@ -94,6 +94,8 @@ check the differences in motion and colors
   taper and reach of the tail, density of the flecks, size of the tongue)
 - [X] T014 Confirm with `pnpm run registry && pnpm run build && pnpm run check:size` that it is 5 kB or less
   after compression (spinner core SC-005), then restore the generated files
+- [X] T016 Review: remove the red juvenile morph from the spec, the plan, the component and the tests (red
+  hatchlings are recorded only in *Morelia azurea*; spec FR-016), and capture the `Morphs` story again
 - [ ] T015 Register the species (`pnpm run registry`) and capture the Showcase video and stills and a video
   with reduced motion for the PR (done by the integrator after the species branches are merged)
 
