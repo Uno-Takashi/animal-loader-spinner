@@ -42,7 +42,8 @@ const TAIL = ["s1", "s2", "s3", "s4", "s5"] as const;
  * segment, the one with the most classes wins (every selector here is classes joined by descendant
  * combinators), and among equals the later one. The `animation` shorthand resets the delay to 0, so
  * a delay counts only when no shorthand comes after it. A delay that a shorthand overrides is dead
- * text, which reading the CSS for `animation-delay` would not notice, so it fails here.
+ * text, which reading the CSS for `animation-delay` would not notice, so it fails here. So does a
+ * segment that no shorthand reaches: without motion there is nothing to delay.
  */
 function tailDelays(frame: HTMLElement, css: string): number[] {
   const rules = css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
@@ -61,6 +62,7 @@ function tailDelays(frame: HTMLElement, css: string): number[] {
     // The sort is stable, so rules with the same number of classes stay in source order
     matching.sort((a, b) => a.classes - b.classes);
     const shorthand = matching.map((rule) => rule.delay === undefined).lastIndexOf(true);
+    expect(shorthand, `no animation on .${[...segment.classList].join(".")}`).not.toBe(-1);
     const overridden = matching.slice(0, shorthand).filter((rule) => rule.delay !== undefined);
     expect(
       overridden.map((rule) => rule.selector),
