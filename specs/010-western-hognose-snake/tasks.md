@@ -127,9 +127,24 @@ about its long axis instead of a face being flipped (spec: Clarifications, FR-00
   stories, reduced motion and the seam of each cycle, and look at them; run the checks (format, lint,
   typecheck, test, build, check:size)
 
+## Phase 8: Second look at the redrawn head (2026-12-25)
+
+**Goal**: Nothing on the neck is taken for an eye, and the body keeps a smooth outline while it turns (spec:
+Clarifications, second question)
+
+- [X] T023 Capture the Showcase of every behavior at times of its own choosing, zoomed in on the head, and
+  write down what still looks off (oval neck blotches read as eyes, most of all with the neck spread; a
+  notch on the inside of the bends at the narrow stretch; a hairline outside the outline from the eye that
+  passes around the edge)
+- [X] T024 [US1] In `src/spinners/WesternHognoseSnake.tsx`, draw the long neck blotches as streaks that
+  taper toward the body, widen the core of the body to 15.5 (and the tail to 86 %), and keep the eye that
+  passes around the edge inside the outline; update `spec.md`, `plan.md` and the tests to match
+- [X] T025 Capture the same moments again, look at them, and run the checks
+
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T008–T010 (same file)
 - T001, T005 and T007 are in the same test file
 - T012 and T013 come last. T014 and T015 come after merging into main
 - T016 → T017 → T018–T020 (same file) → T022; T021 is in the test file
+- T023 → T024 → T025
