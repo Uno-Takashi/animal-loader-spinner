@@ -51,7 +51,7 @@ veiled chameleon ([004](../004-veiled-chameleon/spec.md)):
 | ID | Name | Description | Default |
 | --- | --- | --- | --- |
 | `tongue-strike` | Tongue strike | The eye searches, then locks forward. It leans in towards the prey, shoots its tongue in an instant and reels it back more slowly | ✔ |
-| `excited-colour` | Excited colours | As a male does on meeting a rival or a female, the skin brightens (green towards yellow, red brighter) and the bars turn as whitish as the side stripe while the body inflates. Then it all returns | |
+| `excited-colour` | Excited colours | As a male does on meeting a rival or a female, the skin brightens (green towards yellow, red brighter) and blue bars turn as whitish as the side stripe (red bars only brighten) while the body inflates. Then it all returns | |
 | `sway-scan` | Sway and scan | It rocks back and forth on the branch, as chameleons do when they walk, while the eye jumps from one direction to another | |
 
 "Excited colours" (brightening = the signal of a male facing a rival or courting) and darkening (the signal
@@ -138,8 +138,9 @@ change and that the shape does not.
 **Acceptance Scenarios**:
 
 1. **Given** a spinner with the "excited colours" behavior, **When** one cycle is watched, **Then** the body
-   color shifts smoothly to a brighter color (green towards yellow, red brighter), the bars turn as whitish as
-   the side stripe, the torso grows taller, and everything returns.
+   color shifts smoothly to a brighter color (green towards yellow, red brighter), blue or purple bars turn as
+   whitish as the side stripe, red bars stay red and only brighten, the torso grows taller, and everything
+   returns.
 2. **Given** a spinner with the "excited colours" behavior, **When** the colors are watched, **Then** there is
    no moment at which the body is darker than its resting color. The tongue does not come out.
 3. **Given** a mono spinner with the "excited colours" behavior, **When** it is viewed, **Then** the colors do
@@ -189,10 +190,11 @@ change and that the shape does not.
   MUST be drawn as a thick lump (signature behavior).
 - **FR-009**: In the "tongue strike" behavior, the colors MUST NOT change and the body MUST NOT inflate.
 - **FR-010**: In the "excited colours" behavior, the body color MUST shift smoothly to the locale's brighter
-  excited color and back, and the bars MUST turn whitish (the color of the side stripe) and back. The side
-  stripe is whitish at rest and stays whitish. The body and the bars MUST NOT be made darker than their resting
-  color at any moment (darkening is the signal of a loser, or of stress, and would reverse the meaning). No
-  flashing.
+  excited color and back. Blue or purple bars (Ambilobe, Nosy Be, Ambanja) MUST turn whitish (the color of the
+  side stripe) and back. Red bars (Sambava, Tamatave) MUST NOT turn whitish: they stay red and only brighten
+  (red skin becomes brighter with little change in hue). The side stripe is whitish at rest and stays whitish.
+  The body and the bars MUST NOT be made darker than their resting color at any moment (darkening is the signal
+  of a loser, or of stress, and would reverse the meaning). No flashing.
 - **FR-011**: In the "excited colours" behavior, the torso MUST inflate (grow taller) and return. The tongue
   MUST NOT come out and the pupil MUST NOT move.
 - **FR-012**: In the "sway and scan" behavior, the body MUST rock back and forth with the feet fixed on the
@@ -214,8 +216,9 @@ change and that the shape does not.
 
 - **Panther chameleon spinner**: one of the "spinners" of the spinner core. Its species ID is
   `panther-chameleon`.
-- **Palette**: body (the locale's resting color), bars, side stripe (whitish; also the color the bars turn
-  when excited), excited body color, pupil (dark), tongue (pink), branch (brown).
+- **Palette**: body (the locale's resting color), bars, side stripe (whitish), excited body color, excited bar
+  color (the stripe's whitish for blue or purple bars, a brighter red for red bars), pupil (dark), tongue
+  (pink), branch (brown).
 
 ## Success Criteria *(mandatory)*
 
@@ -240,8 +243,10 @@ change and that the shape does not.
 - The artwork is an adult male at rest. The colors of each locale are representative colors for the design;
   males of one locale vary a great deal between individuals, and the bars may be any of several colors.
 - The excited colors per locale follow the rule measured by Teyssier et al. (green towards yellow or orange,
-  blue towards whitish, red brighter). The exact hue of each locale's excited color is a design choice, not a
-  measurement.
+  blue towards whitish, red brighter). The same rule is applied to the bars: blue or purple bars whiten, and
+  the red bars of Sambava and Tamatave only brighten (the paper shows a male whose bars are covered by red
+  pigment cells; a description of excited Sambava or Tamatave males in particular was not found). The exact
+  hue of each locale's excited color is a design choice, not a measurement.
 - In the real animal the excited color change takes a couple of minutes, the tongue shot takes a fraction of a
   second, and the frequency and speed of every behavior here are a stylization for the design.
 - Because the artwork is side-on, only one eye is visible. "The eyes move independently" is expressed by the
@@ -273,7 +278,8 @@ change and that the shape does not.
   from the PDF)
 - Excited color change in males (on meeting a male competitor or a receptive female, the background shifts
   from green to yellow or orange, blue patches, vertical bars and the horizontal mid-body stripe turn whitish,
-  red becomes brighter; within a couple of minutes and fully reversible; tuning of the guanine nanocrystal
+  red becomes brighter ("red skin hue does not change dramatically during excitation, but its brightness
+  increases"), and some animals have their blue vertical bars covered by red pigment cells; within a couple of minutes and fully reversible; tuning of the guanine nanocrystal
   lattice in the iridophores; the upper iridophore layer fully developed only in adult males; large color
   variation among locales): Teyssier, J., Saenko, S. V., van der Marel, D. & Milinkovitch, M. C. (2015)
   "Photonic crystals cause active colour change in chameleons." *Nature Communications* 6, 6368.
@@ -322,9 +328,16 @@ change and that the shape does not.
   access with 403, so that it still opens was not confirmed)
 - Of the DOI links, those that redirect to nature.com and onlinelibrary.wiley.com refuse automated access
   (they require a login redirect or return 403). That the DOIs exist was confirmed with Crossref.
-- Could not be verified: the colors of Tamatave males beyond "mainly red" (the Wikipedia sentence is
-  uncited, and no keeper's source describing Tamatave could be opened); that Ambilobe is the most traded
+- Tamatave (Toamasina) males ("Males are bright red and with many variations. Few specimens also show green
+  and orange accents."):
+  [Local form Toamasina (Tamatave) — Madcham.de](https://www.madcham.de/en/lokalform-toamasina-tamatave/) (a
+  site documenting chameleons in Madagascar. It says nothing about the bars or the stripe)
+- Could not be verified: the pattern of Tamatave males beyond "mainly red" (the darker red bars are a design
+  choice; the Wikipedia sentence is uncited); that Ambilobe is the most traded
   locale (it is the default here because it is one of the established captive lines and its red and blue show
   the species' contrast); a panther-specific description of the swaying gait and of the eye locking forward
   before the strike; the Japanese trade spellings of the locales (アンビロベ, ノシベ, アンバンジャ, サンババ,
-  タマタブ; no source from within Japan was checked).
+  タマタブ). One source from within Japan was checked, an
+  [All About article on the species (2007)](https://allabout.co.jp/gm/gc/70326/): it has アンバンジャ
+  and タマタブ as here, and spells the others ノシ・ベ, サンバーバ and アンビローブ, so the spellings vary and
+  those three are not confirmed.
