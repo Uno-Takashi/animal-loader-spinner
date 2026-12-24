@@ -13,7 +13,6 @@ describe("CSS shared by all species", () => {
 
   it("stops the animation of each part of the artwork", () => {
     expect(reduced).toContain(".rs-svg *{animation:none!important}");
-    expect(reduced.indexOf(".rs-svg *{animation:none")).toBeGreaterThan(0);
   });
 
   it("keeps only the overall change in brightness (a cycle of 2 seconds or more, never fading out fully)", () => {

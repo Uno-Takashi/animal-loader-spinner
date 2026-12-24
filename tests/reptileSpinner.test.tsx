@@ -56,10 +56,11 @@ describe("ReptileSpinner", () => {
   );
 
   it("falls back to the default for a behavior or morph name the species does not have", () => {
+    const species = SPECIES.find((s) => s.id === "leopard-gecko");
     render(<ReptileSpinner species="leopard-gecko" behavior="swim" morph="neon" />);
     const frame = screen.getByRole("status");
-    expect(frame.getAttribute("data-behavior")).toBe(SPECIES[0].behaviors[0].id);
-    expect(frame.getAttribute("data-morph")).toBe(SPECIES[0].morphs[0].id);
+    expect(frame.getAttribute("data-behavior")).toBe(species?.behaviors[0].id);
+    expect(frame.getAttribute("data-morph")).toBe(species?.morphs[0].id);
   });
 });
 

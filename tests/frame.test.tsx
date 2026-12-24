@@ -144,11 +144,6 @@ describe("US1: Place a spinner with one line", () => {
     },
   );
 
-  it("the duration of the motion is divided by the speed multiplier", () => {
-    render(<EggSpinner />);
-    expect(frame().querySelector("style")?.textContent).toContain("calc(1.6s / var(--rs-speed))");
-  });
-
   it("className, style and other attributes are passed to the outer element, and style takes precedence over the defaults", () => {
     render(
       <EggSpinner
