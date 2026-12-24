@@ -121,7 +121,7 @@ fixtures are not part of that build; a test over `src/` holds them to the same s
 
 **No source map**: the JavaScript is not minified (the consumer's bundler does that), so it is already
 readable in a debugger. The map embedded every source file and was about half of the installed size
-(523 kB of 1.03 MB) for no gain.
+(535 kB of 1.05 MB) for no gain.
 
 **Verification**: `scripts/check-size.mjs` bundles, with esbuild, an entry that imports only one species from
 the built ESM (React is external), and checks that the compressed size is 5 kB or less (SC-005) and that the
@@ -131,7 +131,9 @@ arethetypeswrong (`attw --pack . --profile esm-only`: packs the package and reso
 types the way TypeScript does under `node16` from an ES module and under `bundler`; the `esm-only` profile
 ignores `node10` and `node16` from a CommonJS file, which a package with no CommonJS build does not serve).
 publint does not look inside the declarations; arethetypeswrong is what fails on an extensionless specifier
-there.
+there. Neither tool tells the `import` condition from `default`: `check:package` passes with either one
+(arethetypeswrong reports the same result for a CommonJS importer both ways), so the two conditions of the
+entry and their order are pinned by `tests/package.test.ts` instead.
 
 ## 6. Tests
 
