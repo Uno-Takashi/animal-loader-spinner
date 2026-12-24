@@ -51,12 +51,19 @@ that draws the attack and is shed). The tail autotomy stays selectable and is st
 through the frame again and again, so that nothing is ever undone on screen: the tail never reattaches and
 never regrows in seconds.
 
+A second look at that fix found two things that still did not read as a spinner. In "tail autotomy" the
+frame held nothing but a fading tail and then went blank for a moment before the next pass, which is a
+restart in all but name; the next lizard now comes in while the shed tail is still fading, so the frame is
+never empty, and the lizard stands in the frame for longer. In "dart for cover" the lizard covered three
+times the reach of its limbs with every stride, so it glided over the ground instead of running; the lap is
+now slower and the stride quicker, so that the distance covered in one step is the sweep of a foot.
+
 ## Behavior options (`behavior`)
 
 | ID | Name | Description | Default |
 | --- | --- | --- | --- |
 | `dart` | Dart for cover | Runs without a stop, round and round a circle with its head pointing where it is going. The body and the tail wind from side to side, the limbs work in diagonal pairs, and the tail (blue in the young) trails along the curve behind it | ✔ |
-| `tail-autotomy` | Tail autotomy | Runs in from the edge of the frame and stops. The tail breaks off near its base and the lizard darts out through the opposite edge. The shed tail thrashes where it fell, slows, twitches once more and lies still. It is gone by the time the next pass runs in from the edge | |
+| `tail-autotomy` | Tail autotomy | Runs in from the edge of the frame and stops. The tail breaks off near its base and the lizard darts out through the opposite edge. The shed tail thrashes where it fell, slows, twitches once more and lies still. It fades while the next pass is already running in from the edge, so the frame is never empty | |
 | `bask` | Bask | Lies still in the sun. It turns its head to one side and then the other, and the tail curls slowly. Nothing is shed and it does not run | |
 
 In every behavior the flanks move with its breathing, and every behavior is a seamless loop: the figure as a
@@ -110,6 +117,8 @@ the start or the end of the cycle.
    blue in the default (juvenile), and it curves toward the inside of the circle.
 4. **Given** a spinner on screen, **When** the end of a cycle is watched, **Then** the next cycle follows
    without a fade, a pause or a jump.
+5. **Given** a spinner on screen, **When** the feet are watched, **Then** the lizard does not glide: the
+   distance it covers during one step is about the distance a foot sweeps back.
 
 ---
 
@@ -146,7 +155,7 @@ situation; and the brown adult is the form people see most often outside the bre
 **Independent Test**: Switch the behavior and the morph in turn, and confirm that the motion and the colors
 change and that the shape does not. For "tail autotomy", watch one cycle and confirm the order: the lizard
 runs in → stops → the tail separates and the lizard darts out → the shed tail thrashes → it lies still → it
-is gone → the next pass runs in.
+fades while the next pass runs in.
 
 **Acceptance Scenarios**:
 
@@ -157,9 +166,9 @@ is gone → the next pass runs in.
    rapidly from side to side with a wave traveling toward the tip, the bending dies down, it twitches once
    more and then lies still.
 3. **Given** a spinner with the "tail autotomy" behavior, **When** the end of the cycle is watched, **Then**
-   the still tail disappears and, at that moment, a lizard with an intact tail runs in from the edge of the
-   frame and stops. The whole figure never fades, the shed tail is never seen reattaching, and no tail is
-   seen growing back.
+   the still tail fades while a lizard with an intact tail is already running in from the edge of the frame,
+   and the lizard stops. The frame is never empty, the whole figure never fades, the shed tail is never seen
+   reattaching, and no tail is seen growing back.
 4. **Given** a spinner with the "bask" behavior, **When** one cycle is watched, **Then** the lizard stays
    where it is, turns its head to each side once and curls its tail slowly; the tail is not shed.
 5. **Given** a spinner with a morph specified, **When** it is viewed, **Then** it has the appearance given in
@@ -177,8 +186,8 @@ is gone → the next pass runs in.
 - With reduced motion (prefers-reduced-motion), it stops as an intact lizard at full size in the middle of the
   frame, in every behavior: the tail attached, in its gently curved resting pose.
 - In "tail autotomy" the only thing that fades is the shed tail, once per cycle, after it has come to rest.
-  It must not read as flashing, even with a higher speed multiplier, and the frame must not stay empty: the
-  next pass enters as the tail disappears.
+  It must not read as flashing, even with a higher speed multiplier, and the frame must never be empty: the
+  head of the next pass is in the frame before the tail has gone.
 - During the thrashing, the shed tail must stay inside the frame. The lizard itself leaves and enters through
   the edge of the frame in "tail autotomy" (that is the staging); in the other behaviors it stays inside the
   frame at every moment.
@@ -209,7 +218,8 @@ is gone → the next pass runs in.
   begins with the next pass running in from the first edge. A regrown tail MUST NOT be drawn (regrowth takes
   weeks to months and cannot be part of a loop without being undone).
 - **FR-010**: The "tail autotomy" cycle MUST repeat without fading the figure as a whole. Only the shed tail
-  may fade, after it has come to rest, and the next pass MUST enter the frame as it disappears. The shed tail
+  may fade, after it has come to rest, and the next pass MUST already be in the frame before it has
+  disappeared (the frame MUST NOT be empty at any moment). The shed tail
   MUST NOT be shown reattaching: it is put back on the figure only while it is invisible and the figure's
   tail is outside the frame. The figure MUST NOT be seen traveling back to the edge it enters from.
 - **FR-011**: In the "bask" behavior, the head MUST turn to each side once per cycle and the tail MUST curl
@@ -218,7 +228,9 @@ is gone → the next pass runs in.
   stopping, once per cycle at a constant speed, with its head pointing in the direction of travel. The head,
   the body and the tail MUST swing from side to side with the swing delayed toward the tail tip, the fore
   limbs and the hind limbs MUST swing in opposite directions (diagonal pairs move together), and the tail
-  MUST trail along the circle (curved toward its inside). The tail MUST NOT separate.
+  MUST trail along the circle (curved toward its inside). The tail MUST NOT separate. The stride MUST match
+  the travel (the distance covered during one step is about the sweep of a foot), so that the feet do not
+  appear to slide over the ground.
 - **FR-013**: In every behavior, the trunk MUST widen and narrow slightly (breathing).
 - **FR-014**: What MUST NOT be drawn:
   - keeled, rough or matte scales (rows of keels on the back), or a tail much longer than the head and body
@@ -256,7 +268,7 @@ is gone → the next pass runs in.
 - **SC-001**: One "dart for cover" cycle is exactly one lap of the circle, and the pictures at the start and
   the end of the cycle are identical. One "tail autotomy" cycle contains, in this order, a stop, one
   separation of the tail, the lizard leaving the frame, the thrashing of the shed tail, its coming to rest,
-  its disappearance, and the next lizard running in; at no moment is the whole figure faded.
+  and its fading while the next lizard runs in; at no moment is the whole figure faded.
 - **SC-002**: Every part is in the same position at the start and the end of the cycle in every behavior (no
   jump at the seam).
 - **SC-003**: The artwork contains no keels, no toe pads, no tongue, no predator and no wound.
@@ -265,8 +277,8 @@ is gone → the next pass runs in.
   species too.
 - **SC-006**: Every combination of the 3 behaviors × 3 morphs can be displayed; changing the behavior changes
   the motion, and changing the morph changes the colors and the pattern.
-- **SC-007**: In no behavior is there a moment at which the whole figure is faded or the frame is left blank
-  for longer than the instant between the shed tail disappearing and the next pass entering.
+- **SC-007**: In no behavior is there a moment at which the whole figure is faded or the frame is blank. In
+  "dart for cover", the distance covered during one step is within a tenth of the sweep of a foot.
 
 ## Assumptions
 
@@ -294,7 +306,9 @@ is gone → the next pass runs in.
   skink has no habit of circling, and a real dash is short and ends under cover. The lizard is drawn at two
   thirds of its size so that the circle fits in the frame, and mirrored so that the resting curve of its tail
   bends toward the inside of the circle. The winding of the body, the diagonal limb pairs and the number of
-  strides per lap are a stylization of an ordinary lizard run, not a measurement of this species. (The first
+  strides per lap are a stylization of an ordinary lizard run, not a measurement of this species: fifteen
+  strides to a lap of three seconds were chosen only so that the feet do not slide, and a real dash is
+  faster. The limbs swing as rigid levers, so a foot still drifts sideways a little during a step. (The first
   version ran in place in bursts with a freeze between them; the freeze was dropped with the move to a
   continuous loop.)
 - The gloss is drawn as a few small highlights; flat artwork cannot show the sheen of the whole body.

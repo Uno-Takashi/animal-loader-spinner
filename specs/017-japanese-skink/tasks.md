@@ -103,8 +103,9 @@ with the blue tail trailing; "tail autotomy" stays selectable as a scene that pa
 and again, with no fade of the whole figure, no regrown tail and no reattaching tail
 
 **Independent Test**: Capture the Showcase with `--at 0,<cycle>` for each behavior and confirm that the two
-stills are the same file; capture "tail autotomy" at 5.1, 5.4 and 5.7 seconds and confirm that only the shed
-tail fades and that the next lizard is already entering from the bottom edge
+stills are the same file; capture "tail autotomy" at 4.8, 4.92, 5.01 and 5.13 seconds and confirm that only
+the shed tail fades, that the next lizard is already in the frame before it has gone, and that no still is
+blank
 
 - [X] T014 Capture the state before the fix at 0, 0.9, 4.5, 5.55 and 5.7 seconds (the whole figure is faded
   at 5.55 seconds and the frame is blank at 5.7 seconds)
@@ -125,10 +126,22 @@ tail fades and that the next lizard is already entering from the bottom edge
   the lizard entering and leaving in "tail autotomy"; the seams are identical; reduced motion shows the intact
   lizard at full size)
 - [X] T019 Run every check of T012 again (the component stays under 5 kB) and restore the generated files
+- [X] T020 Review the captures of T018 with fresh eyes: in "tail autotomy" the stills at 5.22 and 5.3 seconds
+  are all but blank (a faded tail, then only the tip of a snout), and in "dart" the lizard covers 37.7 per
+  stride with feet that sweep 5, so it glides. Update `spec.md` (FR-010, FR-012, SC-007, user stories 1
+  and 3, edge cases, assumptions) and `plan.md` (motion table)
+- [X] T021 In `src/spinners/JapaneseSkink.tsx`: "dart" laps in 3 s with a 0.2 s stride and limbs of ±26°
+  (breathing 3 s); "tail autotomy" stands for 1.26 s, steps every 0.06 s while it travels, and the next pass
+  enters at 81 % while the shed tail fades at 78–84 % on its own group (`rs-js-fade`), the shed tail holding
+  its place on screen while the figure comes up (−125.33 → −94). Update the tests to match, with new tests
+  for the stride matching the travel and for the frame never being empty
+- [X] T022 Capture again ("dart" over one stride and round the lap, "tail autotomy" every few hundredths of a
+  second round the fade, the seams at 0 and one cycle, `Behaviors` and `Morphs`), look at every still, and
+  run every check of T012 again
 
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T008 → T009 (same file)
 - T001, T005, T007 use `tests/spinners/helpers.ts` (already present)
 - T011 comes after T002–T010. T012 comes last. T013 is outside this branch
-- T014 → T015 → T016 and T017 → T018 → T019 (Phase 6, after everything above)
+- T014 → T015 → T016 and T017 → T018 → T019 → T020 → T021 → T022 (Phase 6, after everything above)
