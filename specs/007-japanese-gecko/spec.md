@@ -28,7 +28,9 @@ What makes this species distinctive (what goes into the motion and the look):
   covered with fine hairs, so it can cling to walls and glass and walk on them. The toes are wide and spread
   like a fan (they are not suction cups).
 - **The gecko gait**: It moves its diagonal limbs (right fore and left hind, left fore and right hind) almost
-  together, and bends its trunk and tail from side to side with every step.
+  together (a trot), and bends its trunk and tail from side to side with every step. Each step, the toe pads
+  are attached to the wall and then detached again; between the two, the foot holds its place on the wall and
+  the body moves past it. The body climbs at a steady speed and does not stop and start with every step.
 - **Does not blink**: It has no eyelids, and its eyes are covered by transparent scales. Instead of blinking,
   it licks the surface of the eye with its tongue to wipe off dirt. The pupils are vertical slits (it is
   nocturnal).
@@ -44,9 +46,9 @@ eyelids, widened toe tips and a slender tail. The leopard gecko has eyelids, sle
 
 | ID | Name | What it does | Default |
 | --- | --- | --- | --- |
-| `wall-walk` | Wall walk | Clinging to the wall, it goes once around a circle with its head pointing in the direction of travel. It steps with its diagonal limbs together and bends its trunk and tail from side to side | ✔ |
+| `wall-walk` | Wall walk | Clinging to the wall, it goes once around a circle with its head pointing in the direction of travel. It steps with its diagonal limbs together, the two pairs in turn. A foot that is on the wall stays at one place while the body passes it, and moves only when it is lifted to the next foothold. The trunk and tail bend from side to side in time with the steps | ✔ |
 | `eye-lick` | Eye lick | It stays in place, extends its tongue and licks one eye, then licks the other eye. It does not walk | |
-| `ambush` | Ambush | It waits motionless in place, then lunges at a small moth flying nearby and catches it. Until the lunge, it moves neither its limbs nor its body | |
+| `ambush` | Ambush | It waits motionless in place, then lunges at a small moth flying nearby and catches it. Until the lunge, it moves neither its limbs nor its body. In the lunge the feet stay on the wall and the body reaches forward over them | |
 
 It does not blink in any behavior (it has no eyelids).
 
@@ -65,14 +67,17 @@ chosen.
 
 A person looking at the spinner sees a Japanese gecko clinging to a wall, viewed straight on (from its back),
 walking on and on in a circle. The diagonal limbs step together, and the body and tail bend from side to side
-with every step. Circling is what makes it "spin" as a spinner.
+with every step. The feet grip the wall: a foot that has been put down does not move until it is lifted, so
+the animal reads as walking, not as a picture being slid around the frame. Circling is what makes it "spin"
+as a spinner.
 
 **Why this priority**: Walking on walls is the behavior that represents geckos, and walking around a circle
 matches the job of a spinner.
 
 **Independent Test**: Display the spinner, watch one cycle, and confirm that the gecko goes once around the
 circle, that the diagonal limbs move together, that the body bends from side to side, and that the pose does
-not jump at the cycle boundary.
+not jump at the cycle boundary. Freeze it at closely spaced times within one stride (every 0.05 s) and confirm
+that each foot is at the same place in the frame for as long as it is planted.
 
 **Acceptance Scenarios**:
 
@@ -85,6 +90,11 @@ not jump at the cycle boundary.
 4. **Given** a spinner on screen, **When** you look at the eyes, **Then** the eyes stay open and do not blink.
 5. **Given** a spinner on screen, **When** you watch across cycles, **Then** the body and limbs do not jump at
    the cycle boundary.
+6. **Given** it is walking, **When** you follow one foot, **Then** from the moment it is put down until it is
+   lifted it stays at the same place in the frame while the body moves forward past it, and it moves forward
+   only while it is lifted.
+7. **Given** it is walking, **When** you compare the feet with the body, **Then** every foot is put down as
+   far ahead as the body travels during one stride (the feet neither fall behind nor run ahead of the body).
 
 ---
 
@@ -129,7 +139,8 @@ colors) does not.
    around the circle and does not move its limbs.
 3. **Given** a spinner with the behavior "Ambush", **When** you watch one cycle, **Then** a small moth flies
    just beyond the snout, the gecko waits without moving, it lunges only once near the end of the cycle, and
-   the moth disappears.
+   the moth disappears. During the lunge all four feet stay where they were on the wall, and the limbs bend
+   and stretch as the body reaches forward and comes back.
 4. **Given** a spinner with the behavior "Wall walk", **When** you look at it, **Then** neither the tongue nor
    the moth is visible.
 5. **Given** a spinner with no morph specified, or with "Normal" specified, **When** you look at it, **Then**
@@ -159,7 +170,7 @@ colors) does not.
 - **FR-003**: The tail MUST be slender and taper toward the tip. The head MUST be wider than the neck, with a
   large eye on each side.
 - **FR-004**: In the behavior "Wall walk", the gecko MUST keep walking in a circle with its head kept pointing
-  in the direction of travel (signature behavior). One lap per cycle.
+  in the direction of travel (signature behavior). One lap per cycle, at a steady speed.
 - **FR-005**: In the behavior "Wall walk", the diagonal limbs (right fore and left hind, left fore and right
   hind) MUST each move back and forth together, and the two pairs MUST move alternately.
 - **FR-006**: In the behavior "Wall walk", the trunk and tail MUST bend from side to side in time with the
@@ -184,9 +195,21 @@ colors) does not.
   lick", the prey MUST NOT be shown.
 - **FR-016**: The following MUST NOT be drawn: eyelids and blinking (FR-007); a tail that is thick at the base
   (a feature of the leopard gecko); sucker-like toe tips with a round disc on the end of a stalk (adhesive toe
-  pads are not suction cups but ridges on the underside of wide toes); walls, windows, lights.
+  pads are not suction cups but ridges on the underside of wide toes); walls, windows, lights; a planted foot
+  sliding over the wall, or the whole animal carried along with its feet in place (FR-018, FR-019; the toe
+  pads hold the foot where it was put).
 - **FR-017**: There MUST be only the one wild-type morph (`normal`). Breeds that do not exist MUST NOT be
   added. When adding one, confirm that it exists and write it into the spec.
+- **FR-018**: In the behavior "Wall walk", a foot that is on the wall (the foot and its toes) MUST stay at one
+  place in the frame until it is lifted, while the body moves past it; it MUST move forward only while it is
+  lifted. The step of every foot MUST cover exactly the distance the body travels in one stride (stride
+  length × strides per lap = one lap), so that no foot slides. Each foot MUST be on the wall for more than
+  half of the stride, so that at least one diagonal pair is attached at every moment. Each limb MUST bend and
+  stretch between its foot and its shoulder or hip as the body passes; the limbs MUST NOT merely swing in
+  place under a body that is carried along.
+- **FR-019**: In the behavior "Ambush", all four feet MUST stay at one place in the frame through the whole
+  cycle, the lunge included. In the lunge only the trunk, head and tail move forward, and the limbs bend and
+  stretch to follow.
 
 ### Key Entities
 
@@ -198,8 +221,8 @@ colors) does not.
 
 ### Measurable Outcomes
 
-- **SC-001**: One cycle of the behavior "Wall walk" contains one lap of the circle and 4 or more steps
-  (alternating movement of the diagonal limbs).
+- **SC-001**: One cycle of the behavior "Wall walk" contains one lap of the circle and 8 strides (16 steps:
+  each diagonal pair is put down 8 times, the two pairs in turn).
 - **SC-002**: In every behavior, the positions of the body and limbs match at the start and the end of the
   cycle (no jump at the cycle boundary).
 - **SC-003**: The artwork and the motion contain no eyelids, no blinking, no movement with the limbs on the
@@ -210,6 +233,9 @@ colors) does not.
 - **SC-006**: Any of the three behaviors can be displayed; changing the behavior changes the motion, and the
   behaviors can be told apart even in a frozen picture (walking on the circle / the tongue reaching an eye /
   the moth is present and the body has moved forward).
+- **SC-007**: In the behavior "Wall walk", frozen every 0.05 s through one stride, each foot is at the same
+  place in the frame (within 0.5% of the frame's width) at every time between being put down and being
+  lifted. In the behavior "Ambush", every foot is at the same place at every time of the cycle.
 
 ## Assumptions
 
@@ -218,13 +244,22 @@ colors) does not.
 - Walls, windows and lights are not drawn. The prey insect is drawn as a small moth, only in the behavior
   "Ambush".
 - In the behavior "Ambush", returning to the original position after the lunge is a stylization for the sake
-  of looping (in reality it stays where it is).
+  of looping (in reality it stays where it is). Keeping all four feet attached during the lunge, and so
+  limiting it to the reach of the limbs, is also a stylization: no source was found that describes what the
+  feet of this species do in a strike.
 - The frequency of eye licking, the left/right order and the slight turn of the head while licking are
   stylizations, not reproductions of reality.
 - The eyes are drawn as dark circles. The vertical slit pupil is not drawn separately at this size.
 - Changing the shade of its body color to match its surroundings, its calls, and tail autotomy and
   regeneration are out of scope.
-- The stride and the speed are stylizations, not reproductions of reality.
+- The stride and the speed are stylizations, not reproductions of reality: 8 strides per lap, 2 strides per
+  second at 1× speed (the geckos in the source climbed with a stride frequency of 15 Hz), and each foot on
+  the wall for 60% of the stride. The share of the stride spent on the wall was not taken from a source.
+- Because the circle is tight, the feet on the outside of the turn take much longer steps than the feet on
+  the inside. This follows from walking in a circle (itself a stylization) and is not a trait of the species.
+- The limbs are drawn as two straight segments each (upper and lower), with the foot and its fan of toes at
+  the end. How far the limbs fold and stretch is set by the stride, not measured from the animal.
+- Peeling the toes off the wall from the tips when a foot is lifted is not drawn.
 
 ## Sources
 
@@ -272,11 +307,17 @@ colors) does not.
   *Zoology* 140, 125768. [doi:10.1016/j.zool.2020.125768](https://doi.org/10.1016/j.zool.2020.125768)
   (bibliographic details checked against Crossref, the abstract against PubMed. The subject is the tokay gecko
   *Gekko gecko*. **No primary literature on the Japanese gecko was confirmed**)
-- Climbing vertical surfaces with a gait in which the diagonal limbs step together (a trot): Autumn, K. et al.
+- Climbing vertical surfaces with a gait in which the diagonal limbs step together (a trot); attaching the
+  toe pads at the start of each step and detaching them at its end; climbing at a constant average velocity,
+  without slowing down in every step: Autumn, K. et al.
   (2006) "Dynamics of geckos running vertically." *Journal of Experimental Biology* 209(2), 260–272.
   [doi:10.1242/jeb.01980](https://doi.org/10.1242/jeb.01980)
-  (bibliographic details checked against Crossref, the abstract against PubMed. The subject is
-  *Hemidactylus garnotii*, of the house gecko genus.
+  (bibliographic details checked against Crossref, the abstract against PubMed,
+  [PMID 16391348](https://pubmed.ncbi.nlm.nih.gov/16391348/): "using a trotting gait", "when the animal
+  attached or detached its toe pads", "climbed at a constant average velocity without generating decelerating
+  forces". The subject is *Hemidactylus garnotii*, of the house gecko genus. That an attached foot does not
+  slide is taken from this attach-and-detach cycle and from the adhesion described in Liu et al. (2015) above;
+  no measurement of foot slip was read.
   **No primary literature on the Japanese gecko was confirmed**)
 - The trunk bending from side to side in lizard locomotion: Ritter, D. (1992) "Lateral bending during lizard
   locomotion." *Journal of Experimental Biology* 173, 1–10.
