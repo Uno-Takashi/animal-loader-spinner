@@ -28,6 +28,8 @@ export { JapaneseGeckoSpinner } from "./spinners/JapaneseGecko";
 export type { JapaneseGeckoBehavior, JapaneseGeckoMorph } from "./spinners/JapaneseGecko";
 export { CrestedGeckoSpinner } from "./spinners/CrestedGecko";
 export type { CrestedGeckoBehavior, CrestedGeckoMorph } from "./spinners/CrestedGecko";
+export { BallPythonSpinner } from "./spinners/BallPython";
+export type { BallPythonBehavior, BallPythonMorph } from "./spinners/BallPython";
 export { WesternHognoseSnakeSpinner } from "./spinners/WesternHognoseSnake";
 export type {
   WesternHognoseSnakeBehavior,
@@ -35,10 +37,40 @@ export type {
 } from "./spinners/WesternHognoseSnake";
 export { BlueTonguedSkinkSpinner } from "./spinners/BlueTonguedSkink";
 export type { BlueTonguedSkinkBehavior, BlueTonguedSkinkMorph } from "./spinners/BlueTonguedSkink";
+export { FrilledLizardSpinner } from "./spinners/FrilledLizard";
+export type { FrilledLizardBehavior, FrilledLizardMorph } from "./spinners/FrilledLizard";
 export { GreenIguanaSpinner } from "./spinners/GreenIguana";
 export type { GreenIguanaBehavior, GreenIguanaMorph } from "./spinners/GreenIguana";
+export { PantherChameleonSpinner } from "./spinners/PantherChameleon";
+export type { PantherChameleonBehavior, PantherChameleonMorph } from "./spinners/PantherChameleon";
+export { ArmadilloLizardSpinner } from "./spinners/ArmadilloLizard";
+export type { ArmadilloLizardBehavior, ArmadilloLizardMorph } from "./spinners/ArmadilloLizard";
+export { JapaneseGrassLizardSpinner } from "./spinners/JapaneseGrassLizard";
+export type {
+  JapaneseGrassLizardBehavior,
+  JapaneseGrassLizardMorph,
+} from "./spinners/JapaneseGrassLizard";
+export { JapaneseSkinkSpinner } from "./spinners/JapaneseSkink";
+export type { JapaneseSkinkBehavior, JapaneseSkinkMorph } from "./spinners/JapaneseSkink";
+export { JapaneseRatSnakeSpinner } from "./spinners/JapaneseRatSnake";
+export type { JapaneseRatSnakeBehavior, JapaneseRatSnakeMorph } from "./spinners/JapaneseRatSnake";
 export { JapanesePondTurtleSpinner } from "./spinners/JapanesePondTurtle";
 export type {
   JapanesePondTurtleBehavior,
   JapanesePondTurtleMorph,
 } from "./spinners/JapanesePondTurtle";
+export { ChineseSoftshellTurtleSpinner } from "./spinners/ChineseSoftshellTurtle";
+export type {
+  ChineseSoftshellTurtleBehavior,
+  ChineseSoftshellTurtleMorph,
+} from "./spinners/ChineseSoftshellTurtle";
+export { LoggerheadSeaTurtleSpinner } from "./spinners/LoggerheadSeaTurtle";
+export type {
+  LoggerheadSeaTurtleBehavior,
+  LoggerheadSeaTurtleMorph,
+} from "./spinners/LoggerheadSeaTurtle";
+export { SaltwaterCrocodileSpinner } from "./spinners/SaltwaterCrocodile";
+export type {
+  SaltwaterCrocodileBehavior,
+  SaltwaterCrocodileMorph,
+} from "./spinners/SaltwaterCrocodile";
