@@ -8,7 +8,7 @@ library holds.
 | Field | Type | Default | Meaning | Invalid values |
 | --- | --- | --- | --- | --- |
 | `loading` | `boolean` | `true` | Renders nothing (`null`) when false | — |
-| `size` | `number \| string` | `64` | One side of the square. Numbers are px. Strings are CSS lengths (`2rem`, `48px`, `100%`, `10dvh`, `5cqi`; see "Size strings" below) | Negative, 0, not a number, unitless string, a unit that is not a CSS length unit → default |
+| `size` | `number \| string` | `64` | One side of the square. Numbers are px. Strings are CSS lengths (`2rem`, `48px`, `100%`, `10dvh`, `5cqi`; see "Size strings" below) | Negative, 0, not a number, unitless string, a unit that is not a CSS length unit, the unit `lh` → default |
 | `variant` | `"color" \| "mono"` | `"color"` | Color or mono | Prevented by the types. `"color"` if one arrives at runtime |
 | `morph` | Per-species names | The species' first morph | Morph (the color and pattern of a variety) | A name the species does not have → default |
 | `behavior` | Per-species names | The species' first behavior | Behavior (the kind of motion) | A name the species does not have → default |
@@ -24,7 +24,8 @@ A `size` string is used as written when it is one of the following. Anything els
 that a mistyped value still leaves a spinner of a known size instead of a declaration the browser drops.
 
 - A positive decimal number (`48`, `1.5`, `.5`) followed by `%` or a CSS length unit. Every length unit of
-  CSS Values and Units Level 4 except `lh` is accepted, in any letter case (`48PX` is `48px`):
+  CSS Values and Units Level 4 (font-relative, viewport, absolute) and the container query length units of
+  CSS Conditional Rules Level 5 are accepted, except `lh`, in any letter case (`48PX` is `48px`):
   - font-relative: `em`, `ex`, `ch`, `cap`, `ic`, and each with `r` in front (`rem`, `rex`, `rch`, `rcap`,
     `ric`), and `rlh`;
   - viewport: `vw`, `vh`, `vi`, `vb`, `vmin`, `vmax`, and each with `s`, `l` or `d` in front (`svh`, `lvh`,
