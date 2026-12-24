@@ -2,6 +2,8 @@ node_modules/
 # Worktrees (parallel work) and the place for captured images and videos
 .claude/worktrees/
 .captures/
+# The working directory of a maintenance run (the skill `maintenance`: gate logs, fingerprints, unpacked tarballs)
+.maintenance/
 .pnpm-store/
 dist/
 storybook-static/
