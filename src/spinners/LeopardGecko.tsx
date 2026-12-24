@@ -95,9 +95,7 @@ const PALETTE: Palette<"body" | "tail" | "spot" | "eye" | "tongue" | "lid"> = {
       mono: { spot: "ink" },
     },
     // Strong orange with faint spots. The tail is orange too (carrot tail).
-    tangerine: {
-      color: { body: "#f08a2c", tail: "#f3a04a", spot: "#8a4a1c", eye: "#2a1d12", lid: "#c5691c" },
-    },
+    tangerine: { color: { body: "#f08a2c", tail: "#f3a04a", spot: "#8a4a1c", lid: "#c5691c" } },
     // Heavy black pigment; the whole body is close to black. The lid line is lighter than the
     // body here (a darker one would be black).
     "black-night": {
