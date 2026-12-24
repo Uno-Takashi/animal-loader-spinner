@@ -14,7 +14,9 @@ export default defineConfig({
     },
     // The consumer's bundler minifies, so the output stays readable.
     minify: false,
-    sourcemap: true,
+    // No source map: the output is not minified, so it is already readable in a debugger, and the map
+    // (which embeds every source file) was about half of the installed size.
+    sourcemap: false,
   },
   test: {
     environment: "jsdom",
