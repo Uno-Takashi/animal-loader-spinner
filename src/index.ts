@@ -69,8 +69,32 @@ export type {
   LoggerheadSeaTurtleBehavior,
   LoggerheadSeaTurtleMorph,
 } from "./spinners/LoggerheadSeaTurtle";
+export { GreenBasiliskSpinner } from "./spinners/GreenBasilisk";
+export type { GreenBasiliskBehavior, GreenBasiliskMorph } from "./spinners/GreenBasilisk";
+export { UromastyxSpinner } from "./spinners/Uromastyx";
+export type { UromastyxBehavior, UromastyxMorph } from "./spinners/Uromastyx";
+export { SavannahMonitorSpinner } from "./spinners/SavannahMonitor";
+export type { SavannahMonitorBehavior, SavannahMonitorMorph } from "./spinners/SavannahMonitor";
+export { GreenTreePythonSpinner } from "./spinners/GreenTreePython";
+export type { GreenTreePythonBehavior, GreenTreePythonMorph } from "./spinners/GreenTreePython";
 export { SaltwaterCrocodileSpinner } from "./spinners/SaltwaterCrocodile";
 export type {
   SaltwaterCrocodileBehavior,
   SaltwaterCrocodileMorph,
 } from "./spinners/SaltwaterCrocodile";
+export { AldabraGiantTortoiseSpinner } from "./spinners/AldabraGiantTortoise";
+export type {
+  AldabraGiantTortoiseBehavior,
+  AldabraGiantTortoiseMorph,
+} from "./spinners/AldabraGiantTortoise";
+export { JapaneseMamushiSpinner } from "./spinners/JapaneseMamushi";
+export type { JapaneseMamushiBehavior, JapaneseMamushiMorph } from "./spinners/JapaneseMamushi";
+export { AlligatorSnappingTurtleSpinner } from "./spinners/AlligatorSnappingTurtle";
+export type {
+  AlligatorSnappingTurtleBehavior,
+  AlligatorSnappingTurtleMorph,
+} from "./spinners/AlligatorSnappingTurtle";
+export { WaterMonitorSpinner } from "./spinners/WaterMonitor";
+export type { WaterMonitorBehavior, WaterMonitorMorph } from "./spinners/WaterMonitor";
+export { TokayGeckoSpinner } from "./spinners/TokayGecko";
+export type { TokayGeckoBehavior, TokayGeckoMorph } from "./spinners/TokayGecko";

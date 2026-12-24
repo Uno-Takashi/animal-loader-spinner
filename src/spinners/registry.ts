@@ -23,7 +23,16 @@ import { JapaneseRatSnakeSpinner } from "./JapaneseRatSnake";
 import { JapanesePondTurtleSpinner } from "./JapanesePondTurtle";
 import { ChineseSoftshellTurtleSpinner } from "./ChineseSoftshellTurtle";
 import { LoggerheadSeaTurtleSpinner } from "./LoggerheadSeaTurtle";
+import { GreenBasiliskSpinner } from "./GreenBasilisk";
+import { UromastyxSpinner } from "./Uromastyx";
+import { SavannahMonitorSpinner } from "./SavannahMonitor";
+import { GreenTreePythonSpinner } from "./GreenTreePython";
 import { SaltwaterCrocodileSpinner } from "./SaltwaterCrocodile";
+import { AldabraGiantTortoiseSpinner } from "./AldabraGiantTortoise";
+import { JapaneseMamushiSpinner } from "./JapaneseMamushi";
+import { AlligatorSnappingTurtleSpinner } from "./AlligatorSnappingTurtle";
+import { WaterMonitorSpinner } from "./WaterMonitor";
+import { TokayGeckoSpinner } from "./TokayGecko";
 
 // Each per-species component narrows the morph and behavior names to those of its species. The
 // generic component takes the names as strings, and the frame (SpinnerFrame) falls back to the
@@ -52,5 +61,14 @@ export const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "japanese-pond-turtle": JapanesePondTurtleSpinner as AnySpinner,
   "chinese-softshell-turtle": ChineseSoftshellTurtleSpinner as AnySpinner,
   "loggerhead-sea-turtle": LoggerheadSeaTurtleSpinner as AnySpinner,
+  "green-basilisk": GreenBasiliskSpinner as AnySpinner,
+  uromastyx: UromastyxSpinner as AnySpinner,
+  "savannah-monitor": SavannahMonitorSpinner as AnySpinner,
+  "green-tree-python": GreenTreePythonSpinner as AnySpinner,
   "saltwater-crocodile": SaltwaterCrocodileSpinner as AnySpinner,
+  "aldabra-giant-tortoise": AldabraGiantTortoiseSpinner as AnySpinner,
+  "japanese-mamushi": JapaneseMamushiSpinner as AnySpinner,
+  "alligator-snapping-turtle": AlligatorSnappingTurtleSpinner as AnySpinner,
+  "water-monitor": WaterMonitorSpinner as AnySpinner,
+  "tokay-gecko": TokayGeckoSpinner as AnySpinner,
 };

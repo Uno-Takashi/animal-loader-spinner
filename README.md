@@ -67,7 +67,7 @@ import { ReptileSpinner, SPECIES } from "reptiles-spinner";
 ## Species
 
 <!-- species:start -->
-Species available: 21. For behaviors and morphs, the first one is the default.
+Species available: 30. For behaviors and morphs, the first one is the default.
 
 | Species | Scientific name | Component | Behaviors (`behavior`) | Morphs (`morph`) |
 | --- | --- | --- | --- | --- |
@@ -91,7 +91,16 @@ Species available: 21. For behaviors and morphs, the first one is the default.
 | [Japanese pond turtle](specs/019-japanese-pond-turtle/spec.md)<br>ニホンイシガメ | *Mauremys japonica* | `JapanesePondTurtleSpinner`<br>`"japanese-pond-turtle"` | `bask` (Bask)<br>`swim` (Swim) | `normal` (Normal (wild type)) |
 | [Chinese softshell turtle](specs/020-chinese-softshell-turtle/spec.md)<br>ニホンスッポン | *Pelodiscus sinensis* | `ChineseSoftshellTurtleSpinner`<br>`"chinese-softshell-turtle"` | `snorkel` (Snorkel)<br>`swim` (Swim)<br>`strike` (Strike) | `normal` (Normal (wild type))<br>`albino` (Albino) |
 | [Loggerhead sea turtle](specs/021-loggerhead-sea-turtle/spec.md)<br>アカウミガメ | *Caretta caretta* | `LoggerheadSeaTurtleSpinner`<br>`"loggerhead-sea-turtle"` | `swim` (Swim)<br>`breathe` (Surface to breathe)<br>`crawl` (Crawl up the beach) | `normal` (Normal (wild type)) |
+| [Plumed basilisk](specs/022-green-basilisk/spec.md)<br>グリーンバシリスク | *Basiliscus plumifrons* | `GreenBasiliskSpinner`<br>`"green-basilisk"` | `water-run` (Water run)<br>`perch` (Perching) | `normal` (Normal (adult male))<br>`female` (Adult female) |
+| [Spiny-tailed lizard](specs/023-uromastyx/spec.md)<br>トゲオアガマ | *Uromastyx geyri* | `UromastyxSpinner`<br>`"uromastyx"` | `tail-lash` (Tail lash)<br>`bask` (Basking) | `red` (Red)<br>`yellow` (Yellow)<br>`tan` (Tan) |
+| [Savannah monitor](specs/024-savannah-monitor/spec.md)<br>サバンナモニター | *Varanus exanthematicus* | `SavannahMonitorSpinner`<br>`"savannah-monitor"` | `walk` (Tongue-flicking walk)<br>`tail-lash` (Defensive tail lash)<br>`dig` (Digging) | `normal` (Normal (wild type)) |
+| [Green tree python](specs/025-green-tree-python/spec.md)<br>ミドリニシキヘビ | *Morelia viridis* | `GreenTreePythonSpinner`<br>`"green-tree-python"` | `perch` (Rest in a saddle coil)<br>`caudal-lure` (Lure with the tail tip)<br>`tongue-flick` (Tongue flick) | `normal` (Normal (adult))<br>`yellow-juvenile` (Yellow juvenile) |
 | [Saltwater crocodile](specs/026-saltwater-crocodile/spec.md)<br>イリエワニ | *Crocodylus porosus* | `SaltwaterCrocodileSpinner`<br>`"saltwater-crocodile"` | `death-roll` (Death roll)<br>`float` (Low float)<br>`gape` (Mouth gaping) | `normal` (Normal (wild type)) |
+| [Aldabra giant tortoise](specs/027-aldabra-giant-tortoise/spec.md)<br>アルダブラゾウガメ | *Aldabrachelys gigantea* | `AldabraGiantTortoiseSpinner`<br>`"aldabra-giant-tortoise"` | `walk` (Walk with the shell held high)<br>`neck-stretch` (Stretch the neck up)<br>`withdraw` (Withdraw the head) | `normal` (Normal (wild type)) |
+| [Japanese mamushi](specs/028-japanese-mamushi/spec.md)<br>ニホンマムシ | *Gloydius blomhoffii* | `JapaneseMamushiSpinner`<br>`"japanese-mamushi"` | `tail-vibrate` (Vibrate the tail)<br>`tongue-flick` (Tongue flick)<br>`ambush` (Ambush among fallen leaves) | `normal` (Normal)<br>`red` (Red (akamamushi))<br>`melanistic` (Melanistic) |
+| [Alligator snapping turtle](specs/029-alligator-snapping-turtle/spec.md)<br>ワニガメ | *Macrochelys temminckii* | `AlligatorSnappingTurtleSpinner`<br>`"alligator-snapping-turtle"` | `lure` (Lure)<br>`snap` (Snap)<br>`walk` (Walk on the bottom) | `normal` (Normal (wild type)) |
+| [Asian water monitor](specs/030-water-monitor/spec.md)<br>ミズオオトカゲ | *Varanus salvator* | `WaterMonitorSpinner`<br>`"water-monitor"` | `swim` (Swimming)<br>`tongue-flick` (Tongue-flicking walk)<br>`tail-lash` (Tail lash) | `normal` (Normal)<br>`black-dragon` (Black Dragon (melanistic)) |
+| [Tokay gecko](specs/031-tokay-gecko/spec.md)<br>トッケイヤモリ | *Gekko gecko* | `TokayGeckoSpinner`<br>`"tokay-gecko"` | `gape` (Threat gape)<br>`wall-walk` (Wall walk)<br>`call` (Call) | `normal` (Normal (wild type))<br>`powder-blue` (Powder Blue)<br>`granite` (Granite)<br>`leucistic` (Leucistic) |
 <!-- species:end -->
 
 For every species, the per-species spec (`specs/<number>-<species>/spec.md`) records the behaviors it takes
