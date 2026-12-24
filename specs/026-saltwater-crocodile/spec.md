@@ -26,9 +26,11 @@ accessibility)
 What makes this species distinctive (what the motion and the shape take in):
 
 - **Death roll**: it tears large prey into pieces it can swallow by biting on and spinning its whole body
-  around its long axis. In the alligator, where the mechanics were filmed, the roll starts after the four
-  limbs are pressed against the body and the head and the tail are bent to one side; the head, the body and
-  the tail then each spin around their own axis.
+  around its long axis. In the alligator, where the mechanics were filmed, the roll starts after the head and
+  the tail are bent to one side (a C-shape) and the four limbs are pressed against the body; the head, the
+  body and the tail then each spin around their own axis, and the trunk stays straight. The bend was measured
+  from above, with the animal's back toward the camera and its head, body and tail level: it lies in the
+  horizontal plane. Seen from the side it points toward the viewer, so it does not bow the animal up or down.
 - **Floats with only its eyes and nostrils out of the water**: the eyes and the nostrils sit on top of the
   head. It waits for prey hidden in the water with only the nostrils, the eyes and part of the back exposed,
   and it also goes into the water like this when it has become too hot.
@@ -48,7 +50,7 @@ What makes this species distinctive (what the motion and the shape take in):
 
 | ID | Name | Description | Default |
 | --- | --- | --- | --- |
-| `death-roll` | Death roll | Presses its limbs against the body, bends the head and the tail to the same side, and spins three times around its long axis (back up → belly toward the viewer → belly up → back toward the viewer). Then it straightens and puts its limbs out again | ✔ |
+| `death-roll` | Death roll | Presses its limbs against the body, lifts its tail into line with the body, and spins three times around one straight long axis (back up → belly toward the viewer → belly up → back toward the viewer). The bend of the head and the tail that goes with the roll points toward the viewer, so it shows only as a slight shortening of the head and the tail. Then it stretches out, lowers its tail and puts its limbs out again | ✔ |
 | `float` | Low float | Hangs at an angle under a water surface, sinking slowly until only the eye and the nostril stay above the surface, holds there, and rises a little again. The mouth stays shut | |
 | `gape` | Mouth gaping | Lies still on land, slowly lifts the upper jaw (with the whole top of the head), holds the mouth wide open for a long time and slowly closes it. Only the breathing moves otherwise | |
 
@@ -69,26 +71,31 @@ black-spotted pattern of juveniles and rare leucistic animals are not offered as
 
 ### User Story 1 - Recognizable as a crocodile by its death roll (Priority: P1)
 
-A person looking at the spinner sees a crocodile from directly side-on. It tucks its limbs, bends into a
-shallow C and spins around its own long axis, showing its dark back and its pale belly in turn, then
-straightens again. The motion repeats without a break and conveys that something is loading.
+A person looking at the spinner sees a crocodile from directly side-on. It tucks its limbs, brings its tail
+into line with its body and spins around one straight long axis, showing its dark back and its pale belly in
+turn, then lowers its tail and puts its limbs out again. The motion repeats without a break and conveys that
+something is loading.
 
 **Why this priority**: The death roll is the behavior crocodilians are best known for, it is literally a spin,
 and it is the subject of this spinner.
 
 **Independent Test**: Show the spinner, watch one cycle, and confirm that the limbs disappear against the
-body before the first turn, that the body turns three times with the pale belly on top once per turn, and that
-the pose does not jump at the seam of the cycle.
+body before the first turn, that the body turns three times with the pale belly on top once per turn, that
+the animal is straight from snout to tail tip at every moment of the turns, and that the pose does not jump
+at the seam of the cycle.
 
 **Acceptance Scenarios**:
 
-1. **Given** a spinner on screen, **When** one cycle is watched, **Then** the crocodile presses its limbs
-   against its body and bends its head and tail to the same side before it starts to turn.
+1. **Given** a spinner on screen, **When** one cycle is watched, **Then** before it starts to turn the
+   crocodile presses its limbs against its body and brings its tail up into line with its body, and its head
+   and tail become slightly shorter (they bend toward the viewer).
 2. **Given** a spinner on screen, **When** the roll is watched, **Then** the body turns around its long axis
    three times, and in every turn the belly faces the viewer, then points up, then the back faces the viewer.
-3. **Given** a spinner on screen, **When** the end of the cycle is watched, **Then** the crocodile is
-   straight again, right side up, with its limbs out.
-4. **Given** a spinner on screen, **When** it is watched across cycles, **Then** nothing jumps at the seam.
+3. **Given** a spinner on screen, **When** the roll is watched, **Then** the head, the torso and the tail lie
+   on one straight line that stays where it is: at no moment is the animal bowed up or down like a banana.
+4. **Given** a spinner on screen, **When** the end of the cycle is watched, **Then** the crocodile is at its
+   full length again, right side up, with its tail on the ground and its limbs out.
+5. **Given** a spinner on screen, **When** it is watched across cycles, **Then** nothing jumps at the seam.
 
 ---
 
@@ -170,13 +177,17 @@ does not.
   tapering to the tip, with dark bands.
 - **FR-006**: The limbs MUST be short, with the hind limb larger than the forelimb, and at rest the feet MUST
   be on the ground under a low body.
-- **FR-007**: In the "death roll" behavior, the limbs MUST be pressed against the body and the head and the
-  tail MUST be bent to the same side before the first turn, and MUST stay so until the last turn has ended
-  (signature behavior).
+- **FR-007**: In the "death roll" behavior, before the first turn the limbs MUST be pressed against the body,
+  the tail MUST be brought into line with the torso, and the head and the tail MUST be drawn slightly
+  shortened (the bend of the head and the tail, which points toward the viewer; the tail more than the head).
+  All of this MUST stay so until the last turn has ended (signature behavior).
 - **FR-008**: In the "death roll" behavior, the head, the torso and every part of the tail MUST each turn
   around their own long axis, all together, three times per cycle, always in the same direction: back up →
-  belly toward the viewer → belly up → back toward the viewer. The body MUST NOT rotate in the plane of the
-  picture like a wheel, and MUST NOT tumble head over tail.
+  belly toward the viewer → belly up → back toward the viewer. While they turn, they MUST lie on one straight
+  line that does not move. The animal MUST NOT be drawn bowed up or down (a C in the plane of the picture)
+  while it turns: the bend was measured in the horizontal plane, and a bow that stays up while the body
+  flips under it reads as a rigid arc, not as a spin. The body MUST NOT rotate in the plane of the picture
+  like a wheel, and MUST NOT tumble head over tail.
 - **FR-009**: In the "death roll" behavior, the mouth MUST stay shut, and no water MUST be shown.
 - **FR-010**: In the "low float" behavior, a water surface MUST be shown, the body MUST hang under it at an
   angle (tail lowest) while the head stays level, and for at least half of the cycle only the eye and the
@@ -215,16 +226,16 @@ does not.
 
 ### Measurable Outcomes
 
-- **SC-001**: One cycle of the "death roll" behavior contains, in order: the limbs tuck and the body bends,
-  three full turns, the body straightens and the limbs come out.
+- **SC-001**: One cycle of the "death roll" behavior contains, in order: the limbs tuck and the tail lines up
+  with the body, three full turns about one straight axis, the tail drops and the limbs come out.
 - **SC-002**: One cycle of the "low float" behavior spends at least half of its time with only the eye and
   the nostril above the surface; one cycle of the "mouth gaping" behavior spends more time with the mouth
   wide open than opening it.
 - **SC-003**: In every behavior, every part is in the same position at the start and the end of the cycle (no
   jump at the seam).
 - **SC-004**: The artwork and the motion contain no alligator or gharial snout, no tall spines or sail, no
-  scutes on the neck, no tongue, no prey, no lower jaw that drops on its own, no snapping jaws and no spin in
-  the plane of the picture.
+  scutes on the neck, no tongue, no prey, no lower jaw that drops on its own, no snapping jaws, no spin in
+  the plane of the picture and no body bowed up or down during the roll.
 - **SC-005**: The mono variant is recognizable on both a white and a black background.
 - **SC-006**: The spinner core's success criteria (size, reduced motion, transfer size) are met for this
   species too.
@@ -246,11 +257,23 @@ does not.
   total length), and the body is held a little off the ground so that the short limbs show in the outline.
   The teeth are drawn fewer and larger than life.
 - The death roll is drawn without prey and without water, as the movement alone. The mechanics (limbs pressed
-  against the body, head and tail bent, each part spinning around its own axis) were measured in juvenile
-  American alligators, not in this species; the bends are drawn much shallower than the measured ones (about
-  49° for the head and 103° for the tail) so that the animal stays inside the frame. The plane of the bend
-  (here: the plane of the picture), three turns per cycle and 1.25 turns per second (measured: 1.6 per second
-  in 0.29 m juveniles) are choices for the design.
+  against the body, head and tail bent, each part spinning around its own axis, the trunk straight) were
+  measured in juvenile American alligators, not in this species. Three turns per cycle and 1.25 turns per
+  second (measured: 1.6 per second in 0.29 m juveniles) are choices for the design.
+- The bend of the head and the tail in the death roll is drawn in the horizontal plane, where it was measured
+  (from above, with the animal's back toward the camera and its head, body and tail parallel to the water
+  surface). For the viewer of this side-on picture that is a bend toward the viewer: the animal stays straight
+  along its axis, and the head and the tail are only drawn shorter, to 0.92 and 0.86 of their length (a bend
+  of about 23° and 31°). The measured bends (about 49° for the head and 103° for the tail) are much larger;
+  drawn in full they would hide most of the tail behind the body, so they are drawn shallow. The shortening
+  is held unchanged through the turns, so no bow ever appears (each part turns around its own axis; that the
+  C keeps its place in space for the whole roll is an assumption, see Sources).
+  The source says the head and the tail "could be flexed laterally, dorsally, or ventrally", so a bend up or
+  down exists in real rolls; it is not drawn, because held still while the body flips it reads as a rigid
+  bow (the first version of this spinner drew it so, and the owner found it unnatural).
+- At rest the tail droops to the ground. Lifting it into line with the body before the roll is a choice for
+  the design (the roll was filmed in water, where the tail does not rest on the ground), not a measured
+  movement.
 - In the death roll, the two views in which the animal is seen edge-on are drawn simply: a plain pale
   underside when the belly faces the viewer, and rows of scutes across the back with an eye on each side of
   the head when the back faces the viewer. In these views the body is drawn narrower than its side view (a
@@ -298,6 +321,20 @@ does not.
   [doi:10.1242/jeb.004267](https://doi.org/10.1242/jeb.004267) (bibliographic details confirmed with Crossref;
   the abstract was read through Europe PMC. **The animals were juvenile American alligators**; that the
   saltwater crocodile rolls with the same posture is an assumption)
+- The plane of the bend and the straight trunk, from the full text of the same paper
+  ([article page](https://journals.biologists.com/jeb/article/210/16/2811/17002/Death-roll-of-the-alligator-mechanics-of-twist),
+  the address Crossref gives for the DOI; it answers a plain automated request with HTTP 403):
+  "The head, body and tail were bent into a C-shape."; "The head and tail could be flexed laterally, dorsally,
+  or ventrally."; "Once the spin was initiated, the body remained relatively straight from the pectoral region
+  to the pelvic region"; "The camera was mounted on a tripod 1.6 m above the aquarium."; the angles were
+  measured at the start of the spin, when "the animal's dorsum was directed toward the camera" and the head,
+  body and tail were parallel to the water surface; "The alligator first bends into a C-shape and then
+  appresses its limbs against the body."; "At the end of the spin, the head, body and tail straighten out."
+  (the page was read on 2026-12-25 through an automated page reader that returned these sentences as
+  quotations; **the figures were not seen and the PDF could not be downloaded (HTTP 403), so the quotations
+  were not checked against the typeset article**. The paper does not say in so many words that the C lies in
+  the horizontal plane; that follows from the overhead camera and the two conditions under which the angles
+  were measured. Whether the C keeps its place in space for the whole roll, as drawn here, was not confirmed)
 - Mouth gaping: Carl, N. J., Stewart, H. A. & Paul, J. S. (2020) "Unprovoked Mouth Gaping Behavior in Extant
   Crocodylia." *Journal of Herpetology* 54(4), 418–426. [doi:10.1670/18-157](https://doi.org/10.1670/18-157)
   (bibliographic details and the abstract confirmed with Crossref: gaping is "ubiquitous throughout 24 extant

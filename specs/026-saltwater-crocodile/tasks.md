@@ -23,8 +23,9 @@ Nothing to add: the checks for the conventions every species follows already exi
 
 ## Phase 3: User Story 1 - Recognizable as a crocodile by its death roll (Priority: P1) 🎯 MVP
 
-**Goal**: The limbs tuck, the body bends into a shallow C, turns three times around its own long axis and
-straightens, without a break
+**Goal**: The limbs tuck, the tail lines up with the body, the animal turns three times around one straight
+long axis and settles again, without a break (the first version bent the body into a shallow C in the plane
+of the picture; see Phase 7)
 
 **Independent Test**: Freeze the Showcase story with `--at`, capture it, and check the tucked limbs, the
 belly-toward-viewer, belly-up and back-toward-viewer views and the seam of the cycle
@@ -96,6 +97,26 @@ differences in motion
   after compression (spinner core SC-005), then restore the generated files
 - [ ] T013 Register the species (`pnpm run registry`) and capture the Showcase video and stills and a video
   with reduced motion for the PR's artifacts (done by the integrator)
+
+## Phase 7: Fix - the body must not be bowed during the death roll (owner feedback, 2026-12-25)
+
+**Goal**: The owner saw the body held in an upward arc through the three turns and found it unnatural. The
+roll must read as the whole animal spinning around one straight long axis, and stay true to the source
+
+**Independent Test**: Freeze the Showcase at 0.7, 0.92, 1.12, 1.32 and 2.5 seconds: the head, the torso and
+the tail lie on one level line in every still
+
+- [X] T014 Read the full text of Fish et al. (2007) for the plane of the bend, and update `spec.md` (the
+  death roll in "What makes this species distinctive", the behavior table, User Story 1, FR-007, FR-008,
+  SC-001, SC-004, Assumptions, Sources) and `plan.md` (motion table) before the code
+- [X] T015 [US1] In `src/spinners/SaltwaterCrocodile.tsx`, replace `rs-sc-arch`, `rs-sc-curl` and `rs-sc-dip`
+  (head 16° up, tail 10°/12°/12° up, whole animal 4 down) with `rs-sc-cant` (tail segments onto the axis, head
+  and tail shortened to `--rs-sc-n`) (FR-007, FR-008)
+- [X] T016 [P] [US1] In `tests/spinners/saltwaterCrocodile.test.tsx`, rewrite the FR-007 test (tucked, lined
+  up, shortened before the first turn until the last has ended) and add a test that nothing but the folding
+  limbs rotates in the plane of the picture and that the whole animal is not moved during the roll (FR-008)
+- [X] T017 Capture the same times before and after, every other behavior, the `Behaviors` story, reduced
+  motion and the seam (`--at 0,4`), and look at them
 
 ## Dependencies & Execution Order
 
