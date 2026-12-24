@@ -220,6 +220,40 @@ describe("US2: Choose color or mono", () => {
     expect(el.style.getPropertyValue("--rs-shade")).toBe("#d9c9a6");
   });
 
+  it.each([
+    ["color", { color: "" }],
+    ["secondaryColor", { secondaryColor: "" }],
+    ["color and secondaryColor", { color: "", secondaryColor: "" }],
+  ])("in mono, an empty %s is treated as not passed", (_name, props) => {
+    render(<EggSpinner variant="mono" {...props} />);
+    const el = frame();
+    expect(el.style.getPropertyValue("--rs-ink")).toBe("currentColor");
+    expect(el.style.getPropertyValue("--rs-paper")).toBe("var(--reptiles-spinner-paper, Canvas)");
+    // The same holds for the markup written on the server, where an empty value is left out
+    const html = renderToStaticMarkup(<EggSpinner variant="mono" {...props} />);
+    expect(html).toContain("--rs-ink:currentColor;");
+    expect(html).toContain("--rs-paper:var(--reptiles-spinner-paper, Canvas);");
+  });
+
+  it("in mono, an empty color does not hide a non-empty secondaryColor (and the other way round)", () => {
+    const { unmount } = render(<EggSpinner variant="mono" color="" secondaryColor="#abcdef" />);
+    expect(frame().style.getPropertyValue("--rs-ink")).toBe("currentColor");
+    expect(frame().style.getPropertyValue("--rs-paper")).toBe("#abcdef");
+    unmount();
+    render(<EggSpinner variant="mono" color="#123456" secondaryColor="" />);
+    expect(frame().style.getPropertyValue("--rs-ink")).toBe("#123456");
+    expect(frame().style.getPropertyValue("--rs-paper")).toBe(
+      "var(--reptiles-spinner-paper, Canvas)",
+    );
+  });
+
+  it("in color, an empty color or secondaryColor is treated as not passed", () => {
+    render(<EggSpinner color="" secondaryColor="" />);
+    const el = frame();
+    expect(el.style.getPropertyValue("--rs-shell")).toBe("#f3ead7");
+    expect(el.style.getPropertyValue("--rs-speck")).toBe("#b89a6a");
+  });
+
   it("falls back to color when an unknown variant arrives at runtime", () => {
     render(<EggSpinner variant={"sepia" as never} />);
     expect(frame().getAttribute("data-variant")).toBe("color");
