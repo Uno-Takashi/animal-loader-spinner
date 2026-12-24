@@ -164,9 +164,9 @@ describe("Savannah monitor", () => {
       );
       const flick = keyframes(css, "rs-sm-flick");
       const hidden = /^([\d%,]+)\{transform:scaleY\(0\)\}/.exec(flick)?.[1]?.split(",") ?? [];
+      // Out from 8 to 24 % and from 58 to 74 %: 2 × 16 % of the cycle, so it is retracted for
+      // longer than it is out
       expect(hidden).toEqual(["0%", "8%", "24%", "58%", "74%", "100%"]);
-      // Out for 2 × 16 % of the cycle: retracted for longer than it is out
-      expect(2 * (24 - 8)).toBeLessThan(50);
     });
 
     it("FR-007: the tail is nested segments, each a quarter of a second behind the one before it (a wave from base to tip), and does not thrash", () => {
