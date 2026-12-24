@@ -127,6 +127,17 @@ pnpm run capture --story spinners-leopardgecko--showcase --out "$W" --name reduc
 - Only Chromium can be checked here. A glitch that appears only in Safari or Firefox cannot be called fixed
   just because it does not show up here.
 
+## Maintenance
+
+Dependency updates, security fixes and the runtime and tool versions (Node, pnpm, the Dev Container,
+Playwright's browser, Spec Kit, zizmor, gitleaks, Actions) are taken in by following the skill `maintenance`
+(`.claude/skills/maintenance/`). It runs in the main checkout, keeps its working files in `.maintenance/`
+(ignored by git, ESLint, Prettier and yamllint), investigates every Dependabot PR before merging it, and
+never publishes: it asks, then hands over to the skill `release`.
+
+`.claude/skills/maintenance/scripts/pins.sh` lists every place a version is written and flags the places
+that disagree. Run it after changing a version by hand.
+
 ## CI
 
 Workflows live in `.github/workflows/`. `name` is `<Scope> / <Kind>` (`CI` is lint, types and tests; `Build`

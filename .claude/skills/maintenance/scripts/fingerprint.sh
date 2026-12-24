@@ -33,19 +33,20 @@ cmd_write() {
 
   node scripts/check-size.mjs >"$out/size.txt" 2>&1 || echo "check:size failed (see $out/size.txt)" >&2
 
-  jq -S '{ name, version, type, sideEffects, main, module, types, exports, files, bin, engines,
-           dependencies, peerDependencies, peerDependenciesMeta, optionalDependencies, publishConfig }
-         | with_entries(select(.value != null))' package.json >"$out/manifest.json"
+  # Not sorted (-S): the order of the conditions inside `exports` is part of what a resolver reads.
+  jq '{ name, version, type, sideEffects, main, module, types, exports, files, bin, engines,
+        dependencies, peerDependencies, peerDependenciesMeta, optionalDependencies, publishConfig }
+      | with_entries(select(.value != null))' package.json >"$out/manifest.json"
 
   files=$(wc -l <"$out/dist.sha256")
   bytes=$(awk '{ n += $2 } END { print n + 0 }' "$out/dist.sha256")
-  largest=$(awk '$3 == "kB" && $1 != "ReptileSpinner" && $2 + 0 > max { max = $2 + 0; name = $1 }
+  largest=$(awk '$1 ~ /Spinner$/ && $3 == "kB" && $1 != "ReptileSpinner" && $2 + 0 > max { max = $2 + 0; name = $1 }
                  END { if (name) printf "%s %.2f kB", name, max }' "$out/size.txt")
   echo "dist/: $files files, $bytes bytes · largest species: ${largest:-?} · written to $out/"
 }
 
 # Lines of size.txt as "component<TAB>size".
-sizes() { awk '$3 == "kB" { print $1 "\t" $2 " kB" }' "$1/size.txt"; }
+sizes() { awk '$1 ~ /Spinner$/ && $3 == "kB" { print $1 "\t" $2 " kB" }' "$1/size.txt"; }
 
 cmd_diff() {
   local a=$1 b=$2 file out
