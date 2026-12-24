@@ -60,10 +60,14 @@ tokay geckos), so they are separate behaviors and are not mixed.
 ## Morph options (`morph`)
 
 Tokay geckos are bred in captivity and several color morphs are sold under trade names. The names are
-informal: breeders use them inconsistently, the inheritance of most of them has not been proven, and several
-breeders suspect that Granite, Calico, Pied and Leucistic animals are stages of one progressive change in
-pigment. The three trade morphs below were chosen because each is described in the same way by two independent
-keeper sources. Only the colors and the pattern differ; the shape and the motion are the same.
+informal: breeders use them inconsistently, the inheritance of most of them has not been proven (one keeper
+source calls the patternless trait a simple recessive; the others are unproven), and several breeders suspect
+that Granite, Calico, Pied and Leucistic animals are stages of one progressive change in pigment. The three
+trade morphs below were chosen because each name is used by both keeper sources in the Sources section and
+animals of that appearance are described by at least one of them. **"Leucistic" is a trade name, not a genetic
+claim**: white, black-eyed tokay geckos are sold and kept under that name, but one of the two sources states
+that there is no true leucistic morph in this species and that the label is applied to imported white animals.
+Only the colors and the pattern differ; the shape and the motion are the same.
 
 | ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
@@ -248,6 +252,9 @@ change and that the shape does not.
 - Three trade morphs were chosen. Calico, Pied, Blue-headed Green, Super Red, Candy Dot and the albino strains
   are out of scope. The colors are representative colors for the design, not a reproduction of individual
   variation.
+- The white animals sold as "Leucistic" are described with yellow patches, or with a few black spots and purple
+  feet. The spinner draws them plain off-white with black eyes and omits the patches, the spots and the foot
+  color.
 
 ## Sources
 
@@ -300,17 +307,23 @@ change and that the shape does not.
   [doi:10.1242/jeb.01980](https://doi.org/10.1242/jeb.01980) (cited in the Japanese gecko spec, where the
   bibliographic details were checked against Crossref. The subject is *Hemidactylus garnotii*.
   **No primary literature confirming the gait in the tokay gecko was read**)
-- Morphs (Patternless Powder Blue: powder blue, no markings; Granite: gray base, black spots; Leucistic: white
-  base, black eyes; Calico/Leucistic: white, black eyes, few or no black spots; the names being unstable and
-  the animals changing color "with mood, season, temperature, day/night cycle and breeding"):
+- Morphs ("Patternless Powder Blue", listed by name only; "Granite, gray with black spots"; "Leucistic, white
+  with yellow patches and black eyes"; "Calico/Leucistic, white with black eyes and little or no solid black
+  spots, purple feet"; the names being unstable and the animals changing color "with mood, season,
+  temperature, day/night cycle and breeding"):
   [Three to Get Ready: Tokay (*Gekko gecko*) — Gecko Time](https://geckotime.com/three-to-get-ready-tokay-gekko-gecko/)
   (interviews with three breeders), and (Patternless "characterized by the absence of any of the typical red
-  patterning", including powder blue; Granite/Pied/Lucy as a progressive color change that can pass through
-  solid white; the albino's mouth being "entirely pink, with no black"):
+  patterning", with powder blue as one of its three forms and described as a simple recessive;
+  "Granite/Pied/Lucy" as a progressive color change; "there is no true leucistic morph for tokays. The name
+  leucistic tokay is just a sales gimmick used on imported white tokays"; the albino's mouth being "entirely
+  pink, with no black"):
   [Keeping and Breeding the Tokay Gecko — Reptiles Magazine](https://reptilesmagazine.com/keeping-and-breeding-the-tokay-gecko/)
-  (both are explainers for keepers. **The inheritance of these morphs is not established**, and the two
-  sources do not agree on whether Granite and Leucistic are separate morphs or stages of one change. A
-  MorphMarket community thread that lists the traits refused automated fetching (403) and was not read)
+  (both are explainers for keepers. **Except for the patternless trait, the inheritance of these morphs is not
+  established, and the two sources disagree about Leucistic**: the breeders interviewed by Gecko Time list and
+  keep white, black-eyed animals under that name, while Reptiles Magazine denies that a true leucistic morph
+  exists. The appearance of Granite is described only by Gecko Time, and that of Powder Blue only by Reptiles
+  Magazine. A MorphMarket community thread that lists the traits refused automated fetching (403) and was not
+  read)
 
 Not confirmed:
 
