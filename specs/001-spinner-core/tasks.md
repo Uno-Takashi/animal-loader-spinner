@@ -287,7 +287,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 - [X] T079 [US6] In `src/stories/fixtures/EggSpinner.tsx`, point the speck token of `plain` at the shell token
 - [X] T080 [US6] In the species files (`src/spinners/`), point the token of the removed pattern at the primary token: leopard gecko `blizzard` (spots, tail), Japanese skink `juvenile` (flank band) and `adult-male` (lines), Japanese rat snake `albino` (stripes), Chinese softshell turtle `albino` (blotches), Japanese mamushi `melanistic` (middle of the blotches), water monitor `black-dragon` (spots), tokay gecko `powder-blue` and `leucistic` (spots)
-- [X] T081 [P] [US6] Write the rule in the `add-species` skill (how a morph hides a pattern) and in the morph tables of the affected species' `plan.md`
+- [X] T081 [P] [US6] Write the rule in the `add-species` skill (how a morph hides a pattern), in `research.md` (section 11) and in the morph tables of the affected species' `plan.md`
 - [X] T082 [US6] Verify in a browser (the Independent Test above) and compare the server-rendered markup of all species, variants, morphs and behaviors with the previous build: only the color variant of the palettes in T080 differs
 
 **Checkpoint**: Passing `color` never brings a removed pattern back
