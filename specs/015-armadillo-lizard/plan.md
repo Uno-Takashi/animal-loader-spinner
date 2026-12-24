@@ -47,7 +47,7 @@ overlap at the top left.
 | Belly | The inner 36 % of the thickness on the trunk, 30 % on the tail | A smooth band in the belly color, with no spines |
 | Spines | The outer edge of every segment | Triangles in the body color, swept back toward the tail: 2 per segment (1 on the tail tip), 3.3–3.4 units high on the trunk and 3.8 → 2.2 on the tail |
 | Seams | At every joint and in the middle of every segment | Lines of width 0.9 in the `scale` color, from the outer edge to the edge of the belly band |
-| Limbs | Forelimb at 45°, hind limb at 146°, on the inside of the ring | Polylines of width 4 in the body color with 3 toes of width 1.4. They move with the segment they belong to |
+| Limbs | Forelimb at 45°, hind limb at 163° (at the base of the tail, so that the tail measured from the hind limb is 182° against 178° for the head and trunk; FR-006), on the inside of the ring | Polylines of width 4 in the body color with 3 toes of width 1.4. They move with the segment they belong to |
 
 Each segment runs on 5° under the next one (further from the root), so that no slit opens at a joint when the
 ring loosens. Drawing order: hips, tail, trunk, head. The tail tip is therefore painted under the head.
