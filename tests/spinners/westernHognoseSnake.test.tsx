@@ -90,19 +90,28 @@ describe("Western hognose snake", () => {
       const body = frame.querySelector(".rs-wh-ln");
       // Two half circles turning in opposite directions = an S
       expect(body?.getAttribute("d")).toMatch(/A16 16 0 0 0 .*A16 16 0 0 1 /);
-      expect(css).toMatch(/\.rs-wh-ln\{fill:none;stroke:var\(--rs-body\);stroke-width:18\}/);
+      expect(css).toMatch(/\.rs-wh-ln\{fill:none;stroke:var\(--rs-body\);stroke-width:18;/);
+      // Under it lies a narrower core on the same line (what is left where the body is on its side)
+      expect(frame.querySelector(".rs-wh-co")?.getAttribute("d")).toBe(body?.getAttribute("d"));
+      expect(css).toMatch(/\.rs-wh-co\{fill:none;stroke:var\(--rs-body\);stroke-width:14\}/);
       // The tail is a single closed shape whose two edges meet in one point
       const tail = frame.querySelector(".rs-wh-all path.rs-wh-body");
       expect(tail?.getAttribute("d")).toMatch(/^M46 73C[\d. ]+ 13 84\.5C[\d. ]+ 46 91Z$/);
     });
 
-    it("FR-003: the head has a small pointed snout at its tip and a round eye on each side", () => {
+    it("FR-003: the head is short and barely wider than the neck, with a pointed snout at its tip and a round eye on each side", () => {
       const { frame } = setup();
       const head = frame.querySelector(".rs-wh-hd");
+      const outline = head?.querySelector("path.rs-wh-body")?.getAttribute("d") ?? "";
       // The outline narrows to a single point on the axis of the head (y = 18)
-      expect(head?.querySelector("path.rs-wh-body")?.getAttribute("d")).toContain(
-        "L89.2 18L85.3 20.6",
-      );
+      expect(outline).toContain(" 90 18C");
+      // Its widest part (y 7.7–28.3) is wider than the neck (18), but by less than a fifth
+      expect(outline).toContain("74.5 7.7C");
+      expect(outline).toContain(" 74.5 28.3C");
+      expect((28.3 - 7.7) / 18).toBeGreaterThan(1);
+      expect((28.3 - 7.7) / 18).toBeLessThan(1.2);
+      // One outline serves both the view from above and the view from below
+      expect(frame.querySelectorAll(".rs-wh-sq > path.rs-wh-body").length).toBe(1);
       const eyes = head?.querySelectorAll(".rs-wh-eye") ?? [];
       expect(eyes.length).toBe(2);
       const [left, right] = [...eyes].map((eye) => Number(eye.getAttribute("cy")));
@@ -110,7 +119,7 @@ describe("Western hognose snake", () => {
       expect((left ?? Number.NaN) + (right ?? Number.NaN)).toBeCloseTo(36);
     });
 
-    it("FR-004: a row of dorsal blotches from the neck to the tail, a band on the head and large blotches on the neck", () => {
+    it("FR-004: a row of dorsal blotches from the neck to the tail, a band and eye stripes on the head and large blotches on the neck", () => {
       const { frame, css } = setup();
       // The blotches are dashes on the center line of the body
       const row = frame.querySelector(".rs-wh-bl");
@@ -123,16 +132,25 @@ describe("Western hognose snake", () => {
       );
       // Crossbars on the tail
       expect(frame.querySelector(".rs-wh-tb")?.getAttribute("d")?.match(/M/g)?.length).toBe(3);
-      // Blotches on the neck and a band on the head
-      expect(frame.querySelectorAll(".rs-wh-hood ellipse.rs-wh-blotch").length).toBe(3);
-      expect(frame.querySelectorAll(".rs-wh-hd path.rs-wh-blotch").length).toBe(1);
+      // Blotches on the neck: a long one on each side of the axis and one between them
+      const neck = [...frame.querySelectorAll(".rs-wh-hood ellipse.rs-wh-blotch")];
+      expect(neck.map((blotch) => blotch.getAttribute("cy"))).toEqual(["9", "27", "18"]);
+      expect(Number(neck[0]?.getAttribute("rx"))).toBeGreaterThan(
+        Number(neck[0]?.getAttribute("ry")),
+      );
+      // On the head: the band between the eyes, and the pair of stripes behind the eyes
+      const marks = frame.querySelectorAll(".rs-wh-hd .rs-wh-d path.rs-wh-blotch");
+      expect(marks.length).toBe(2);
+      expect(marks[1]?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
     });
 
     it("FR-007: the eyes are plain round circles that nothing covers or animates (no eyelids, no blink)", () => {
       const { frame, css } = setup();
       const eyes = frame.querySelectorAll(".rs-wh-eye");
-      // Two on the head seen from above, one on the profile shown belly-up
-      expect(eyes.length).toBe(3);
+      // One on each side of the head. They belong to neither the back nor the underside, so they
+      // are seen from above and from below
+      expect(eyes.length).toBe(2);
+      expect(frame.querySelectorAll(".rs-wh-d .rs-wh-eye, .rs-wh-v .rs-wh-eye").length).toBe(0);
       eyes.forEach((eye) => {
         expect(eye.tagName.toLowerCase()).toBe("circle");
         // No shape in the body color (an eyelid) is drawn over an eye
@@ -140,6 +158,24 @@ describe("Western hognose snake", () => {
       });
       expect(css).not.toMatch(/\.rs-wh-eye\{[^}]*(animation|transform|opacity)/);
       expect(css).not.toMatch(/blink|lid/);
+      // The only motion of an eye is the roll of "play dead": each is fully open on its side of
+      // the head while the snake lies still, on its belly (0–16 %) and on its back (24–66 %)
+      expect(stops(keyframes(css, "rs-wh-eye1"), "transform:translateY(0) scaleY(1)")).toEqual([
+        "0%",
+        "16%",
+      ]);
+      expect(stops(keyframes(css, "rs-wh-eye1"), "transform:translateY(13px) scaleY(1)")).toEqual([
+        "24%",
+        "66%",
+      ]);
+      expect(stops(keyframes(css, "rs-wh-eye2"), "transform:translateY(-13px) scaleY(1)")).toEqual([
+        "24%",
+        "66%",
+      ]);
+      expect([...css.matchAll(/\.rs-wh-b-([a-z-]+) \.rs-wh-e[12]\{/g)].map((m) => m[1])).toEqual([
+        "play-dead",
+        "play-dead",
+      ]);
     });
 
     it("FR-011: no rattle, no fangs, no slit pupils and no spectacle marking", () => {
@@ -173,7 +209,13 @@ describe("Western hognose snake", () => {
         ["all", "writhe"],
         ["d", "over"],
         ["v", "under"],
+        ["vh", "chin"],
+        ["sq", "side"],
+        ["e1", "eye1"],
+        ["e2", "eye2"],
+        ["ln", "pinch"],
         ["roll", "roll"],
+        ["tq", "thin"],
         ["tu", "tail"],
       ]) {
         expect(css).toContain(`.rs-wh-b-play-dead .rs-wh-${target}{animation:rs-wh-${name} `);
@@ -185,8 +227,6 @@ describe("Western hognose snake", () => {
         "16%",
         "100%",
       ]);
-      expect(stops(keyframes(css, "rs-wh-over"), "transform:scaleY(0)")).toEqual(["20%", "70%"]);
-      expect(stops(keyframes(css, "rs-wh-under"), "transform:scaleY(1)")).toEqual(["24%", "66%"]);
       // The belly is revealed along the center line of the body, which starts at the neck: it
       // appears from head to tail (22–36 %), holds, and leaves from head to tail (70–84 %)
       const lines = frame.querySelectorAll(".rs-wh-roll");
@@ -196,40 +236,98 @@ describe("Western hognose snake", () => {
         expect(line.getAttribute("pathLength")).toBe("100");
       });
       expect(keyframes(css, "rs-wh-roll")).toBe(
-        "0%,22%{stroke-dashoffset:105px}36%,70%{stroke-dashoffset:0px}84%,100%{stroke-dashoffset:-105px}",
+        "0%,22%{stroke-dashoffset:116px}36%{stroke-dashoffset:0px}70%{stroke-dashoffset:8px}84%,100%{stroke-dashoffset:-108px}",
       );
       // The tail turns over last and turns back last
-      expect(stops(keyframes(css, "rs-wh-tail"), "opacity:1")).toEqual(["36%", "83%"]);
+      expect(stops(keyframes(css, "rs-wh-tail"), "opacity:1")).toEqual(["35.3%", "82.3%"]);
+    });
+
+    it("FR-005: the head turns about the long axis: what is on the back leaves by one edge while the underside enters from the other, and righting turns on the same way", () => {
+      const { frame, css } = setup();
+      // The back: in place, then squashed against the +y edge (24 %); it comes back from the -y
+      // edge (66–74 %)
+      expect(keyframes(css, "rs-wh-over")).toBe(
+        "0%,16%{transform:translateY(0) scaleY(1)}24%{transform:translateY(9px) scaleY(0)}66%{transform:translateY(-9px) scaleY(0)}74%,100%{transform:translateY(0) scaleY(1)}",
+      );
+      // The underside: enters from the -y edge over the same time, and leaves by the +y edge
+      expect(keyframes(css, "rs-wh-under")).toBe(
+        "0%,16%{transform:translateY(-9px) scaleY(0);opacity:0}17%,73%{opacity:1}24%,66%{transform:translateY(0) scaleY(1)}74%,100%{transform:translateY(9px) scaleY(0);opacity:0}",
+      );
+      // Halfway through each turn the head is seen from its side: narrower, never squashed away
+      const side = keyframes(css, "rs-wh-side");
+      expect(stops(side, "transform:scaleY(.86)")).toEqual(["20%", "70%"]);
+      expect(side).not.toContain("scaleY(0)");
+      // On the head, which narrows to a point, the underside is sheared about the tip of the
+      // snout over the same times, so that it stays inside the outline
+      expect(keyframes(css, "rs-wh-chin")).toBe(
+        "0%,16%{transform:skewY(26.6deg) scaleY(0);opacity:0}17%,73%{opacity:1}24%,66%{transform:skewY(0deg) scaleY(1)}74%,100%{transform:skewY(-26.6deg) scaleY(0);opacity:0}",
+      );
+      expect(css).toMatch(/\.rs-wh-vh\{transform-origin:90px 18px;/);
+      // Both the back and the underside are drawn on the neck and on the head
+      expect(frame.querySelectorAll(".rs-wh-d").length).toBe(2);
+      expect(frame.querySelectorAll(".rs-wh-f > .rs-wh-v, .rs-wh-hd .rs-wh-vh").length).toBe(2);
+      // One eye crosses the head with the turn (the other passes around the edge), in the same
+      // direction as the markings (+y)
+      expect(keyframes(css, "rs-wh-eye1")).toContain(
+        "0%,16%{transform:translateY(0) scaleY(1)}24%,66%{transform:translateY(13px) scaleY(1)}",
+      );
+      expect(keyframes(css, "rs-wh-eye2")).toContain(
+        "24%,66%{transform:translateY(-13px) scaleY(1)}74%,100%{transform:translateY(0) scaleY(1)}",
+      );
+    });
+
+    it("FR-005: the stretch of the body that is turning is narrower, and it travels with the front between back and belly", () => {
+      const { css } = setup();
+      // A gap in the full-width line travels from head to tail twice per cycle, in step with the
+      // front (22–36 % and 70–84 %)
+      expect(keyframes(css, "rs-wh-pinch")).toBe(
+        "0%,22%{stroke-dashoffset:116px}36%,70%{stroke-dashoffset:0px}84%,100%{stroke-dashoffset:-116px}",
+      );
+      // The tail narrows to the same proportion as the core (14 / 18) when the front reaches it
+      expect(stops(keyframes(css, "rs-wh-thin"), "transform:scaleY(.78)")).toEqual([
+        "34.8%",
+        "82.8%",
+      ]);
     });
 
     it("SC-002: the swap of back and belly does not jump at the seam (the start and the end are one dash period apart)", () => {
       const { css } = setup();
-      const [dash = Number.NaN, gap = Number.NaN] = (
-        /\.rs-wh-roll\{fill:none;stroke-dasharray:([\d. ]+);stroke-dashoffset:105px\}/.exec(
-          css,
-        )?.[1] ?? ""
-      )
-        .split(" ")
-        .map(Number);
-      expect(dash + gap).toBe(105 - -105);
-      // The dash is as long as the line (100), and at rest it is clear of both ends of the line
-      expect(dash).toBeGreaterThanOrEqual(100);
-      expect(105 - dash).toBeGreaterThan(0);
+      const pattern = (rule: RegExp) => (rule.exec(css)?.[1] ?? "").split(" ").map(Number);
+      // Back and belly: the offset goes 116 → -108 in a cycle, which is one dash period
+      const [dash = Number.NaN, gap = Number.NaN] = pattern(
+        /\.rs-wh-roll\{fill:none;stroke-dasharray:([\d. ]+);stroke-dashoffset:116px\}/,
+      );
+      expect(dash + gap).toBe(116 - -108);
+      // The dash is longer than the line (100) by the 8 the offset drifts while it lies still, and
+      // at rest it is clear of both ends of the line
+      expect(dash).toBe(100 + 8);
+      expect(116 - dash).toBeGreaterThan(0);
+      // The narrow stretch: every stop of the offset (116, 0, -116) is a whole number of periods
+      // apart, and at those stops the gap lies beyond the end of the line
+      const [full = Number.NaN, narrow = Number.NaN] = pattern(
+        /\.rs-wh-ln\{[^}]*stroke-dasharray:([\d. ]+);stroke-dashoffset:116px\}/,
+      );
+      expect(full).toBe(100);
+      expect(full + narrow).toBe(116);
     });
 
     it("FR-006: while belly-up the mouth gapes and the tongue hangs out; at rest both are hidden", () => {
       const { frame, css } = setup();
-      const under = frame.querySelector(".rs-wh-v");
+      const under = frame.querySelector(".rs-wh-hd g.rs-wh-vh");
       expect(under?.querySelectorAll(".rs-wh-mouth").length).toBe(1);
       expect(under?.querySelectorAll(".rs-wh-tongue").length).toBe(1);
-      expect(under?.querySelectorAll(".rs-wh-eye").length).toBe(1);
+      // The lower jaw lies on the lining of the mouth, which shows around it
+      expect(under?.querySelector(".rs-wh-mouth")?.nextElementSibling?.classList).toContain(
+        "rs-wh-body",
+      );
       // The open mouth and the tongue exist nowhere else
       expect(frame.querySelectorAll(".rs-wh-mouth, .rs-wh-tongue").length).toBe(2);
-      // When motion is stopped (no animation), the ventral side is squashed away
-      expect(css).toMatch(/\.rs-wh-v\{[^}]*transform:scaleY\(0\)\}/);
+      // When motion is stopped (no animation), the ventral side is squashed away and transparent
+      expect(css).toMatch(/\.rs-wh-v\{[^}]*transform:translateY\(-9px\) scaleY\(0\);opacity:0\}/);
+      expect(css).toMatch(/\.rs-wh-vh\{[^}]*transform:skewY\(26\.6deg\) scaleY\(0\);opacity:0\}/);
       // The tongue is out only while the ventral side is shown (24–66 %), and stays out
       expect(css).toContain(".rs-wh-b-play-dead .rs-wh-tongue{animation:rs-wh-loll ");
-      expect(stops(keyframes(css, "rs-wh-loll"), "transform:scaleX(1)")).toEqual(["32%", "62%"]);
+      expect(stops(keyframes(css, "rs-wh-loll"), "transform:scale(1)")).toEqual(["32%", "62%"]);
       // The tongue is forked: one line that splits in two at its tip
       expect(under?.querySelector(".rs-wh-tongue")?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
     });
@@ -261,7 +359,7 @@ describe("Western hognose snake", () => {
     it("FR-008, FR-010: the mouth does not open, the tongue does not come out and it does not roll over", () => {
       const { css } = setup({ behavior: "hood-bluff" });
       expect(css).not.toMatch(
-        /\.rs-wh-b-hood-bluff [^{]*\.rs-wh-(v|d|tongue|roll|tu|all|grain|g2)\{/,
+        /\.rs-wh-b-hood-bluff [^{]*\.rs-wh-(v|vh|d|sq|e1|e2|tongue|ln|roll|tq|tu|all|grain|g2)\{/,
       );
     });
   });
@@ -292,7 +390,9 @@ describe("Western hognose snake", () => {
 
     it("FR-010: does not spread the neck, open the mouth or roll over", () => {
       const { css } = setup({ behavior: "dig" });
-      expect(css).not.toMatch(/\.rs-wh-b-dig [^{]*\.rs-wh-(hood|v|d|tongue|roll|tu|all)\{/);
+      expect(css).not.toMatch(
+        /\.rs-wh-b-dig [^{]*\.rs-wh-(hood|v|vh|d|sq|e1|e2|tongue|ln|roll|tq|tu|all)\{/,
+      );
     });
   });
 
@@ -362,10 +462,11 @@ describe("Western hognose snake", () => {
       expect(dash).toBeLessThan(6);
       // Sparser than Normal (one blotch every 12.5)
       expect((dash ?? 0) + (gap ?? 0)).toBeGreaterThan(12.5);
-      // The crossbars of the tail and two of the three neck blotches are hidden
+      // The crossbars of the tail and the middle neck blotch are hidden; the pair of long neck
+      // blotches and the markings of the head stay
       expect(css).toContain(".rs-wh-m-anaconda .rs-wh-tb,.rs-wh-m-anaconda .rs-wh-nx{opacity:0}");
-      expect(frame.querySelectorAll(".rs-wh-hood .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(1);
-      expect(frame.querySelectorAll(".rs-wh-hd .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(1);
+      expect(frame.querySelectorAll(".rs-wh-hood .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(2);
+      expect(frame.querySelectorAll(".rs-wh-hd .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(2);
       // The colors are those of Normal
       expect(frame.style.getPropertyValue("--rs-blotch")).toBe("#5a4028");
       // No other morph changes the pattern
