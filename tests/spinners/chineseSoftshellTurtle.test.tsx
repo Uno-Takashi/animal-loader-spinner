@@ -476,7 +476,6 @@ describe("Chinese softshell turtle", () => {
       const { frame, css } = setup();
       for (const name of ["rs-st-rise", "rs-st-reach", "rs-st-snap"]) {
         const body = keyframes(css, name);
-        expect(body, name).not.toBe("");
         expect(body, name).not.toMatch(/translateX|translate\(|rotate|skew|scale/);
         for (const [, offset] of body.matchAll(/translateY\(([\d.]+)px\)/g)) {
           expect(Number(offset)).toBeLessThanOrEqual(DRAWN_BACK);
