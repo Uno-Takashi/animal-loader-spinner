@@ -53,8 +53,9 @@ head stays below y 28.
 | Tail | From the base (27, 46) toward the lower left | An arc of width 6.5 goes down to (7.5, 60), and from there a spiral of semicircles of radius 10, 6.5 and 3.5 (width 5, 3.8 and 2.8). Thinner toward the tip. It does not move on its own |
 | Tongue | From the mouth (77, 55.4) to the right as far as (96.2, 55.4) | A line of width 2 (the stalk) and a circle at the tip (radius 2.7). By default it is hidden by squashing the stalk horizontally (`scaleX(0)`) and shifting the tip circle behind the head (`translateX(-19px)`). It is extended only in the "tongue strike" behavior (the tip circle is not squashed; it moves while staying round) |
 
-The width of the artwork is 94 % of the frame (x 4–98) when the tongue is extended with the body leaning, and
-the height is 58 % (y 28–86): the species is low and long, and the room on the right is kept for the tongue.
+The width of the artwork is 92 % of the frame (x 6–98) when the tongue is extended with the body leaning (at
+rest it is x 4–85, and the rocking reaches x 3 on the tail side), and the height is 58 % (y 28–86): the
+species is low and long, and the room on the right is kept for the tongue.
 
 ## Motion design (at 1× speed)
 
