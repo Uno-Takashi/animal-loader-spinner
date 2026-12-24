@@ -54,7 +54,7 @@ the whole repository, so go through the release notes' removals, deprecations an
 | Target | Condition | How, and what verifies it |
 | --- | --- | --- |
 | Node line | The new even line is LTS (`pins.sh latest`: "a newer LTS line"). Every devDependency's `engines` allows it. Its bundled npm is 11.5.1 or later (`Package / Release` publishes with it) | Every place of §1 plus `@types/node`, in one PR. The PR's CI runs on the new line; the container needs a rebuild (below) |
-| pnpm | A major: read the release notes for the keys of `pnpm-workspace.yaml` (`minimumReleaseAge`, `allowBuilds`, `overrides`) and the lockfile format | Change `packageManager`; in the container `pnpm -v` (pnpm switches itself), `pnpm install --frozen-lockfile` (it rewrites the lockfile's first document). `depdiff.sh lock origin/main` then shows only `packageManager` and "pnpm itself". Anything else means the resolution changed: investigate. Gates |
+| pnpm | A major: read the release notes for the keys of `pnpm-workspace.yaml` (`minimumReleaseAge`, `allowBuilds`, `overrides`) and the lockfile format | Change `packageManager`; in the container `pnpm -v` (pnpm switches itself, and already this rewrites the lockfile's first document), then `pnpm install --frozen-lockfile`. `depdiff.sh lock origin/main` then shows only `packageManager` and "pnpm itself". Anything else means the resolution changed: investigate. Gates |
 | Base image | The new tag is an Ubuntu LTS and every feature supports it | `devcontainer build` (below); the container needs a rebuild |
 | Features | A lock-only change (Dependabot's PR): the PR's CI and `devcontainer build`. A major: read its release notes and change `devcontainer.json` too | `devcontainer upgrade --workspace-folder .` on the host moves the lock |
 | Playwright's browser | Follows the package | In the container: `pnpm exec playwright install --with-deps --only-shell chromium`, then one capture. `pins.sh` warns while the browser the package wants is missing |
@@ -116,7 +116,7 @@ Notes:
 
 ## 5. React
 
-The peer range `react >=18` never changes in maintenance. The devDependency `react` uses the same range, so
-the lockfile takes the newest React whenever it is regenerated; `react-dom` and the `@types` follow through
-Dependabot. `pins.sh` warns when their majors disagree. What the older majors still work with is checked by
+The peer range `react >=18` never changes in maintenance. The devDependencies `react`, `react-dom` and the
+`@types` are what the tests and the catalog run on: they move through Dependabot (`pins.sh` prints their
+ranges and warns when their majors disagree). That the older majors still work is checked by
 `check:consumer`, not by this skill.

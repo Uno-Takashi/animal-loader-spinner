@@ -18,8 +18,8 @@ here.
 | Class | Packages | Read | Weighs most |
 | --- | --- | --- | --- |
 | Builds `dist/` | `vite` (with rolldown and oxc, which it brings), `typescript` (emits the `.d.ts`), `prettier` (formats the generated registry through `scripts/gen-registry.mjs`) | §1–§5; the diff where options are read and output is written | `fingerprint.sh diff` against the control |
-| Builds the catalog | `storybook`, `@storybook/*`, `react`, `react-dom`, and Vite again | §1–§5; the migration guide | `build-storybook` and a Showcase still before and after |
-| Only checks | `eslint` and its plugins, `typescript-eslint`, `globals`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `@arethetypeswrong/cli`, `esbuild` (measures in `check:size`), `playwright` (captures), `@types/*` | §1, §3 (the release notes: new default rules), §4 | The gates. A new finding is fixed in the same PR |
+| Builds the catalog | `storybook`, `@storybook/*`, `react`, `react-dom`, Vite again, and `esbuild` (a dependency of `storybook`; here it also measures in `check:size`) | §1–§5; the migration guide | `build-storybook` and a Showcase still before and after |
+| Only checks | `eslint` and its plugins, `typescript-eslint`, `globals`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `@arethetypeswrong/cli`, `playwright` (captures), `@types/*` | §1, §3 (the release notes: new default rules), §4 | The gates. A new finding is fixed in the same PR |
 | Transitive | Whatever `depdiff.sh lock` lists beyond the title | §1, who brings it (`pnpm why`), the tarball diff, §4 | — |
 | A security fix | Any of the above | As its class, plus: find the fixing commit and see what else came with it | — |
 | An action, a Dev Container feature | `uses:`, `devcontainer.json` | §3 (inputs, defaults, the Node the runner needs), §5 | The PR's CI; [toolchain.md](toolchain.md) |
@@ -68,7 +68,8 @@ Places where a break is easy to miss here:
 - **`scripts/gen-registry.mjs`** formats with Prettier's API. Different output makes the committed generated
   files stale: `tests/species.test.ts` fails. Regenerate, never edit.
 - **`scripts/check-size.mjs`** calls esbuild's `build`. esbuild is also an optional peer of Vite, so it stays
-  inside Vite's peer range (`pins.sh`).
+  inside Vite's peer range (`pins.sh`), and a dependency of `storybook` with a range of its own: a version
+  outside that one is installed next to Storybook's (`[several versions]` in `depdiff.sh lock`).
 - **`scripts/capture.mjs`** uses Playwright and the browser revision that package wants. The gates never
   run it: after a Playwright bump take one capture.
 - **`.storybook/main.ts`** (`viteConfigPath`, `@storybook/addon-docs`): a Storybook or Vite update that
@@ -95,6 +96,8 @@ gh api "repos/<owner>/<repo>/compare/<old tag>...<new tag>" -q '.files[] | selec
 .claude/skills/maintenance/scripts/depdiff.sh npm <name> <old> <new>
 git diff --no-index --stat .maintenance/depdiff/<name>-<old>..<new>/old/<path> .maintenance/depdiff/<name>-<old>..<new>/new/<path>
 ```
+
+The script's last line names the two directories (the `/` of a scoped name is written `__`).
 
 Nothing from a tarball is run. Read, starting from the API listed in §2: the implementation of what is
 called (signatures, defaults, what is returned and thrown), the type declarations when the JavaScript is
