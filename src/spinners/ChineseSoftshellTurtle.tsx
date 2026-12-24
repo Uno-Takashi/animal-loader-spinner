@@ -49,7 +49,7 @@ export const CHINESE_SOFTSHELL_TURTLE_INFO = {
       descriptionJa:
         "水底にひそんで待ち伏せし、近づいた獲物に、首を伸ばして食いつく。甲羅は、まわりの砂や泥に似た色をしている。",
       descriptionEn:
-        "Lies in wait on the bottom and lifts its head to snatch at prey that comes close. Its shell is colored like the sand or mud around it.",
+        "Lies in wait on the bottom and stretches out its neck to snatch at prey that comes close. Its shell is colored like the sand or mud around it.",
       cycleSeconds: 3,
     },
   ],
