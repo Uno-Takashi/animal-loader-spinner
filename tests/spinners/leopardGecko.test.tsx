@@ -102,22 +102,79 @@ describe("Leopard gecko", () => {
     });
   });
 
-  it("FR-006: both eyes have eyelids, which close just once per cycle in every behavior", () => {
-    const { frame, css } = setup();
-    expect(frame.querySelectorAll(".rs-lg-lid").length).toBe(2);
-    // A rule that does not depend on the behavior (it has no behavior class)
-    expect(css).toMatch(
-      /\n\.rs-lg-lid\{[^}]*animation:rs-lg-blink calc\(4s \/ var\(--rs-speed\)\)/,
-    );
-    // Closed (scaleX(1)) for only a tiny part of the cycle
-    const closed = /([\d%,]+)\{transform:scaleX\(1\)/.exec(keyframes(css, "rs-lg-blink"))?.[1];
-    const [from = Number.NaN, to = Number.NaN] = (closed ?? "")
-      .split(",")
-      .map((v) => Number.parseFloat(v));
-    expect(to - from).toBeGreaterThan(0);
-    expect(to - from).toBeLessThanOrEqual(5);
-    // When motion is stopped (no animation), the eyes are open
-    expect(css).toMatch(/\.rs-lg-lid\{transform:scaleX\(0\)/);
+  describe("Blink", () => {
+    it("FR-006: both eyes narrow from both sides to nothing and widen again, just once per cycle in every behavior", () => {
+      const { frame, css } = setup();
+      expect(frame.querySelectorAll(".rs-lg-eye").length).toBe(2);
+      // A rule that does not depend on the behavior (it has no behavior class)
+      expect(css).toMatch(
+        /\n\.rs-lg-eye\{[^}]*animation:rs-lg-blink calc\(4s \/ var\(--rs-speed\)\)/,
+      );
+      // Each eye narrows about its own center (so it closes from both sides, along the head)
+      expect(css).toContain(".rs-lg-eye-l{transform-origin:41.6px 19.5px}");
+      expect(css).toContain(".rs-lg-eye-r{transform-origin:58.4px 19.5px}");
+      expect(frame.querySelector(".rs-lg-eye-l")?.getAttribute("cx")).toBe("41.6");
+      expect(frame.querySelector(".rs-lg-eye-r")?.getAttribute("cx")).toBe("58.4");
+      const blink = keyframes(css, "rs-lg-blink");
+      // Open for the rest of the cycle, including the seam
+      expect(blink).toMatch(/^0%,43%,54%,100%\{transform:scaleX\(1\)\}/);
+      // Closed (scaleX(0)) for only a tiny part of the cycle
+      const closed = /([\d%,]+)\{transform:scaleX\(0\)/.exec(blink)?.[1];
+      const [from = Number.NaN, to = Number.NaN] = (closed ?? "")
+        .split(",")
+        .map((v) => Number.parseFloat(v));
+      expect(to - from).toBeGreaterThan(0);
+      expect(to - from).toBeLessThanOrEqual(5);
+      // When motion is stopped (no animation), the eyes are open: no transform of their own
+      expect(css).not.toMatch(/\.rs-lg-eye[\w-]*\{[^}]*transform:/);
+    });
+
+    it("FR-017: a closed eye is not a cover over an eye that is still there (nothing in the eye color is left)", () => {
+      const { frame, css } = setup();
+      // The eye color is painted by the two eyes only, and they are what the blink scales to zero
+      expect([...css.matchAll(/var\(--rs-eye\)/g)].length).toBe(1);
+      expect(css).toMatch(/\.rs-lg-eye\{fill:var\(--rs-eye\);animation:rs-lg-blink /);
+      expect(keyframes(css, "rs-lg-blink")).toContain("46%,49%{transform:scaleX(0)}");
+      // Nothing is drawn on top of the eyes: they are the last things in the head
+      const head = frame.querySelector(".rs-lg-head");
+      const last = [...(head?.children ?? [])].slice(-2);
+      expect(last.map((el) => el.getAttribute("class"))).toEqual([
+        "rs-lg-eye rs-lg-eye-l",
+        "rs-lg-eye rs-lg-eye-r",
+      ]);
+    });
+
+    it("FR-018: the line where the lids meet lies under the eye and is a shade of the body, never black", () => {
+      const { frame, css } = setup();
+      const lids = [...frame.querySelectorAll(".rs-lg-lid")];
+      const eyes = [...frame.querySelectorAll(".rs-lg-eye")];
+      expect(lids.length).toBe(2);
+      // Drawn before (under) the eyes, so an open eye hides it
+      for (const lid of lids) {
+        for (const eye of eyes) {
+          expect(lid.compareDocumentPosition(eye) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        }
+      }
+      expect(css).toMatch(/\.rs-lg-lid\{fill:none;stroke:var\(--rs-lid\);/);
+      for (const morph of LEOPARD_GECKO_INFO.morphs) {
+        document.body.innerHTML = "";
+        const style = setup({ morph: morph.id }).frame.style;
+        const lid = style.getPropertyValue("--rs-lid");
+        expect(lid, morph.id).toMatch(/^#[0-9a-f]{6}$/);
+        const brightest = Math.max(
+          ...[1, 3, 5].map((i) => Number.parseInt(lid.slice(i, i + 2), 16)),
+        );
+        expect(brightest, `${morph.id} ${lid}`).toBeGreaterThan(0x60);
+        expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-eye"));
+        expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-spot"));
+        expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-body"));
+      }
+      // Mono: the line is ink like the body, so a closed eye is plain silhouette
+      document.body.innerHTML = "";
+      const mono = setup({ variant: "mono" }).frame.style;
+      expect(mono.getPropertyValue("--rs-lid")).toBe("var(--rs-ink)");
+      expect(mono.getPropertyValue("--rs-lid")).toBe(mono.getPropertyValue("--rs-body"));
+    });
   });
 
   it("FR-004: the toes are thin lines whose tips do not widen (no adhesive toe pads (lamellae))", () => {

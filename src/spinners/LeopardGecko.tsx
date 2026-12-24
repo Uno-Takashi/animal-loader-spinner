@@ -59,34 +59,52 @@ export type LeopardGeckoBehavior = (typeof LEOPARD_GECKO_INFO)["behaviors"][numb
 const MORPHS = ["normal", "albino", "mack-snow", "blizzard", "tangerine", "black-night"] as const;
 const BEHAVIORS = ["tail-wave", "tongue-flick"] as const;
 
-const PALETTE: Palette<"body" | "tail" | "spot" | "eye" | "tongue"> = {
-  color: { body: "#f0be3c", tail: "#ddd0e3", spot: "#3a2a1c", eye: "#2a1d12", tongue: "#e58a9b" },
-  mono: { body: "ink", tail: "ink", spot: "paper", eye: "paper", tongue: "ink" },
+// `lid` is the line where the closed eyelids meet: a soft shade of the body, never black. In mono
+// it is ink, so a closed eye is plain silhouette.
+const PALETTE: Palette<"body" | "tail" | "spot" | "eye" | "tongue" | "lid"> = {
+  color: {
+    body: "#f0be3c",
+    tail: "#ddd0e3",
+    spot: "#3a2a1c",
+    eye: "#2a1d12",
+    tongue: "#e58a9b",
+    lid: "#c9942a",
+  },
+  mono: { body: "ink", tail: "ink", spot: "paper", eye: "paper", tongue: "ink", lid: "ink" },
   primary: "body",
   secondary: "spot",
   morphs: {
     // Produces no black pigment. The spots turn brownish and the eyes reddish.
-    albino: { color: { body: "#f5c98b", tail: "#efcdb8", spot: "#b47c5c", eye: "#a8483f" } },
+    albino: {
+      color: { body: "#f5c98b", tail: "#efcdb8", spot: "#b47c5c", eye: "#a8483f", lid: "#d9a468" },
+    },
     // The yellow is gone: black spots on a whitish ground.
-    "mack-snow": { color: { body: "#d3cfcb", tail: "#e0dbe2", spot: "#2a2625", eye: "#1c1a19" } },
+    "mack-snow": {
+      color: { body: "#d3cfcb", tail: "#e0dbe2", spot: "#2a2625", eye: "#1c1a19", lid: "#aaa49f" },
+    },
     // No pattern. Hide the spots and the tail bands by giving them the body's color.
     blizzard: {
-      color: { body: "#cbc7d6", tail: "#cbc7d6", spot: "#cbc7d6", eye: "#2a2433" },
+      color: { body: "#cbc7d6", tail: "#cbc7d6", spot: "#cbc7d6", eye: "#2a2433", lid: "#a39eb4" },
       mono: { spot: "ink" },
     },
     // Strong orange with faint spots. The tail is orange too (carrot tail).
-    tangerine: { color: { body: "#f08a2c", tail: "#f3a04a", spot: "#8a4a1c", eye: "#2a1d12" } },
-    // Heavy black pigment; the whole body is close to black.
+    tangerine: {
+      color: { body: "#f08a2c", tail: "#f3a04a", spot: "#8a4a1c", eye: "#2a1d12", lid: "#c5691c" },
+    },
+    // Heavy black pigment; the whole body is close to black. The lid line is lighter than the
+    // body here (a darker one would be black).
     "black-night": {
-      color: { body: "#3d3638", tail: "#474043", spot: "#1d191a", eye: "#0f0d0e" },
+      color: { body: "#3d3638", tail: "#474043", spot: "#1d191a", eye: "#0f0d0e", lid: "#6b6165" },
     },
   },
 };
 
 // Tail: the segments are nested, and the same swing is layered with a delay growing from the base
 // to the tip (the wave travels toward the tip).
-// Blink: an eyelid (in the body color) covers the eye. It is closed for only a small part of the
-// cycle.
+// Blink: the eye opening itself narrows from both sides to nothing and widens again (the lids
+// are the head's own body color closing in), so no part of the dark eye is left anywhere while it
+// is closed. The line where the lids meet lies under the eye and shows only then. Closed for only
+// a small part of the cycle.
 // Do not embed expressions in the CSS (with a `${…}`, the consumer's bundler cannot drop the CSS
 // of unused species).
 // Tongue: retracted by default (the artwork without animation = the rest pose) and shown only in
@@ -95,7 +113,10 @@ const CSS = `
 .rs-lg-body{fill:var(--rs-body)}
 .rs-lg-tail{fill:var(--rs-tail)}
 .rs-lg-spot{fill:var(--rs-spot)}
-.rs-lg-eye{fill:var(--rs-eye)}
+.rs-lg-eye{fill:var(--rs-eye);animation:rs-lg-blink calc(4s / var(--rs-speed)) linear infinite}
+.rs-lg-eye-l{transform-origin:41.6px 19.5px}
+.rs-lg-eye-r{transform-origin:58.4px 19.5px}
+.rs-lg-lid{fill:none;stroke:var(--rs-lid);stroke-width:.8;stroke-linecap:round}
 .rs-lg-limb{fill:none;stroke:var(--rs-body);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
 .rs-lg-toe{fill:none;stroke:var(--rs-body);stroke-width:1.5;stroke-linecap:round}
 .rs-lg-s1{transform-origin:50px 61px;--rs-lg-a:7deg}
@@ -105,11 +126,6 @@ const CSS = `
 .rs-lg-s5{transform-origin:50px 86px;--rs-lg-a:13deg}
 .rs-lg-rattle{transform-origin:50px 81px}
 .rs-lg-tongue{fill:var(--rs-tongue);transform-origin:50px 9px;transform:scaleY(0)}
-.rs-lg-lid{transform:scaleX(0);animation:rs-lg-blink calc(4s / var(--rs-speed)) linear infinite}
-.rs-lg-lid ellipse{fill:var(--rs-body)}
-.rs-lg-lid path{fill:none;stroke:var(--rs-spot);stroke-width:.8;stroke-linecap:round}
-.rs-lg-lid-l{transform-origin:41.6px 19.5px}
-.rs-lg-lid-r{transform-origin:58.4px 19.5px}
 .rs-lg-torso{transform-origin:50px 46px;animation:rs-lg-breathe calc(2s / var(--rs-speed)) ease-in-out infinite}
 .rs-lg-b-tail-wave .rs-lg-seg{animation:rs-lg-wag calc(2s / var(--rs-speed)) ease-in-out infinite}
 .rs-lg-b-tail-wave .rs-lg-s2{animation-delay:calc(-1.75s / var(--rs-speed))}
@@ -127,7 +143,7 @@ const CSS = `
 @keyframes rs-lg-wag{0%,100%{transform:rotate(calc(var(--rs-lg-a) * -1))}50%{transform:rotate(var(--rs-lg-a))}}
 @keyframes rs-lg-sway{0%,100%{transform:rotate(calc(var(--rs-lg-a) * -.4))}50%{transform:rotate(calc(var(--rs-lg-a) * .4))}}
 @keyframes rs-lg-rattle{0%,78%,94%,100%{transform:rotate(0deg)}80%,84%,88%,92%{transform:rotate(7deg)}82%,86%,90%{transform:rotate(-7deg)}}
-@keyframes rs-lg-blink{0%,43%,52%,100%{transform:scaleX(0)}46%,49%{transform:scaleX(1)}}
+@keyframes rs-lg-blink{0%,43%,54%,100%{transform:scaleX(1)}46%,49%{transform:scaleX(0)}}
 @keyframes rs-lg-breathe{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.04)}}
 @keyframes rs-lg-flick{0%,18%,30%,58%,70%,100%{transform:scaleY(0)}21%,27%,61%,67%{transform:scaleY(1)}24%,64%{transform:scaleY(.7)}}
 @keyframes rs-lg-nod{0%,16%,32%,56%,72%,100%{transform:translateY(0)}22%,26%,62%,66%{transform:translateY(-1px)}}
@@ -216,17 +232,12 @@ const ART = (
       <circle className="rs-lg-spot" cx="53.8" cy="24" r="1.3" />
       <circle className="rs-lg-spot" cx="50.3" cy="19.5" r="1" />
 
-      {/* Eyes and eyelids (they close in a blink) */}
-      <ellipse className="rs-lg-eye" cx="41.6" cy="19.5" rx="2.2" ry="3.1" />
-      <ellipse className="rs-lg-eye" cx="58.4" cy="19.5" rx="2.2" ry="3.1" />
-      <g className="rs-lg-lid rs-lg-lid-l">
-        <ellipse cx="41.6" cy="19.5" rx="2.6" ry="3.5" />
-        <path d="M41.6 17.2L41.6 21.8" />
-      </g>
-      <g className="rs-lg-lid rs-lg-lid-r">
-        <ellipse cx="58.4" cy="19.5" rx="2.6" ry="3.5" />
-        <path d="M58.4 17.2L58.4 21.8" />
-      </g>
+      {/* Eyes. The line where the closed lids meet is drawn first and stays hidden under the open
+          eye; the eye on top of it narrows to nothing in a blink */}
+      <path className="rs-lg-lid" d="M41.7 17.3Q40.7 19.5 41.7 21.7" />
+      <path className="rs-lg-lid" d="M58.3 17.3Q59.3 19.5 58.3 21.7" />
+      <ellipse className="rs-lg-eye rs-lg-eye-l" cx="41.6" cy="19.5" rx="2.2" ry="3.1" />
+      <ellipse className="rs-lg-eye rs-lg-eye-r" cx="58.4" cy="19.5" rx="2.2" ry="3.1" />
     </g>
   </>
 );
