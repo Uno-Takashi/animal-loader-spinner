@@ -11,9 +11,24 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
 <LeopardGeckoSpinner />
 ```
 
-- The package name is `reptiles-spinner`. The only entry point is `.`. ESM. Type definitions are bundled.
+- The package name is `reptiles-spinner` (on the npm registry; public, unscoped). The only entry point is
+  `.`. ESM. Type definitions are bundled.
 - No CSS import, Provider or initialization is needed.
 - `peerDependencies`: `react >=18`. There are no other runtime dependencies.
+
+## Requirements (FR-038)
+
+| What | Supported | Why this floor |
+| --- | --- | --- |
+| React | 18.0.0 and later (18 and 19 are checked) | The peer range. The components use only `react/jsx-runtime` |
+| TypeScript | 5.0 and later, under `moduleResolution` `bundler`, `node16` or `nodenext` | 5.0 is the first version with `bundler` |
+| `@types/react` | 18.2.6 and later | The type definitions name `React.JSX`, which 18.2.5 and earlier do not have (31 errors TS2694) |
+| Module system | ES modules; `require` where the runtime can require ES modules | See "Package" below |
+
+`scripts/check-consumer.mjs` installs exactly these floors in one of its projects (React 18.0.0,
+`@types/react` 18.2.6, TypeScript 5.0.2), so a change that raises one of them fails `Package / Build`.
+Raising the React floor is a breaking change; raising the TypeScript or `@types/react` floor is at least a
+minor version and is listed in the changelog under "Changed" (see "Versioning promise").
 
 ## Package (module format and `exports`)
 
@@ -48,6 +63,25 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
   every relative specifier inside them carries its `.js` extension.
 - No source map is shipped. The JavaScript is not minified, so it can be read and stepped through as it is.
 - Deep imports (`reptiles-spinner/dist/…`) are not part of the contract; `exports` does not expose them.
+
+## What the package contains (FR-032)
+
+```text
+package.json
+README.md
+LICENSE
+dist/index.js          the only JavaScript file (ES modules, not minified)
+dist/**/*.d.ts         the type definitions (index.d.ts and one file per source file)
+```
+
+Nothing else: no stories, sample artwork, tests, sources, source maps, specs, changelog or dotfiles.
+`scripts/check-pack.mjs` compares the packed file list with this list. `CHANGELOG.md` stays in the
+repository; the release notes on GitHub are taken from it.
+
+`package.json` also carries `main` (`./dist/index.js`, for tools that do not read `exports`), `homepage`
+(the catalog), `bugs` and `repository` (FR-033), and `publishConfig.access` `public`. `publishConfig` holds
+nothing else: in particular not `provenance`, which would make a publish from a person's computer fail (the
+first version is published that way; see `docs/publishing.md`).
 
 ## Public names
 
@@ -156,7 +190,19 @@ Besides `color` and `secondaryColor`, the default mono cut-out color can be chan
 | Text color (`color`) | In mono, when `color` is not passed (or is an empty string), the spinner is drawn in that color |
 | `prefers-reduced-motion: reduce` | Stops the movement of each part of the artwork and keeps only a gentle change in brightness of the whole |
 
-## Versioning promise
+## Versioning promise (FR-035)
 
-While this is a PoC (`0.x`), the promises written here may also change. When they change, the spec and this
-document are fixed in the same PR.
+Semantic Versioning. What counts as which kind of change:
+
+| Change | While `0.x` | From `1.0.0` |
+| --- | --- | --- |
+| A fix to artwork, motion, accessibility or types; an update a consumer cannot see | patch | patch |
+| A new species, morph, behavior or prop; a visible change to a species' artwork or motion | minor | minor |
+| Breaking: a removed or renamed public name, prop, species id, morph id or behavior id; a higher minimum React; a changed `exports` shape | minor | major |
+
+- While the version is `0.x`, the promises written here may still change, in a minor version. When they
+  change, the spec and this document are fixed in the same PR, and the change is listed in `CHANGELOG.md`
+  under "Changed" or "Removed".
+- A published version is never changed or published again. A fix is a new version.
+- Every change a consumer can see is recorded in `CHANGELOG.md` under "Unreleased" in the PR that makes it
+  (FR-036).
