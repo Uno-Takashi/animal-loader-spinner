@@ -124,7 +124,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [014-panther-chameleon](../014-panther-chameleon/spec.md) | Panther chameleon (パンサーカメレオン) | *Furcifer pardalis* | Tongue strike, Excited colours, Sway and scan | 5 |
 | [015-armadillo-lizard](../015-armadillo-lizard/spec.md) | Armadillo girdled lizard (アルマジロトカゲ) | *Ouroborus cataphractus* | Tail-biting ring | 1 |
 | [016-japanese-grass-lizard](../016-japanese-grass-lizard/spec.md) | Japanese grass lizard (ニホンカナヘビ) | *Takydromus tachydromoides* | Bask, Dash, Tongue flick | 1 |
-| [017-japanese-skink](../017-japanese-skink/spec.md) | Japanese five-lined skink (ニホントカゲ) | *Plestiodon japonicus* | Tail autotomy, Bask, Dart for cover | 3 |
+| [017-japanese-skink](../017-japanese-skink/spec.md) | Japanese five-lined skink (ニホントカゲ) | *Plestiodon japonicus* | Dart for cover, Tail autotomy, Bask | 3 |
 | [018-japanese-rat-snake](../018-japanese-rat-snake/spec.md) | Japanese rat snake (アオダイショウ) | *Elaphe climacophora* | Climb a tree trunk, Slither | 3 |
 | [019-japanese-pond-turtle](../019-japanese-pond-turtle/spec.md) | Japanese pond turtle (ニホンイシガメ) | *Mauremys japonica* | Bask, Swim | 1 |
 | [020-chinese-softshell-turtle](../020-chinese-softshell-turtle/spec.md) | Chinese softshell turtle (ニホンスッポン) | *Pelodiscus sinensis* | Snorkel, Swim, Strike | 2 |
