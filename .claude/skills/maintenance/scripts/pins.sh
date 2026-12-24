@@ -133,7 +133,7 @@ list_node() {
   doc=$(grep -oE 'Node [0-9]+' AGENTS.md | sort -u | paste -sd ' ')
   row "AGENTS.md" "$doc"
   here=$(node -v 2>/dev/null)
-  row "here (node -v · the npm bundled with it)" "$here · npm $(npm -v 2>/dev/null)"
+  row "here (node -v, and the npm bundled with it)" "$here, npm $(npm -v 2>/dev/null)"
   # shellcheck disable=SC2046  # one argument per workflow value
   agree "Node majors" "$(major "$feature")" "$(major "$types")" "$(major "$here")" \
     $(grep -rhoE '^ +node-version: *[^#]+' "$WF" 2>/dev/null | grep -oE '[0-9]+' | sort -u) \
@@ -179,7 +179,7 @@ list_react() {
   row "package.json dependencies" "$(jq -c '.dependencies // {}' package.json)"
   row "package.json react (dev)" "$(pkg .devDependencies.react)${react:+  (installed $react)}"
   row "package.json react-dom" "$(pkg '.devDependencies["react-dom"]')${dom:+  (installed $dom)}"
-  row "package.json @types/react · @types/react-dom" "$types · $(pkg '.devDependencies["@types/react-dom"]')"
+  row "package.json @types/react, @types/react-dom" "$types, $(pkg '.devDependencies["@types/react-dom"]')"
   agree "React majors (react, react-dom, @types/react)" "$(major "$react")" "$(major "$dom")" "$(major "$types")"
   deps=$(jq -r '(.dependencies // {}) | keys | join(" ")' package.json)
   [ -z "$deps" ] || warn "dependencies is not empty: $deps (only React may be a runtime dependency, as a peer)"
@@ -287,8 +287,8 @@ list_floating() {
   group "floating  (no pin: these change without a pull request)"
   row "$WF runs-on" "$(workflow_values runs-on)"
   row "uv (the feature installs the latest)" "$(uv --version 2>/dev/null | awk '{ print $2 }')"
-  row "actionlint · shellcheck (the features install the latest)" \
-    "$(actionlint --version 2>/dev/null | head -n 1) · $(shellcheck --version 2>/dev/null | sed -n 's/^version: //p')"
+  row "actionlint, shellcheck (the features install the latest)" \
+    "$(actionlint --version 2>/dev/null | head -n 1), $(shellcheck --version 2>/dev/null | sed -n 's/^version: //p')"
   row "gh-pr-artifact (post-create.sh installs the latest)" \
     "$(gh extension list 2>/dev/null | awk '/gh-pr-artifact/ { print $NF }')"
   row "yamllint, zizmor's Python (uvx, no pin)" \
