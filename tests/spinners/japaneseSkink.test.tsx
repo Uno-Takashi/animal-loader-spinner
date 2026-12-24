@@ -464,9 +464,8 @@ describe("Japanese five-lined skink", () => {
 
     it("FR-018: the adult male has no lines (not cut out in mono either) and no blue tail", () => {
       const color = setup({ morph: "adult-male" }).frame;
-      expect(color.style.getPropertyValue("--rs-stripe")).toBe(
-        color.style.getPropertyValue("--rs-body"),
-      );
+      // The lines point at the body token, so they are the body's color whatever it is
+      expect(color.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
       const tail = color.style.getPropertyValue("--rs-tail");
       const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
       expect(r).toBeGreaterThan(b);
@@ -492,9 +491,8 @@ describe("Japanese five-lined skink", () => {
     it("FR-019: the adults have a dark band along each flank; the juvenile's flanks are the body color", () => {
       const juvenile = setup().frame;
       expect(juvenile.querySelectorAll(".rs-js-torso .rs-js-side").length).toBe(1);
-      expect(juvenile.style.getPropertyValue("--rs-side")).toBe(
-        juvenile.style.getPropertyValue("--rs-body"),
-      );
+      // The band points at the body token, so it is the body's color whatever it is
+      expect(juvenile.style.getPropertyValue("--rs-side")).toBe("var(--rs-body)");
       for (const morph of ["adult-female", "adult-male"] as const) {
         document.body.innerHTML = "";
         const { frame } = setup({ morph });
@@ -521,9 +519,32 @@ describe("Japanese five-lined skink", () => {
       expect(markup[0]).not.toContain("rs-js-m-");
     });
 
-    it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "adult-female", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
+      for (const morph of JAPANESE_SKINK_INFO.morphs) {
+        document.body.innerHTML = "";
+        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+        // A token that is the body's color points at the body token: none repeats its hex
+        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
+        expect(tokens.length, morph.id).toBeGreaterThan(3);
+        for (const token of tokens) {
+          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
+        }
+      }
+      // FR-019: the juvenile still has no flank band. FR-018: the adult male still has no lines;
+      // secondaryColor replaces them (the consumer asked for that color)
+      document.body.innerHTML = "";
+      const juvenile = setup({ color: "#123456" }).frame.style;
+      expect(juvenile.getPropertyValue("--rs-side")).toBe("var(--rs-body)");
+      document.body.innerHTML = "";
+      const male = setup({ morph: "adult-male", color: "#123456" }).frame.style;
+      expect(male.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
+      document.body.innerHTML = "";
+      const asked = setup({ morph: "adult-male", color: "#123456", secondaryColor: "#654321" })
+        .frame.style;
+      expect(asked.getPropertyValue("--rs-stripe")).toBe("#654321");
     });
   });
 });

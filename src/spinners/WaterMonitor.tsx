@@ -11,7 +11,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 // pairs and the forked tongue goes in and out) / tail lash (the limbs stay planted and the tail is
 // drawn to one side and whipped across: defense). Smelling and defense are never mixed.
 // Morphs: expressed only as palette differences (the melanistic Black Dragon hides the ocelli and
-// the tail bands by giving them the body's color).
+// the tail bands by pointing them at the body token).
 
 /** Species metadata. */
 export const WATER_MONITOR_INFO = {
@@ -80,9 +80,10 @@ const PALETTE: Palette<"body" | "spot" | "eye" | "tongue"> = {
   secondary: "spot",
   morphs: {
     // Melanistic: charcoal all over, with no yellow markings (not pure black, so that the outline
-    // stays visible on a dark background).
+    // stays visible on a dark background). The markings point at the body token (not its hex
+    // again), so they stay hidden when the `color` prop replaces the body.
     "black-dragon": {
-      color: { body: "#40424a", spot: "#40424a", eye: "#16171b" },
+      color: { body: "#40424a", spot: "var(--rs-body)", eye: "#16171b" },
       mono: { spot: "ink" },
     },
   },

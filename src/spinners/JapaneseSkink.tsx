@@ -17,7 +17,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 // Every behavior is a seamless loop: the figure as a whole never fades out, the frame is never
 // empty and nothing restarts.
 // Morphs: life stages and sexes of the wild animal, not breeds. Expressed only as palette
-// overrides (the adult male hides the five lines by giving them the body's color).
+// overrides (the adult male hides the five lines by pointing them at the body token).
 
 /** Species metadata. */
 export const JAPANESE_SKINK_INFO = {
@@ -78,12 +78,14 @@ const BEHAVIORS = ["dart", "tail-autotomy", "bask"] as const;
 
 const PALETTE: Palette<"body" | "stripe" | "tail" | "side" | "eye" | "shine"> = {
   // Juvenile: dark brown-black (not too close to black, so that the outline survives on a dark
-  // background) with golden lines and a blue tail. The flanks are the body color.
+  // background) with golden lines and a blue tail. The flanks are the body color: the token points
+  // at the body token (not its hex again), so no band appears when the `color` prop replaces the
+  // body.
   color: {
     body: "#54433a",
     stripe: "#ecc65c",
     tail: "#2c8fe8",
-    side: "#54433a",
+    side: "var(--rs-body)",
     eye: "#17110d",
     shine: "#f1f7fb",
   },
@@ -102,11 +104,12 @@ const PALETTE: Palette<"body" | "stripe" | "tail" | "side" | "eye" | "shine"> = 
         shine: "#f6ead6",
       },
     },
-    // Brown with no lines (hidden by giving them the body's color). Dark flank bands, brown tail.
+    // Brown with no lines (they point at the body token, so they stay hidden under `color` too).
+    // Dark flank bands, brown tail.
     "adult-male": {
       color: {
         body: "#a9774b",
-        stripe: "#a9774b",
+        stripe: "var(--rs-body)",
         tail: "#946a48",
         side: "#5f4230",
         eye: "#1c130d",

@@ -99,9 +99,11 @@ const PALETTE: Palette<"body" | "blotch" | "core" | "eye" | "tongue" | "leaf"> =
     // "Akamamushi": a strongly reddish-brown individual. The pattern is the same.
     red: { color: { body: "#b5573a", blotch: "#47221a", core: "#8c4029", eye: "#e0aa5c" } },
     // Black all over (never pure black). The blotches are a shade darker than the body, barely
-    // visible, and are not cut out in mono. The eye (and with it the thin lines) is a dull tan.
+    // visible, and are not cut out in mono. Their middles are the body's color: the token points
+    // at the body token (not its hex again), so it follows the `color` prop. The eye (and with it
+    // the thin lines) is a dull tan.
     melanistic: {
-      color: { body: "#433e3c", blotch: "#2b2726", core: "#433e3c", eye: "#9a8e78" },
+      color: { body: "#433e3c", blotch: "#2b2726", core: "var(--rs-body)", eye: "#9a8e78" },
       mono: { blotch: "ink" },
     },
   },

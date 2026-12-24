@@ -20,6 +20,13 @@ function setup(props: Parameters<typeof JapaneseRatSnakeSpinner>[0] = {}) {
   return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
 }
 
+/** The value of a token, following a reference to another token (`var(--rs-body)`). */
+function resolved(style: CSSStyleDeclaration, token: string): string {
+  const value = style.getPropertyValue(token);
+  const target = /^var\((--rs-[a-z]+)\)$/.exec(value)?.[1];
+  return target ? style.getPropertyValue(target) : value;
+}
+
 /** Turns `#rrggbb` into three numbers: red, green and blue. */
 function channels(hex: string): [number, number, number] {
   expect(hex).toMatch(/^#[0-9a-f]{6}$/);
@@ -378,7 +385,7 @@ describe("Japanese rat snake", () => {
         expect(frame.getAttribute("data-morph")).toBe(morph);
         expect(svg?.classList.contains(`rs-jr-m-${morph}`)).toBe(true);
         for (const token of [...SNAKE_TOKENS, ...TREE_TOKENS]) {
-          expect(frame.style.getPropertyValue(token), token).toMatch(/^#[0-9a-f]{6}$/);
+          expect(resolved(frame.style, token), token).toMatch(/^#[0-9a-f]{6}$/);
         }
       },
     );
@@ -398,17 +405,15 @@ describe("Japanese rat snake", () => {
     it("FR-014: Albino uses no dark pigment on the snake, has no pattern, and has red eyes", () => {
       const { frame } = setup({ morph: "albino" });
       for (const token of SNAKE_TOKENS) {
-        const hex = frame.style.getPropertyValue(token);
+        const hex = resolved(frame.style, token);
         expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
       }
       // White, but not pure white (the outline must remain on a white page)
       const body = channels(frame.style.getPropertyValue("--rs-body"));
       expect(Math.min(...body)).toBeGreaterThan(0xb0);
       expect(Math.min(...body)).toBeLessThan(0xf0);
-      // The stripes take the body color: they disappear
-      expect(frame.style.getPropertyValue("--rs-stripe")).toBe(
-        frame.style.getPropertyValue("--rs-body"),
-      );
+      // The stripes point at the body token: they disappear, whatever the body's color is
+      expect(frame.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
       const [red, green, blue] = channels(frame.style.getPropertyValue("--rs-eye"));
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
@@ -453,9 +458,29 @@ describe("Japanese rat snake", () => {
       expect(css).not.toMatch(/\.rs-jr-m-(normal|albino)/);
     });
 
-    it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "juvenile", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
+      for (const morph of JAPANESE_RAT_SNAKE_INFO.morphs) {
+        document.body.innerHTML = "";
+        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+        // A token that is the body's color points at the body token: none repeats its hex
+        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
+        expect(tokens.length, morph.id).toBeGreaterThan(3);
+        for (const token of tokens) {
+          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
+        }
+      }
+      // FR-014: Albino still has no stripes. secondaryColor replaces them (the consumer asked for
+      // that color)
+      document.body.innerHTML = "";
+      const albino = setup({ morph: "albino", color: "#123456" }).frame.style;
+      expect(albino.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
+      document.body.innerHTML = "";
+      const asked = setup({ morph: "albino", color: "#123456", secondaryColor: "#654321" }).frame
+        .style;
+      expect(asked.getPropertyValue("--rs-stripe")).toBe("#654321");
     });
   });
 });

@@ -228,12 +228,9 @@ describe("Leopard gecko", () => {
 
     it("FR-014: Blizzard has no pattern (the spots and tail bands are the body color; the spots are not cut out even in mono)", () => {
       const color = setup({ morph: "blizzard" }).frame;
-      expect(color.style.getPropertyValue("--rs-spot")).toBe(
-        color.style.getPropertyValue("--rs-body"),
-      );
-      expect(color.style.getPropertyValue("--rs-tail")).toBe(
-        color.style.getPropertyValue("--rs-body"),
-      );
+      // They point at the body token, so they are the body's color whatever it is
+      expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
+      expect(color.style.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
       document.body.innerHTML = "";
       const mono = setup({ morph: "blizzard", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
@@ -251,9 +248,31 @@ describe("Leopard gecko", () => {
       }
     });
 
-    it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "tangerine", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
+      for (const morph of LEOPARD_GECKO_INFO.morphs) {
+        document.body.innerHTML = "";
+        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+        // A token that is the body's color points at the body token: none repeats its hex
+        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
+        expect(tokens.length, morph.id).toBeGreaterThan(3);
+        for (const token of tokens) {
+          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
+        }
+      }
+      // FR-014: Blizzard still has no spots and no tail bands. secondaryColor replaces the spots
+      // (the consumer asked for that color); the tail stays the body's
+      document.body.innerHTML = "";
+      const blizzard = setup({ morph: "blizzard", color: "#123456" }).frame.style;
+      expect(blizzard.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
+      expect(blizzard.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
+      document.body.innerHTML = "";
+      const asked = setup({ morph: "blizzard", color: "#123456", secondaryColor: "#654321" }).frame
+        .style;
+      expect(asked.getPropertyValue("--rs-spot")).toBe("#654321");
+      expect(asked.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
     });
   });
 });

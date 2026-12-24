@@ -7,8 +7,8 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 // the toe tips do not spread).
 // Behaviors: tail wave (the tail undulates, the tip rattles) / tongue flick (the tongue goes in
 // and out). It blinks in both (unusually for a gecko, it has movable eyelids).
-// Morphs: expressed only as palette overrides (the patternless Blizzard hides the spots by giving
-// them the body's color).
+// Morphs: expressed only as palette overrides (the patternless Blizzard hides the spots and the
+// tail bands by pointing them at the body token).
 
 /** Species metadata. */
 export const LEOPARD_GECKO_INFO = {
@@ -82,9 +82,16 @@ const PALETTE: Palette<"body" | "tail" | "spot" | "eye" | "tongue" | "lid"> = {
     "mack-snow": {
       color: { body: "#d3cfcb", tail: "#e0dbe2", spot: "#2a2625", eye: "#1c1a19", lid: "#aaa49f" },
     },
-    // No pattern. Hide the spots and the tail bands by giving them the body's color.
+    // No pattern. The spots and the tail bands point at the body token (not its hex again), so
+    // they stay hidden when the `color` prop replaces the body.
     blizzard: {
-      color: { body: "#cbc7d6", tail: "#cbc7d6", spot: "#cbc7d6", eye: "#2a2433", lid: "#a39eb4" },
+      color: {
+        body: "#cbc7d6",
+        tail: "var(--rs-body)",
+        spot: "var(--rs-body)",
+        eye: "#2a2433",
+        lid: "#a39eb4",
+      },
       mono: { spot: "ink" },
     },
     // Strong orange with faint spots. The tail is orange too (carrot tail).

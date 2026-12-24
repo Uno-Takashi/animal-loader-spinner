@@ -16,8 +16,9 @@ const PALETTE: Palette<"shell" | "speck" | "shade"> = {
   primary: "shell",
   secondary: "speck",
   morphs: {
-    // An egg without specks: hide the specks by giving them the shell's color.
-    plain: { color: { speck: "#f3ead7" }, mono: { speck: "ink" } },
+    // An egg without specks: the specks point at the shell token (not its hex again), so they stay
+    // hidden when the `color` prop replaces the shell.
+    plain: { color: { speck: "var(--rs-shell)" }, mono: { speck: "ink" } },
     green: { color: { shell: "#cfe8d5", speck: "#2d6a4f", shade: "#a9d3b6" } },
   },
 };
