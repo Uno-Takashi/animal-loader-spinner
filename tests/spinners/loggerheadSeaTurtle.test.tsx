@@ -350,10 +350,9 @@ describe("Loggerhead sea turtle", () => {
       const { css } = setup({ behavior: "crawl" });
       expect(css).toContain(".rs-ls-b-crawl .rs-ls-all{animation:rs-ls-waddle calc(4s / ");
       const waddle = keyframes(css, "rs-ls-waddle");
+      // Two rests of 15 % each (35 to 50 % and 85 to 100 %): 30 % of the cycle at most
       expect(stops(waddle, "transform:rotate(-3deg)")).toEqual([0, 85, 100]);
       expect(stops(waddle, "transform:rotate(3deg)")).toEqual([35, 50]);
-      // Two rests of 15 % each: 30 % of the cycle at most
-      expect(50 - 35 + (100 - 85)).toBeLessThanOrEqual(30);
     });
 
     it("FR-014: no beat, no ripples and no lifted head are mixed in", () => {

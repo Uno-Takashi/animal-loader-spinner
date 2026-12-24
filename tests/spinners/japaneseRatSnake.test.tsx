@@ -254,12 +254,12 @@ describe("Japanese rat snake", () => {
       expect(keyframes(css, "rs-jr-go")).toBe(
         "0%{stroke-dashoffset:calc(var(--rs-jr-o) - 210px)}100%{stroke-dashoffset:calc(var(--rs-jr-o) - 310px)}",
       );
-      // The head moves by the same quarter of the track, starting where the lines start
+      // The head moves by the same quarter of the track, starting where the lines start (210 of
+      // the 400-long track = 52.5 %)
       expect(css).toMatch(/\.rs-jr-head\{[^}]*offset-distance:52\.5%\}/);
       expect(keyframes(css, "rs-jr-lead")).toBe(
         "0%{offset-distance:52.5%}100%{offset-distance:77.5%}",
       );
-      expect(210 / 400).toBe(0.525);
       // The track moves down by 40, the height of one bend pair
       expect(keyframes(css, "rs-jr-scroll")).toBe(
         "0%{transform:translateY(0px)}100%{transform:translateY(40px)}",

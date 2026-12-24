@@ -242,12 +242,11 @@ describe("Japanese mamushi", () => {
       expect(css).toContain(
         ".rs-jm-c3{stroke:var(--rs-blotch);stroke-width:2.8;stroke-dasharray:0 15.3}",
       );
-      // The line is 40 + 9π + 25 long, so it carries 7 dots; they fit inside the body and do not
-      // touch each other
-      const length = 40 + 9 * Math.PI + 25;
-      expect(Math.floor(length / 15.3) + 1).toBe(7);
-      expect(13).toBeLessThan(18);
-      expect(13).toBeLessThan(15.3);
+      // The line is 40 + 9π + 25 ≈ 93.3 long, so at one dot every 15.3 it carries 7 dots. The
+      // widest dot (the rim, 13) is narrower than the spacing, so the dots do not touch each
+      // other, and narrower than the body, so they fit inside it
+      const body = Number(/\.rs-jm-bd\{[^}]*stroke-width:([\d.]+)/.exec(css)?.[1]);
+      expect(body).toBeGreaterThan(13);
       // The neck carries smaller blotches of the same kind
       const nape = [...frame.querySelectorAll(".rs-jm-up path.rs-jm-ln")].slice(0, 2);
       expect(nape.map((line) => line.classList[1])).toEqual(["rs-jm-n1", "rs-jm-n2"]);
