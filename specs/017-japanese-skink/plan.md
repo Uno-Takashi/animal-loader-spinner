@@ -20,7 +20,7 @@ dependencies.
 **Constraints**: Motion uses only the CSS `transform` and `opacity`. The prefix of class names and keyframes
 names is `rs-js-`. The period of every motion is a divisor of the behavior's cycle (6, 6 and 2 seconds; the
 breathing shared by all behaviors is 2 seconds), so that nothing jumps at the seam. The artwork without
-animation is the rest pose (tail attached and straight, regrown tail hidden, fully opaque).
+animation is the rest pose (tail attached and gently curved, regrown tail hidden, fully opaque).
 
 ## Constitution Check
 
@@ -40,15 +40,15 @@ The whole figure is one group (`rs-js-all`), so that it can be moved and faded a
 | Part | Position | How it is drawn |
 | --- | --- | --- |
 | Head | y 10–24, width 13.6 | A rounded wedge, drawn under the front of the trunk so that it can turn without a gap. Not wider than the trunk (17) |
-| Eyes | (45.1, 17) and (54.9, 17) | Dark circles of radius 1.2 near the edge of the head |
+| Eyes | (45.2, 17.2) and (54.8, 17.2) | Dark circles of radius 1.2 near the edge of the head |
 | Trunk | y 22–54, width 17 | A cylinder: parallel sides from y 30 to 46, rounded shoulders and hips |
 | Flank bands | The outer 4 units of the trunk on each side | Two shapes in the `side` token over the trunk (the body color in the juvenile, dark brown in adults) |
-| Lines | Trunk x 50, 50 ± 3.8, 50 ± 6.9; head x 50 ± 3 | Five round-capped lines of width 1.2 in the `stripe` token; the inner two continue onto the head |
-| Limbs | Shoulders y 28, hips y 50 | Short polylines of width 3.4 (elbows and knees pointing outward). The toes are 5 lines of width 1.1. Each limb is a group that can swing about the shoulder or the hip |
-| Tail stump | y 52–61 | The first tail segment (`rs-js-s1`), width 12.5 → 10.5, with round ends. It stays on the body |
-| Shed tail | y 61–94 | A group (`rs-js-shed`) of 3 nested segments (`rs-js-seg`), width 10.5 → 7.5 → 4.4 → tip. Each segment is a tapered shape with round ends centered on the joints, so that it can bend without gaps |
-| Regrown tail | y 61–77 | A short blunt cone in the body color under the shed tail, hidden by default (`scaleY(0)` from the stump end) |
-| Gloss | Snout, and the left side of the stump and of the first two shed segments | Short round-capped lines of width 1.2 in the `shine` token |
+| Lines | Trunk x 50, 50 ± 3.8, 50 ± 6.9; head x 50 ± 3 | Five round-capped lines of width 1.2 in the `stripe` token; the two next to the middle one continue onto the head |
+| Limbs | Shoulders y 28, hips y 50 | Short polylines of width 3.4 (elbows and knees pointing outward). The toes are 5 lines of width 1.2. Each limb is a group that can swing about the shoulder or the hip |
+| Tail stump | y 52–61 | The first tail segment (`rs-js-s1`), width 12.5 → 11.2. It stays on the body. Its lower end (where the tail separates) is a shallow rounded end |
+| Shed tail | y 61–95 | A group (`rs-js-shed`) of 3 nested segments (`rs-js-seg`), width 11.2 → 8.8 → 5.8 → tip. Each segment is a tapered shape with round ends centered on the joints, so that it can bend without gaps. A plain group in front of each segment turns it by 5°, 9° and 12°, which gives the tail its resting curve; the segments swing about that curve |
+| Regrown tail | y 61–77 | A short, straight, blunt cone in the body color under the shed tail, hidden by default (`scaleY(0)` from the stump end) |
+| Gloss | Snout, and the left side of the first two shed segments | Short round-capped lines of width 1.2 in the `shine` token |
 
 ## Motion design (at 1× speed)
 
@@ -57,13 +57,13 @@ share keyframes take their amplitude from the custom property `--rs-js-a` set on
 
 | Behavior | Motion | Target | keyframes | Period | Description |
 | --- | --- | --- | --- | --- | --- |
-| Tail autotomy | Dart away and fade | The whole figure | `rs-js-flee` | 6 s | Moves 7 up at 12–15 %. Fades out at 90–93 %, moves back while invisible (93–95 %), fades in at 95–100 % |
-| Tail autotomy | Stay behind, flip, fade | Shed tail | `rs-js-shed` | 6 s | Moves 7 down at 12–15 % (cancels the body's move, so it stays where it was). Rocks ±12–18° about its middle while it thrashes. Fades out at 58–66 % and is put back at 93–95 % |
-| Tail autotomy | Thrash | The 3 shed segments | `rs-js-thrash` | 6 s | ±16°, ±34°, ±40° (base to tip) six and a half times between 12 and 60 %, the last three swings dying down. Each segment is delayed 0.06 s more toward the tip. Still before 12 % |
+| Tail autotomy | Dart away and fade | The whole figure | `rs-js-flee` | 6 s | Moves 8 up at 12–15 %. Fades out at 90–93 %, moves back while invisible (93–95 %), fades in at 95–100 % |
+| Tail autotomy | Stay behind, flip, fade | Shed tail | `rs-js-shed` | 6 s | Moves 8 down at 12–15 % (cancels the body's move, so it stays where it was). Rocks ±12–18° about its middle and shifts by up to 3 while it thrashes. Fades out at 58–66 % and is put back at 93–95 % |
+| Tail autotomy | Thrash | The 3 shed segments | `rs-js-thrash` | 6 s | ±24°, ±38°, ±44° (base to tip), twelve swings of 0.18 s between 12 and 48 %, then three smaller ones dying down by 60 %. Each segment is delayed 0.03 s more toward the tip. Still before 12 % |
 | Tail autotomy | Regrow | Regrown tail | `rs-js-regrow` | 6 s | Grows from the stump at 64–86 %, hidden again at 93–95 % |
-| Bask | Look around | Head | `rs-js-look` | 6 s | Turns 10° to the left (30–45 %) and 8° to the right (60–72 %) |
-| Bask | Slow curl | Stump and the 3 segments | `rs-js-curl` | 6 s | A quarter of the thrash amplitude, each part delayed 0.4 s more toward the tip |
-| Dart for cover | Wind and stop | The whole figure, head, stump, the 3 segments, the 4 limbs | `rs-js-wig` | 2 s | Four swings of 0.3 s in the first 60 % of the cycle, then still. Half of `--rs-js-a`: figure ±4°, head ∓5°, tail ±4–20° delayed 0.05 s per part, fore limbs +20° and hind limbs −20° (so that diagonal pairs move together) |
+| Bask | Look around | Head | `rs-js-look` | 6 s | Turns 14° to one side (30–45 %) and 12° to the other (60–72 %) |
+| Bask | Slow curl | Stump and the 3 segments | `rs-js-curl` | 6 s | Swings between −0.35 and +0.2 of `--rs-js-a` (lopsided, because it is added to the resting curve: the tail straightens, then curls deeper), each part delayed 0.4 s more toward the tip |
+| Dart for cover | Wind and stop | The whole figure, head, stump, the 3 segments, the 4 limbs | `rs-js-wig` | 2 s | Four swings of 0.3 s in the first 60 % of the cycle, then still. Half of `--rs-js-a`: head ±6° (it leads), figure ±4°, tail ±4–22°, each part 0.05 s later than the one before, fore limbs +20° and hind limbs −20° (so that diagonal pairs move together) |
 | All | Breathing | Trunk | `rs-js-breathe` | 2 s | The width grows by 4 % and returns |
 
 ## Morph design
