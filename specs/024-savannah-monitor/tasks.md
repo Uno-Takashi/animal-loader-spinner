@@ -108,14 +108,14 @@ line; the stills at 0 s and at the end of the cycle are equal; the stills of the
 - [X] T014 Update `spec.md` (FR-007: each part turns later than the part nearer the base; FR-010: the tail of
   the dig carries the same wave) and `plan.md` (where a delay is written so that it applies; the angles of
   the tail wave are ±5–7°, not ±4–7°) before the code
-- [ ] T015 [US1] In `src/spinners/SavannahMonitor.tsx`, take `animation-delay` out of the base rules
+- [X] T015 [US1] In `src/spinners/SavannahMonitor.tsx`, take `animation-delay` out of the base rules
   `.rs-sm-s2` to `.rs-sm-s5` and write the four delays in rules under `rs-sm-b-walk` and `rs-sm-b-dig`, after
   both rules that start `rs-sm-sway` on the tail (FR-007, FR-010)
-- [ ] T016 [P] [US1] In `tests/spinners/savannahMonitor.test.tsx`, make the FR-007 test resolve which
+- [X] T016 [P] [US1] In `tests/spinners/savannahMonitor.test.tsx`, make the FR-007 test resolve which
   declaration wins the cascade for each tail segment (the `animation` shorthand resets the delay) in the walk
   and in the dig, so that it fails when a delay is written where it cannot apply; check the tail lash
   (FR-008) the same way
-- [ ] T017 Check the computed delays in headless Chromium, capture the walk, the dig and the tail lash at the
+- [X] T017 Check the computed delays in headless Chromium, capture the walk, the dig and the tail lash at the
   same times before and after (`--at`), the seam of each cycle and reduced motion, and look at the stills
 
 ## Dependencies & Execution Order
