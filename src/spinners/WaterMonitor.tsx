@@ -25,7 +25,7 @@ export const WATER_MONITOR_INFO = {
       nameJa: "泳ぐ",
       nameEn: "Swimming",
       descriptionJa:
-        "四肢を体の側面にぴったり付けたまま動かさず、縦に平たい長い尾を付け根から左右に波打たせて進む。胴はほとんどくねらせない。",
+        "四肢を体の側面にぴったり付けたまま動かさず、左右から押しつぶしたように平たい長い尾を、付け根から横に波打たせて進む。胴はほとんどくねらせない。",
       descriptionEn:
         "Holds its limbs still against its sides and drives itself with side-to-side waves of its long, flattened tail that start at the tail base. The trunk barely bends.",
       cycleSeconds: 2,
