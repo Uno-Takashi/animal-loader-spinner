@@ -313,9 +313,10 @@ colors) does not.
   (2006) "Dynamics of geckos running vertically." *Journal of Experimental Biology* 209(2), 260–272.
   [doi:10.1242/jeb.01980](https://doi.org/10.1242/jeb.01980)
   (bibliographic details checked against Crossref, the abstract against PubMed,
-  [PMID 16391348](https://pubmed.ncbi.nlm.nih.gov/16391348/): "using a trotting gait", "when the animal
-  attached or detached its toe pads", "climbed at a constant average velocity without generating decelerating
-  forces". The subject is *Hemidactylus garnotii*, of the house gecko genus. That an attached foot does not
+  [PMID 16391348](https://pubmed.ncbi.nlm.nih.gov/16391348/), read through NCBI's E-utilities because the
+  PubMed page itself answers automated fetching with an interstitial page: "using a trotting gait", "when
+  the animal attached or detached its toe pads", "climbed at a constant average velocity without generating
+  decelerating forces". The subject is *Hemidactylus garnotii*, of the house gecko genus. That an attached foot does not
   slide is taken from this attach-and-detach cycle and from the adhesion described in Liu et al. (2015) above;
   no measurement of foot slip was read.
   **No primary literature on the Japanese gecko was confirmed**)
