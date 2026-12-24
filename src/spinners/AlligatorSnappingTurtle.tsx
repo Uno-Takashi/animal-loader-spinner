@@ -66,17 +66,27 @@ const MORPHS = ["normal"] as const;
 const BEHAVIORS = ["lure", "snap", "walk"] as const;
 
 // shade: the far row of keels. keel: the near row of keels and the rim of the shell.
-// dark: the inside of the mouth and the eye.
-const PALETTE: Palette<"shell" | "shade" | "keel" | "skin" | "dark" | "lure"> = {
+// mouth: the inside of the mouth, a mid gray (the sources call the mouth gray and camouflaged). It
+// is not black: a near-black mouth reads as a hole, and merges with a dark page. dark: the eye.
+const PALETTE: Palette<"shell" | "shade" | "keel" | "skin" | "mouth" | "dark" | "lure"> = {
   color: {
     shell: "#6f5a45",
     shade: "#57452f",
     keel: "#b39c74",
     skin: "#9b8560",
+    mouth: "#6c6663",
     dark: "#3d302c",
     lure: "#ea6f8b",
   },
-  mono: { shell: "ink", shade: "ink", keel: "paper", skin: "ink", dark: "paper", lure: "ink" },
+  mono: {
+    shell: "ink",
+    shade: "ink",
+    keel: "paper",
+    skin: "ink",
+    mouth: "paper",
+    dark: "paper",
+    lure: "ink",
+  },
   primary: "shell",
   secondary: "skin",
 };
@@ -99,6 +109,7 @@ const CSS = `
 .rs-as-shade{fill:var(--rs-shade)}
 .rs-as-keel{fill:var(--rs-keel)}
 .rs-as-skin{fill:var(--rs-skin)}
+.rs-as-mouth{fill:var(--rs-mouth)}
 .rs-as-dark{fill:var(--rs-dark)}
 .rs-as-lure{fill:var(--rs-lure)}
 .rs-as-rim{fill:none;stroke:var(--rs-keel);stroke-width:1;stroke-linecap:round}
@@ -183,7 +194,7 @@ const ART = (
             and the lure on the tongue */}
         <g className="rs-as-jaw">
           <g transform="rotate(-14 31 56)">
-            <path className="rs-as-dark rs-as-gape" d="M32 56H12.5L17.3 42.8Z" />
+            <path className="rs-as-mouth rs-as-gape" d="M32 56H12.5L17.3 42.8Z" />
             {/* Lure: a body on the tongue and two free ends, one toward the front and one toward
                 the back */}
             <g className="rs-as-bait">
