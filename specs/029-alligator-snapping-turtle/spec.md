@@ -38,7 +38,8 @@ What makes this species distinctive (what the motion and the shape take in):
   beak; the tip of the lower jaw is pointed too. The eyes are on the sides of the head.
 - **Long, thick tail**: the tail is about as long as the carapace, with rows of bumps along its upper side.
 - **Dark, plain colors**: the shell, head and limbs are a solid brown, gray or olive, with lighter,
-  yellowish-brown skin in places. The inside of the mouth is gray, and the lure stands out in it.
+  yellowish-brown skin in places. The inside of the mouth is gray and camouflaged like the rest of the
+  animal, so the pink lure is the one thing that stands out in it.
 
 ## Behavior options (`behavior`)
 
@@ -61,7 +62,7 @@ separate options.
 
 | ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Dark brown shell with lighter keels, yellowish-brown skin, a dark gray mouth and a pink lure | ✔ |
+| `normal` | Normal (wild type) | Dark brown shell with lighter keels, yellowish-brown skin, a gray mouth and a pink lure | ✔ |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -96,11 +97,13 @@ jump at the seam of the cycle.
 
 ### User Story 2 - Reads as the same species in color and in mono (Priority: P2)
 
-In color it is drawn with a dark brown shell whose keels are lighter, yellowish-brown skin, a dark gray mouth
-and a pink lure. In mono the shell, the head, the limbs and the tail are filled with a single color, the
-keels on the face of the shell, the inside of the mouth and the eye are drawn in the paper (cut-out) color,
-and the lure is drawn in the ink color inside the cut-out mouth. In both, the spiked back, the very large
-head with the hooked beak and the long tail identify it as an alligator snapping turtle.
+In color it is drawn with a dark brown shell whose keels are lighter, yellowish-brown skin, a gray mouth and a
+pink lure. The inside of the mouth is a mid gray, not black: it reads as the lining of a mouth on a light and
+on a dark background, and never as a hole through the head. In mono the shell, the head, the limbs and the
+tail are filled with a single color, the keels on the face of the shell, the inside of the mouth and the eye
+are drawn in the paper (cut-out) color, and the lure is drawn in the ink color inside the cut-out mouth. In
+both, the spiked back, the very large head with the hooked beak and the long tail identify it as an
+alligator snapping turtle.
 
 **Why this priority**: It makes the two variants required by the spinner core work for this species.
 
@@ -110,8 +113,11 @@ spiked outline of the back, the gaping hooked beak, the lure and its motion are 
 **Acceptance Scenarios**:
 
 1. **Given** the color variant, **When** it is viewed, **Then** the shell is dark brown, the skin is a
-   lighter yellowish brown, and the lure is pink against the dark inside of the mouth.
-2. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the spiked
+   lighter yellowish brown, and the lure is pink against the gray inside of the mouth.
+2. **Given** the color variant, **When** it is viewed on a light and a dark background, **Then** the inside
+   of the mouth is a gray that is darker than the skin around it and clearly lighter than the eye; it is not
+   black, and on the dark background it does not merge with the page.
+3. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the spiked
    back, the open jaws and the lure inside the mouth can be made out on both, and the motion of the lure can
    be seen.
 
@@ -198,7 +204,7 @@ and colors) does not.
   under it MUST NOT show through. The shell MUST NOT stretch or shrink (the shell is a rigid case fused to
   the backbone and the ribs).
 - **FR-015**: Color MUST be drawn with a dark brown shell, the keels on its face lighter than the shell and
-  the far row of keels darker, yellowish-brown skin, a dark gray inside of the mouth and a pink lure.
+  the far row of keels darker, yellowish-brown skin, a gray inside of the mouth, a dark eye and a pink lure.
 - **FR-016**: Mono MUST fill the shell, the far row of keels, the head, the limbs and the tail with a single
   color, draw the keels on the face of the shell, the inside of the mouth and the eye in the paper (cut-out)
   color, and draw the lure in the ink color.
@@ -208,14 +214,19 @@ and colors) does not.
 - **FR-019**: The artwork without animation (the pose it stops in under reduced motion) MUST have the jaws
   agape and the lure standing in the mouth. In "walk", the closed mouth and the forward head MUST be part of
   the pose, not of the motion, so that they hold under reduced motion too.
+- **FR-020**: In color, the inside of the mouth MUST be a gray with little hue of its own (the sources call
+  the mouth gray and camouflaged): darker than the skin and than the lure, and no darker than the shell. It
+  MUST NOT be drawn black or near-black, and MUST NOT share its color with the eye (a near-black mouth reads
+  as a hole, and on a dark background it merges with the page). It MUST NOT be drawn pink or red either:
+  the lure is the only pink thing in the mouth.
 
 ### Key Entities
 
 - **Alligator snapping turtle spinner**: one of the "spinners" of the spinner core. Its species ID is
   `alligator-snapping-turtle`.
 - **Palette**: shell (dark brown), far row of keels (darker brown), keels on the face of the shell (light
-  brown), skin of the head, limbs and tail (yellowish brown), inside of the mouth and eye (dark gray), lure
-  (pink).
+  brown), skin of the head, limbs and tail (yellowish brown), inside of the mouth (gray), eye (dark
+  gray-brown), lure (pink).
 
 ## Success Criteria *(mandatory)*
 
@@ -237,6 +248,8 @@ and colors) does not.
   species too.
 - **SC-008**: All three behaviors can be displayed; changing the behavior changes the motion and does not
   change the artwork.
+- **SC-009**: In the color variant, on both a white and a dark background, the inside of the open mouth can
+  be told apart from the background, from the skin of the jaws and from the lure, and it is not black.
 
 ## Assumptions
 
@@ -268,18 +281,27 @@ and colors) does not.
 - Gaping at a threat (a defensive display with the same open mouth), surfacing to breathe, and nesting on
   land are out of scope. Withdrawing the head into the shell is not drawn; none of the sources describes it
   for this species.
-- The inside of the mouth is drawn in one dark gray tone. Its camouflage pattern is out of scope.
+- The inside of the mouth is drawn in one flat mid gray. The sources say only that the mouth is gray and
+  that its inside is camouflaged, so the tone is a neutral gray taken between the shell and the skin, darker
+  than the skin so that it still reads as the inside of something. Its camouflage pattern (mottling) is out
+  of scope: at the size of a spinner, flecks beside the wriggling lure read as noise, and the lure must stay
+  the one thing that stands out. A darker throat is not drawn either (the style has no shading).
+- An earlier version filled the mouth with the same near-black as the eye. The owner of the library found
+  the black mouth unnatural in color, and on the dark background it merged with the page; no source
+  describes the mouth as black. The gray above replaces it. The closed mouth ("snap" while shut, "walk") is
+  the same wedge squeezed to a thin line, so the line of the mouth is gray too, and fainter than before.
 
 ## Sources
 
 - Three distinct rows of spikes and raised plates on the carapace (three dorsal ridges) that flatten with
   age, a large, heavy head, a solid gray, brown, black or olive-green color, often covered with algae, a
   worm-shaped appendage on the tongue used to lure fish, sitting quietly on the bottom by day with the jaws
-  hanging open, "the mouth is then closed with tremendous speed and force", rarely seen basking, fleshy
-  filaments and a radiating yellow pattern around the eyes:
+  hanging open, "the inside of the turtle's mouth is camouflaged", the appendage "looks like a small, pink
+  worm in the back of its gray mouth", "the mouth is then closed with tremendous speed and force", rarely
+  seen basking, fleshy filaments and a radiating yellow pattern around the eyes:
   [Alligator snapping turtle — Wikipedia](https://en.wikipedia.org/wiki/Alligator_snapping_turtle)
-  (for the lure and the ambush it cites Ernst, Barbour & Lovich (1994) *Turtles of the United States and
-  Canada*, Smithsonian Institution Press, a book that was not read)
+  (for the lure, the gray mouth and the ambush it cites Ernst, Barbour & Lovich (1994) *Turtles of the United
+  States and Canada*, Smithsonian Institution Press, a book that was not read)
 - Three ridges (one along the center line and one on either side), a sharp, strongly hooked beak, a
   noticeably large head, a long, muscular tail with bumps, an extra row of scutes on each side of the
   carapace, dark brown head, limbs and shell with yellowish-brown skin in places, the worm-shaped appendage
@@ -336,6 +358,9 @@ and colors) does not.
     and seldom swims is confirmed.
   - How the lure moves in detail (the frequency, whether the two ends move alternately): the sources say
     only that it wriggles. The out-of-step motion of the two ends is a stylization.
+  - The color of the lining of the mouth beyond "gray" and "camouflaged": no source that was read describes
+    its exact tone or its pattern (mottled, speckled). It is drawn as one flat gray, and the pattern is not
+    drawn.
   - How the jaws shut (whether the head comes down or thrusts forward): the sources say only that the mouth
     is closed with great speed and force.
   - The serrated rear edge of the carapace often shown in pictures of this species: not stated in the
