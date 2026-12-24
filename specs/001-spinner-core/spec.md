@@ -234,7 +234,15 @@ confirm that the motion stops (or becomes very faint).
 - When the "loading" flag is false, nothing is rendered (not even an empty element is left).
 - When a morph or behavior name the species does not have is passed, the default morph and behavior are
   shown.
-- When a unitless string or a negative value is passed as the size, the default size is used.
+- When a unitless string, a string whose unit is not a unit of length, or a negative value is passed as the
+  size, the default size is used. A length in a unit of length that browsers define is accepted, however
+  the unit is capitalized (the one unit that would always come out as zero for a spinner is treated as
+  invalid).
+- When an empty string is passed as a color, it is treated as not passed: the default color is used, in
+  color and in mono alike.
+- When the consumer passes a role of their own for assistive technology, it replaces the "status" role (for
+  example when the spinner sits inside a region the consumer already announces). Conveying that something is
+  loading is then the consumer's responsibility.
 - When zero or less, or a non-number, is passed as the speed multiplier, it is treated as normal speed (1).
 - Placing several spinners of the same species on one screen does not make their motion or colors interfere
   with each other.

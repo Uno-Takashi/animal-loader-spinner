@@ -68,9 +68,12 @@ Every `<Species>Spinner` takes the same props. Only the types of `morph` and `be
 
 ```ts
 interface ReptileSpinnerProps<Morph extends string = string, Behavior extends string = string>
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color" | "children"> {
+  extends Omit<
+    React.HTMLAttributes<HTMLSpanElement>,
+    "color" | "children" | "dangerouslySetInnerHTML" | "prefix"
+  > {
   loading?: boolean; // default true. Returns null when false
-  size?: number | string; // default 64. Numbers are px
+  size?: number | string; // default 64. Numbers are px; strings are CSS lengths
   variant?: "color" | "mono"; // default "color"
   morph?: Morph; // defaults to the species' first morph
   behavior?: Behavior; // defaults to the species' first behavior
@@ -84,6 +87,15 @@ interface ReptileSpinnerProps<Morph extends string = string, Behavior extends st
 The meanings and the handling of invalid values are in [data-model.md](../data-model.md). `loading`, `color`,
 `size` and `speedMultiplier` have the same names and meanings as in react-spinners, and `secondaryColor` the
 same as in react-loader-spinner.
+
+- `size` strings: a positive number with `%` or a CSS length unit (`2rem`, `10dvh`, `5cqi`, `2rlh`; unit
+  names in any letter case), or a `calc()`, `min()`, `max()`, `clamp()` or `var()` expression. Any other
+  string gives the default size. Every CSS length unit is accepted except `lh`, which would compute to 0 on
+  the outer `span` (the full list and the reason are in data-model.md, "Size strings").
+- `color` and `secondaryColor`: an empty string is the same as not passing the prop, in color and in mono.
+- Three attributes of `span` are left out of the type because they cannot work: `children` and
+  `dangerouslySetInnerHTML` (the component fills the outer `span` itself; React throws on the latter) and
+  `prefix` (it does not reach the outer `span`).
 
 ## Rendered DOM
 
@@ -107,11 +119,16 @@ same as in react-loader-spinner.
 
 What may be relied on:
 
-- The outer element is a `span` with `role="status"`. The consumer's attributes (`data-testid`, `id`,
-  `aria-*`, events and so on) are put on the outer `span`.
+- The outer element is a `span`. The consumer's attributes (`data-testid`, `id`, `aria-*`, events and so on)
+  are put on the outer `span`.
+- `role` is `status` unless the consumer passes `role`; a `role` that is passed replaces it (for example
+  `role="presentation"` for a spinner inside the consumer's own live region). Telling assistive technology
+  that something is loading is then the consumer's part.
 - The class `reptiles-spinner`, and `data-species` (the species identifier), `data-variant` (`color` /
   `mono`), `data-morph` and `data-behavior` (the morph and behavior actually used; when an unknown name is
-  passed, these hold the default name).
+  passed, these hold the default name). The consumer cannot override these: `className` is added after
+  `reptiles-spinner`, and a `data-species`, `data-variant`, `data-morph` or `data-behavior` that is passed is
+  ignored.
 - The outer size is a square of `size`, with `display: inline-block`. The consumer's `style` takes
   precedence.
 - The label exists as the text of a visually hidden `span` inside the outer `span` (with Testing Library it
@@ -130,13 +147,13 @@ Besides `color` and `secondaryColor`, the default mono cut-out color can be chan
 ```
 
 - `--reptiles-spinner-paper`: the default mono cut-out color (`Canvas` when unset). When `secondaryColor` is
-  passed, that takes precedence.
+  passed (and is not an empty string), that takes precedence.
 
 ## Response to the user's environment
 
 | Environment | Response |
 | --- | --- |
-| Text color (`color`) | In mono, when `color` is not passed, the spinner is drawn in that color |
+| Text color (`color`) | In mono, when `color` is not passed (or is an empty string), the spinner is drawn in that color |
 | `prefers-reduced-motion: reduce` | Stops the movement of each part of the artwork and keeps only a gentle change in brightness of the whole |
 
 ## Versioning promise

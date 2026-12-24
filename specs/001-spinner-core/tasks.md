@@ -33,6 +33,7 @@ below) are shown. The artwork and motion of each species are handled in the task
 | Morphs and behaviors | The `morph` and `behavior` props, and reflecting them in the metadata and catalog | T050–T058 |
 | Last | README and polish | T045–T047 |
 | Consumers | The package's types and entry point work for every consumer (FR-030, FR-031) | T059–T067 |
+| Props | The props do what `data-model.md` and `contracts/public-api.md` say (`size` units, empty colors, `role`, the attributes the type accepts) | T068–T076 |
 
 ---
 
@@ -245,6 +246,31 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ---
 
+## Phase 11: User Stories 1, 2 and 5 - The props do what the documents say
+
+**Goal**: A code review found places where the frame did not do what `data-model.md` and `contracts/public-api.md` say, or where they said nothing: `size` strings in valid CSS units fell back to 64px, an empty `color` or `secondaryColor` removed the ink or paper color in mono only, a consumer's `role` replaced `role="status"` without the contract saying so, and the props type accepted attributes that cannot work
+
+**Independent Test**: Render with the inputs in question and read the outer element: `size="10dvh"` and `size="48PX"` give that size and `size="10foo"` and `size="4lh"` give 64px; mono with `color=""` and `secondaryColor=""` has `--rs-ink: currentColor` and `--rs-paper: var(--reptiles-spinner-paper, Canvas)`; `role="presentation"` replaces `status` while `data-species` cannot be replaced. The server-rendered markup of every species × variant × morph × behavior with default props is byte-identical to before
+
+### Tests for the props
+
+- [ ] T068 [P] [US1] In `tests/frame.test.tsx`, add to the `size` tables the units and spellings in `data-model.md`, "Size strings" (newer units, upper case, functions in upper case → used as written; a number with a suffix that is not a length unit, and `lh` → default)
+- [ ] T069 [P] [US2] In `tests/frame.test.tsx`, add tests that an empty `color` / `secondaryColor` is treated as not passed, in mono (`--rs-ink`, `--rs-paper`) and in color (the tokens keep the species' colors)
+- [ ] T070 [P] [US5] In `tests/frame.test.tsx`, add a test that a `role` passed by the consumer replaces `status`, and that the class `reptiles-spinner` and `data-species` / `data-variant` / `data-morph` / `data-behavior` cannot be overridden (`contracts/public-api.md`, "What may be relied on")
+- [ ] T071 [P] [US1] In `tests/ssr.test.tsx`, hydrate a shipped species as well as the sample artwork (FR-017 on what is published)
+- [ ] T072 [P] Remove the assertions that cannot fail for the reason they name: the speed test in `tests/frame.test.tsx` that reads a literal from the sample artwork (FR-005 is checked per species in `tests/spinners/helpers.ts`), the second assertion of the reduced-motion test in `tests/baseCss.test.ts`, and the assumption in `tests/reptileSpinner.test.tsx` that the first entry of `SPECIES` is the leopard gecko
+
+### Implementation for the props
+
+- [ ] T073 [US1] In `src/core/normalize.ts`, make `normalizeSize` accept the CSS length units listed in `data-model.md`, "Size strings" (all of them except `lh`) and the functions in any letter case, keeping an explicit list of units so that a number with any other suffix still gives the default
+- [ ] T074 [US2] In `src/core/palette.ts`, treat an empty `color` / `secondaryColor` as not passed in mono, as in color
+- [ ] T075 [US1] In `src/core/types.ts`, leave `dangerouslySetInnerHTML` and `prefix` out of `ReptileSpinnerProps` (`contracts/public-api.md`, "Props"), and give `Palette` an optional second type parameter for the species' morph names so that a palette can have its `morphs` keys checked (type only; the species files adopt it later). Pin both with type tests in `tests/frame.test.tsx`
+- [ ] T076 Confirm that every check passes, that the server-rendered markup of all species × variant × morph × behavior combinations is unchanged, and how much `check:size` grew
+
+**Checkpoint**: What the contract says about `size`, the colors, `role` and the accepted attributes is what the frame does, and each is pinned by a test
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -256,6 +282,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - **US3 (Phase 7)**: Lands together with the implementation of the first species ([002-leopard-gecko](../002-leopard-gecko/spec.md))
 - **Polish (Phase 8)**: After the 6 species (002–007) are in place
 - **Consumers (Phase 10)**: After every species is registered. Before the first version is published
+- **Props (Phase 11)**: Independent of Phase 10. Changes only `src/core/` and the core tests
 
 ### User Story Dependencies
 
