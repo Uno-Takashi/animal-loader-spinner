@@ -207,7 +207,16 @@ export function BeardedDragonSpinner(
 - Use a shape that keeps its outline and the fact that it is moving even at 16–24 px (details may be lost).
 - The color tokens also include the colors of parts shown only in a behavior (a tongue, and so on).
 
-### Rules for CSS (checked by `tests/spinners/helpers.ts`)
+### Rules for CSS
+
+Where they are checked: `expectSpinnerConventions` in `tests/spinners/helpers.ts`, which every species test
+calls, checks every rule below that can be read from the CSS text (the prefix, `<` `>` `&`, the form of a
+motion and of a delay, keyframes names, periods and cycles, what keyframes set, `transform-origin`).
+`tests/species.test.ts` renders every species file in every behavior and morph and checks what needs the
+artwork: that every selector selects an element and that no delay is reset by the `animation` shorthand. It
+also checks that no two species files have the same prefix, and looks for `${`. Any other way of building a
+string (a `.join("")` in a JSX prop, say) is seen only by `check:size`, after a build. "No flashing" is
+judged by eye.
 
 - **No template literal with an expression (`${…}`) anywhere in the species file, in the CSS or in the
   artwork.** A path built as `` d={`M10 20${SHARED}`} `` looks harmless, but the consumer's bundler cannot
@@ -221,14 +230,27 @@ export function BeardedDragonSpinner(
   the whole document).
 - Do not write `<`, `>` or `&` (they land where they are parsed as HTML. The child combinator `>` cannot be
   used; the descendant combinator can).
-- The duration of a motion always has the form `animation:<name> calc(<seconds>s / var(--rs-speed)) …`
-  (divided by the speed multiplier). Delays too: `animation-delay:calc(-<seconds>s / var(--rs-speed))`.
-  Make delays negative so that it is already moving from the start.
+- A motion always has the form `animation:<name> calc(<seconds>s / var(--rs-speed)) <easing> infinite`, with
+  nothing after it: the duration divided by the speed multiplier, `linear`, an `ease…` keyword or a
+  `cubic-bezier()`, and looping (a count stops the spinner while the consumer is still loading; `alternate`
+  doubles the period). `<name>` is keyframes defined in the same CSS, once, and no keyframes are left unused.
+- The only `animation-…` longhand in a rule is the delay, divided by the speed multiplier too:
+  `animation-delay:calc(-<seconds>s / var(--rs-speed))`. Make delays negative so that it is already moving
+  from the start.
+- **The `animation` shorthand resets `animation-delay`.** Write a delay in a rule that names the same
+  behavior class as the rule with the shorthand and comes after it
+  (`.rs-lg-b-tail-wave .rs-lg-seg{animation:…}`, then `.rs-lg-b-tail-wave .rs-lg-s2{animation-delay:…}`),
+  or after the shorthand inside the same rule. Never in the part's base rule (`.rs-lg-s2{…}`): the
+  behavior's shorthand has more classes, wins, and the delay is in the CSS and does nothing. The test works
+  the cascade out by counting classes (a delay must have at least as many as every shorthand that selects
+  the same element, and come later when the count is equal), so the selectors of rules with motion are
+  made of classes and the descendant combinator only.
 - **For each behavior, make the period of every motion a divisor of that behavior's one cycle
   (`cycleSeconds`)** (for 4 seconds: 4, 2, 1, 0.5 seconds). That way the pose does not jump at the seam of
   the cycle. The longest period must equal one cycle. One cycle is 2–6 seconds.
 - Animate only `transform`, `opacity`, `stroke-dashoffset`, `offset-distance` and colors (`fill`, `stroke`).
-  No flashing.
+  A keyframe may also set `animation-timing-function`, the easing up to the next keyframe (`steps(1)` holds
+  the pose and then jumps, for a move made while out of sight). No flashing.
 - Write `transform-origin` with viewBox coordinates directly in px, like `50px 62px`.
 
 ### How to build motion (common shapes)
