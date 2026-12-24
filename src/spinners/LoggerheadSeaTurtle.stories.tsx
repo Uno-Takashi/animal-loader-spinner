@@ -1,19 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs } from "../stories/argTypes.js";
-import { Showcase as ShowcaseGrid } from "../stories/Showcase.js";
-import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs.js";
-import { Variations } from "../stories/Variations.js";
+import { showcaseStory, speciesMeta, variationsStory } from "../stories/speciesStories.js";
 import { LOGGERHEAD_SEA_TURTLE_INFO, LoggerheadSeaTurtleSpinner } from "./LoggerheadSeaTurtle.js";
 
 const meta = {
+  ...speciesMeta(LOGGERHEAD_SEA_TURTLE_INFO),
   title: "Spinners/LoggerheadSeaTurtle",
   component: LoggerheadSeaTurtleSpinner,
   tags: ["autodocs"],
-  argTypes: speciesArgTypes(LOGGERHEAD_SEA_TURTLE_INFO),
-  args: spinnerArgs,
-  parameters: {
-    docs: { description: { component: speciesDocs(LOGGERHEAD_SEA_TURTLE_INFO) } },
-  },
 } satisfies Meta<typeof LoggerheadSeaTurtleSpinner>;
 
 export default meta;
@@ -25,31 +18,15 @@ export const Playground: Story = {};
 /** Mono. */
 export const Mono: Story = { args: { variant: "mono" } };
 
-/**
- * Color and mono on light and dark backgrounds. You can change `behavior` and `morph` to see
- * each one.
- */
-export const Showcase: Story = {
-  parameters: { layout: "fullscreen" },
-  render: (args) => (
-    <ShowcaseGrid
-      Spinner={LoggerheadSeaTurtleSpinner}
-      speedMultiplier={args.speedMultiplier}
-      morph={args.morph}
-      behavior={args.behavior}
-    />
-  ),
-};
+// Color and mono on light and dark backgrounds. The description is written from the metadata.
+export const Showcase: Story = showcaseStory(
+  LoggerheadSeaTurtleSpinner,
+  LOGGERHEAD_SEA_TURTLE_INFO,
+);
 
 /** Lays out every available behavior. */
-export const Behaviors: Story = {
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => (
-    <Variations
-      Spinner={LoggerheadSeaTurtleSpinner}
-      info={LOGGERHEAD_SEA_TURTLE_INFO}
-      show="behaviors"
-      speedMultiplier={args.speedMultiplier}
-    />
-  ),
-};
+export const Behaviors: Story = variationsStory(
+  LoggerheadSeaTurtleSpinner,
+  LOGGERHEAD_SEA_TURTLE_INFO,
+  "behaviors",
+);
