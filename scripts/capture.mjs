@@ -127,6 +127,13 @@ try {
       .locator(".reptiles-spinner")
       .first()
       .waitFor({ state: "visible", timeout: 30_000 });
+    // Let every animation start before the first still. Without this the first time in the list can be
+    // captured before the pause is painted when the motion is fast (the later times are unaffected).
+    await stillPage.waitForTimeout(400);
+    await stillPage.evaluate(async () => {
+      for (const animation of document.getAnimations()) animation.pause();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
     for (const t of times) {
       await stillPage.evaluate(async (ms) => {
         for (const animation of document.getAnimations()) {
