@@ -151,8 +151,6 @@ const CSS = `
 @keyframes rs-tg-ring{0%,22%,40%,58%,76%{opacity:0;transform:scale(.6)}25%,31%,43%,49%,61%,67%,79%,85%{opacity:1;transform:scale(1)}36%,54%,72%,90%,100%{opacity:0;transform:scale(1.15)}}
 `;
 
-// Five wide toes fanned out from the wrist or ankle (relative path; it starts from the joint).
-
 const ART = (
   <g className="rs-tg-stage">
     {/* Marks on the wall, next to the feet. Shown only in the "wall walk" behavior */}
@@ -194,7 +192,8 @@ const ART = (
       d="M60 41.5h.1M51 43.5h.1M42 45h.1M33 47.5h.1M55.5 49.5h.1M46.5 51.5h.1M37.5 53h.1M48 58h.1M29 54h.1"
     />
 
-    {/* Near-side limbs. The toes are wide and fan out (adhesive toe pads) */}
+    {/* Near-side limbs. The toes are wide and fan out (adhesive toe pads): five per foot, each
+        stroke starting again from the joint */}
     <g className="rs-tg-leg rs-tg-nh">
       <path className="rs-tg-limb" d="M35 58L42 64.5L37 69" />
       <path

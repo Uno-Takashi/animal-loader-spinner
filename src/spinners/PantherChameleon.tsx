@@ -10,8 +10,8 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 // Behaviors: tongue strike (the eye searches and locks forward, the body leans in, the tongue
 // shoots out in an instant and is pulled back slowly) / excited colours (the skin brightens, blue
 // bars turn whitish, red bars only brighten, and the torso inflates, as a male does on meeting a
-// rival or a female) / sway
-// and scan (the body rocks on the branch while the eye jumps between directions).
+// rival or a female) / sway and scan (the body rocks on the branch while the eye jumps between
+// directions).
 // Morphs: locales (the color forms of the males of one locality; not breeds). Only the colors
 // differ.
 

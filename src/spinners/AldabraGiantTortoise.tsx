@@ -141,7 +141,8 @@ const CSS = `
 @keyframes rs-ag-level{0%,6%,72%,100%{transform:rotate(0deg)}8.5%,52%{transform:rotate(-30deg)}}
 `;
 
-// The three toenails of a foot, as offsets from the middle of the sole (the outer <g> places them).
+// The three toenails of a foot, as offsets from the middle of the sole (each path's own transform
+// places them).
 const NAILS = "M.8 -2.8V-1.2M2.9 -2.8V-1.2M4.6 -2.6V-1.4";
 
 const ART = (
