@@ -74,8 +74,12 @@ export interface MorphPalette<Token extends string = string> {
  * Per-species palette. The species decides the token names (body, markings, eyes, and so on).
  * Each is passed to the outer element as `--rs-<token>`, and the artwork paints with
  * `var(--rs-<token>)`.
+ *
+ * `Morph` is the species' morph names. When it is given (`Palette<Tokens, <Species>Morph>`), a key
+ * of `morphs` that is not a morph of the species is a type error; when it is left out, any key is
+ * accepted.
  */
-export interface Palette<Token extends string = string> {
+export interface Palette<Token extends string = string, Morph extends string = string> {
   /** Color of each token in the color variant (default morph). */
   color: Record<Token, string>;
   /**
@@ -88,7 +92,7 @@ export interface Palette<Token extends string = string> {
   /** Token that the `secondaryColor` prop replaces in the color variant. */
   secondary: Token;
   /** Palette overrides for the non-default morphs. Keys are morph IDs. */
-  morphs?: Record<string, MorphPalette<Token>>;
+  morphs?: Partial<Record<Morph, MorphPalette<Token>>>;
 }
 
 /** Metadata of a behavior (a kind of animation). */
