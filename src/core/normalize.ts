@@ -1,5 +1,5 @@
 /** Default size (px). */
-export const DEFAULT_SIZE = 64;
+const DEFAULT_SIZE = 64;
 
 /**
  * A positive number followed by `%` or a CSS length unit, in any letter case. The units are those of
