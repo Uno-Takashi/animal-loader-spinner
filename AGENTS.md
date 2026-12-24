@@ -103,9 +103,29 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 | `pnpm run build` | ESM (Vite library mode) and type definitions (tsc) into `dist/` |
 | `pnpm run check:size` | Bundles the built components one at a time and checks that each is 5 kB or less compressed and that no other species is mixed in |
 | `pnpm run check:package` | publint (`exports` and the files they point to), then arethetypeswrong (packs the built package and resolves its type definitions the way a consumer's TypeScript does) |
+| `pnpm run check:pack` | Packs the built package and compares the tarball's files with the list of what is meant to ship (`package.json`, `README.md`, `LICENSE`, `dist/index.js`, `dist/**/*.d.ts`), prints them with their sizes, and checks the packed README as the npm page will show it (absolute links, install commands). `--tarball <file>` checks one that is already packed |
+| `pnpm run check:consumer` | Installs the packed package into three throwaway projects in a temporary directory (React 19; the last React 18; the oldest supported React, `@types/react` and TypeScript) and there renders every spinner on the server, type-checks under `bundler`, `node16` and `nodenext`, loads it with `import` and `require`, bundles one species, and compiles the README's examples. Needs the network; `--keep` keeps the projects, `--only <project>` runs one |
 | `pnpm run registry` / `registry:check` | Regenerates the species registry (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`) from the species files / checks that it is not stale |
 | `pnpm run storybook` / `build-storybook` | Runs the catalog (Storybook) on :6006 / builds it into `storybook-static/` |
 | `pnpm run capture --story <id> --out <dir>` | Records and captures a story of the built Storybook (webm and png) |
+
+`check:size`, `check:package`, `check:pack` and `check:consumer` read `dist/`: run `pnpm run build` first.
+The last two say so when `dist/` is missing or older than `src/`.
+
+## What users see: the changelog, the README, the package
+
+- A change that users of the package can see (a species, morph, behavior, prop, artwork or motion, types,
+  requirements) gets a line in `CHANGELOG.md` under `## [Unreleased]`, in the PR that makes it. Tests,
+  tooling and documents that do not ship get none.
+- `README.md` is also the package's page on npm, where the repository's other files are not next to it.
+  Write links and pictures as absolute URLs (`https://github.com/Uno-Takashi/reptiles-spinner/blob/main/…`),
+  and write usage examples as complete `tsx` modules: `check:pack` fails on a relative link, and
+  `check:consumer` compiles every `tsx` block against the packed package.
+- The README states the oldest supported versions (React 18, TypeScript 5.0, `@types/react` 18.2.6), and
+  the `floor` project of `check:consumer` installs exactly those. Change both together, with FR-038 in
+  `specs/001-spinner-core/spec.md`.
+- What is published where, what npm requires and the steps only the owner can take are in
+  `docs/publishing.md`. Versioning is in `specs/001-spinner-core/contracts/public-api.md`.
 
 ## Checking the rendering, and images and videos for PRs
 
@@ -126,6 +146,8 @@ pnpm run capture --story spinners-leopardgecko--showcase --out "$W" --name reduc
   in the middle of a motion.
 - Only Chromium can be checked here. A glitch that appears only in Safari or Firefox cannot be called fixed
   just because it does not show up here.
+- The README's picture is the one capture that is committed: `docs/images/gallery.png`. How to take it
+  again, and why it must not be moved, is in `docs/publishing.md`.
 
 ## Maintenance
 
