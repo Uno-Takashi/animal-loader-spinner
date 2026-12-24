@@ -1,0 +1,58 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { spinnerArgs } from "../stories/argTypes";
+import { Showcase as ShowcaseGrid } from "../stories/Showcase";
+import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs";
+import { Variations } from "../stories/Variations";
+import {
+  ALLIGATOR_SNAPPING_TURTLE_INFO,
+  AlligatorSnappingTurtleSpinner,
+} from "./AlligatorSnappingTurtle";
+
+const meta = {
+  title: "Spinners/AlligatorSnappingTurtle",
+  component: AlligatorSnappingTurtleSpinner,
+  tags: ["autodocs"],
+  argTypes: speciesArgTypes(ALLIGATOR_SNAPPING_TURTLE_INFO),
+  args: spinnerArgs,
+  parameters: {
+    docs: { description: { component: speciesDocs(ALLIGATOR_SNAPPING_TURTLE_INFO) } },
+  },
+} satisfies Meta<typeof AlligatorSnappingTurtleSpinner>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Try the props with the controls. */
+export const Playground: Story = {};
+
+/** Mono. */
+export const Mono: Story = { args: { variant: "mono" } };
+
+/**
+ * Color and mono on light and dark backgrounds. You can change `behavior` and `morph` to see
+ * each one.
+ */
+export const Showcase: Story = {
+  parameters: { layout: "fullscreen" },
+  render: (args) => (
+    <ShowcaseGrid
+      Spinner={AlligatorSnappingTurtleSpinner}
+      speedMultiplier={args.speedMultiplier}
+      morph={args.morph}
+      behavior={args.behavior}
+    />
+  ),
+};
+
+/** Lays out every available behavior. */
+export const Behaviors: Story = {
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: (args) => (
+    <Variations
+      Spinner={AlligatorSnappingTurtleSpinner}
+      info={ALLIGATOR_SNAPPING_TURTLE_INFO}
+      show="behaviors"
+      speedMultiplier={args.speedMultiplier}
+    />
+  ),
+};
