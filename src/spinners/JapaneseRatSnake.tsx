@@ -80,9 +80,10 @@ const PALETTE: Palette<"body" | "stripe" | "eye" | "tongue" | "bark" | "rim"> = 
   secondary: "stripe",
   morphs: {
     // The white snake of Iwakuni. No dark pigment: white all over with no stripes, and ruby eyes.
-    // An off-white, so that the outline remains on a white page.
+    // An off-white, so that the outline remains on a white page. The stripes point at the body
+    // token (not its hex again), so they stay hidden when the `color` prop replaces the body.
     albino: {
-      color: { body: "#e4dac2", stripe: "#e4dac2", eye: "#cc3348", tongue: "#e58a9b" },
+      color: { body: "#e4dac2", stripe: "var(--rs-body)", eye: "#cc3348", tongue: "#e58a9b" },
       mono: { stripe: "ink" },
     },
     // A life stage, not a breed. Gray with brown ladder-like crossbars (the CSS swaps the stripes

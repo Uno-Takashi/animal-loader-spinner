@@ -308,9 +308,8 @@ describe("Tokay gecko", () => {
       "FR-015: %s has no spots (they take the body color; in mono they are not cut out)",
       (morph) => {
         const color = setup({ morph }).frame;
-        expect(color.style.getPropertyValue("--rs-spot")).toBe(
-          color.style.getPropertyValue("--rs-body"),
-        );
+        // The spots point at the body token, so they are the body's color whatever it is
+        expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
         document.body.innerHTML = "";
         const mono = setup({ morph, variant: "mono" }).frame;
         expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
@@ -346,9 +345,30 @@ describe("Tokay gecko", () => {
       expect(setup().css).not.toMatch(/rs-tg-m-/);
     });
 
-    it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "granite", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
+      for (const morph of TOKAY_GECKO_INFO.morphs) {
+        document.body.innerHTML = "";
+        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+        // A token that is the body's color points at the body token: none repeats its hex
+        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
+        expect(tokens.length, morph.id).toBeGreaterThan(3);
+        for (const token of tokens) {
+          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
+        }
+      }
+      // FR-015: Powder Blue and Leucistic still have no spots. secondaryColor replaces them (the
+      // consumer asked for that color)
+      for (const morph of ["powder-blue", "leucistic"] as const) {
+        document.body.innerHTML = "";
+        const plain = setup({ morph, color: "#123456" }).frame.style;
+        expect(plain.getPropertyValue("--rs-spot"), morph).toBe("var(--rs-body)");
+        document.body.innerHTML = "";
+        const asked = setup({ morph, color: "#123456", secondaryColor: "#654321" }).frame.style;
+        expect(asked.getPropertyValue("--rs-spot"), morph).toBe("#654321");
+      }
     });
   });
 });

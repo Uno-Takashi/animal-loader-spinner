@@ -266,7 +266,8 @@ describe("Asian water monitor", () => {
     it("FR-014: Black Dragon has no yellow markings (not cut out in mono either) and is charcoal, not pure black", () => {
       const color = setup({ morph: "black-dragon" }).frame;
       const body = color.style.getPropertyValue("--rs-body");
-      expect(color.style.getPropertyValue("--rs-spot")).toBe(body);
+      // The markings point at the body token, so they are the body's color whatever it is
+      expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
       const channels = [1, 3, 5].map((i) => Number.parseInt(body.slice(i, i + 2), 16));
       // Dark, but far enough from black to show on a dark background
       expect(Math.max(...channels)).toBeLessThan(0x60);
@@ -281,9 +282,29 @@ describe("Asian water monitor", () => {
       expect(setup({ morph: "black-dragon" }).css).not.toContain(".rs-wm-m-");
     });
 
-    it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "black-dragon", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
+      for (const morph of WATER_MONITOR_INFO.morphs) {
+        document.body.innerHTML = "";
+        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+        // A token that is the body's color points at the body token: none repeats its hex
+        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
+        expect(tokens.length, morph.id).toBeGreaterThan(3);
+        for (const token of tokens) {
+          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
+        }
+      }
+      // FR-014: Black Dragon still has no markings. secondaryColor replaces them (the consumer
+      // asked for that color)
+      document.body.innerHTML = "";
+      const dragon = setup({ morph: "black-dragon", color: "#123456" }).frame.style;
+      expect(dragon.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
+      document.body.innerHTML = "";
+      const asked = setup({ morph: "black-dragon", color: "#123456", secondaryColor: "#654321" })
+        .frame.style;
+      expect(asked.getPropertyValue("--rs-spot")).toBe("#654321");
     });
   });
 });

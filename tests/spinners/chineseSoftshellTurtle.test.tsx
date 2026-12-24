@@ -563,7 +563,10 @@ describe("Chinese softshell turtle", () => {
         expect(frame.getAttribute("data-morph")).toBe(morph);
         expect(svg?.classList.contains(`rs-st-m-${morph}`)).toBe(true);
         for (const token of TOKENS) {
-          expect(frame.style.getPropertyValue(`--rs-${token}`), token).toMatch(/^#[0-9a-f]{6}$/);
+          // A color, or a reference to the shell token (the blotches of Albino)
+          expect(frame.style.getPropertyValue(`--rs-${token}`), token).toMatch(
+            /^(#[0-9a-f]{6}|var\(--rs-shell\))$/,
+          );
         }
       },
     );
@@ -576,8 +579,8 @@ describe("Chinese softshell turtle", () => {
       expect(value("shell")).toBe("#d99a2b");
       expect(value("skin")).toBe("#e6b45c");
       expect(value("eye")).toBe("#c2413a");
-      // No blotches
-      expect(value("blotch")).toBe(value("shell"));
+      // No blotches: they point at the shell token, so they are the shell's color whatever it is
+      expect(value("blotch")).toBe("var(--rs-shell)");
       // Golden yellow: red above green above blue, in the shell and the skin; the skin is paler
       for (const token of ["shell", "skin"]) {
         const [r = 0, g = 0, b = 0] = channels(token);
@@ -591,7 +594,7 @@ describe("Chinese softshell turtle", () => {
       expect(r).toBeGreaterThan(g * 2);
       expect(r).toBeGreaterThan(b * 2);
       // Nothing near black, and nothing near white either (the outline must survive on white)
-      for (const token of ["shell", "blotch", "skin", "eye"]) {
+      for (const token of ["shell", "skin", "eye"]) {
         expect(Math.max(...channels(token)), token).toBeGreaterThan(0x90);
         expect(Math.min(...channels(token)), token).toBeLessThan(0xa0);
       }
@@ -612,10 +615,26 @@ describe("Chinese softshell turtle", () => {
       expect(albino.css).toBe(normal.css);
     });
 
-    it("the color prop replaces the shell color, and the secondaryColor prop replaces the skin color", () => {
-      const { frame } = setup({ morph: "albino", color: "#123456", secondaryColor: "#654321" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#654321");
+    it("the color prop replaces the shell color and the secondaryColor prop the skin color in every morph, and nothing keeps the morph's own shell color", () => {
+      for (const morph of CHINESE_SOFTSHELL_TURTLE_INFO.morphs) {
+        document.body.innerHTML = "";
+        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-shell");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456", secondaryColor: "#654321" });
+        expect(frame.style.getPropertyValue("--rs-shell"), morph.id).toBe("#123456");
+        expect(frame.style.getPropertyValue("--rs-skin"), morph.id).toBe("#654321");
+        // A token that is the shell's color points at the shell token: none repeats its hex
+        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
+        expect(tokens.length, morph.id).toBeGreaterThan(3);
+        for (const token of tokens) {
+          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
+        }
+      }
+      // FR-016: Albino still has no blotches
+      document.body.innerHTML = "";
+      const albino = setup({ morph: "albino", color: "#123456", secondaryColor: "#654321" }).frame
+        .style;
+      expect(albino.getPropertyValue("--rs-blotch")).toBe("var(--rs-shell)");
     });
   });
 });

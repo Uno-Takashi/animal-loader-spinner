@@ -287,7 +287,8 @@ describe("US6: Choose a morph and a behavior", () => {
 
   it("a morph that removes the pattern does not cut out the specks, even in mono", () => {
     const { unmount } = render(<EggSpinner morph="plain" />);
-    expect(frame().style.getPropertyValue("--rs-speck")).toBe("#f3ead7");
+    // The specks point at the shell token: they are the shell's color whatever it is
+    expect(frame().style.getPropertyValue("--rs-speck")).toBe("var(--rs-shell)");
     expect(frame().style.getPropertyValue("--rs-shade")).toBe("#d9c9a6");
     unmount();
     render(<EggSpinner morph="plain" variant="mono" />);
@@ -299,6 +300,17 @@ describe("US6: Choose a morph and a behavior", () => {
     render(<EggSpinner morph="green" color="#123456" />);
     expect(frame().style.getPropertyValue("--rs-shell")).toBe("#123456");
     expect(frame().style.getPropertyValue("--rs-speck")).toBe("#2d6a4f");
+  });
+
+  it("a morph that removes the pattern keeps it removed when the color prop replaces the body color", () => {
+    const { unmount } = render(<EggSpinner morph="plain" color="#123456" />);
+    expect(frame().style.getPropertyValue("--rs-shell")).toBe("#123456");
+    expect(frame().style.getPropertyValue("--rs-speck")).toBe("var(--rs-shell)");
+    unmount();
+    // secondaryColor still replaces the pattern token: the consumer asked for that color
+    render(<EggSpinner morph="plain" color="#123456" secondaryColor="#654321" />);
+    expect(frame().style.getPropertyValue("--rs-shell")).toBe("#123456");
+    expect(frame().style.getPropertyValue("--rs-speck")).toBe("#654321");
   });
 
   it("falls back to the default when an unknown morph or behavior arrives at runtime", () => {

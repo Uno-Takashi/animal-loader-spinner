@@ -504,8 +504,9 @@ describe("Japanese mamushi", () => {
       const body = channels(melanistic.body ?? "");
       expect(Math.max(...body)).toBeLessThan(0x50);
       expect(Math.min(...body)).toBeGreaterThan(0x30);
-      // The middles are the body color; the rims are a shade darker (less than 0x20 per channel)
-      expect(melanistic.core).toBe(melanistic.body);
+      // The middles are the body color (they point at the body token); the rims are a shade darker
+      // (less than 0x20 per channel)
+      expect(melanistic.core).toBe("var(--rs-body)");
       const rim = channels(melanistic.blotch ?? "");
       body.forEach((channel, i) => {
         expect(channel - (rim[i] ?? 0)).toBeGreaterThan(0);
@@ -538,9 +539,24 @@ describe("Japanese mamushi", () => {
       expect(setup().css).not.toContain(".rs-jm-m-");
     });
 
-    it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "red", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
+      for (const morph of JAPANESE_MAMUSHI_INFO.morphs) {
+        document.body.innerHTML = "";
+        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+        // A token that is the body's color points at the body token: none repeats its hex
+        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
+        expect(tokens.length, morph.id).toBeGreaterThan(3);
+        for (const token of tokens) {
+          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
+        }
+      }
+      // FR-015: the middles of the Melanistic blotches are still the body's color
+      document.body.innerHTML = "";
+      const melanistic = setup({ morph: "melanistic", color: "#123456" }).frame.style;
+      expect(melanistic.getPropertyValue("--rs-core")).toBe("var(--rs-body)");
     });
   });
 });

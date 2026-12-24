@@ -79,8 +79,9 @@ const PALETTE: Palette<"shell" | "blotch" | "skin" | "eye" | "water"> = {
   secondary: "skin",
   morphs: {
     // No dark pigment: the blotches take the color of the shell (and are not cut out in mono).
+    // They point at the shell token (not its hex again), so they stay hidden under `color` too.
     albino: {
-      color: { shell: "#d99a2b", blotch: "#d99a2b", skin: "#e6b45c", eye: "#c2413a" },
+      color: { shell: "#d99a2b", blotch: "var(--rs-shell)", skin: "#e6b45c", eye: "#c2413a" },
       mono: { blotch: "ink" },
     },
   },

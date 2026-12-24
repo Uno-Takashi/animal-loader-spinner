@@ -80,13 +80,14 @@ const PALETTE: Palette<"body" | "spot" | "eye" | "pupil" | "mouth" | "wall"> = {
   primary: "body",
   secondary: "spot",
   morphs: {
-    // Patternless: the spots take the body color (in mono they are not cut out)
-    "powder-blue": { color: { body: "#9fc6e0", spot: "#9fc6e0" }, mono: { spot: "ink" } },
+    // Patternless: the spots point at the body token (not its hex again), so they stay hidden when
+    // the `color` prop replaces the body (in mono they are not cut out)
+    "powder-blue": { color: { body: "#9fc6e0", spot: "var(--rs-body)" }, mono: { spot: "ink" } },
     granite: { color: { body: "#8a9098", spot: "#30343a" } },
     // Off-white rather than white, so that the outline survives on a white background. Solid
     // dark eyes
     leucistic: {
-      color: { body: "#d9d3ca", spot: "#d9d3ca", eye: "#2a2623", pupil: "#2a2623" },
+      color: { body: "#d9d3ca", spot: "var(--rs-body)", eye: "#2a2623", pupil: "#2a2623" },
       mono: { spot: "ink" },
     },
   },
