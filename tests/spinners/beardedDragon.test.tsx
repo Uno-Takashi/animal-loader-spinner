@@ -290,8 +290,11 @@ describe("Central bearded dragon", () => {
     });
 
     it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "red", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+      for (const morph of BEARDED_DRAGON_INFO.morphs) {
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+      }
     });
   });
 });

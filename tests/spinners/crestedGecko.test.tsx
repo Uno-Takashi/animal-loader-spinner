@@ -358,8 +358,11 @@ describe("Crested gecko", () => {
     });
 
     it("the color prop replaces the body color in every morph", () => {
-      const { frame } = setup({ morph: "harlequin", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
+      for (const morph of CRESTED_GECKO_INFO.morphs) {
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+      }
     });
   });
 });

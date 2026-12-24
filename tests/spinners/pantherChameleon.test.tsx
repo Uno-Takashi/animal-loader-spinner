@@ -415,8 +415,16 @@ describe("Panther chameleon", () => {
     });
 
     it("the color prop replaces the resting body color in every morph, and the excited color stays the locale's", () => {
+      for (const morph of PANTHER_CHAMELEON_INFO.morphs) {
+        document.body.innerHTML = "";
+        const glow = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-glow");
+        document.body.innerHTML = "";
+        const { frame } = setup({ morph: morph.id, color: "#123456" });
+        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
+        expect(frame.style.getPropertyValue("--rs-glow"), morph.id).toBe(glow);
+      }
+      document.body.innerHTML = "";
       const { frame } = setup({ morph: "sambava", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
       expect(frame.style.getPropertyValue("--rs-glow")).toBe("#e6c530");
     });
   });
