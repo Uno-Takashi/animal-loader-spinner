@@ -1,19 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs } from "../stories/argTypes.js";
-import { Showcase as ShowcaseGrid } from "../stories/Showcase.js";
-import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs.js";
-import { Variations } from "../stories/Variations.js";
+import { showcaseStory, speciesMeta, variationsStory } from "../stories/speciesStories.js";
 import { HERMANN_TORTOISE_INFO, HermannTortoiseSpinner } from "./HermannTortoise.js";
 
 const meta = {
+  ...speciesMeta(HERMANN_TORTOISE_INFO),
   title: "Spinners/HermannTortoise",
   component: HermannTortoiseSpinner,
   tags: ["autodocs"],
-  argTypes: speciesArgTypes(HERMANN_TORTOISE_INFO),
-  args: spinnerArgs,
-  parameters: {
-    docs: { description: { component: speciesDocs(HERMANN_TORTOISE_INFO) } },
-  },
 } satisfies Meta<typeof HermannTortoiseSpinner>;
 
 export default meta;
@@ -25,31 +18,12 @@ export const Playground: Story = {};
 /** Mono. */
 export const Mono: Story = { args: { variant: "mono" } };
 
-/**
- * Color and mono on light and dark backgrounds. You can change `behavior` and `morph` to see
- * each one.
- */
-export const Showcase: Story = {
-  parameters: { layout: "fullscreen" },
-  render: (args) => (
-    <ShowcaseGrid
-      Spinner={HermannTortoiseSpinner}
-      speedMultiplier={args.speedMultiplier}
-      morph={args.morph}
-      behavior={args.behavior}
-    />
-  ),
-};
+// Color and mono on light and dark backgrounds. The description is written from the metadata.
+export const Showcase: Story = showcaseStory(HermannTortoiseSpinner, HERMANN_TORTOISE_INFO);
 
 /** Lays out every available behavior. */
-export const Behaviors: Story = {
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => (
-    <Variations
-      Spinner={HermannTortoiseSpinner}
-      info={HERMANN_TORTOISE_INFO}
-      show="behaviors"
-      speedMultiplier={args.speedMultiplier}
-    />
-  ),
-};
+export const Behaviors: Story = variationsStory(
+  HermannTortoiseSpinner,
+  HERMANN_TORTOISE_INFO,
+  "behaviors",
+);

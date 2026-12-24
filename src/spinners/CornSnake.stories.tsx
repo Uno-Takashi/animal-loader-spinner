@@ -1,19 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs } from "../stories/argTypes.js";
-import { Showcase as ShowcaseGrid } from "../stories/Showcase.js";
-import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs.js";
-import { Variations } from "../stories/Variations.js";
+import { showcaseStory, speciesMeta, variationsStory } from "../stories/speciesStories.js";
 import { CORN_SNAKE_INFO, CornSnakeSpinner } from "./CornSnake.js";
 
 const meta = {
+  ...speciesMeta(CORN_SNAKE_INFO),
   title: "Spinners/CornSnake",
   component: CornSnakeSpinner,
   tags: ["autodocs"],
-  argTypes: speciesArgTypes(CORN_SNAKE_INFO),
-  args: spinnerArgs,
-  parameters: {
-    docs: { description: { component: speciesDocs(CORN_SNAKE_INFO) } },
-  },
 } satisfies Meta<typeof CornSnakeSpinner>;
 
 export default meta;
@@ -25,44 +18,11 @@ export const Playground: Story = {};
 /** Mono. */
 export const Mono: Story = { args: { variant: "mono" } };
 
-/**
- * Color and mono on light and dark backgrounds. You can change `behavior` and `morph` to see
- * each one.
- */
-export const Showcase: Story = {
-  parameters: { layout: "fullscreen" },
-  render: (args) => (
-    <ShowcaseGrid
-      Spinner={CornSnakeSpinner}
-      speedMultiplier={args.speedMultiplier}
-      morph={args.morph}
-      behavior={args.behavior}
-    />
-  ),
-};
+// Color and mono on light and dark backgrounds. The description is written from the metadata.
+export const Showcase: Story = showcaseStory(CornSnakeSpinner, CORN_SNAKE_INFO);
 
 /** Lays out every available behavior. */
-export const Behaviors: Story = {
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => (
-    <Variations
-      Spinner={CornSnakeSpinner}
-      info={CORN_SNAKE_INFO}
-      show="behaviors"
-      speedMultiplier={args.speedMultiplier}
-    />
-  ),
-};
+export const Behaviors: Story = variationsStory(CornSnakeSpinner, CORN_SNAKE_INFO, "behaviors");
 
 /** Lays out every available morph. */
-export const Morphs: Story = {
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => (
-    <Variations
-      Spinner={CornSnakeSpinner}
-      info={CORN_SNAKE_INFO}
-      show="morphs"
-      speedMultiplier={args.speedMultiplier}
-    />
-  ),
-};
+export const Morphs: Story = variationsStory(CornSnakeSpinner, CORN_SNAKE_INFO, "morphs");

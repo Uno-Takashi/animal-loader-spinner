@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { spinnerArgs, spinnerArgTypes } from "./argTypes.js";
 import { EGG_BEHAVIORS, EGG_MORPHS, EggSpinner } from "./fixtures/EggSpinner.js";
-import { Showcase as ShowcaseGrid } from "./Showcase.js";
+import { showcaseStory } from "./speciesStories.js";
 
 // Tries the common props (specs/001-spinner-core) with sample artwork (an egg) that does not
 // depend on any species. The egg is not published. The per-species spinners are under "Spinners".
@@ -60,14 +60,4 @@ export const Fast: Story = { args: { speedMultiplier: 2 } };
  * Color and mono on light and dark backgrounds. The same layout as the images and videos
  * attached to PRs.
  */
-export const Showcase: Story = {
-  parameters: { layout: "fullscreen" },
-  render: (args) => (
-    <ShowcaseGrid
-      Spinner={EggSpinner}
-      speedMultiplier={args.speedMultiplier}
-      morph={args.morph}
-      behavior={args.behavior}
-    />
-  ),
-};
+export const Showcase: Story = showcaseStory(EggSpinner);

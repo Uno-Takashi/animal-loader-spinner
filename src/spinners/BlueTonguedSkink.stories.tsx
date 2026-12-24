@@ -1,19 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs } from "../stories/argTypes.js";
-import { Showcase as ShowcaseGrid } from "../stories/Showcase.js";
-import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs.js";
-import { Variations } from "../stories/Variations.js";
+import { showcaseStory, speciesMeta, variationsStory } from "../stories/speciesStories.js";
 import { BLUE_TONGUED_SKINK_INFO, BlueTonguedSkinkSpinner } from "./BlueTonguedSkink.js";
 
 const meta = {
+  ...speciesMeta(BLUE_TONGUED_SKINK_INFO),
   title: "Spinners/BlueTonguedSkink",
   component: BlueTonguedSkinkSpinner,
   tags: ["autodocs"],
-  argTypes: speciesArgTypes(BLUE_TONGUED_SKINK_INFO),
-  args: spinnerArgs,
-  parameters: {
-    docs: { description: { component: speciesDocs(BLUE_TONGUED_SKINK_INFO) } },
-  },
 } satisfies Meta<typeof BlueTonguedSkinkSpinner>;
 
 export default meta;
@@ -25,44 +18,19 @@ export const Playground: Story = {};
 /** Mono. */
 export const Mono: Story = { args: { variant: "mono" } };
 
-/**
- * Color and mono on light and dark backgrounds. You can change `behavior` and `morph` to see
- * each one.
- */
-export const Showcase: Story = {
-  parameters: { layout: "fullscreen" },
-  render: (args) => (
-    <ShowcaseGrid
-      Spinner={BlueTonguedSkinkSpinner}
-      speedMultiplier={args.speedMultiplier}
-      morph={args.morph}
-      behavior={args.behavior}
-    />
-  ),
-};
+// Color and mono on light and dark backgrounds. The description is written from the metadata.
+export const Showcase: Story = showcaseStory(BlueTonguedSkinkSpinner, BLUE_TONGUED_SKINK_INFO);
 
 /** Lays out every available behavior. */
-export const Behaviors: Story = {
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => (
-    <Variations
-      Spinner={BlueTonguedSkinkSpinner}
-      info={BLUE_TONGUED_SKINK_INFO}
-      show="behaviors"
-      speedMultiplier={args.speedMultiplier}
-    />
-  ),
-};
+export const Behaviors: Story = variationsStory(
+  BlueTonguedSkinkSpinner,
+  BLUE_TONGUED_SKINK_INFO,
+  "behaviors",
+);
 
 /** Lays out every available morph. */
-export const Morphs: Story = {
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-  render: (args) => (
-    <Variations
-      Spinner={BlueTonguedSkinkSpinner}
-      info={BLUE_TONGUED_SKINK_INFO}
-      show="morphs"
-      speedMultiplier={args.speedMultiplier}
-    />
-  ),
-};
+export const Morphs: Story = variationsStory(
+  BlueTonguedSkinkSpinner,
+  BLUE_TONGUED_SKINK_INFO,
+  "morphs",
+);
