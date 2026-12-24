@@ -48,6 +48,18 @@ describe("How species files are written", () => {
       expect(code).not.toContain("${");
     },
   );
+
+  it("every species file has a CSS prefix of its own (class and keyframes names are shared across the whole document)", () => {
+    const prefixes = files.map((file) => {
+      const found = [
+        ...readFileSync(`src/spinners/${file}`, "utf8").matchAll(/\bprefix="([^"]*)"/g),
+      ].map((m) => m[1] ?? "");
+      expect(found.length, `prefix="…" in ${file}`).toBe(1);
+      return found[0] ?? "";
+    });
+    for (const prefix of prefixes) expect(prefix).toMatch(/^[a-z]+$/);
+    expect([...new Set(prefixes)]).toEqual(prefixes);
+  });
 });
 
 describe("SPECIES", () => {
