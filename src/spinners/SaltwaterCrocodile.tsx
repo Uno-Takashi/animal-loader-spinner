@@ -7,8 +7,8 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 // and lower teeth both visible with the mouth shut, with one large lower tooth near the front), the
 // eye and the nostril raised above the line of the snout, a low heavy body on short limbs, low
 // scutes on the back (none on the neck) and a long tail with a saw-toothed crest and dark bands.
-// Behaviors: death roll (tucks the limbs, bends into a shallow C and spins three times around its
-// own long axis) / low float (hangs at an angle under a water surface with only the eye and the
+// Behaviors: death roll (tucks the limbs, lines the tail up with the body and spins three times
+// around one straight long axis) / low float (hangs at an angle under a water surface with only the eye and the
 // nostril above it) / mouth gaping (lies still and holds the mouth wide open). Feeding, hiding and
 // resting are never mixed within one behavior.
 // The artwork without animation is the crocodile on land, right side up, mouth shut, no water.
@@ -83,14 +83,18 @@ const PALETTE: Palette<"body" | "belly" | "band" | "eye" | "water"> = {
 // Death roll: the flip groups go scaleY 1 → -1 → 1 (the outline turning around its own axis). The
 //   belly view swells only on the way from 1 to -1 and the back view only on the way back, so the
 //   order is back up → belly toward the viewer → belly up → back toward the viewer. The core keeps
-//   the body from vanishing while the outline is edge-on. The limbs shrink into the body, and the
-//   head and the tail segments rotate to the same side (a shallow C) before the first turn.
+//   the body from vanishing while the outline is edge-on. Before the first turn the limbs shrink
+//   into the body and the tail segments turn onto the axis of the torso, so that every part spins
+//   around the same straight line. The bend of the head and the tail that was measured in rolling
+//   alligators lies in the horizontal plane, that is toward the viewer of a side view: it is drawn
+//   only as a shortening of the head and of the tail (scaleX), never as a bow up or down.
 // Low float: the whole animal is lifted and tilted about the neck (tail down) and the head is
 //   rotated back by the same angle, so the head stays level under the fixed surface line.
 // Mouth gaping: the top of the head (upper jaw, eye) rotates about the jaw joint; the lower jaw
 //   stays. The torso breathes.
-// The tail droops to the ground at rest: --rs-sc-r is the rest angle of a segment, --rs-sc-c its
-// angle in the C of the death roll.
+// The tail droops to the ground at rest: --rs-sc-r is the rest angle of a segment. --rs-sc-n is the
+// length that is left of the head or of a tail segment while it is bent toward the viewer in the
+// death roll (nested segments shorten with the first one, so theirs is 1).
 const CSS = `
 .rs-sc-body{fill:var(--rs-body)}
 .rs-sc-belly{fill:var(--rs-belly)}
@@ -104,22 +108,21 @@ const CSS = `
 .rs-sc-water{fill:none;stroke:var(--rs-water);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:12 4;opacity:0}
 .rs-sc-flip{transform-origin:50px 50px}
 .rs-sc-all{transform-origin:68px 50px}
-.rs-sc-head{transform-origin:68px 50px}
+.rs-sc-head{transform-origin:68px 50px;--rs-sc-n:.92}
 .rs-sc-upper{transform-origin:74px 50px}
 .rs-sc-hind{transform-origin:47.5px 54px}
 .rs-sc-fore{transform-origin:62.5px 54.5px}
 .rs-sc-seg{transform:rotate(var(--rs-sc-r))}
-.rs-sc-t1{transform-origin:44px 50px;--rs-sc-r:-6deg;--rs-sc-c:10deg}
-.rs-sc-t2{transform-origin:30px 50px;--rs-sc-r:-6deg;--rs-sc-c:12deg}
-.rs-sc-t3{transform-origin:17px 50px;--rs-sc-r:-5deg;--rs-sc-c:12deg}
+.rs-sc-t1{transform-origin:44px 50px;--rs-sc-r:-6deg;--rs-sc-n:.86}
+.rs-sc-t2{transform-origin:30px 50px;--rs-sc-r:-6deg;--rs-sc-n:1}
+.rs-sc-t3{transform-origin:17px 50px;--rs-sc-r:-5deg;--rs-sc-n:1}
 .rs-sc-b-death-roll .rs-sc-flip{animation:rs-sc-roll calc(4s / var(--rs-speed)) ease-in-out infinite}
 .rs-sc-b-death-roll .rs-sc-core{animation:rs-sc-solid calc(4s / var(--rs-speed)) linear infinite}
 .rs-sc-b-death-roll .rs-sc-under{animation:rs-sc-show calc(4s / var(--rs-speed)) ease-in-out infinite}
 .rs-sc-b-death-roll .rs-sc-over{animation:rs-sc-back calc(4s / var(--rs-speed)) ease-in-out infinite}
 .rs-sc-b-death-roll .rs-sc-limb{animation:rs-sc-tuck calc(4s / var(--rs-speed)) ease-in-out infinite}
-.rs-sc-b-death-roll .rs-sc-head{animation:rs-sc-arch calc(4s / var(--rs-speed)) ease-in-out infinite}
-.rs-sc-b-death-roll .rs-sc-seg{animation:rs-sc-curl calc(4s / var(--rs-speed)) ease-in-out infinite}
-.rs-sc-b-death-roll .rs-sc-all{animation:rs-sc-dip calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-sc-b-death-roll .rs-sc-head{animation:rs-sc-cant calc(4s / var(--rs-speed)) ease-in-out infinite}
+.rs-sc-b-death-roll .rs-sc-seg{animation:rs-sc-cant calc(4s / var(--rs-speed)) ease-in-out infinite}
 .rs-sc-b-float .rs-sc-all{animation:rs-sc-sink calc(6s / var(--rs-speed)) ease-in-out infinite}
 .rs-sc-b-float .rs-sc-head{animation:rs-sc-level calc(6s / var(--rs-speed)) ease-in-out infinite}
 .rs-sc-b-float .rs-sc-seg{animation:rs-sc-drift calc(3s / var(--rs-speed)) ease-in-out infinite}
@@ -134,9 +137,7 @@ const CSS = `
 @keyframes rs-sc-show{0%,18%,28%,38%,48%,58%,68%,100%{transform:scaleY(0)}23%,43%,63%{transform:scaleY(1)}}
 @keyframes rs-sc-back{0%,28%,38%,48%,58%,68%,78%,100%{transform:scaleY(0)}33%,53%,73%{transform:scaleY(1)}}
 @keyframes rs-sc-tuck{0%,5%,92%,100%{transform:rotate(0deg) scale(1)}15%,81%{transform:rotate(55deg) scale(.15)}}
-@keyframes rs-sc-arch{0%,5%,92%,100%{transform:rotate(0deg)}16%,80%{transform:rotate(-16deg)}}
-@keyframes rs-sc-curl{0%,5%,92%,100%{transform:rotate(var(--rs-sc-r))}16%,80%{transform:rotate(var(--rs-sc-c))}}
-@keyframes rs-sc-dip{0%,5%,92%,100%{transform:translateY(0)}16%,80%{transform:translateY(4px)}}
+@keyframes rs-sc-cant{0%,5%,92%,100%{transform:rotate(var(--rs-sc-r,0deg)) scaleX(1)}16%,80%{transform:rotate(0deg) scaleX(var(--rs-sc-n))}}
 @keyframes rs-sc-sink{0%,100%{transform:translateY(-11.5px) rotate(-12deg)}26%,80%{transform:translateY(-8.6px) rotate(-22deg)}}
 @keyframes rs-sc-level{0%,100%{transform:rotate(12deg)}26%,80%{transform:rotate(22deg)}}
 @keyframes rs-sc-drift{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}

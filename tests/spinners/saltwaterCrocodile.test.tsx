@@ -179,7 +179,7 @@ describe("Saltwater crocodile", () => {
   });
 
   describe("Behavior: Death roll", () => {
-    it("FR-007: the limbs are tucked and the head and tail bent to the same side before the first turn, until the last turn has ended", () => {
+    it("FR-007: the limbs are tucked, the tail is lined up with the body and the head and tail are bent toward the viewer before the first turn, until the last turn has ended", () => {
       const { css } = setup();
       const turning = at(css, "rs-sc-roll", "scaleY(-1)");
       const upright = at(css, "rs-sc-roll", "scaleY(1)");
@@ -187,12 +187,11 @@ describe("Saltwater crocodile", () => {
       const last = Math.min(...upright.filter((p) => p > Math.max(...turning)));
 
       expect(css).toContain(".rs-sc-b-death-roll .rs-sc-limb{animation:rs-sc-tuck calc(4s ");
-      expect(css).toContain(".rs-sc-b-death-roll .rs-sc-head{animation:rs-sc-arch calc(4s ");
-      expect(css).toContain(".rs-sc-b-death-roll .rs-sc-seg{animation:rs-sc-curl calc(4s ");
+      expect(css).toContain(".rs-sc-b-death-roll .rs-sc-head{animation:rs-sc-cant calc(4s ");
+      expect(css).toContain(".rs-sc-b-death-roll .rs-sc-seg{animation:rs-sc-cant calc(4s ");
       for (const [name, held] of [
         ["rs-sc-tuck", "scale(."],
-        ["rs-sc-arch", "rotate(-"],
-        ["rs-sc-curl", "var(--rs-sc-c)"],
+        ["rs-sc-cant", "scaleX(var(--rs-sc-n))"],
       ] as const) {
         const [from = Number.NaN, to = Number.NaN] = at(css, name, held);
         expect(from, name).toBeLessThanOrEqual(first);
@@ -203,11 +202,47 @@ describe("Saltwater crocodile", () => {
       // Tucked: the limbs shrink into the body
       const tucked = stops(css, "rs-sc-tuck").find(([, d]) => d.includes("scale(."))?.[1] ?? "";
       expect(Number(/scale\(([\d.]+)\)/.exec(tucked)?.[1])).toBeLessThan(0.3);
-      // The same side: the head turns snout-up (negative angle, pivot behind the snout) and every
-      // tail segment turns tip-up (positive angle, pivot in front of the tip)
-      const bends = [...css.matchAll(/--rs-sc-c:(-?[\d.]+)deg/g)].map((m) => Number(m[1]));
-      expect(bends.length).toBe(3);
-      for (const bend of bends) expect(bend).toBeGreaterThan(0);
+      // At rest each tail segment keeps its drooping angle and nothing is shortened
+      expect(stops(css, "rs-sc-cant")[0]?.[1]).toBe(
+        "transform:rotate(var(--rs-sc-r,0deg)) scaleX(1)",
+      );
+      // The bend toward the viewer is drawn as a slight shortening: the head, and the tail more
+      // than the head (the first tail segment carries the two nested in it)
+      const left = (selector: string) =>
+        Number(new RegExp(`\\.rs-sc-${selector}\\{[^}]*--rs-sc-n:([\\d.]+)`).exec(css)?.[1]);
+      expect(left("head")).toBeLessThan(1);
+      expect(left("head")).toBeGreaterThanOrEqual(0.8);
+      expect(left("t1")).toBeLessThan(left("head"));
+      expect(left("t1")).toBeGreaterThanOrEqual(0.8);
+      expect(left("t2")).toBe(1);
+      expect(left("t3")).toBe(1);
+    });
+
+    it("FR-007: while it turns, the head and every tail segment lie on the axis of the torso (no bow up or down)", () => {
+      const { css } = setup();
+      // The only pose held through the turns: no rotation of the head or of a tail segment
+      const held = stops(css, "rs-sc-cant").filter(([p]) => p > 5 && p < 92);
+      expect(held.length).toBe(2);
+      for (const [, d] of held) expect(d).toBe("transform:rotate(0deg) scaleX(var(--rs-sc-n))");
+      // No angle is kept for a C in the plane of the picture, and the animal as a whole is not
+      // moved or turned (it spins where it lies)
+      expect(css).not.toContain("--rs-sc-c");
+      const moving = behaviorRules(css, "death-roll");
+      expect(moving).not.toContain(".rs-sc-all");
+      // Apart from the limbs folding back, nothing rotates in the plane of the picture
+      for (const name of ["roll", "solid", "show", "back", "cant"]) {
+        for (const [, d] of stops(css, `rs-sc-${name}`)) {
+          expect(d.replace("rotate(var(--rs-sc-r,0deg))", ""), name).not.toMatch(
+            /rotate\((?!0deg)/,
+          );
+        }
+      }
+      // Every part shares the axis y = 50: the joints of the head and of the tail segments
+      for (const part of ["head", "t1", "t2", "t3", "flip", "under", "over"]) {
+        expect(css, part).toMatch(
+          new RegExp(`\\.rs-sc-${part}\\{[^}]*transform-origin:[\\d.]+px 50px`),
+        );
+      }
     });
 
     it("FR-008: every part turns around its own axis, together, three times, always in the same direction", () => {
@@ -224,7 +259,6 @@ describe("Saltwater crocodile", () => {
       expect(belly.length).toBe(3);
       // The outline only flips about its long axis: it never rotates in the plane of the picture
       for (const [, d] of stops(css, "rs-sc-roll")) expect(d).toMatch(/^transform:scaleY\(-?1\)$/);
-      for (const [, d] of stops(css, "rs-sc-dip")) expect(d).not.toContain("rotate");
 
       // Belly toward the viewer halfway from "back up" to "belly up" …
       const facingBelly = at(css, "rs-sc-show", "scaleY(1)");
