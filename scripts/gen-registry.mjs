@@ -175,6 +175,12 @@ ${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}.js";\
 };
 
 // The "Species" table in the README. Only the part between the markers is replaced.
+// The README is also the package's page on the npm registry, where the repository's files are not
+// next to it, so the links to the per-species specs are absolute URLs (scripts/check-pack.mjs
+// fails on a relative one). The base comes from `repository.url` in package.json.
+const SPECS_URL = `${JSON.parse(readFileSync("package.json", "utf8"))
+  .repository.url.replace(/^git\+/, "")
+  .replace(/\.git$/, "")}/blob/main/specs`;
 const README = "README.md";
 const START = "<!-- species:start -->";
 const END = "<!-- species:end -->";
@@ -186,7 +192,7 @@ const table = [
   "| --- | --- | --- | --- | --- |",
   ...species.map(
     (s) =>
-      `| [${s.nameEn}](specs/${s.spec}/spec.md)<br>${s.nameJa} | *${s.scientificName}* | \`${s.component}\`<br>\`"${s.id}"\` | ${list(s.behaviors)} | ${list(s.morphs)} |`,
+      `| [${s.nameEn}](${SPECS_URL}/${s.spec}/spec.md)<br>${s.nameJa} | *${s.scientificName}* | \`${s.component}\`<br>\`"${s.id}"\` | ${list(s.behaviors)} | ${list(s.morphs)} |`,
   ),
 ].join("\n");
 let readme = "";
