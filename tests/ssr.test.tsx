@@ -2,6 +2,7 @@ import { act } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LeopardGeckoSpinner } from "../src/index";
 import { EggSpinner } from "../src/stories/fixtures/EggSpinner";
 
 // Server rendering (FR-017): raises no error, and causes no mismatch when display starts in the
@@ -32,6 +33,23 @@ describe("Server rendering", () => {
     [
       "mono, size, speed, color",
       <EggSpinner key="b" variant="mono" size="3rem" speedMultiplier={1.5} color="teal" />,
+    ],
+    // A species as it is shipped: its own CSS goes into the page through a `<style>` inside the SVG,
+    // which is where a mismatch would come from
+    ["a shipped species, default", <LeopardGeckoSpinner key="c" />],
+    [
+      "a shipped species: mono, another morph and behavior, size, speed, colors, label",
+      <LeopardGeckoSpinner
+        key="d"
+        variant="mono"
+        morph="black-night"
+        behavior="tongue-flick"
+        size="10dvh"
+        speedMultiplier={0.5}
+        color=""
+        secondaryColor="#fedcba"
+        label="読み込み中"
+      />,
     ],
   ])("hydration raises no mismatch warning (%s)", async (_name, element) => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
