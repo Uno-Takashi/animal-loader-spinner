@@ -95,7 +95,8 @@ differ and the artwork does not
 leg is one color from side to side; without `secondaryColor`, the stills are the same as before
 
 - [X] T013 In `tests/spinners/aldabraGiantTortoise.test.tsx`, require the `gap` token in color to refer to the
-  skin token, with and without `secondaryColor` (FR-012); the test fails before T014
+  skin token, with and without `secondaryColor`, and the edge and the leg to be painted with the `gap` and
+  `skin` tokens (FR-012); the test fails before T014
 - [X] T014 In `src/spinners/AldabraGiantTortoise.tsx`, make the color value of `gap` a reference to the skin
   token (`var(--rs-skin)`)
 - [X] T015 Capture color and mono with and without `secondaryColor` before and after, and confirm that only

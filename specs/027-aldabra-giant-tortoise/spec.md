@@ -152,7 +152,8 @@ colors) does not.
 - When the neck is stretched up, the head must stay inside the frame.
 - When the skin is recolored in color (the second color, `secondaryColor`), the edge of the near legs takes
   the new color with it. A rim in the default gray must not appear around the recolored legs. The legs on the
-  far side keep their own darker gray.
+  far side keep their own darker gray. With a translucent second color the edge is still that color, but it
+  shows as a paler rim, as every overlap between two skin-colored parts does (the leg lies on top of its edge).
 
 ## Requirements *(mandatory)*
 
@@ -195,8 +196,8 @@ colors) does not.
   "Sources": it could not be confirmed for this species beyond a keeper's anecdote).
 - **FR-012**: Color MUST be drawn as a plain gray-brown shell with darker seams and a gray head, neck and
   legs. The legs on the far side MUST be a darker gray than the near ones. In color, the edge of the near
-  legs MUST be the color the skin is drawn in, whatever that color is: with the default skin color and with a
-  skin color given through `secondaryColor` alike, the edge MUST NOT show.
+  legs MUST be the color the skin is drawn in, whatever that color is: with the default skin color and with an
+  opaque skin color given through `secondaryColor` alike, the edge MUST NOT show.
 - **FR-013**: Mono MUST fill the shell, head, neck and legs in one color and draw the seams, the eye and the
   toenails in the paper (cut-out) color, with a thin paper edge where a near leg overlaps a far leg.
 - **FR-014**: For every behavior, one cycle MUST be 2–6 seconds at 1× speed.
