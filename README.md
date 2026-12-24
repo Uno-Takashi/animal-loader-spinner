@@ -67,7 +67,7 @@ import { ReptileSpinner, SPECIES } from "reptiles-spinner";
 ## Species
 
 <!-- species:start -->
-Species available: 11. For behaviors and morphs, the first one is the default.
+Species available: 21. For behaviors and morphs, the first one is the default.
 
 | Species | Scientific name | Component | Behaviors (`behavior`) | Morphs (`morph`) |
 | --- | --- | --- | --- | --- |
@@ -78,10 +78,20 @@ Species available: 11. For behaviors and morphs, the first one is the default.
 | [Hermann's tortoise](specs/006-hermann-tortoise/spec.md)<br>ヘルマンリクガメ | *Testudo hermanni* | `HermannTortoiseSpinner`<br>`"hermann-tortoise"` | `retreat` (Retreat into the shell)<br>`walk` (Walk) | `normal` (Normal (wild type)) |
 | [Schlegel's Japanese gecko](specs/007-japanese-gecko/spec.md)<br>ニホンヤモリ | *Gekko japonicus* | `JapaneseGeckoSpinner`<br>`"japanese-gecko"` | `wall-walk` (Wall walk)<br>`eye-lick` (Eye lick)<br>`ambush` (Ambush) | `normal` (Normal (wild type)) |
 | [Crested gecko](specs/008-crested-gecko/spec.md)<br>クレステッドゲッコー | *Correlophus ciliatus* | `CrestedGeckoSpinner`<br>`"crested-gecko"` | `eye-lick` (Eye lick)<br>`leap` (Leap) | `normal` (Normal (Patternless))<br>`tiger` (Tiger)<br>`flame` (Flame)<br>`harlequin` (Harlequin)<br>`pinstripe` (Pinstripe)<br>`dalmatian` (Dalmatian) |
+| [Ball python](specs/009-ball-python/spec.md)<br>ボールパイソン | *Python regius* | `BallPythonSpinner`<br>`"ball-python"` | `ball` (Curl into a ball)<br>`tongue-flick` (Tongue flick) | `normal` (Normal)<br>`albino` (Albino)<br>`pastel` (Pastel)<br>`piebald` (Piebald (Pied))<br>`banana` (Banana)<br>`mojave` (Mojave) |
 | [Western hognose snake](specs/010-western-hognose-snake/spec.md)<br>セイブシシバナヘビ | *Heterodon nasicus* | `WesternHognoseSnakeSpinner`<br>`"western-hognose-snake"` | `play-dead` (Play dead)<br>`hood-bluff` (Hood bluff)<br>`dig` (Dig with the snout) | `normal` (Normal)<br>`albino` (Albino)<br>`anaconda` (Anaconda (Conda))<br>`arctic` (Arctic)<br>`axanthic` (Axanthic) |
 | [Blue-tongued skink](specs/011-blue-tongued-skink/spec.md)<br>アオジタトカゲ | *Tiliqua scincoides* | `BlueTonguedSkinkSpinner`<br>`"blue-tongued-skink"` | `tongue-display` (Tongue display)<br>`tongue-flick` (Tongue flick)<br>`walk` (Belly walk) | `normal` (Normal)<br>`albino` (Albino)<br>`hypermelanistic` (Hypermelanistic) |
+| [Frilled lizard](specs/012-frilled-lizard/spec.md)<br>エリマキトカゲ | *Chlamydosaurus kingii* | `FrilledLizardSpinner`<br>`"frilled-lizard"` | `frill-display` (Frill display)<br>`bipedal-run` (Bipedal run)<br>`freeze` (Freeze) | `normal` (Normal (wild type)) |
 | [Green iguana](specs/013-green-iguana/spec.md)<br>グリーンイグアナ | *Iguana iguana* | `GreenIguanaSpinner`<br>`"green-iguana"` | `head-bob` (Head bob)<br>`tail-whip` (Tail whip)<br>`bask` (Basking) | `normal` (Normal (Green))<br>`red` (Red)<br>`blue` (Blue (Axanthic))<br>`albino` (Albino) |
+| [Panther chameleon](specs/014-panther-chameleon/spec.md)<br>パンサーカメレオン | *Furcifer pardalis* | `PantherChameleonSpinner`<br>`"panther-chameleon"` | `tongue-strike` (Tongue strike)<br>`excited-colour` (Excited colours)<br>`sway-scan` (Sway and scan) | `ambilobe` (Ambilobe)<br>`nosy-be` (Nosy Be)<br>`ambanja` (Ambanja)<br>`sambava` (Sambava)<br>`tamatave` (Tamatave) |
+| [Armadillo girdled lizard](specs/015-armadillo-lizard/spec.md)<br>アルマジロトカゲ | *Ouroborus cataphractus* | `ArmadilloLizardSpinner`<br>`"armadillo-lizard"` | `tail-bite` (Tail-biting ring) | `normal` (Normal (wild type)) |
+| [Japanese grass lizard](specs/016-japanese-grass-lizard/spec.md)<br>ニホンカナヘビ | *Takydromus tachydromoides* | `JapaneseGrassLizardSpinner`<br>`"japanese-grass-lizard"` | `bask` (Bask)<br>`dash` (Dash)<br>`tongue-flick` (Tongue flick) | `normal` (Normal (wild type)) |
+| [Japanese five-lined skink](specs/017-japanese-skink/spec.md)<br>ニホントカゲ | *Plestiodon japonicus* | `JapaneseSkinkSpinner`<br>`"japanese-skink"` | `tail-autotomy` (Tail autotomy)<br>`bask` (Bask)<br>`dart` (Dart for cover) | `juvenile` (Juvenile)<br>`adult-female` (Adult female)<br>`adult-male` (Adult male) |
+| [Japanese rat snake](specs/018-japanese-rat-snake/spec.md)<br>アオダイショウ | *Elaphe climacophora* | `JapaneseRatSnakeSpinner`<br>`"japanese-rat-snake"` | `climb` (Climb a tree trunk)<br>`slither` (Slither) | `normal` (Normal (adult))<br>`albino` (Albino (white snake of Iwakuni))<br>`juvenile` (Juvenile) |
 | [Japanese pond turtle](specs/019-japanese-pond-turtle/spec.md)<br>ニホンイシガメ | *Mauremys japonica* | `JapanesePondTurtleSpinner`<br>`"japanese-pond-turtle"` | `bask` (Bask)<br>`swim` (Swim) | `normal` (Normal (wild type)) |
+| [Chinese softshell turtle](specs/020-chinese-softshell-turtle/spec.md)<br>ニホンスッポン | *Pelodiscus sinensis* | `ChineseSoftshellTurtleSpinner`<br>`"chinese-softshell-turtle"` | `snorkel` (Snorkel)<br>`swim` (Swim)<br>`strike` (Strike) | `normal` (Normal (wild type))<br>`albino` (Albino) |
+| [Loggerhead sea turtle](specs/021-loggerhead-sea-turtle/spec.md)<br>アカウミガメ | *Caretta caretta* | `LoggerheadSeaTurtleSpinner`<br>`"loggerhead-sea-turtle"` | `swim` (Swim)<br>`breathe` (Surface to breathe)<br>`crawl` (Crawl up the beach) | `normal` (Normal (wild type)) |
+| [Saltwater crocodile](specs/026-saltwater-crocodile/spec.md)<br>イリエワニ | *Crocodylus porosus* | `SaltwaterCrocodileSpinner`<br>`"saltwater-crocodile"` | `death-roll` (Death roll)<br>`float` (Low float)<br>`gape` (Mouth gaping) | `normal` (Normal (wild type)) |
 <!-- species:end -->
 
 For every species, the per-species spec (`specs/<number>-<species>/spec.md`) records the behaviors it takes
