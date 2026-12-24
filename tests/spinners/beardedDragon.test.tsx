@@ -111,6 +111,13 @@ describe("Central bearded dragon", () => {
       expect(frame.querySelectorAll(".rs-bd-arm .rs-bd-fore .rs-bd-limb").length).toBe(1);
       // No rule moves the limbs themselves (the other three)
       expect(css).not.toMatch(/\.rs-bd-limb\{[^}]*animation/);
+      // Each near-side limb is drawn twice, the wide rim first and the limb on top: both are the
+      // same path (the two far-side limbs, drawn first, have no rim)
+      const paths = (selector: string) =>
+        [...frame.querySelectorAll(selector)].map((path) => path.getAttribute("d"));
+      const rims = paths("path.rs-bd-rim");
+      expect(rims.length).toBe(3);
+      expect(paths("path.rs-bd-limb").slice(2)).toEqual(rims);
     });
 
     it('FR-012: the rest pose has all four limbs on the ground, the mouth closed, and the "beard" pale and deflated', () => {
