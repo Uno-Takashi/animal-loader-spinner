@@ -137,7 +137,7 @@ describe("Crested gecko", () => {
       expect(frame.querySelector(".rs-cg-head .rs-cg-tongue")).not.toBeNull();
       expect(css).toContain(".rs-cg-b-eye-lick .rs-cg-tongue{animation:rs-cg-lick ");
       const lick = keyframes(css, "rs-cg-lick");
-      const hidden = stops(lick, "transform:scale(0)");
+      const hidden = stops(lick, "transform:scale(0) rotate(0deg)");
       expect(hidden).toEqual([0, 12, 34, 58, 80, 100]);
       // Out for less than half of the cycle
       const out = (hidden[2] ?? 0) - (hidden[1] ?? 0) + (hidden[4] ?? 0) - (hidden[3] ?? 0);
@@ -145,6 +145,10 @@ describe("Crested gecko", () => {
       // While it is out, the tip sweeps across the eye (two different angles)
       expect(stops(lick, "transform:scale(1) rotate(8deg)")).toEqual([17, 29, 63, 75]);
       expect(stops(lick, "transform:scale(1) rotate(-8deg)")).toEqual([23, 69]);
+      // Every frame writes the same two functions, so each step is interpolated function by function
+      const lists = [...lick.matchAll(/transform:([^;}]+)/g)].map((match) => match[1] ?? "");
+      expect(lists.length).toBe(3);
+      for (const list of lists) expect(list).toMatch(/^scale\([^)]+\) rotate\([^)]+\)$/);
       // When motion is stopped (no animation), the tongue is retracted
       expect(css).toMatch(/\.rs-cg-tongue\{[^}]*transform:scale\(0\)\}/);
     });

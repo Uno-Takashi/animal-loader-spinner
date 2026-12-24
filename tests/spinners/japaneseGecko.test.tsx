@@ -208,10 +208,14 @@ describe("Schlegel's Japanese gecko", () => {
         ".rs-jg-b-eye-lick .rs-jg-tongue-l{animation-delay:calc(-2s / var(--rs-speed))}",
       );
       // The tongue is out from 12 to 34 % (less than half the cycle)
+      const lick = keyframes(css, "rs-jg-lick");
       const hidden =
-        /^([\d%,]+)\{transform:scale\(0\)\}/.exec(keyframes(css, "rs-jg-lick"))?.[1]?.split(",") ??
-        [];
+        /^([\d%,]+)\{transform:scale\(0\) rotate\(0deg\)\}/.exec(lick)?.[1]?.split(",") ?? [];
       expect(hidden).toEqual(["0%", "12%", "34%", "100%"]);
+      // Every frame writes the same two functions, so each step is interpolated function by function
+      const lists = [...lick.matchAll(/transform:([^;}]+)/g)].map((match) => match[1] ?? "");
+      expect(lists.length).toBe(3);
+      for (const list of lists) expect(list).toMatch(/^scale\([^)]+\) rotate\([^)]+\)$/);
       // When motion is stopped (no animation), the tongue is retracted
       expect(css).toMatch(/\.rs-jg-tongue\{[^}]*transform:scale\(0\)\}/);
     });

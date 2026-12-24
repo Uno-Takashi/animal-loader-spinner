@@ -88,6 +88,8 @@ const PALETTE: Palette<"body" | "spot" | "eye" | "tongue" | "branch"> = {
 // Tongue: retracted by default (the artwork without animation = the rest pose) and extended only
 //   in the "eye lick" behavior. It leaves the tip of the mouth, loops up in front of the snout
 //   and its tip sweeps across the eye (rs-cg-lick). The head lifts a little while it licks.
+//   Every frame of rs-cg-lick writes both functions (scale and rotate), the hidden ones too, so
+//   each step is interpolated function by function.
 // Leap: the body (rs-cg-geck) only crouches, rises and comes down; the view follows it. The
 //   branch it leaves (rs-cg-br-a) shrinks away to the left edge and the next branch (rs-cg-br-b)
 //   grows in from the right edge, so the gap between them passes under the body from right to
@@ -129,7 +131,7 @@ const CSS = `
 .rs-cg-b-leap .rs-cg-br-a{animation:rs-cg-go calc(4s / var(--rs-speed)) linear infinite}
 .rs-cg-b-leap .rs-cg-br-b{animation:rs-cg-come calc(4s / var(--rs-speed)) linear infinite}
 @keyframes rs-cg-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
-@keyframes rs-cg-lick{0%,12%,34%,58%,80%,100%{transform:scale(0)}17%,29%,63%,75%{transform:scale(1) rotate(8deg)}23%,69%{transform:scale(1) rotate(-8deg)}}
+@keyframes rs-cg-lick{0%,12%,34%,58%,80%,100%{transform:scale(0) rotate(0deg)}17%,29%,63%,75%{transform:scale(1) rotate(8deg)}23%,69%{transform:scale(1) rotate(-8deg)}}
 @keyframes rs-cg-tilt{0%,10%,36%,56%,82%,100%{transform:rotate(0deg)}17%,29%,63%,75%{transform:rotate(-4deg)}}
 @keyframes rs-cg-jump{0%,26%,72%,100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}33%,38%{transform:translate(0px,0px) rotate(2deg) scale(1.05,.9)}43%{transform:translate(1px,-14px) rotate(-12deg) scale(.97,1.05)}50%{transform:translate(2px,-24px) rotate(-2deg) scale(1,1)}57%{transform:translate(1px,-14px) rotate(8deg) scale(1,1)}62%{transform:translate(0px,0px) rotate(2deg) scale(1.04,.92)}}
 @keyframes rs-cg-kick{0%,38%,63%,100%{transform:rotate(0deg)}44%,56%{transform:rotate(var(--rs-cg-a))}}
