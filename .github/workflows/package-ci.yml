@@ -21,6 +21,9 @@ on:
       - ".prettierignore"
       # The species metadata tests verify that the spec directories exist.
       - "specs/**"
+      # The tests check the species table in the README (registry:check) and the shape of the changelog.
+      - "README.md"
+      - "CHANGELOG.md"
       - ".github/workflows/package-ci.yml"
   pull_request:
     paths:
@@ -37,6 +40,8 @@ on:
       - ".prettierrc.json"
       - ".prettierignore"
       - "specs/**"
+      - "README.md"
+      - "CHANGELOG.md"
       - ".github/workflows/package-ci.yml"
   workflow_dispatch:
 

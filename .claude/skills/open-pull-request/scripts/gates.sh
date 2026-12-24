@@ -88,7 +88,10 @@ gate_package() {
   fi
   run package "pnpm install" pnpm install --frozen-lockfile
   local script
-  for script in format:check lint typecheck test build check:size check:package build-storybook; do
+  # The same list, in the same order, as Package / CI and Package / Build. check:pack and check:consumer
+  # read the dist/ that build wrote; check:consumer installs from the registry.
+  for script in format:check lint typecheck test build check:size check:package check:pack \
+    check:consumer build-storybook; do
     if node -e "process.exit(require('./package.json').scripts?.['$script'] ? 0 : 1)"; then
       run package "$script" pnpm run "$script"
     else

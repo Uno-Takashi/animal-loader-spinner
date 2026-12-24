@@ -14,6 +14,11 @@ on:
       - "pnpm-workspace.yaml"
       - "tsconfig*.json"
       - "*.config.ts"
+      # They ship in the package, and check:pack reads the README as the registry's page will show it.
+      # The README links into docs/ (its picture is docs/images/gallery.png).
+      - "README.md"
+      - "LICENSE"
+      - "docs/**"
       - ".github/workflows/package-build.yml"
   pull_request:
     paths:
@@ -25,6 +30,9 @@ on:
       - "pnpm-workspace.yaml"
       - "tsconfig*.json"
       - "*.config.ts"
+      - "README.md"
+      - "LICENSE"
+      - "docs/**"
       - ".github/workflows/package-build.yml"
   workflow_dispatch:
 
@@ -73,6 +81,19 @@ jobs:
       # (arethetypeswrong, on the packed tarball).
       - name: Check the package (publint, arethetypeswrong)
         run: pnpm run check:package
+
+      # The files in the packed tarball against the list of what is meant to ship, and the packed README
+      # as the registry's page will show it (absolute links, install commands).
+      - name: Check the packed files (allow-list, README)
+        run: pnpm run check:pack
+
+      # The tarball installed into throwaway projects outside the workspace: React 19, the last React 18,
+      # and the oldest supported React, @types/react and TypeScript. In each: server render of every
+      # spinner, types under bundler, node16 and nodenext, import and require, a bundle of one species,
+      # the README's examples. It installs from the registry (exact versions, under the release-age rule
+      # of pnpm-workspace.yaml).
+      - name: Check the package as a consumer (React 18 and 19)
+        run: pnpm run check:consumer
 
       # That the catalog (Storybook) builds. Publishing is done by Storybook / Deploy.
       - name: Build Storybook

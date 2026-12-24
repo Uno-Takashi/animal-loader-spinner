@@ -4,8 +4,8 @@ All workflows live in `workflows/`.
 
 | Workflow | name | What it does | paths, when |
 | --- | --- | --- | --- |
-| `package-ci.yml` | `Package / CI` | format:check, lint, typecheck, test (Vitest) | `src/**` `tests/**` `scripts/**` `specs/**` + the package's config |
-| `package-build.yml` | `Package / Build` | build (ESM and type definitions), check:size (compressed size of one species, tree-shaking), check:package (publint, arethetypeswrong), Storybook build | `src/**` `scripts/**` + the package's config |
+| `package-ci.yml` | `Package / CI` | format:check, lint, typecheck, test (Vitest) | `src/**` `tests/**` `scripts/**` `specs/**` `README.md` `CHANGELOG.md` + the package's config |
+| `package-build.yml` | `Package / Build` | build (ESM and type definitions), check:size (compressed size of one species, tree-shaking), check:package (publint, arethetypeswrong), check:pack (the packed file list and README), check:consumer (the tarball installed into projects with React 18 and 19), Storybook build | `src/**` `scripts/**` `README.md` `LICENSE` `docs/**` + the package's config |
 | `storybook-deploy.yml` | `Storybook / Deploy` | Publishes the catalog (Storybook) to GitHub Pages (<https://uno-takashi.github.io/reptiles-spinner/>) | main only (`src/**` `.storybook/**` + the package's config), manual |
 | `repo-ci.yml` | `Repo / CI` | actionlint, shellcheck, yamllint, zizmor (workflow security), gitleaks (the whole history reachable from the checked-out commit), CodeQL (`actions`, `javascript-typescript`, `python`) | PRs, main, weekly |
 
@@ -28,6 +28,10 @@ All workflows live in `workflows/`.
   key is caught, revoke the key before allowing it.
 - Jobs that run dependency code (build and test after `pnpm install`) get no write permission
   (`permissions: contents: read`, and checkout with `persist-credentials: false`).
+- `check:consumer` is the one check that installs outside the lockfile: React, `react-dom`, `@types/react`
+  and TypeScript, at exact versions written in `scripts/check-consumer.mjs`, into projects in a temporary
+  directory, without install scripts and under the release-age rule of `pnpm-workspace.yaml`. Dependabot
+  does not see those versions.
 - Spec Kit's generated files (`.specify/`) are excluded from shellcheck and CodeQL (they are upstream code
   and are not edited by hand).
 - CI and Dependabot target the `main` branch.
