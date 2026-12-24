@@ -21,7 +21,16 @@ import { JAPANESE_RAT_SNAKE_INFO } from "./spinners/JapaneseRatSnake";
 import { JAPANESE_POND_TURTLE_INFO } from "./spinners/JapanesePondTurtle";
 import { CHINESE_SOFTSHELL_TURTLE_INFO } from "./spinners/ChineseSoftshellTurtle";
 import { LOGGERHEAD_SEA_TURTLE_INFO } from "./spinners/LoggerheadSeaTurtle";
+import { GREEN_BASILISK_INFO } from "./spinners/GreenBasilisk";
+import { UROMASTYX_INFO } from "./spinners/Uromastyx";
+import { SAVANNAH_MONITOR_INFO } from "./spinners/SavannahMonitor";
+import { GREEN_TREE_PYTHON_INFO } from "./spinners/GreenTreePython";
 import { SALTWATER_CROCODILE_INFO } from "./spinners/SaltwaterCrocodile";
+import { ALDABRA_GIANT_TORTOISE_INFO } from "./spinners/AldabraGiantTortoise";
+import { JAPANESE_MAMUSHI_INFO } from "./spinners/JapaneseMamushi";
+import { ALLIGATOR_SNAPPING_TURTLE_INFO } from "./spinners/AlligatorSnappingTurtle";
+import { WATER_MONITOR_INFO } from "./spinners/WaterMonitor";
+import { TOKAY_GECKO_INFO } from "./spinners/TokayGecko";
 
 /** The available species, ordered by spec number. */
 export const SPECIES = [
@@ -45,7 +54,16 @@ export const SPECIES = [
   JAPANESE_POND_TURTLE_INFO,
   CHINESE_SOFTSHELL_TURTLE_INFO,
   LOGGERHEAD_SEA_TURTLE_INFO,
+  GREEN_BASILISK_INFO,
+  UROMASTYX_INFO,
+  SAVANNAH_MONITOR_INFO,
+  GREEN_TREE_PYTHON_INFO,
   SALTWATER_CROCODILE_INFO,
+  ALDABRA_GIANT_TORTOISE_INFO,
+  JAPANESE_MAMUSHI_INFO,
+  ALLIGATOR_SNAPPING_TURTLE_INFO,
+  WATER_MONITOR_INFO,
+  TOKAY_GECKO_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the available species. */
