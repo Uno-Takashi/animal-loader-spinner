@@ -133,7 +133,9 @@ ignores `node10` and `node16` from a CommonJS file, which a package with no Comm
 publint does not look inside the declarations; arethetypeswrong is what fails on an extensionless specifier
 there. Neither tool tells the `import` condition from `default`: `check:package` passes with either one
 (arethetypeswrong reports the same result for a CommonJS importer both ways), so the two conditions of the
-entry and their order are pinned by `tests/package.test.ts` instead.
+entry and their order are pinned by `tests/package.test.ts`, and `check:consumer` (§12) runs a real
+`require()` of the installed package, which fails with `ERR_PACKAGE_PATH_NOT_EXPORTED` when the condition is
+`import`.
 
 ## 6. Tests
 
@@ -174,7 +176,8 @@ eslint-plugin-storybook, with Prettier 3 for formatting.
 ## 10. CI
 
 **Decision**: Following d-party's naming (`<Scope> / <Kind>`), add `Package / CI` (format, lint, typecheck,
-test), `Package / Build` (build, size, publint and arethetypeswrong, Storybook build) and
+test), `Package / Build` (build, size, publint and arethetypeswrong, the pack check and the consumer check,
+Storybook build) and
 `Storybook / Deploy` (Pages). Add `javascript-typescript` to CodeQL in `Repo / CI`.
 
 **Rationale**: A requirement of the request (the naming is the same as d-party). The division of roles is
@@ -261,6 +264,22 @@ prefix.
   consumer project, so no project installs a bundler or runs an install script (`--ignore-scripts`).
 - *The README examples are complete modules*: each `tsx` block is written to a file of its own, as it
   stands. A fragment that needed wrapping would be checked in a form the reader never sees.
+
+**How long it takes, and what it needs**: the three projects are installed and checked at the same time.
+Measured in the Dev Container, `check:consumer` takes 2 seconds on 32 cores and 4 to 7 seconds on 4 cores
+when pnpm's store already holds the packages, and 15 seconds on 4 cores with an empty store (about 20
+packages, 118 MB in the store). `check:pack` takes a tenth of a second. The consumer check is the only check
+that installs something the lockfile does not name, so it needs the registry on every run that does not
+find the packages in the store; it installs without running install scripts.
+
+**What breaking things showed** (28 cases, each restored afterwards): `check:pack` fails on a missing or
+stale `dist/`, a source map, a story, a dotfile, a source file, a file outside the allow-list, a relative
+link, a link to a file that does not exist, a missing install command, `CHANGELOG.md` added to `files`, and
+the "not on npm yet" note at version 0.1.0. `check:consumer` fails when `exports["."]` goes back to
+`import` (while `check:package` still passes), when a specifier in the declarations loses its `.js`, when a
+README example uses a morph of another species, when another species is kept in the bundle, when the package
+prints while it is loaded, when the outer element is not a status, when the README names another TypeScript
+floor, when a pinned version is younger than the release-age rule allows, and when the rule is missing.
 
 **The README's picture**: `docs/images/gallery.png`, captured from the built catalog
 (`pnpm run capture --story gallery--all-species --out docs/images --name gallery --no-video --viewport 1280x800`)

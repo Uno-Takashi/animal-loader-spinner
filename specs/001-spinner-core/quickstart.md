@@ -20,18 +20,24 @@ Expected: everything passes. `tests/frame.test.tsx` checks the common props
 ([contracts/public-api.md](./contracts/public-api.md)), `tests/ssr.test.tsx` checks server rendering and
 hydration, and `tests/species.test.ts` checks the metadata.
 
-## 2. Shipped artifacts (FR-019, FR-020, FR-022, FR-030, FR-031, SC-005)
+## 2. Shipped artifacts (FR-019, FR-020, FR-022, FR-030 to FR-034, SC-005, SC-012, SC-014)
 
 ```bash
 pnpm run build          # ESM and type definitions in dist/
 pnpm run check:size     # Compressed size when only one species is imported (5 kB or less) and tree-shaking
 pnpm run check:package  # publint (exports) and arethetypeswrong (the types, as each resolution mode finds them)
+pnpm run check:pack     # The files in the packed tarball, and the packed README as the registry shows it
 ```
 
 Expected: `dist/index.js` and `dist/index.d.ts` are produced (no source map), `check:size` prints the size of
 each species as a table and succeeds, publint prints "All good!", and arethetypeswrong prints its table
 with `node16 (from ESM)` and `bundler` green and exits with 0 (`node10` and `node16 (from CJS)` are shown as
-ignored: the package has no CommonJS build).
+ignored: the package has no CommonJS build). `check:pack` lists `LICENSE`, `README.md`, `package.json`,
+`dist/index.js` and the `.d.ts` files with their sizes, prints the packed and unpacked totals (about 126 kB
+and 522 kB) and ends with "OK: the 43 files are the ones meant to ship, …".
+
+The three checks read `dist/` and do not build. After a change under `src/`, `check:pack` stops with
+"dist/ is older than the sources: … Run pnpm run build first."
 
 ## 3. Catalog (US4)
 
@@ -67,10 +73,9 @@ pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots --name
 Expected: a video in which each part of the artwork is stopped and only the overall brightness changes
 gently.
 
-## 6. Checking as a consumer (US1, SC-001, SC-011)
+## 6. Checking as a consumer (US1, US7, SC-001, SC-011, SC-013, SC-014)
 
-Install the packed package into a project of its own, so that it is found the way an app finds it (through
-`exports`, from `node_modules`), and confirm that a spinner can be shown in no more than 3 lines.
+A spinner can be shown in no more than 3 lines (SC-001):
 
 ```tsx
 import { LeopardGeckoSpinner } from "reptiles-spinner";
@@ -78,70 +83,42 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
 export const Loading = () => <LeopardGeckoSpinner />;
 ```
 
-The project sits under `.captures/` (ignored by git) with its own `pnpm-workspace.yaml`, which makes it a
-root of its own: the repository's `node_modules` and lockfile are not used.
+Whether that holds for an app that installs the package is checked by one script. It packs the package,
+installs the tarball into three projects in a temporary directory (so that the package is found the way an
+app finds it: through `exports`, from `node_modules`, with nothing of this repository next to it), and uses
+it there.
 
 ```bash
 pnpm run build
-W=.captures/consumer && rm -rf "$W" && mkdir -p "$W/app/src"
-pnpm pack --pack-destination "$W" && mv "$W"/reptiles-spinner-*.tgz "$W/reptiles-spinner.tgz"
-cd "$W/app"
-cat >package.json <<'JSON'
-{
-  "name": "consumer",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "reptiles-spinner": "file:../reptiles-spinner.tgz"
-  },
-  "devDependencies": { "@types/react": "^19.0.0", "typescript": "^6.0.3" }
-}
-JSON
-printf 'minimumReleaseAge: 1440\n' >pnpm-workspace.yaml
-cat >tsconfig.json <<'JSON'
-{
-  "compilerOptions": { "strict": true, "skipLibCheck": false, "noEmit": true, "jsx": "react-jsx" },
-  "include": ["src"]
-}
-JSON
-cat >src/typed.tsx <<'TSX'
-import { LeopardGeckoSpinner, ReptileSpinner, SPECIES, type LeopardGeckoMorph } from "reptiles-spinner";
-
-const morph: LeopardGeckoMorph = "albino";
-export const A = () => <LeopardGeckoSpinner size={32} variant="mono" morph={morph} behavior="tongue-flick" />;
-export const B = () => SPECIES.map((s) => <ReptileSpinner key={s.id} species={s.id} />);
-// @ts-expect-error A morph this species does not have. If the types became `any`, this line is the error.
-export const C = () => <LeopardGeckoSpinner morph="piebald" />;
-TSX
-pnpm install
+pnpm run check:consumer            # about 2 seconds once pnpm's store holds the packages; needs the network
+pnpm run check:consumer --keep     # keeps the projects and prints where they are
+pnpm run check:consumer --only floor
 ```
 
-Types (FR-030), under each resolution mode and with the checking of library types on:
+| Project | React | `@types/react` | TypeScript |
+| --- | --- | --- | --- |
+| `react-19` | 19.3.1 | 19.3.4 | 7.1.2 |
+| `react-18` | 18.3.1 | 18.3.33 | 6.0.3 |
+| `floor` (the oldest supported versions, FR-038) | 18.0.0 | 18.2.6 | 5.0.2 |
 
-```bash
-pnpm exec tsc -p . --module esnext --moduleResolution bundler && echo "bundler: ok"
-pnpm exec tsc -p . --module node16 --moduleResolution node16 && echo "node16: ok"
-pnpm exec tsc -p . --module nodenext --moduleResolution nodenext && echo "nodenext: ok"
-```
+Expected: the versions on the first lines, then for each project `PASS` on every row, and
+"OK: 23 checks in 3 projects" at the end:
 
-Loading (FR-031), and server rendering through the installed package:
+- `install`: the pinned versions, and what their own dependencies resolved to.
+- `server render`: 30 species components and `ReptileSpinner`, 482 renders in color and mono, no warning.
+- `types: bundler`, `types: node16`, `types: nodenext` (FR-030): `scripts/consumer/typed.tsx` and the 3 `tsx`
+  blocks of the packed README, strict, with `skipLibCheck: false`.
+- `import and require` (FR-031): 32 names each way.
+- `bundle one species` (FR-019): one species prefix.
 
-```bash
-node -e 'import("reptiles-spinner").then((m) => console.log("import:", Object.keys(m).length, "names"))'
-node -e 'console.log("require:", Object.keys(require("reptiles-spinner")).length, "names")'
-node -e '
-  const { createElement } = require("react");
-  const { renderToString } = require("react-dom/server");
-  const { ReptileSpinner, SPECIES } = require("reptiles-spinner");
-  for (const { id } of SPECIES.slice(0, 3))
-    console.log(id, renderToString(createElement(ReptileSpinner, { species: id })).length, "characters");
-'
-```
+And once, under "README.md, as packed": the usage examples were found, and the requirements name React 18,
+TypeScript 5.0 and `@types/react` 18.2.6.
 
-Expected: `bundler: ok`, `node16: ok` and `nodenext: ok` with no error above them; `import` and `require`
-print the same number of names (one component per species, `ReptileSpinner` and `SPECIES`); the last command
-prints three species ids, each with the length of its markup. Before FR-030 and FR-031 were met, the same
-steps gave 65 errors TS2834 from `node_modules/reptiles-spinner/dist/*.d.ts` under `node16` and `nodenext`,
-and `ERR_PACKAGE_PATH_NOT_EXPORTED` from `require`.
+A failing row prints the command, the project's directory and the output. Before FR-030 and FR-031 were
+met, the rows `types: node16` and `types: nodenext` showed error TS2834 from
+`node_modules/reptiles-spinner/dist/*.d.ts`, and `import and require` showed
+`ERR_PACKAGE_PATH_NOT_EXPORTED`.
+
+To try something by hand in one of the projects, keep them (`--keep`), `cd` into the directory that is
+printed, and run for example `node node_modules/typescript/bin/tsc -p tsconfig.nodenext.json` or
+`node ssr.mjs`.
