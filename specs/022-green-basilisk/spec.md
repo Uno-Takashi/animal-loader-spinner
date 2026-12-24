@@ -20,7 +20,7 @@ accessibility)
 | English name / Japanese name | Plumed basilisk (also green basilisk, double-crested basilisk, "Jesus Christ lizard") / グリーンバシリスク |
 | Scientific name | *Basiliscus plumifrons* |
 | Classification | Squamata, Corytophanidae |
-| Distribution | Central America (the species account used here gives southern Mexico to northern Colombia). It lives in trees and on rocks beside water in tropical rain forest |
+| Distribution | Central America: Honduras, Nicaragua, Costa Rica and Panama. It lives in trees and on rocks beside water in tropical rain forest |
 | Why chosen | Known in Japan as the lizard that runs on water, and kept for its bright green color and the sail-like crests of the male. The outline alone (crests on the head, the back and the tail) identifies it |
 
 What makes this species distinctive (what the motion and the shape take in):
@@ -229,6 +229,14 @@ change and that the colors do not.
   [Plumed basilisk — Wikipedia](https://en.wikipedia.org/wiki/Plumed_basilisk) (an encyclopedia article. It
   is not consistent about the number of crests: one passage says three in males and one in females, another
   says four and two. This spec follows the first)
+- Distribution (Honduras, Nicaragua, Costa Rica, Panama; type locality Sipurio, Costa Rica), and the adult
+  male's two-part head crest and well-developed crests on the back and the tail:
+  [Basiliscus plumifrons — The Reptile Database](https://reptile-database.reptarium.cz/Basiliscus/plumifrons)
+  (The Wikipedia article above is not consistent about the range: one passage says southern Mexico to
+  northern Colombia, another the Atlantic side from eastern Honduras to western Panama. This spec follows The
+  Reptile Database, which agrees with the second. The diagnosis quoted there calls the male's eyes red, where
+  Wikipedia says the iris is yellow; **the eye color is therefore not settled between the sources**, and this
+  spec keeps the yellow iris)
 - Large hind feet with scaly fringes on the toes that spread on the water, running a few meters before
   sinking and swimming, the tail making up around 70 % of the total length:
   [Basiliscus (lizard) — Wikipedia](https://en.wikipedia.org/wiki/Basiliscus_(lizard)) (about the genus)
