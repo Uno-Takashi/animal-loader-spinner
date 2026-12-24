@@ -204,5 +204,8 @@ Semantic Versioning. What counts as which kind of change:
   change, the spec and this document are fixed in the same PR, and the change is listed in `CHANGELOG.md`
   under "Changed" or "Removed".
 - A published version is never changed or published again. A fix is a new version.
+- Versions have the form `X.Y.Z`. Pre-release versions (such as `0.2.0-rc.1`) are not published, and
+  neither is a version lower than the newest published one: a fix is the next version after the newest
+  (FR-039).
 - Every change a consumer can see is recorded in `CHANGELOG.md` under "Unreleased" in the PR that makes it
   (FR-036).
