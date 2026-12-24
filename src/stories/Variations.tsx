@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import { BORDER, DARK, FRAME_SIZE, LIGHT } from "./theme.js";
 
 // Lays out every available behavior and morph of one species. Used by the per-species stories
 // and by the capture of the images and videos attached to PRs.
@@ -8,14 +9,16 @@ import type { ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 // - Morphs: with the default behavior, color for each morph (in mono, only the morphs that remove
 //   the pattern look different).
 
+/** Size of each spinner (px). */
+const SPINNER_SIZE = 132;
+
 const WRAP: CSSProperties = {
   display: "grid",
   gap: 16,
   padding: 16,
-  width: 640,
+  width: FRAME_SIZE,
   boxSizing: "border-box",
-  background: "#ffffff",
-  color: "#1f2328",
+  ...LIGHT,
   fontFamily: "system-ui, sans-serif",
 };
 
@@ -26,17 +29,17 @@ const CARD: CSSProperties = {
   justifyItems: "center",
   gap: 6,
   padding: "10px 10px 8px",
-  border: "1px solid #d1d9e0",
+  border: BORDER,
   borderRadius: 10,
 };
 
-const DARK: CSSProperties = { background: "#0d1117", color: "#e6edf3", borderColor: "#0d1117" };
+const DARK_CARD: CSSProperties = { ...CARD, ...DARK, borderColor: DARK.background };
 
 const CAPTION: CSSProperties = {
   fontSize: 11,
   lineHeight: 1.3,
   textAlign: "center",
-  maxWidth: 132,
+  maxWidth: SPINNER_SIZE,
 };
 
 const HEADING: CSSProperties = { margin: 0, fontSize: 13, fontWeight: 600 };
@@ -48,8 +51,6 @@ export interface VariationsProps<Morph extends string, Behavior extends string> 
   info: SpeciesInfo;
   /** Which of the two to lay out. */
   show: "behaviors" | "morphs";
-  /** Size of each one (px). */
-  size?: number;
   /** Speed multiplier. */
   speedMultiplier?: number;
 }
@@ -58,12 +59,11 @@ export function Variations<Morph extends string, Behavior extends string>({
   Spinner,
   info,
   show,
-  size = 132,
   speedMultiplier,
 }: VariationsProps<Morph, Behavior>) {
   if (show === "behaviors") {
     return (
-      <div style={WRAP} data-variations="behaviors">
+      <div style={WRAP}>
         <h3 style={HEADING}>Behaviors (behavior) — left: color, right: mono</h3>
         <div style={ROW}>
           {info.behaviors.map((behavior) => (
@@ -71,7 +71,7 @@ export function Variations<Morph extends string, Behavior extends string>({
               <div style={CARD}>
                 <Spinner
                   behavior={behavior.id as Behavior}
-                  size={size}
+                  size={SPINNER_SIZE}
                   speedMultiplier={speedMultiplier}
                 />
                 <span style={CAPTION}>
@@ -80,12 +80,12 @@ export function Variations<Morph extends string, Behavior extends string>({
                   <code>{behavior.id}</code>
                 </span>
               </div>
-              <div style={{ ...CARD, ...DARK }}>
+              <div style={DARK_CARD}>
                 <Spinner
                   behavior={behavior.id as Behavior}
                   variant="mono"
-                  secondaryColor="#0d1117"
-                  size={size}
+                  secondaryColor={DARK.background}
+                  size={SPINNER_SIZE}
                   speedMultiplier={speedMultiplier}
                 />
                 <span style={CAPTION}>
@@ -101,12 +101,16 @@ export function Variations<Morph extends string, Behavior extends string>({
     );
   }
   return (
-    <div style={WRAP} data-variations="morphs">
+    <div style={WRAP}>
       <h3 style={HEADING}>Morphs (morph)</h3>
       <div style={ROW}>
         {info.morphs.map((morph) => (
           <div key={morph.id} style={CARD}>
-            <Spinner morph={morph.id as Morph} size={size} speedMultiplier={speedMultiplier} />
+            <Spinner
+              morph={morph.id as Morph}
+              size={SPINNER_SIZE}
+              speedMultiplier={speedMultiplier}
+            />
             <span style={CAPTION}>
               {morph.nameEn}
               <br />
