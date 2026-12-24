@@ -4,7 +4,7 @@ import type { Palette, SpinnerVariant } from "./types.js";
  * Default cut-out color for mono. The background color that follows the page's `color-scheme`.
  * Can be overridden in CSS.
  */
-export const DEFAULT_PAPER = "var(--reptiles-spinner-paper, Canvas)";
+const DEFAULT_PAPER = "var(--reptiles-spinner-paper, Canvas)";
 
 /**
  * Builds the CSS custom properties passed to the outer element from the palette and the props.
