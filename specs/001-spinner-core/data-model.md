@@ -50,7 +50,7 @@ library holds.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | `string` | Identifier (kebab-case). The value passed to `morph`. Unique within the species |
+| `id` | `string` | Identifier (kebab-case). The value passed to `morph`. Unique within the species. Usually a breed; for wild species it may be a sex, a life stage or a locality, stated as such in the per-species spec |
 | `nameJa`, `nameEn` | `string` | Name (trade name) |
 
 ## Palette (`Palette`)

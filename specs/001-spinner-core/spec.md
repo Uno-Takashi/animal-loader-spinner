@@ -100,45 +100,45 @@ checked in the per-species specs.
 
 Species are chosen from those popular with keepers in Japan (regularly sold in specialist shops and standard
 in care guides), those familiar in Japan, and those well known in Japan, picking ones with distinctive
-behavior that is easy to tell apart as motion. The PoC provides about 30 species. The look, motion, palette
+behavior that is easy to tell apart as motion. The PoC provides 30 species. The look, motion, palette
 and what must not be drawn are written in the per-species specs.
 
-For a "planned" species, the literature is checked when its per-species spec is written. If the signature
-behavior cannot be confirmed for that species, it is changed to a behavior that can be confirmed, or the
-species is swapped out (constitution II).
+Every species in the table has its own spec, written before the implementation. While writing each one the
+literature was checked; where a candidate behavior could not be confirmed for that species it was replaced
+by one that could, or dropped (constitution II). The table is the list that shipped.
 
-| Spec | Species | Scientific name | Signature behavior (candidate) | Status |
+| Spec | Species | Scientific name | Behaviors (the first is the default) | Morphs |
 | --- | --- | --- | --- | --- |
-| [002-leopard-gecko](../002-leopard-gecko/spec.md) | Leopard gecko (ヒョウモントカゲモドキ) | *Eublepharis macularius* | Slowly waves its tail, blinks | spec written |
-| [003-bearded-dragon](../003-bearded-dragon/spec.md) | Central bearded dragon (フトアゴヒゲトカゲ) | *Pogona vitticeps* | Arm waving | spec written |
-| [004-veiled-chameleon](../004-veiled-chameleon/spec.md) | Veiled chameleon (エボシカメレオン) | *Chamaeleo calyptratus* | Looks around with its eyes, curls its tail, rocks its body, changes body color | spec written |
-| [005-corn-snake](../005-corn-snake/spec.md) | Corn snake (コーンスネーク) | *Pantherophis guttatus* | Serpentine locomotion, tongue flicking | spec written |
-| [006-hermann-tortoise](../006-hermann-tortoise/spec.md) | Hermann's tortoise (ヘルマンリクガメ) | *Testudo hermanni* | Pulls its head and limbs into the shell, cautiously brings them back out | spec written |
-| [007-japanese-gecko](../007-japanese-gecko/spec.md) | Schlegel's Japanese gecko (ニホンヤモリ) | *Gekko japonicus* | Walks on a wall (diagonal limbs, body undulation) | spec written |
-| `008-crested-gecko` | Crested gecko (クレステッドゲッコー) | *Correlophus ciliatus* | Having no eyelids, licks its eyes clean with its tongue | planned |
-| `009-ball-python` | Ball python (ボールパイソン) | *Python regius* | When defending itself, curls into a ball with its head tucked inside | planned |
-| `010-western-hognose-snake` | Western hognose snake (セイブシシバナヘビ) | *Heterodon nasicus* | Rolls onto its back, opens its mouth and plays dead | planned |
-| `011-blue-tongued-skink` | Blue-tongued skink (アオジタトカゲ) | *Tiliqua scincoides* | Opens its mouth and sticks out its blue tongue as a threat display | planned |
-| `012-frilled-lizard` | Frilled lizard (エリマキトカゲ) | *Chlamydosaurus kingii* | Opens its mouth and spreads its frill | planned |
-| `013-green-iguana` | Green iguana (グリーンイグアナ) | *Iguana iguana* | Bobs its head up and down and extends the flap under its throat (dewlap) | planned |
-| `014-panther-chameleon` | Panther chameleon (パンサーカメレオン) | *Furcifer pardalis* | Shoots out its tongue to catch prey | planned |
-| `015-armadillo-lizard` | Armadillo lizard (アルマジロトカゲ) | *Ouroborus cataphractus* | Bites its tail to form a ring, protecting its belly | planned |
-| `016-japanese-grass-lizard` | Japanese grass lizard (ニホンカナヘビ) | *Takydromus tachydromoides* | Flattens and spreads its body to bask in the sun, long tail | planned |
-| `017-japanese-skink` | Japanese skink (ニホントカゲ) | *Plestiodon japonicus* | Sheds its blue tail to escape (autotomy). The severed tail thrashes about | planned |
-| `018-japanese-rat-snake` | Japanese rat snake (アオダイショウ) | *Elaphe climacophora* | Hooks the keeled edges of its belly onto a trunk and climbs straight up | planned |
-| `019-japanese-pond-turtle` | Japanese pond turtle (ニホンイシガメ) | *Mauremys japonica* | Basks with its limbs stretched out | planned |
-| `020-chinese-softshell-turtle` | Chinese softshell turtle (ニホンスッポン) | *Pelodiscus sinensis* | Buries itself in sand and stretches its long neck so that only the tip of its snout breaks the water surface | planned |
-| `021-loggerhead-sea-turtle` | Loggerhead sea turtle (アカウミガメ) | *Caretta caretta* | Swims by flapping its forelimbs like wings | planned |
-| `022-green-basilisk` | Green basilisk (グリーンバシリスク) | *Basiliscus plumifrons* | Stands on its hind limbs and runs across the water surface | planned |
-| `023-uromastyx` | Uromastyx (トゲオアガマ) | *Uromastyx geyri* | Swings its spiny tail to defend itself | planned |
-| `024-savannah-monitor` | Savannah monitor (サバンナモニター) | *Varanus exanthematicus* | Walks with a sinuous body while flicking its forked tongue in and out | planned |
-| `025-green-tree-python` | Green tree python (ミドリニシキヘビ) | *Morelia viridis* | Rests with its coils draped over a branch and its head placed in the center | planned |
-| `026-saltwater-crocodile` | Saltwater crocodile (イリエワニ) | *Crocodylus porosus* | Spins around its body axis (death roll) | planned |
-| `027-aldabra-giant-tortoise` | Aldabra giant tortoise (アルダブラゾウガメ) | *Aldabrachelys gigantea* | Lifts its heavy shell and walks slowly, stretches its neck | planned |
-| `028-japanese-mamushi` | Japanese mamushi (ニホンマムシ) | *Gloydius blomhoffii* | Coils up, raises its head and vibrates the tip of its tail | planned |
-| `029-alligator-snapping-turtle` | Alligator snapping turtle (ワニガメ) | *Macrochelys temminckii* | Opens its mouth and wiggles the projection on its tongue like a worm to lure fish | planned |
-| `030-water-monitor` | Water monitor (ミズオオトカゲ) | *Varanus salvator* | Swims with its limbs held against its body, sweeping its tail from side to side | planned |
-| `031-tokay-gecko` | Tokay gecko (トッケイヤモリ) | *Gekko gecko* | Opens its mouth wide as a threat display, calls | planned |
+| [002-leopard-gecko](../002-leopard-gecko/spec.md) | Leopard gecko (ヒョウモントカゲモドキ) | *Eublepharis macularius* | Tail wave, Tongue flick | 6 |
+| [003-bearded-dragon](../003-bearded-dragon/spec.md) | Central bearded dragon (フトアゴヒゲトカゲ) | *Pogona vitticeps* | Arm wave, Head bob, Gaping | 5 |
+| [004-veiled-chameleon](../004-veiled-chameleon/spec.md) | Veiled chameleon (エボシカメレオン) | *Chamaeleo calyptratus* | Look around, Tongue strike, Colour display | 2 |
+| [005-corn-snake](../005-corn-snake/spec.md) | Corn snake (コーンスネーク) | *Pantherophis guttatus* | Slither, Tail rattle | 5 |
+| [006-hermann-tortoise](../006-hermann-tortoise/spec.md) | Hermann's tortoise (ヘルマンリクガメ) | *Testudo hermanni* | Retreat into the shell, Walk | 1 |
+| [007-japanese-gecko](../007-japanese-gecko/spec.md) | Schlegel's Japanese gecko (ニホンヤモリ) | *Gekko japonicus* | Wall walk, Eye lick, Ambush | 1 |
+| [008-crested-gecko](../008-crested-gecko/spec.md) | Crested gecko (クレステッドゲッコー) | *Correlophus ciliatus* | Eye lick, Leap | 6 |
+| [009-ball-python](../009-ball-python/spec.md) | Ball python (ボールパイソン) | *Python regius* | Curl into a ball, Tongue flick | 6 |
+| [010-western-hognose-snake](../010-western-hognose-snake/spec.md) | Western hognose snake (セイブシシバナヘビ) | *Heterodon nasicus* | Play dead, Hood bluff, Dig with the snout | 5 |
+| [011-blue-tongued-skink](../011-blue-tongued-skink/spec.md) | Blue-tongued skink (アオジタトカゲ) | *Tiliqua scincoides* | Tongue display, Tongue flick, Belly walk | 3 |
+| [012-frilled-lizard](../012-frilled-lizard/spec.md) | Frilled lizard (エリマキトカゲ) | *Chlamydosaurus kingii* | Frill display, Bipedal run, Freeze | 1 |
+| [013-green-iguana](../013-green-iguana/spec.md) | Green iguana (グリーンイグアナ) | *Iguana iguana* | Head bob, Tail whip, Basking | 4 |
+| [014-panther-chameleon](../014-panther-chameleon/spec.md) | Panther chameleon (パンサーカメレオン) | *Furcifer pardalis* | Tongue strike, Excited colours, Sway and scan | 5 |
+| [015-armadillo-lizard](../015-armadillo-lizard/spec.md) | Armadillo girdled lizard (アルマジロトカゲ) | *Ouroborus cataphractus* | Tail-biting ring | 1 |
+| [016-japanese-grass-lizard](../016-japanese-grass-lizard/spec.md) | Japanese grass lizard (ニホンカナヘビ) | *Takydromus tachydromoides* | Bask, Dash, Tongue flick | 1 |
+| [017-japanese-skink](../017-japanese-skink/spec.md) | Japanese five-lined skink (ニホントカゲ) | *Plestiodon japonicus* | Tail autotomy, Bask, Dart for cover | 3 |
+| [018-japanese-rat-snake](../018-japanese-rat-snake/spec.md) | Japanese rat snake (アオダイショウ) | *Elaphe climacophora* | Climb a tree trunk, Slither | 3 |
+| [019-japanese-pond-turtle](../019-japanese-pond-turtle/spec.md) | Japanese pond turtle (ニホンイシガメ) | *Mauremys japonica* | Bask, Swim | 1 |
+| [020-chinese-softshell-turtle](../020-chinese-softshell-turtle/spec.md) | Chinese softshell turtle (ニホンスッポン) | *Pelodiscus sinensis* | Snorkel, Swim, Strike | 2 |
+| [021-loggerhead-sea-turtle](../021-loggerhead-sea-turtle/spec.md) | Loggerhead sea turtle (アカウミガメ) | *Caretta caretta* | Swim, Surface to breathe, Crawl up the beach | 1 |
+| [022-green-basilisk](../022-green-basilisk/spec.md) | Plumed basilisk (グリーンバシリスク) | *Basiliscus plumifrons* | Water run, Perching | 2 |
+| [023-uromastyx](../023-uromastyx/spec.md) | Spiny-tailed lizard (トゲオアガマ) | *Uromastyx geyri* | Tail lash, Basking | 3 |
+| [024-savannah-monitor](../024-savannah-monitor/spec.md) | Savannah monitor (サバンナモニター) | *Varanus exanthematicus* | Tongue-flicking walk, Defensive tail lash, Digging | 1 |
+| [025-green-tree-python](../025-green-tree-python/spec.md) | Green tree python (ミドリニシキヘビ) | *Morelia viridis* | Rest in a saddle coil, Lure with the tail tip, Tongue flick | 2 |
+| [026-saltwater-crocodile](../026-saltwater-crocodile/spec.md) | Saltwater crocodile (イリエワニ) | *Crocodylus porosus* | Death roll, Low float, Mouth gaping | 1 |
+| [027-aldabra-giant-tortoise](../027-aldabra-giant-tortoise/spec.md) | Aldabra giant tortoise (アルダブラゾウガメ) | *Aldabrachelys gigantea* | Walk with the shell held high, Stretch the neck up, Withdraw the head | 1 |
+| [028-japanese-mamushi](../028-japanese-mamushi/spec.md) | Japanese mamushi (ニホンマムシ) | *Gloydius blomhoffii* | Vibrate the tail, Tongue flick, Ambush among fallen leaves | 3 |
+| [029-alligator-snapping-turtle](../029-alligator-snapping-turtle/spec.md) | Alligator snapping turtle (ワニガメ) | *Macrochelys temminckii* | Lure, Snap, Walk on the bottom | 1 |
+| [030-water-monitor](../030-water-monitor/spec.md) | Asian water monitor (ミズオオトカゲ) | *Varanus salvator* | Swimming, Tongue-flicking walk, Tail lash | 2 |
+| [031-tokay-gecko](../031-tokay-gecko/spec.md) | Tokay gecko (トッケイヤモリ) | *Gekko gecko* | Threat gape, Wall walk, Call | 4 |
 
 ---
 
@@ -279,7 +279,10 @@ confirm that the motion stops (or becomes very faint).
 - **FR-026**: When a morph or behavior name the species does not have is passed, the spinner MUST be shown
   with the default morph and behavior.
 - **FR-027**: A morph MUST change only the palette and pattern, and MUST NOT change the shape or motion. In
-  the mono display, a morph changes only the presence or absence of the pattern.
+  the mono display, a morph changes only the presence or absence of the pattern. Exception: where the
+  options are sexes or life stages of the wild type rather than breeds (the per-species spec MUST say so),
+  an option MAY also change the outline where the animal's really differs (for example a crest that only
+  the adult male has). It still MUST NOT change the motion.
 - **FR-028**: A specified color (FR-009) MUST take precedence over the morph's palette.
 - **FR-029**: For each behavior, the motion MUST complete within one cycle and MUST repeat without the pose
   jumping at the seam of the cycle (FR-012 is satisfied per behavior).
@@ -348,8 +351,7 @@ confirm that the motion stops (or becomes very faint).
   based on statistics. Species whose keeping is regulated (such as designated dangerous animals and those
   covered by the Invasive Alien Species Act) may also be drawn as well-known species. There is no intention
   to recommend keeping them.
-- The PoC covers about 30 species (the "Per-species specs" table). The "planned" species in the table are
-  candidates and may be swapped out depending on what the research finds.
+- The PoC covers 30 species (the "Per-species specs" table).
 - The artwork is a simplified design, not a realistic depiction. Morphs are drawn as differences in palette
   and pattern; differences in shape (build, scale mutations and so on) are not handled.
 - A few morphs that are widely known by their trade names are chosen. Covering combination morphs (combos)
