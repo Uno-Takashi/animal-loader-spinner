@@ -19,7 +19,7 @@ here.
 | --- | --- | --- | --- |
 | Builds `dist/` | `vite` (with rolldown and oxc, which it brings), `typescript` (emits the `.d.ts`), `prettier` (formats the generated registry through `scripts/gen-registry.mjs`) | §1–§5; the diff where options are read and output is written | `fingerprint.sh diff` against the control |
 | Builds the catalog | `storybook`, `@storybook/*`, `react`, `react-dom`, and Vite again | §1–§5; the migration guide | `build-storybook` and a Showcase still before and after |
-| Only checks | `eslint` and its plugins, `typescript-eslint`, `globals`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `esbuild` (measures in `check:size`), `playwright` (captures), `@types/*` | §1, §3 (the release notes: new default rules), §4 | The gates. A new finding is fixed in the same PR |
+| Only checks | `eslint` and its plugins, `typescript-eslint`, `globals`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `@arethetypeswrong/cli`, `esbuild` (measures in `check:size`), `playwright` (captures), `@types/*` | §1, §3 (the release notes: new default rules), §4 | The gates. A new finding is fixed in the same PR |
 | Transitive | Whatever `depdiff.sh lock` lists beyond the title | §1, who brings it (`pnpm why`), the tarball diff, §4 | — |
 | A security fix | Any of the above | As its class, plus: find the fixing commit and see what else came with it | — |
 | An action, a Dev Container feature | `uses:`, `devcontainer.json` | §3 (inputs, defaults, the Node the runner needs), §5 | The PR's CI; [toolchain.md](toolchain.md) |
