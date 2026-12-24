@@ -1,5 +1,11 @@
-/** Default size (px). */
-const DEFAULT_SIZE = 64;
+/**
+ * Default size (px).
+ *
+ * Exported although nothing imports it: the build writes an exported constant into the places that
+ * use it and leaves an unexported one as a variable, which makes every species larger
+ * (`pnpm run check:size`). It is not re-exported from the entry point.
+ */
+export const DEFAULT_SIZE = 64;
 
 /**
  * A positive number followed by `%` or a CSS length unit, in any letter case. The units are those of
