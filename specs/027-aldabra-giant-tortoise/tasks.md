@@ -86,8 +86,24 @@ differ and the artwork does not
 - [ ] T012 Register the species (`pnpm run registry`) and attach the videos and stills to the PR (done by the
   integrator after the species branches are merged)
 
+## Phase 7: Fix - the edge of the near legs follows the skin color
+
+**Goal**: With `secondaryColor` in color, no rim in the default gray shows around the recolored near legs
+(FR-012)
+
+**Independent Test**: Render the Playground story in color with `secondaryColor` set, and check that each near
+leg is one color from side to side; without `secondaryColor`, the stills are the same as before
+
+- [ ] T013 In `tests/spinners/aldabraGiantTortoise.test.tsx`, require the `gap` token in color to refer to the
+  skin token, with and without `secondaryColor` (FR-012); the test fails before T014
+- [ ] T014 In `src/spinners/AldabraGiantTortoise.tsx`, make the color value of `gap` a reference to the skin
+  token (`var(--rs-skin)`)
+- [ ] T015 Capture color and mono with and without `secondaryColor` before and after, and confirm that only
+  color with `secondaryColor` changes
+
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T008 → T009 (same file)
 - T001, T005 and T007 are in one test file and are written alongside the implementation
 - T010 and T011 come last
+- T013 → T014 → T015
