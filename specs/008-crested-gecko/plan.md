@@ -57,7 +57,7 @@ The behavior is switched by rules under the SVG class `rs-cg-b-<behavior>`. Ther
 
 | Behavior | Motion | Target | keyframes | Period | Description |
 | --- | --- | --- | --- | --- | --- |
-| Eye lick | Tongue out and in | Tongue | `rs-cg-lick` | 4 s | Twice per cycle (12–34 % and 58–80 %): it grows out of the tip of the mouth in 5 %, its tip sweeps over the eye and back (the line turns from +8° to −8° and back to +8° around the tip of the mouth), and it shrinks back in 5 %. Out for 44 % of the cycle |
+| Eye lick | Tongue out and in | Tongue | `rs-cg-lick` | 4 s | Twice per cycle (12–34 % and 58–80 %): it grows out of the tip of the mouth in 5 %, its tip sweeps over the eye and back (the line turns from +8° to −8° and back to +8° around the tip of the mouth), and it shrinks back in 5 %. Out for 44 % of the cycle. Every frame, the hidden ones included, writes both functions (`scale(0) rotate(0deg)` while hidden), so the tongue grows and shrinks between two transform lists of the same shape |
 | Eye lick | Lifting the head | Head (with the tongue) | `rs-cg-tilt` | 4 s | While the tongue is out, the head turns 4° upward around the neck (66, 49) |
 | Leap | Crouch, leap, landing | The whole body | `rs-cg-jump` | 4 s | Rest until 26 %; crouch (flattened to 0.9) at 33–38 %; in the air at 43 % (14 up, nose up 12°), 50 % (24 up, the top) and 57 % (14 up, nose down 8°); landing (flattened to 0.92) at 62 %; rest again from 72 %. At rest for 54 % of the cycle. It moves at most 2 forward and never backward |
 | Leap | Stretching the limbs | The 2 limbs | `rs-cg-kick` | 4 s | Between 44 and 56 % the forelimb is turned 46° forward and the hind limb 46° backward around the shoulder and the hip (the angle comes from `--rs-cg-a`) |
