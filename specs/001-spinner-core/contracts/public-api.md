@@ -19,7 +19,7 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
 
 | Name | Kind | Description |
 | --- | --- | --- |
-| `<Species>Spinner` | Component | The spinner of each species. Added by the per-species specs (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, `VeiledChameleonSpinner`, `CornSnakeSpinner`, `HermannTortoiseSpinner`, `JapaneseGeckoSpinner`) |
+| `<Species>Spinner` | Component | The spinner of each species, one per per-species spec (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, …). The full list is the species table in the README and `SPECIES` |
 | `ReptileSpinner` | Component | The generic component that selects a species with `species`. It imports every species, so tree-shaking does not apply |
 | `SPECIES` | Constant | The array of species metadata ([data-model.md](../data-model.md)) |
 | `ReptileSpinnerProps`, `SpeciesId`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type | |
