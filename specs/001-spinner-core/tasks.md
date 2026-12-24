@@ -238,8 +238,8 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - [X] T063 [US1] Change `exports["."]` in `package.json` to `{ "types": "./dist/index.d.ts", "default": "./dist/index.js" }`
 - [X] T064 [P] [US1] Stop emitting the source map (`build.sourcemap: false` in `vite.config.ts`, with the reason in a comment)
 - [X] T065 [P] [US1] Write the `.js` rule for imports in the `add-species` skill (the file template and the rules), and bring the descriptions of `check:package` in `AGENTS.md`, `.github/AGENTS.md`, `.github/workflows/package-build.yml` and `quickstart.md` in line
-- [ ] T066 [US1] Verify as a consumer (the Independent Test above) and write the steps in `quickstart.md` §6
-- [ ] T067 [US1] Confirm that every existing check still passes and that the sizes printed by `check:size` have not grown
+- [X] T066 [US1] Verify as a consumer (the Independent Test above) and write the steps in `quickstart.md` §6
+- [X] T067 [US1] Confirm that every existing check still passes and that the sizes printed by `check:size` have not grown
 
 **Checkpoint**: The package can be published without a consumer on Node-style resolution, or one using `require`, finding it broken
 

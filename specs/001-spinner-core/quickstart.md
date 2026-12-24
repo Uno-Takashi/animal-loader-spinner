@@ -67,12 +67,81 @@ pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots --name
 Expected: a video in which each part of the artwork is stopped and only the overall brightness changes
 gently.
 
-## 6. Checking as a consumer (US1, SC-001)
+## 6. Checking as a consumer (US1, SC-001, SC-011)
 
-Import the built `dist/` from another app and confirm that a spinner can be shown in no more than 3 lines.
+Install the packed package into a project of its own, so that it is found the way an app finds it (through
+`exports`, from `node_modules`), and confirm that a spinner can be shown in no more than 3 lines.
 
 ```tsx
 import { LeopardGeckoSpinner } from "reptiles-spinner";
 
 export const Loading = () => <LeopardGeckoSpinner />;
 ```
+
+The project sits under `.captures/` (ignored by git) with its own `pnpm-workspace.yaml`, which makes it a
+root of its own: the repository's `node_modules` and lockfile are not used.
+
+```bash
+pnpm run build
+W=.captures/consumer && rm -rf "$W" && mkdir -p "$W/app/src"
+pnpm pack --pack-destination "$W" && mv "$W"/reptiles-spinner-*.tgz "$W/reptiles-spinner.tgz"
+cd "$W/app"
+cat >package.json <<'JSON'
+{
+  "name": "consumer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "reptiles-spinner": "file:../reptiles-spinner.tgz"
+  },
+  "devDependencies": { "@types/react": "^19.0.0", "typescript": "^6.0.3" }
+}
+JSON
+printf 'minimumReleaseAge: 1440\n' >pnpm-workspace.yaml
+cat >tsconfig.json <<'JSON'
+{
+  "compilerOptions": { "strict": true, "skipLibCheck": false, "noEmit": true, "jsx": "react-jsx" },
+  "include": ["src"]
+}
+JSON
+cat >src/typed.tsx <<'TSX'
+import { LeopardGeckoSpinner, ReptileSpinner, SPECIES, type LeopardGeckoMorph } from "reptiles-spinner";
+
+const morph: LeopardGeckoMorph = "albino";
+export const A = () => <LeopardGeckoSpinner size={32} variant="mono" morph={morph} behavior="tongue-flick" />;
+export const B = () => SPECIES.map((s) => <ReptileSpinner key={s.id} species={s.id} />);
+// @ts-expect-error A morph this species does not have. If the types became `any`, this line is the error.
+export const C = () => <LeopardGeckoSpinner morph="piebald" />;
+TSX
+pnpm install
+```
+
+Types (FR-030), under each resolution mode and with the checking of library types on:
+
+```bash
+pnpm exec tsc -p . --module esnext --moduleResolution bundler && echo "bundler: ok"
+pnpm exec tsc -p . --module node16 --moduleResolution node16 && echo "node16: ok"
+pnpm exec tsc -p . --module nodenext --moduleResolution nodenext && echo "nodenext: ok"
+```
+
+Loading (FR-031), and server rendering through the installed package:
+
+```bash
+node -e 'import("reptiles-spinner").then((m) => console.log("import:", Object.keys(m).length, "names"))'
+node -e 'console.log("require:", Object.keys(require("reptiles-spinner")).length, "names")'
+node -e '
+  const { createElement } = require("react");
+  const { renderToString } = require("react-dom/server");
+  const { ReptileSpinner, SPECIES } = require("reptiles-spinner");
+  for (const { id } of SPECIES.slice(0, 3))
+    console.log(id, renderToString(createElement(ReptileSpinner, { species: id })).length, "characters");
+'
+```
+
+Expected: `bundler: ok`, `node16: ok` and `nodenext: ok` with no error above them; `import` and `require`
+print the same number of names (one component per species, `ReptileSpinner` and `SPECIES`); the last command
+prints three species ids, each with the length of its markup. Before FR-030 and FR-031 were met, the same
+steps gave 65 errors TS2834 from `node_modules/reptiles-spinner/dist/*.d.ts` under `node16` and `nodenext`,
+and `ERR_PACKAGE_PATH_NOT_EXPORTED` from `require`.
