@@ -45,6 +45,12 @@ confirm that showing, hiding, size and speed all follow the options.
    (0.5 makes it half as fast).
 5. **Given** an app that renders on the server first, **When** a page containing a spinner is rendered,
    **Then** no error occurs and the appearance does not switch when the browser starts displaying it.
+6. **Given** a TypeScript app, whichever way its compiler is set to look up packages (the bundler-style
+   lookup or either of the Node-style ones), **When** a spinner is imported and given options, **Then** the
+   options are checked against the package's types, and the package's own type information raises no error
+   even when the app has the compiler check library types.
+7. **Given** a module that loads packages with `require` on a runtime that can require ES modules, **When**
+   it requires the package, **Then** it gets the same public names as an `import` does.
 
 ---
 
@@ -239,6 +245,8 @@ confirm that the motion stops (or becomes very faint).
 - When the species name is passed as a string, unknown names are prevented by the types. If one arrives at
   runtime, nothing is rendered.
 - When the consumer overrides styles or classes such as width, height or margins, those take precedence.
+- On a runtime that cannot require ES modules, `require` of the package fails with that runtime's own
+  error. The package ships as ES modules only; there is no second build in another module format.
 
 ## Requirements *(mandatory)*
 
@@ -303,6 +311,14 @@ confirm that the motion stops (or becomes very faint).
   different options, and read about in the species descriptions MUST be published at a URL anyone can open.
   When `main` is updated, the catalog MUST also be updated automatically.
 - **FR-022**: Type information (the options that can be specified and their values) MUST be bundled.
+- **FR-030**: The bundled type information MUST resolve for a TypeScript consumer under each of the module
+  resolution modes `bundler`, `node16` and `nodenext`, with the checking of library types turned on: the
+  package's own declarations MUST NOT raise an error, and no public name may silently lose its type (become
+  `any`). Without this, a consumer on a Node-style resolution mode either cannot compile or, with library
+  checking off, gets no type checking of the options at all.
+- **FR-031**: The package MUST be loadable with `import`, and with `require` on a runtime that supports
+  requiring ES modules. It MUST ship in a single module format (ES modules), so that both ways of loading
+  give the same public names from the same file.
 
 ### Key Entities
 
@@ -341,6 +357,10 @@ confirm that the motion stops (or becomes very faint).
   morphs that can be chosen, and every behavior repeats seamlessly in one cycle (6 seconds or less).
 - **SC-010**: In the published catalog, all the behaviors and morphs that can be chosen are shown side by
   side for each species.
+- **SC-011**: A project that installs the built package type-checks a file using the spinner's options with
+  zero errors under each of `bundler`, `node16` and `nodenext` with library checking on, an option the
+  species does not have is reported as an error under each of them, and both `import` and `require` of the
+  package give every public name.
 
 ## Assumptions
 

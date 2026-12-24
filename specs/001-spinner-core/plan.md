@@ -36,7 +36,10 @@ does not break under server rendering (Node)
 species is used is 5 kB or less after compression (SC-005)
 
 **Constraints**: Zero runtime dependencies (other than React), no CSS import, no hooks (so that no mismatch
-with server rendering occurs), tree-shakeable (`sideEffects: false`)
+with server rendering occurs), tree-shakeable (`sideEffects: false`). One module format (ESM) behind one
+entry whose conditions are `types` and `default`, so that `import` and `require` reach the same file
+(FR-031). Relative specifiers in `src/` carry the `.js` extension, because `tsc` copies them into the type
+definitions as written and Node-style resolution rejects them without it (FR-030; `research.md` §5)
 
 **Scale/Scope**: PoC. About 30 spinner species × 2 display variants. The public components are 1 per species
 + 1 generic + the metadata
@@ -94,7 +97,8 @@ src/
 tests/
 ├── frame.test.tsx            # The common props (loading, size, variant, color, speed, label, attribute passthrough)
 ├── ssr.test.tsx              # Server rendering and hydration
-└── species.test.ts           # Completeness of the metadata, correspondence with the public names
+├── species.test.ts           # Completeness of the metadata, correspondence with the public names
+└── package.test.ts           # package.json (dependencies, exports) and the `.js` on relative specifiers in src/
 
 scripts/
 ├── gen-registry.mjs          # Generates the species list, the mapping and the public names from the species files
@@ -107,6 +111,12 @@ scripts/
 ├── package-build.yml         # Package / Build (build, size, package check, Storybook)
 └── storybook-deploy.yml      # Storybook / Deploy (GitHub Pages)
 ```
+
+**Build output** (`dist/`, the only directory that ships besides `package.json`, `README.md` and
+`LICENSE`): `index.js` (ESM from `vite build`, not minified, no source map) and the type definitions from
+`tsc -p tsconfig.build.json` (`index.d.ts` and one `.d.ts` per source file, emitted with `module` and
+`moduleResolution` `nodenext`; stories and fixtures are excluded). `check:package` checks the result with
+publint and arethetypeswrong.
 
 **Structure Decision**: A single package. The common foundation goes in `src/core/`, and the per-species
 implementations go in `src/spinners/` as one file per species, corresponding one-to-one with the per-species
