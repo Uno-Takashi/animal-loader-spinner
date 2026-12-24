@@ -53,11 +53,18 @@ The behavior is switched by rules under the SVG class `rs-sm-b-<behavior>`. Ther
 that swings carries its own angle in the custom property `--rs-sm-a` (for a limb, the direction that swings
 it forward), and the keyframes multiply it.
 
+A part that moves later than the others gets an `animation-delay`. The `animation` shorthand resets
+`animation-delay`, so a delay is written in a rule of its own under the same behavior class as the rule that
+starts the motion, and after that rule (`.rs-sm-b-walk .rs-sm-s2,.rs-sm-b-dig .rs-sm-s2{animation-delay:…}`
+after `.rs-sm-b-walk .rs-sm-sw{animation:…}` and `.rs-sm-b-dig .rs-sm-seg{animation:…}`). A delay written in
+the part's base rule (`.rs-sm-s2{…}`) loses to the behavior rule and never applies: every tail segment would
+swing in step and no wave would travel.
+
 | Behavior | Motion | Target | keyframes | Period | Description |
 | --- | --- | --- | --- | --- | --- |
 | Walk | Body bend | Front half, rear half, head | `rs-sm-sway` | 2 s | The front half turns ±4°, the rear half the opposite way, and the head turns back ±3° so that it keeps pointing forward |
 | Walk | Steps | The 4 limbs | `rs-sm-sway` | 2 s | Each limb swings ±20° about its root. The right fore and left hind limbs are delayed by half a stride (1 s) |
-| Walk | Tail wave | The 5 tail segments | `rs-sm-sway` | 2 s | ±4–7°, each segment further toward the tip delayed by another 0.25 s |
+| Walk | Tail wave | The 5 tail segments | `rs-sm-sway` | 2 s | ±5–7° (5°, 6°, 7°, 7°, 7° from the base), each segment further toward the tip delayed by another 0.25 s, so the wave takes 1 s from the base to the tip |
 | Walk | Tongue flick | Tongue | `rs-sm-flick` | 4 s | At 8–24 % and 58–74 % of the cycle it extends, pulls back a little, extends again and retracts |
 | Tail lash | Tail whip | The 5 tail segments | `rs-sm-lash` | 3 s | Held to one side while slowly winding further (2 → 2.6 times the angle of the walk), whips across in 8 % of the cycle (0.24 s), is held on the other side, and whips back. Each segment is delayed by another 0.045 s |
 | Tail lash | Head turn | Head | `rs-sm-lash` | 3 s | The head turns 6–8° toward the side of the tail |
@@ -65,7 +72,7 @@ it forward), and the keyframes multiply it.
 | Dig | Soil | The soil crumbs | `rs-sm-fling` | 0.5 s | Appear as the forelimb sweeps back, fly backward and outward (6 sideways, 12 back), and fade. The right side is delayed by 0.25 s |
 | Dig | Chest rock | Front half | `rs-sm-sway` | 0.5 s | ±2°, in time with the forelimbs |
 | Dig | Head bob | Head | `rs-sm-nod` | 1 s | The head moves forward by 1 and back |
-| Dig | Tail sway | The 5 tail segments | `rs-sm-sway` | 2 s | The same gentle wave as in the walk |
+| Dig | Tail sway | The 5 tail segments | `rs-sm-sway` | 2 s | The same gentle wave as in the walk (the same angles and the same 0.25 s delays) |
 
 ## Morph design
 

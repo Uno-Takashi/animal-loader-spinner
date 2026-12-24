@@ -173,7 +173,8 @@ colors) does not.
   snout briefly and go back in twice per cycle (signature behavior). The tongue MUST NOT stay out, and MUST
   NOT be drawn broad or unforked.
 - **FR-007**: In the "walk" behavior, the tail MUST follow the body with a gentle wave that travels from base
-  to tip, and MUST NOT thrash.
+  to tip, and MUST NOT thrash. Each part of the tail MUST turn later than the part nearer the base; the tail
+  MUST NOT swing from side to side as one arc with every part in step.
 - **FR-008**: In the "tail lash" behavior, the tail MUST whip quickly to one side, be held there, and whip
   quickly to the other side (one whip each way per cycle), with the whip traveling from base to tip. The head
   MUST turn toward the side of the tail. The limbs MUST NOT step and the tongue MUST NOT come out.
@@ -182,8 +183,8 @@ colors) does not.
   playing dead.
 - **FR-010**: In the "dig" behavior, the two forelimbs MUST scrape forward and back in turn, half a stroke
   apart, four strokes each per cycle, and crumbs of soil MUST fly back beside them. The hind limbs MUST NOT
-  step, the tail MUST NOT thrash and the tongue MUST NOT come out. The soil MUST NOT be shown in any other
-  behavior.
+  step, the tail MUST NOT thrash and the tongue MUST NOT come out. The tail only sways, with the same gentle
+  wave from base to tip as in the walk (FR-007). The soil MUST NOT be shown in any other behavior.
 - **FR-011**: The outline MUST be smooth. It MUST NOT have a crest, spines, a frill, a dewlap or a beard, and
   MUST NOT have the long neck, the pointed snout or the long whip-like tail of the Nile monitor or the water
   monitor.
