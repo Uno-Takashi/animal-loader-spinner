@@ -405,8 +405,19 @@ describe("Aldabra giant tortoise", () => {
       expect(frame.style.getPropertyValue("--rs-seam")).toBe("#55493f");
       expect(frame.style.getPropertyValue("--rs-skin")).toBe("#8f897f");
       expect(frame.style.getPropertyValue("--rs-far")).toBe("#736d64");
-      // In color the edge of the near legs is the skin color (it does not show)
-      expect(frame.style.getPropertyValue("--rs-gap")).toBe("#8f897f");
+    });
+
+    it("FR-012: in color, the edge of the near legs is whatever color the skin is (it does not show)", () => {
+      // The edge has no color of its own: it refers to the skin token, which is set on the same
+      // element, so it cannot be left behind in the default gray when the skin is recolored.
+      const { frame } = setup();
+      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#8f897f");
+      expect(frame.style.getPropertyValue("--rs-gap")).toBe("var(--rs-skin)");
+      document.body.innerHTML = "";
+
+      const recolored = setup({ secondaryColor: "#654321" }).frame;
+      expect(recolored.style.getPropertyValue("--rs-skin")).toBe("#654321");
+      expect(recolored.style.getPropertyValue("--rs-gap")).toBe("var(--rs-skin)");
     });
 
     it("FR-013: in mono, the shell and the skin are ink, and the seams, the eye and the edge of the near legs are paper", () => {
@@ -428,6 +439,9 @@ describe("Aldabra giant tortoise", () => {
       const { frame } = setup({ color: "#123456", secondaryColor: "#654321" });
       expect(frame.style.getPropertyValue("--rs-shell")).toBe("#123456");
       expect(frame.style.getPropertyValue("--rs-skin")).toBe("#654321");
+      // The far legs keep their own darker gray; the edge of the near legs goes with the skin
+      expect(frame.style.getPropertyValue("--rs-far")).toBe("#736d64");
+      expect(frame.style.getPropertyValue("--rs-gap")).toBe("var(--rs-skin)");
     });
   });
 });

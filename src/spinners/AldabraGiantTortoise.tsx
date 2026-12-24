@@ -70,15 +70,15 @@ const BEHAVIORS = ["walk", "neck-stretch", "withdraw"] as const;
 
 // shell: the carapace. seam: the scute seams, the toenails and the mouth line. skin: the head, the
 // neck, the near legs and the tail. far: the legs on the far side. gap: the edge of the near legs
-// (the skin color in color; paper in mono, so that a near leg stays apart from the far leg behind
-// it).
+// (paper in mono, so that a near leg stays apart from the far leg behind it; in color it refers to
+// the skin token, so it is the skin color and follows `secondaryColor` with it).
 const PALETTE: Palette<"shell" | "seam" | "skin" | "far" | "gap" | "eye"> = {
   color: {
     shell: "#7a6e60",
     seam: "#55493f",
     skin: "#8f897f",
     far: "#736d64",
-    gap: "#8f897f",
+    gap: "var(--rs-skin)",
     eye: "#211c17",
   },
   mono: { shell: "ink", seam: "paper", skin: "ink", far: "ink", gap: "paper", eye: "paper" },
