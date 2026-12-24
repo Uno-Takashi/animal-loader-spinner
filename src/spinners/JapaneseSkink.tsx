@@ -1,5 +1,5 @@
-import { SpinnerFrame } from "../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
+import { SpinnerFrame } from "../core/SpinnerFrame.js";
+import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Japanese five-lined skink (Plestiodon japonicus). Spec: specs/017-japanese-skink/spec.md
 //

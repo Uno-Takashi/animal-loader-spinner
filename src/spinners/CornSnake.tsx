@@ -1,5 +1,5 @@
-import { SpinnerFrame } from "../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
+import { SpinnerFrame } from "../core/SpinnerFrame.js";
+import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Corn snake (Pantherophis guttatus). Spec: specs/005-corn-snake/spec.md
 //

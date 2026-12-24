@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
-import { SPECIES } from "../species";
-import { ReptileSpinner } from "../spinners/ReptileSpinner";
+import { SPECIES } from "../species.js";
+import { ReptileSpinner } from "../spinners/ReptileSpinner.js";
 
 // Lays out every available species in color and mono. It is built from the species metadata
 // (SPECIES), so it grows automatically when a species is added.

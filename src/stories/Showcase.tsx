@@ -1,5 +1,5 @@
 import type { ComponentType, CSSProperties } from "react";
-import type { ReptileSpinnerProps, SpinnerVariant } from "../core/types";
+import type { ReptileSpinnerProps, SpinnerVariant } from "../core/types.js";
 
 // Lays out one spinner in color and mono on light and dark backgrounds.
 // The per-species stories and the capture of the images and videos attached to PRs

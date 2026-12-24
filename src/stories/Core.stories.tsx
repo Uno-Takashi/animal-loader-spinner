@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs, spinnerArgTypes } from "./argTypes";
-import { EGG_BEHAVIORS, EGG_MORPHS, EggSpinner } from "./fixtures/EggSpinner";
-import { Showcase as ShowcaseGrid } from "./Showcase";
+import { spinnerArgs, spinnerArgTypes } from "./argTypes.js";
+import { EGG_BEHAVIORS, EGG_MORPHS, EggSpinner } from "./fixtures/EggSpinner.js";
+import { Showcase as ShowcaseGrid } from "./Showcase.js";
 
 // Tries the common props (specs/001-spinner-core) with sample artwork (an egg) that does not
 // depend on any species. The egg is not published. The per-species spinners are under "Spinners".

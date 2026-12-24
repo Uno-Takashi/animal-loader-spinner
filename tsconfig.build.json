@@ -3,6 +3,13 @@
   // excluded.
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    // The declarations are what a consumer's compiler reads, so they are checked the way the strictest
+    // consumer resolves them. tsc copies relative specifiers into the .d.ts as written; under nodenext
+    // one without its extension is an error here (TS2835: write "./x.js"), instead of an error, or
+    // silent `any`, in the consumer's project. Development type-checking (tsconfig.json) stays on
+    // "bundler", which is how Vite resolves.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "noEmit": false,
     "emitDeclarationOnly": true,
     "declaration": true,

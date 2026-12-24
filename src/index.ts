@@ -7,94 +7,103 @@ export type {
   ReptileSpinnerProps,
   SpeciesInfo,
   SpinnerVariant,
-} from "./core/types";
-export { SPECIES } from "./species";
-export type { SpeciesId } from "./species";
-export { ReptileSpinner } from "./spinners/ReptileSpinner";
-export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner";
+} from "./core/types.js";
+export { SPECIES } from "./species.js";
+export type { SpeciesId } from "./species.js";
+export { ReptileSpinner } from "./spinners/ReptileSpinner.js";
+export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner.js";
 
 // Per-species components (in spec number order).
-export { LeopardGeckoSpinner } from "./spinners/LeopardGecko";
-export type { LeopardGeckoBehavior, LeopardGeckoMorph } from "./spinners/LeopardGecko";
-export { BeardedDragonSpinner } from "./spinners/BeardedDragon";
-export type { BeardedDragonBehavior, BeardedDragonMorph } from "./spinners/BeardedDragon";
-export { VeiledChameleonSpinner } from "./spinners/VeiledChameleon";
-export type { VeiledChameleonBehavior, VeiledChameleonMorph } from "./spinners/VeiledChameleon";
-export { CornSnakeSpinner } from "./spinners/CornSnake";
-export type { CornSnakeBehavior, CornSnakeMorph } from "./spinners/CornSnake";
-export { HermannTortoiseSpinner } from "./spinners/HermannTortoise";
-export type { HermannTortoiseBehavior, HermannTortoiseMorph } from "./spinners/HermannTortoise";
-export { JapaneseGeckoSpinner } from "./spinners/JapaneseGecko";
-export type { JapaneseGeckoBehavior, JapaneseGeckoMorph } from "./spinners/JapaneseGecko";
-export { CrestedGeckoSpinner } from "./spinners/CrestedGecko";
-export type { CrestedGeckoBehavior, CrestedGeckoMorph } from "./spinners/CrestedGecko";
-export { BallPythonSpinner } from "./spinners/BallPython";
-export type { BallPythonBehavior, BallPythonMorph } from "./spinners/BallPython";
-export { WesternHognoseSnakeSpinner } from "./spinners/WesternHognoseSnake";
+export { LeopardGeckoSpinner } from "./spinners/LeopardGecko.js";
+export type { LeopardGeckoBehavior, LeopardGeckoMorph } from "./spinners/LeopardGecko.js";
+export { BeardedDragonSpinner } from "./spinners/BeardedDragon.js";
+export type { BeardedDragonBehavior, BeardedDragonMorph } from "./spinners/BeardedDragon.js";
+export { VeiledChameleonSpinner } from "./spinners/VeiledChameleon.js";
+export type { VeiledChameleonBehavior, VeiledChameleonMorph } from "./spinners/VeiledChameleon.js";
+export { CornSnakeSpinner } from "./spinners/CornSnake.js";
+export type { CornSnakeBehavior, CornSnakeMorph } from "./spinners/CornSnake.js";
+export { HermannTortoiseSpinner } from "./spinners/HermannTortoise.js";
+export type { HermannTortoiseBehavior, HermannTortoiseMorph } from "./spinners/HermannTortoise.js";
+export { JapaneseGeckoSpinner } from "./spinners/JapaneseGecko.js";
+export type { JapaneseGeckoBehavior, JapaneseGeckoMorph } from "./spinners/JapaneseGecko.js";
+export { CrestedGeckoSpinner } from "./spinners/CrestedGecko.js";
+export type { CrestedGeckoBehavior, CrestedGeckoMorph } from "./spinners/CrestedGecko.js";
+export { BallPythonSpinner } from "./spinners/BallPython.js";
+export type { BallPythonBehavior, BallPythonMorph } from "./spinners/BallPython.js";
+export { WesternHognoseSnakeSpinner } from "./spinners/WesternHognoseSnake.js";
 export type {
   WesternHognoseSnakeBehavior,
   WesternHognoseSnakeMorph,
-} from "./spinners/WesternHognoseSnake";
-export { BlueTonguedSkinkSpinner } from "./spinners/BlueTonguedSkink";
-export type { BlueTonguedSkinkBehavior, BlueTonguedSkinkMorph } from "./spinners/BlueTonguedSkink";
-export { FrilledLizardSpinner } from "./spinners/FrilledLizard";
-export type { FrilledLizardBehavior, FrilledLizardMorph } from "./spinners/FrilledLizard";
-export { GreenIguanaSpinner } from "./spinners/GreenIguana";
-export type { GreenIguanaBehavior, GreenIguanaMorph } from "./spinners/GreenIguana";
-export { PantherChameleonSpinner } from "./spinners/PantherChameleon";
-export type { PantherChameleonBehavior, PantherChameleonMorph } from "./spinners/PantherChameleon";
-export { ArmadilloLizardSpinner } from "./spinners/ArmadilloLizard";
-export type { ArmadilloLizardBehavior, ArmadilloLizardMorph } from "./spinners/ArmadilloLizard";
-export { JapaneseGrassLizardSpinner } from "./spinners/JapaneseGrassLizard";
+} from "./spinners/WesternHognoseSnake.js";
+export { BlueTonguedSkinkSpinner } from "./spinners/BlueTonguedSkink.js";
+export type {
+  BlueTonguedSkinkBehavior,
+  BlueTonguedSkinkMorph,
+} from "./spinners/BlueTonguedSkink.js";
+export { FrilledLizardSpinner } from "./spinners/FrilledLizard.js";
+export type { FrilledLizardBehavior, FrilledLizardMorph } from "./spinners/FrilledLizard.js";
+export { GreenIguanaSpinner } from "./spinners/GreenIguana.js";
+export type { GreenIguanaBehavior, GreenIguanaMorph } from "./spinners/GreenIguana.js";
+export { PantherChameleonSpinner } from "./spinners/PantherChameleon.js";
+export type {
+  PantherChameleonBehavior,
+  PantherChameleonMorph,
+} from "./spinners/PantherChameleon.js";
+export { ArmadilloLizardSpinner } from "./spinners/ArmadilloLizard.js";
+export type { ArmadilloLizardBehavior, ArmadilloLizardMorph } from "./spinners/ArmadilloLizard.js";
+export { JapaneseGrassLizardSpinner } from "./spinners/JapaneseGrassLizard.js";
 export type {
   JapaneseGrassLizardBehavior,
   JapaneseGrassLizardMorph,
-} from "./spinners/JapaneseGrassLizard";
-export { JapaneseSkinkSpinner } from "./spinners/JapaneseSkink";
-export type { JapaneseSkinkBehavior, JapaneseSkinkMorph } from "./spinners/JapaneseSkink";
-export { JapaneseRatSnakeSpinner } from "./spinners/JapaneseRatSnake";
-export type { JapaneseRatSnakeBehavior, JapaneseRatSnakeMorph } from "./spinners/JapaneseRatSnake";
-export { JapanesePondTurtleSpinner } from "./spinners/JapanesePondTurtle";
+} from "./spinners/JapaneseGrassLizard.js";
+export { JapaneseSkinkSpinner } from "./spinners/JapaneseSkink.js";
+export type { JapaneseSkinkBehavior, JapaneseSkinkMorph } from "./spinners/JapaneseSkink.js";
+export { JapaneseRatSnakeSpinner } from "./spinners/JapaneseRatSnake.js";
+export type {
+  JapaneseRatSnakeBehavior,
+  JapaneseRatSnakeMorph,
+} from "./spinners/JapaneseRatSnake.js";
+export { JapanesePondTurtleSpinner } from "./spinners/JapanesePondTurtle.js";
 export type {
   JapanesePondTurtleBehavior,
   JapanesePondTurtleMorph,
-} from "./spinners/JapanesePondTurtle";
-export { ChineseSoftshellTurtleSpinner } from "./spinners/ChineseSoftshellTurtle";
+} from "./spinners/JapanesePondTurtle.js";
+export { ChineseSoftshellTurtleSpinner } from "./spinners/ChineseSoftshellTurtle.js";
 export type {
   ChineseSoftshellTurtleBehavior,
   ChineseSoftshellTurtleMorph,
-} from "./spinners/ChineseSoftshellTurtle";
-export { LoggerheadSeaTurtleSpinner } from "./spinners/LoggerheadSeaTurtle";
+} from "./spinners/ChineseSoftshellTurtle.js";
+export { LoggerheadSeaTurtleSpinner } from "./spinners/LoggerheadSeaTurtle.js";
 export type {
   LoggerheadSeaTurtleBehavior,
   LoggerheadSeaTurtleMorph,
-} from "./spinners/LoggerheadSeaTurtle";
-export { GreenBasiliskSpinner } from "./spinners/GreenBasilisk";
-export type { GreenBasiliskBehavior, GreenBasiliskMorph } from "./spinners/GreenBasilisk";
-export { UromastyxSpinner } from "./spinners/Uromastyx";
-export type { UromastyxBehavior, UromastyxMorph } from "./spinners/Uromastyx";
-export { SavannahMonitorSpinner } from "./spinners/SavannahMonitor";
-export type { SavannahMonitorBehavior, SavannahMonitorMorph } from "./spinners/SavannahMonitor";
-export { GreenTreePythonSpinner } from "./spinners/GreenTreePython";
-export type { GreenTreePythonBehavior, GreenTreePythonMorph } from "./spinners/GreenTreePython";
-export { SaltwaterCrocodileSpinner } from "./spinners/SaltwaterCrocodile";
+} from "./spinners/LoggerheadSeaTurtle.js";
+export { GreenBasiliskSpinner } from "./spinners/GreenBasilisk.js";
+export type { GreenBasiliskBehavior, GreenBasiliskMorph } from "./spinners/GreenBasilisk.js";
+export { UromastyxSpinner } from "./spinners/Uromastyx.js";
+export type { UromastyxBehavior, UromastyxMorph } from "./spinners/Uromastyx.js";
+export { SavannahMonitorSpinner } from "./spinners/SavannahMonitor.js";
+export type { SavannahMonitorBehavior, SavannahMonitorMorph } from "./spinners/SavannahMonitor.js";
+export { GreenTreePythonSpinner } from "./spinners/GreenTreePython.js";
+export type { GreenTreePythonBehavior, GreenTreePythonMorph } from "./spinners/GreenTreePython.js";
+export { SaltwaterCrocodileSpinner } from "./spinners/SaltwaterCrocodile.js";
 export type {
   SaltwaterCrocodileBehavior,
   SaltwaterCrocodileMorph,
-} from "./spinners/SaltwaterCrocodile";
-export { AldabraGiantTortoiseSpinner } from "./spinners/AldabraGiantTortoise";
+} from "./spinners/SaltwaterCrocodile.js";
+export { AldabraGiantTortoiseSpinner } from "./spinners/AldabraGiantTortoise.js";
 export type {
   AldabraGiantTortoiseBehavior,
   AldabraGiantTortoiseMorph,
-} from "./spinners/AldabraGiantTortoise";
-export { JapaneseMamushiSpinner } from "./spinners/JapaneseMamushi";
-export type { JapaneseMamushiBehavior, JapaneseMamushiMorph } from "./spinners/JapaneseMamushi";
-export { AlligatorSnappingTurtleSpinner } from "./spinners/AlligatorSnappingTurtle";
+} from "./spinners/AldabraGiantTortoise.js";
+export { JapaneseMamushiSpinner } from "./spinners/JapaneseMamushi.js";
+export type { JapaneseMamushiBehavior, JapaneseMamushiMorph } from "./spinners/JapaneseMamushi.js";
+export { AlligatorSnappingTurtleSpinner } from "./spinners/AlligatorSnappingTurtle.js";
 export type {
   AlligatorSnappingTurtleBehavior,
   AlligatorSnappingTurtleMorph,
-} from "./spinners/AlligatorSnappingTurtle";
-export { WaterMonitorSpinner } from "./spinners/WaterMonitor";
-export type { WaterMonitorBehavior, WaterMonitorMorph } from "./spinners/WaterMonitor";
-export { TokayGeckoSpinner } from "./spinners/TokayGecko";
-export type { TokayGeckoBehavior, TokayGeckoMorph } from "./spinners/TokayGecko";
+} from "./spinners/AlligatorSnappingTurtle.js";
+export { WaterMonitorSpinner } from "./spinners/WaterMonitor.js";
+export type { WaterMonitorBehavior, WaterMonitorMorph } from "./spinners/WaterMonitor.js";
+export { TokayGeckoSpinner } from "./spinners/TokayGecko.js";
+export type { TokayGeckoBehavior, TokayGeckoMorph } from "./spinners/TokayGecko.js";

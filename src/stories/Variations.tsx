@@ -1,5 +1,5 @@
 import type { ComponentType, CSSProperties } from "react";
-import type { ReptileSpinnerProps, SpeciesInfo } from "../core/types";
+import type { ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Lays out every available behavior and morph of one species. Used by the per-species stories
 // and by the capture of the images and videos attached to PRs.
