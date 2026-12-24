@@ -8,15 +8,49 @@ library holds.
 | Field | Type | Default | Meaning | Invalid values |
 | --- | --- | --- | --- | --- |
 | `loading` | `boolean` | `true` | Renders nothing (`null`) when false | — |
-| `size` | `number \| string` | `64` | One side of the square. Numbers are px. Strings are CSS lengths (`2rem`, `48px`, `100%`) | Negative, 0, not a number, unitless string → default |
+| `size` | `number \| string` | `64` | One side of the square. Numbers are px. Strings are CSS lengths (`2rem`, `48px`, `100%`, `10dvh`, `5cqi`; see "Size strings" below) | Negative, 0, not a number, unitless string, a unit that is not a CSS length unit → default |
 | `variant` | `"color" \| "mono"` | `"color"` | Color or mono | Prevented by the types. `"color"` if one arrives at runtime |
 | `morph` | Per-species names | The species' first morph | Morph (the color and pattern of a variety) | A name the species does not have → default |
 | `behavior` | Per-species names | The species' first behavior | Behavior (the kind of motion) | A name the species does not have → default |
-| `color` | `string` | — | Mono: the drawing color (default `currentColor`). Color: replaces the color of the main token | — |
-| `secondaryColor` | `string` | — | Mono: the cut-out color (default `Canvas`). Color: replaces the color of the second token | — |
+| `color` | `string` | — | Mono: the drawing color (default `currentColor`). Color: replaces the color of the main token | Empty string → treated as not passed |
+| `secondaryColor` | `string` | — | Mono: the cut-out color (default `Canvas`). Color: replaces the color of the second token | Empty string → treated as not passed |
 | `speedMultiplier` | `number` | `1` | Multiplier for the speed of the motion | 0 or less, not finite → `1` |
 | `label` | `string` | `"Loading…"` | The label read by assistive technology | — |
-| `className`, `style`, other attributes | Attributes of `span` | — | Passed to the outer element. `style` takes precedence over the component's defaults | — |
+| `className`, `style`, other attributes | Attributes of `span` | — | Passed to the outer element. `style` takes precedence over the component's defaults, and `role` replaces `status` | `children`, `dangerouslySetInnerHTML` and `prefix` are prevented by the types (see "Attributes" below) |
+
+### Size strings
+
+A `size` string is used as written when it is one of the following. Anything else gives the default size, so
+that a mistyped value still leaves a spinner of a known size instead of a declaration the browser drops.
+
+- A positive decimal number (`48`, `1.5`, `.5`) followed by `%` or a CSS length unit. Every length unit of
+  CSS Values and Units Level 4 except `lh` is accepted, in any letter case (`48PX` is `48px`):
+  - font-relative: `em`, `ex`, `ch`, `cap`, `ic`, and each with `r` in front (`rem`, `rex`, `rch`, `rcap`,
+    `ric`), and `rlh`;
+  - viewport: `vw`, `vh`, `vi`, `vb`, `vmin`, `vmax`, and each with `s`, `l` or `d` in front (`svh`, `lvh`,
+    `dvh`, …);
+  - container: `cqw`, `cqh`, `cqi`, `cqb`, `cqmin`, `cqmax`;
+  - absolute: `px`, `cm`, `mm`, `Q`, `in`, `pt`, `pc`.
+- A `calc()`, `min()`, `max()`, `clamp()` or `var()` expression, in any letter case. What is inside the
+  parentheses is not checked.
+
+A number with any other suffix (`10foo`, `10deg`, `10s`) is not a length and gives the default.
+
+`lh` gives the default too, although it is a CSS length unit. It is measured against the element's own line
+height, and the outer element sets `line-height: 0`, so a size in `lh` would always compute to 0 and the
+spinner would not be seen. `rlh` (the line height of the root element) is accepted.
+
+### Attributes
+
+- `role`: the outer element has `role="status"`. A `role` passed by the consumer replaces it (for example
+  `role="presentation"` when the spinner sits inside the consumer's own live region); telling assistive
+  technology that something is loading is then the consumer's part.
+- `className` is added after the class `reptiles-spinner`; it does not replace it. `data-species`,
+  `data-variant`, `data-morph` and `data-behavior` passed by the consumer are ignored: these four always
+  hold what is actually drawn.
+- `children` and `dangerouslySetInnerHTML` are not accepted, because the component fills the outer element
+  itself (React throws when `dangerouslySetInnerHTML` is set on an element that has children). The HTML
+  attribute `prefix` is not accepted either: it does not reach the outer element.
 
 ## Species (`SpeciesInfo`)
 
