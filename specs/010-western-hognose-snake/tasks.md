@@ -102,8 +102,34 @@ check the differences in motion and colors
   (for the PR's artifacts). Done by whoever integrates the species branches
 - [ ] T015 Register (`pnpm run registry`). Done by whoever integrates the species branches
 
+## Phase 7: Fix - the head seen from above and the turn onto the back (owner review, 2026-12-25)
+
+**Goal**: The head reads as a hognose snake's head from above, and playing dead reads as the snake rolling
+about its long axis instead of a face being flipped (spec: Clarifications, FR-001, FR-003–FR-007)
+
+- [X] T016 Capture the Showcase before the change at the moments where it looks wrong (at rest, while the
+  head flips, just after, belly-up) and write down what is wrong
+- [X] T017 [US1] Update `spec.md` (FR-001, FR-003, FR-004, FR-005a, FR-006, FR-007, acceptance scenarios,
+  assumptions, what could not be confirmed) and `plan.md` (artwork and motion tables)
+- [X] T018 [US1] In `src/spinners/WesternHognoseSnake.tsx`, redraw the head from above (one outline that
+  continues the neck and narrows to the snout, eyes inside the outline, a band between the eyes and a stripe
+  behind each eye) and the neck blotches (a long one on each side, one between them)
+- [X] T019 [US1] In `src/spinners/WesternHognoseSnake.tsx`, replace the profile head with the underside of
+  the head (lining of the mouth, lower jaw, tongue) and turn the head by sliding the dorsal and the ventral
+  side from edge to edge (`rs-wh-over`, `rs-wh-under`, `rs-wh-chin`, `rs-wh-side`, `rs-wh-eye1`,
+  `rs-wh-eye2`)
+- [X] T020 [US1] In `src/spinners/WesternHognoseSnake.tsx`, add the narrow stretch that travels along the
+  body with the front between back and belly (`rs-wh-co`, `rs-wh-pinch`, `rs-wh-thin`) and re-time
+  `rs-wh-roll` and `rs-wh-tail` to it
+- [X] T021 [P] [US1] Update `tests/spinners/westernHognoseSnake.test.tsx` (FR-003, FR-004, FR-005, FR-005a,
+  FR-006, FR-007, SC-002, FR-017, and that the new motions stay out of "hood bluff" and "dig")
+- [X] T022 Capture the same moments after the change, every other behavior, the `Behaviors` and `Morphs`
+  stories, reduced motion and the seam of each cycle, and look at them; run the checks (format, lint,
+  typecheck, test, build, check:size)
+
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T008–T010 (same file)
 - T001, T005 and T007 are in the same test file
 - T012 and T013 come last. T014 and T015 come after merging into main
+- T016 → T017 → T018–T020 (same file) → T022; T021 is in the test file
