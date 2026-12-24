@@ -42,7 +42,7 @@ Drawing order (bottom to top): tail → far legs → neck and head → near legs
 | --- | --- | --- |
 | Shell | x 7–74.5, y 21–66 | One closed path: a high dome (top at (40, 21)) with descending sides, a flat underside at y 66 (the plastron), and a front rim at (74.5, 52.5) that is not raised. The front lower corner is cut back from the rim to (66, 66): the front opening. Drawn on top of everything else |
 | Seams | On the shell | Unfilled lines of width 1 in the seam color: the lower edge of the carapace, the inner edge of the marginal row with 10 seams (11 marginal scutes), an arc under the vertebral row with 4 seams (5 vertebral scutes), and 3 seams between them (4 costal scutes). No fills |
-| Legs | Hips at y 56 (hidden), feet at y 84 | Four rounded rectangles of width 10 (columns). Near fore x 66, near hind x 20; the far legs stand 8 inward of them (far fore x 58, far hind x 28) and show from behind the near legs. Far legs in the darker `far` color. Each near leg has a wider rectangle (12.4) underneath in the `gap` color (the skin color in color, paper in mono). 3 short toenail marks at the front of each foot. The underside of the shell is 18 above the feet |
+| Legs | Hips at y 56 (hidden), feet at y 84 | Four rounded rectangles of width 10 (columns). Near fore x 66, near hind x 20; the far legs stand 8 inward of them (far fore x 58, far hind x 28) and show from behind the near legs. Far legs in the darker `far` color. Each near leg has a wider rectangle (12.4) underneath in the `gap` color (in color it refers to the skin token, so it is the skin color whatever that is; paper in mono). 3 short toenail marks at the front of each foot. The underside of the shell is 18 above the feet |
 | Neck | From the front opening (72.5, 58.5), 30° above the horizontal, 16 long | A line of width 8.5 with round caps, in the skin color, drawn in a coordinate system whose origin is the opening and whose +x runs along the neck (`M-3 0H16`) |
 | Head | At the end of the neck; about 14 long and 11 high | A small rounded wedge pointing right (level in the rest pose), a round eye and a short mouth line |
 | Tail | x 6–13, y 58–68 | A short triangle; only its tip shows below the rear of the shell |
@@ -71,9 +71,15 @@ Going in takes 5 % of the cycle (0.3 s) and coming out 48 % (2.9 s); the head is
 The palette tokens are `shell`, `seam`, `skin`, `far`, `gap` and `eye`. There is one morph, so `Palette.morphs`
 is not used.
 
+`color` replaces `shell` (the primary token) and `secondaryColor` replaces `skin` (the secondary token). In
+color, the value of `gap` is not a color of its own but a reference to the skin token (`var(--rs-skin)`; both
+custom properties are set on the same outer element, so the reference resolves there). The edge of the near
+legs therefore follows a skin color given through `secondaryColor`, and no rim in the default gray is left
+around the recolored legs (FR-012). `far` stays a color of its own and does not follow `secondaryColor`.
+
 | Morph | Shell | Seams, toenails | Skin | Far legs | Edge of the near legs | Eye | Mono |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `normal` | Gray-brown `#7a6e60` | Dark brown `#55493f` | Gray `#8f897f` | Darker gray `#736d64` | Same as the skin `#8f897f` | `#211c17` | Shell, skin and far legs are ink; seams, edge and eye are paper |
+| `normal` | Gray-brown `#7a6e60` | Dark brown `#55493f` | Gray `#8f897f` | Darker gray `#736d64` | The skin token (`var(--rs-skin)`) | `#211c17` | Shell, skin and far legs are ink; seams, edge and eye are paper |
 
 ## Project Structure
 

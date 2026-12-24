@@ -150,6 +150,9 @@ colors) does not.
 - In "Withdraw the head", the time the head is fully hidden is only a small part of the cycle (if the headless
   shell showed for long, it would look stopped).
 - When the neck is stretched up, the head must stay inside the frame.
+- When the skin is recolored in color (the second color, `secondaryColor`), the edge of the near legs takes
+  the new color with it. A rim in the default gray must not appear around the recolored legs. The legs on the
+  far side keep their own darker gray.
 
 ## Requirements *(mandatory)*
 
@@ -191,7 +194,9 @@ colors) does not.
   (rising on straightened legs with the neck stretched up when touched) MUST NOT be offered as a behavior (see
   "Sources": it could not be confirmed for this species beyond a keeper's anecdote).
 - **FR-012**: Color MUST be drawn as a plain gray-brown shell with darker seams and a gray head, neck and
-  legs. The legs on the far side MUST be a darker gray than the near ones.
+  legs. The legs on the far side MUST be a darker gray than the near ones. In color, the edge of the near
+  legs MUST be the color the skin is drawn in, whatever that color is: with the default skin color and with a
+  skin color given through `secondaryColor` alike, the edge MUST NOT show.
 - **FR-013**: Mono MUST fill the shell, head, neck and legs in one color and draw the seams, the eye and the
   toenails in the paper (cut-out) color, with a thin paper edge where a near leg overlaps a far leg.
 - **FR-014**: For every behavior, one cycle MUST be 2–6 seconds at 1× speed.
@@ -205,7 +210,8 @@ colors) does not.
 - **Aldabra giant tortoise spinner**: One of the spinner core's "spinners". The species ID is
   `aldabra-giant-tortoise`.
 - **Palette**: Shell (gray-brown), scute seams and toenails (dark brown), skin (gray), far-side legs (darker
-  gray), the edge of the near legs (the skin color; paper in mono), eye (dark).
+  gray), the edge of the near legs (always the color of the skin, including a skin color given through
+  `secondaryColor`; paper in mono), eye (dark).
 
 ## Success Criteria *(mandatory)*
 
