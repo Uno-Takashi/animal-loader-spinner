@@ -143,6 +143,22 @@ describe("Armadillo girdled lizard", () => {
       expect(tail / headAndTrunk).toBeLessThanOrEqual(1.1);
     });
 
+    it("FR-006: measured from the hind limb, the tail is not longer than 1.1 times the head and trunk", () => {
+      const { frame } = setup();
+      // The hind limb belongs to the hips (the root of the chain). Its first point is where it joins
+      // the body; what lies beyond it, up to the mouth at 345°, reads as the tail.
+      const hindLimb = [...(frame.querySelector(".rs-al-ring")?.children ?? [])].find((el) =>
+        el.classList.contains("rs-al-limb"),
+      );
+      const [, x = "", y = ""] =
+        /^M([\d.]+) ([\d.]+)/.exec(hindLimb?.getAttribute("d") ?? "") ?? [];
+      const clockwiseFromTop = (Math.atan2(Number(x) - 48, 50 - Number(y)) * 180) / Math.PI;
+      const tail = 345 - clockwiseFromTop;
+      const headAndTrunk = 360 - tail;
+      expect(tail / headAndTrunk).toBeGreaterThan(0.9);
+      expect(tail / headAndTrunk).toBeLessThanOrEqual(1.1);
+    });
+
     it("FR-008: the lower jaw belongs to the head, and the tail is drawn under the head (it shows through the gap of the mouth)", () => {
       const { frame } = setup();
       const head = frame.querySelector(".rs-al-h4");

@@ -94,10 +94,12 @@ const CSS = `
 // lies under the head and shows through the gap of the mouth.
 const ART = (
   <>
-    {/* Hips: the root of the chain, with the hind limb on the inside of the ring */}
+    {/* Hips: the root of the chain, with the hind limb on the inside of the ring. The limb sits at the
+        base of the tail, halfway round the ring from the snout: the tail is not longer than the head
+        and trunk together */}
     <g className="rs-al-ring">
-      <path className="rs-al-limb" d="M59.5 67L53.7 61.7L57.3 56.8" />
-      <path className="rs-al-toe" d="M57.3 56.8L56.4 53.7M57.3 56.8L59.1 54M57.3 56.8L61 55.8" />
+      <path className="rs-al-limb" d="M54 69.6L50 62.9L54.9 59.2" />
+      <path className="rs-al-toe" d="M54.9 59.2L55 56M54.9 59.2L57.4 57.1M54.9 59.2L58.7 59.4" />
       <path
         className="rs-al-body"
         d="M67.7 63.8L77.6 70.7A35.4 35.4 0 0 1 54 84.1L52.1 73.2A23.8 23.8 0 0 0 67.7 63.8ZM72.4 75.1L69.5 82.6L69 78ZM63.4 80.7L58.6 87L59.4 82.4Z"
