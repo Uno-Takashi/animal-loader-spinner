@@ -92,6 +92,8 @@ export function SpinnerFrame({
     ...style,
   } as CSSProperties;
 
+  // The order of the attributes is part of the contract (contracts/public-api.md): what is written
+  // before `{...rest}` can be replaced by the consumer (`role`), what is written after it cannot.
   return (
     <span
       role="status"
