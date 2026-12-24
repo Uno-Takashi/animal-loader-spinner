@@ -86,7 +86,8 @@ is made the base pose of the artwork.
 ## 5. Build and distribution
 
 **Decision**: Emit ESM with Vite 8's library mode and emit type definitions with `tsc`. `package.json` has
-`"type": "module"`, `exports` (only `.`), `"sideEffects": false` and `peerDependencies: react >=18`.
+`"type": "module"`, `exports` (only `.`, with the conditions `types` and `default`), `"sideEffects": false`
+and `peerDependencies: react >=18`. No source map is emitted.
 
 **Rationale**: Storybook (`@storybook/react-vite`) and the tests (Vitest) use Vite, so one tool is enough.
 The consumer's bundler can drop unused species from ESM with `sideEffects: false` (FR-019).
@@ -95,10 +96,42 @@ The consumer's bundler can drop unused species from ESM with `sideEffects: false
 tool separate from Vite. Also emitting CJS — current bundlers and Node can read ESM, so it is not emitted for
 the PoC.
 
+**The entry condition is `default`, not `import`** (FR-031). Node resolves `exports` for `require` with the
+conditions `node`, `require`, `module-sync` and `default`, so an entry that only has `import` is not found
+(`ERR_PACKAGE_PATH_NOT_EXPORTED`) even where Node can require an ES module. With `default` the one ESM file
+answers both `import` and `require`; a runtime that cannot require ES modules still fails, with its own
+error. A second, CommonJS build would let those runtimes in, but it doubles what ships and lets one app
+load two copies of a species; it stays out.
+
+**Relative specifiers in `src/` are written with the `.js` extension** (`from "../core/types.js"`; FR-030).
+`tsc` copies specifiers into the `.d.ts` files as they are written. Under `moduleResolution` `node16` and
+`nodenext` an extensionless relative specifier in a declaration does not resolve: with `skipLibCheck:
+false` the consumer gets an error per specifier (TS2834), and with `skipLibCheck: true` the errors are
+hidden and every public name becomes `any`. `bundler`, Vite, Vitest and Storybook all resolve `./x.js` to
+`x.ts` / `x.tsx`, so one spelling works everywhere. Alternative considered: bundling the declarations into
+a single `dist/index.d.ts` (no relative specifiers left) — it needs one more tool, and the sources would
+still be written in a way Node-style resolution rejects.
+
+**Keeping it that way**: the type definitions are emitted with `module` and `moduleResolution` set to
+`nodenext` (`tsconfig.build.json`), so the build itself fails on a relative specifier without its extension
+in anything that ships (development type-checking stays on `bundler`, which is what Vite does). Stories and
+fixtures are not part of that build; a test over `src/` holds them to the same spelling
+(`tests/package.test.ts`), so that there is one rule for the directory. `tests/`, `.storybook/` and
+`scripts/` emit no declarations and are left as they are.
+
+**No source map**: the JavaScript is not minified (the consumer's bundler does that), so it is already
+readable in a debugger. The map embedded every source file and was about half of the installed size
+(523 kB of 1.03 MB) for no gain.
+
 **Verification**: `scripts/check-size.mjs` bundles, with esbuild, an entry that imports only one species from
 the built ESM (React is external), and checks that the compressed size is 5 kB or less (SC-005) and that the
-identifiers of other species are not included (FR-019). The `exports` and types of the published package are
-checked with publint.
+identifiers of other species are not included (FR-019). `check:package` checks the package as it would be
+published, with two tools: publint (`exports`, the files they point to, the module format) and
+arethetypeswrong (`attw --pack . --profile esm-only`: packs the package and resolves its entry and its
+types the way TypeScript does under `node16` from an ES module and under `bundler`; the `esm-only` profile
+ignores `node10` and `node16` from a CommonJS file, which a package with no CommonJS build does not serve).
+publint does not look inside the declarations; arethetypeswrong is what fails on an extensionless specifier
+there.
 
 ## 6. Tests
 
@@ -139,8 +172,8 @@ eslint-plugin-storybook, with Prettier 3 for formatting.
 ## 10. CI
 
 **Decision**: Following d-party's naming (`<Scope> / <Kind>`), add `Package / CI` (format, lint, typecheck,
-test), `Package / Build` (build, size, publint, Storybook build) and `Storybook / Deploy` (Pages). Add
-`javascript-typescript` to CodeQL in `Repo / CI`.
+test), `Package / Build` (build, size, publint and arethetypeswrong, Storybook build) and
+`Storybook / Deploy` (Pages). Add `javascript-typescript` to CodeQL in `Repo / CI`.
 
 **Rationale**: A requirement of the request (the naming is the same as d-party). The division of roles is
 also the same: `CI` is lint, types and tests, and `Build` is whether the shipped artifacts build.

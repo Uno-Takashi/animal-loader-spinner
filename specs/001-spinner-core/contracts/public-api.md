@@ -15,6 +15,36 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
 - No CSS import, Provider or initialization is needed.
 - `peerDependencies`: `react >=18`. There are no other runtime dependencies.
 
+## Package (module format and `exports`)
+
+```json
+{
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  }
+}
+```
+
+- One module format: ES modules. `dist/index.js` is the only JavaScript file, and there is no CommonJS
+  build.
+- The entry has two conditions, `types` first and then `default`. `default` (not `import`) is what lets
+  both ways of loading reach the same file:
+  - `import { … } from "reptiles-spinner"` and `await import("reptiles-spinner")`.
+  - `require("reptiles-spinner")` on a runtime that can require ES modules (in Node.js, one where
+    `process.features.require_module` is `true`; the module has no top-level `await`, which that needs).
+    On a runtime that cannot, `require` fails with the runtime's own error; use `import()` there.
+- The type definitions resolve under TypeScript's `moduleResolution` `bundler`, `node16` and `nodenext`,
+  also with `skipLibCheck: false` (FR-030). They are separate `.d.ts` files next to `dist/index.js`, and
+  every relative specifier inside them carries its `.js` extension.
+- No source map is shipped. The JavaScript is not minified, so it can be read and stepped through as it is.
+- Deep imports (`reptiles-spinner/dist/…`) are not part of the contract; `exports` does not expose them.
+
 ## Public names
 
 | Name | Kind | Description |

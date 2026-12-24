@@ -20,16 +20,17 @@ Expected: everything passes. `tests/frame.test.tsx` checks the common props
 ([contracts/public-api.md](./contracts/public-api.md)), `tests/ssr.test.tsx` checks server rendering and
 hydration, and `tests/species.test.ts` checks the metadata.
 
-## 2. Shipped artifacts (FR-019, FR-020, FR-022, SC-005)
+## 2. Shipped artifacts (FR-019, FR-020, FR-022, FR-030, FR-031, SC-005)
 
 ```bash
 pnpm run build          # ESM and type definitions in dist/
 pnpm run check:size     # Compressed size when only one species is imported (5 kB or less) and tree-shaking
-pnpm run check:package  # publint (exports and types)
+pnpm run check:package  # publint (exports) and arethetypeswrong (the types, as each resolution mode finds them)
 ```
 
-Expected: `dist/index.js` and `dist/index.d.ts` are produced, and `check:size` prints the size of each
-species as a table and succeeds.
+Expected: `dist/index.js` and `dist/index.d.ts` are produced (no source map), `check:size` prints the size of
+each species as a table and succeeds, publint prints "All good!", and arethetypeswrong prints "No problems
+found".
 
 ## 3. Catalog (US4)
 
