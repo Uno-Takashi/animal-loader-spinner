@@ -110,3 +110,66 @@ describe("Relative specifiers in src/ (FR-030)", () => {
     expect(missing, 'write "./x.js", also when the file is x.ts or x.tsx').toEqual([]);
   });
 });
+
+describe("CHANGELOG.md (FR-036)", () => {
+  // The release notes on GitHub are cut from this file by version heading, so its shape is part of
+  // how a version is published. Whether a change got its line is the checkbox in the PR template;
+  // what is checked here is that the file can be read by heading.
+  const REPOSITORY = "https://github.com/Uno-Takashi/reptiles-spinner";
+  const text = readFileSync("CHANGELOG.md", "utf8");
+  const lines = text.split("\n");
+  const headings = lines.filter((line) => line.startsWith("## "));
+  const links = new Map(
+    lines.flatMap((line) => {
+      const match = /^\[([^\]]+)\]: (\S+)$/.exec(line);
+      return match ? [[match[1], match[2]] as [string, string]] : [];
+    }),
+  );
+  /** The entries (lines that start a list item) under a `## [name]` heading. */
+  const entries = (name: string) => {
+    const from = lines.findIndex((line) => line.startsWith(`## [${name}]`));
+    if (from < 0) return [];
+    const rest = lines.slice(from + 1);
+    const to = rest.findIndex((line) => line.startsWith("## ") || /^\[[^\]]+\]: /.test(line));
+    return (to < 0 ? rest : rest.slice(0, to)).filter((line) => line.startsWith("- "));
+  };
+  const versions = headings.slice(1).map((line) => /^## \[(\d+\.\d+\.\d+)\]/.exec(line)?.[1]);
+
+  it("starts with Unreleased, followed by dated versions, newest first", () => {
+    expect(headings[0]).toBe("## [Unreleased]");
+    for (const heading of headings.slice(1)) {
+      expect(heading).toMatch(/^## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}$/);
+    }
+    const order = (version: string | undefined) =>
+      (version ?? "").split(".").reduce((sum, part) => sum * 1000 + Number(part), 0);
+    expect(versions).toEqual([...versions].sort((a, b) => order(b) - order(a)));
+    expect(new Set(versions).size).toBe(versions.length);
+  });
+
+  it("groups entries the Keep a Changelog way", () => {
+    const groups = lines.filter((line) => line.startsWith("### ")).map((line) => line.slice(4));
+    const allowed = ["Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"];
+    expect(groups.filter((group) => !allowed.includes(group))).toEqual([]);
+  });
+
+  it("links every heading to GitHub", () => {
+    const latest = versions[0];
+    // Before the first version there is no tag to compare with.
+    expect(links.get("Unreleased")).toBe(
+      latest ? `${REPOSITORY}/compare/v${latest}...HEAD` : `${REPOSITORY}/commits/main`,
+    );
+    for (const version of versions) {
+      expect(links.get(version ?? "")).toBe(`${REPOSITORY}/releases/tag/v${version}`);
+    }
+    expect([...links.keys()].sort()).toEqual(["Unreleased", ...versions].sort());
+  });
+
+  it("has a section with entries for the version in package.json (SC-015)", () => {
+    // 0.0.0 is the placeholder before the first release: what that release will contain is listed
+    // under Unreleased. From then on the version in package.json is one that was, or is about to be,
+    // published, and the release fails if its section is missing or empty.
+    const section = pkg.version === "0.0.0" ? "Unreleased" : pkg.version;
+    expect(headings.some((line) => line.startsWith(`## [${section}]`))).toBe(true);
+    expect(entries(section).length).toBeGreaterThan(0);
+  });
+});

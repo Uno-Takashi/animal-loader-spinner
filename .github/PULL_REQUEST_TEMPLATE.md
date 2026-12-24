@@ -18,6 +18,7 @@
 - [ ] Uploaded an image or a video to the PR's artifacts and also pasted it into the body
 - [ ] If code or CI changed, uploaded the Verification report (the result of `gates.sh`) to the PR's artifacts and linked it from the body
 - [ ] Follows the specs (`specs/`). If the spec changes, the spec is updated in the same PR
+- [ ] If users of the package can see the change (a species, morph, behavior, prop, artwork or motion, types, requirements), `CHANGELOG.md` has a line for it under `## [Unreleased]`
 
 ## Notes
 
