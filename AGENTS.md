@@ -76,9 +76,10 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
   generated files. Do not edit them by hand; regenerate them with `pnpm run registry`.
 - Relative imports under `src/` are written with the `.js` extension (`from "../core/types.js"`, although
   the file is `types.ts`). `tsc` copies them into the shipped type definitions as written, and consumers on
-  TypeScript's `node16` / `nodenext` resolution cannot resolve them without it. The build, a test and
-  `check:package` each fail on a missing one. `tests/`, `.storybook/` and `scripts/` are not shipped and
-  are not held to it.
+  TypeScript's `node16` / `nodenext` resolution cannot resolve them without it. In a file that ships, the
+  build, a test (`tests/package.test.ts`) and `check:package` each fail on a missing one; in a story or
+  fixture only the test does. `tests/`, `.storybook/` and `scripts/` are not shipped and are not held to
+  it.
 - When building several species in parallel, create a worktree per species (`.claude/worktrees/<id>`) and do
   not touch the generated files or shared files. Registration is done in one go after the species branches
   have been merged into `main` (`registry:check` passes even when there are species files that are not

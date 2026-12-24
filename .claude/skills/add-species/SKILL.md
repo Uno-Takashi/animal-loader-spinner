@@ -149,9 +149,11 @@ export function BeardedDragonSpinner(
   its story alike: `from "../core/types.js"`, although the file is `types.ts` (or `.tsx`). `tsc` copies the
   specifier into the shipped type definitions as written, and without the extension a consumer on
   TypeScript's `moduleResolution` `node16` or `nodenext` gets an error per import, or, with `skipLibCheck`,
-  every export silently typed `any`. `pnpm run build` (TS2835), `tests/package.test.ts` and
-  `pnpm run check:package` (arethetypeswrong) each fail on a missing extension. Files under `tests/` are
-  not shipped and keep importing `../../src/spinners/<Species>` as the model test does.
+  every export silently typed `any`. In the species file, `pnpm run build` (TS2835),
+  `tests/package.test.ts` and `pnpm run check:package` (arethetypeswrong) each fail on a missing
+  extension; in the story, which is not part of the declaration build, `tests/package.test.ts` is the one
+  that fails. Files under `tests/` are not shipped and keep importing `../../src/spinners/<Species>` as
+  the model test does.
 
 ### Rules for behaviors (`behavior`)
 

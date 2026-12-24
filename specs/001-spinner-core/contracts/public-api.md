@@ -39,6 +39,10 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
   - `require("reptiles-spinner")` on a runtime that can require ES modules (in Node.js, one where
     `process.features.require_module` is `true`; the module has no top-level `await`, which that needs).
     On a runtime that cannot, `require` fails with the runtime's own error; use `import()` there.
+    TypeScript draws the same line for a CommonJS file (`.cts`, or `.ts` in a package that is not
+    `"type": "module"`): under `module` `nodenext` it may `require` or import the package, and under
+    `module` `node16` the compiler rejects that (TS1471, TS1479) and only `await import()` is accepted.
+    ES module files are not affected.
 - The type definitions resolve under TypeScript's `moduleResolution` `bundler`, `node16` and `nodenext`,
   also with `skipLibCheck: false` (FR-030). They are separate `.d.ts` files next to `dist/index.js`, and
   every relative specifier inside them carries its `.js` extension.
