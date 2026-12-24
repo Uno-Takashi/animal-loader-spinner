@@ -228,14 +228,14 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Tests for User Story 1 (consumers)
 
-- [ ] T059 [P] [US1] In `tests/package.test.ts`, change the entry-point test to the `exports` shape in `contracts/public-api.md` (`types`, then `default`; FR-031), and add a test that every relative specifier in every file under `src/` ends in `.js` (FR-030; covers the stories and fixtures, which the declaration build leaves out)
+- [X] T059 [P] [US1] In `tests/package.test.ts`, change the entry-point test to the `exports` shape in `contracts/public-api.md` (`types`, then `default`; FR-031), and add a test that every relative specifier in every file under `src/` ends in `.js` (FR-030; covers the stories and fixtures, which the declaration build leaves out)
 - [ ] T060 [US1] Add `@arethetypeswrong/cli` as a devDependency and run `attw --pack . --profile esm-only` after publint in `check:package` (`package.json`), so that `Package / Build` and `gates.sh` run it; confirm that it fails on the package as it was (extensionless specifiers in the declarations)
 
 ### Implementation for User Story 1 (consumers)
 
 - [X] T061 [US1] Write every relative specifier under `src/` with its `.js` extension (components, core, stories, fixtures), make `scripts/gen-registry.mjs` emit them in the generated files (and read them back in `--check`), and regenerate `src/species.ts`, `src/spinners/registry.ts` and `src/index.ts`
 - [X] T062 [US1] Emit the type definitions with `module` and `moduleResolution` `nodenext` in `tsconfig.build.json`, so that the build fails on a relative specifier without its extension in anything that ships
-- [ ] T063 [US1] Change `exports["."]` in `package.json` to `{ "types": "./dist/index.d.ts", "default": "./dist/index.js" }`
+- [X] T063 [US1] Change `exports["."]` in `package.json` to `{ "types": "./dist/index.d.ts", "default": "./dist/index.js" }`
 - [ ] T064 [P] [US1] Stop emitting the source map (`build.sourcemap: false` in `vite.config.ts`, with the reason in a comment)
 - [ ] T065 [P] [US1] Write the `.js` rule for imports in the `add-species` skill (the file template and the rules), and bring the descriptions of `check:package` in `AGENTS.md`, `.github/AGENTS.md`, `.github/workflows/package-build.yml` and `quickstart.md` in line
 - [ ] T066 [US1] Verify as a consumer (the Independent Test above) and write the steps in `quickstart.md` §6

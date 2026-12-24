@@ -22,7 +22,18 @@ describe("package.json", () => {
   });
 
   it("has a single entry point and ships its type declarations (FR-022)", () => {
-    expect(pkg.exports?.["."]).toEqual({ types: "./dist/index.d.ts", import: "./dist/index.js" });
+    expect(Object.keys(pkg.exports ?? {})).toEqual([".", "./package.json"]);
+    expect(pkg.exports?.["."]).toMatchObject({ types: "./dist/index.d.ts" });
+  });
+
+  it("the entry answers both import and require: `types` first, then `default` (FR-031)", () => {
+    // An `import` condition alone is not matched by require(), even where the runtime can require an
+    // ES module (ERR_PACKAGE_PATH_NOT_EXPORTED). Conditions are tried in order, so `types` stays first.
+    const entry = pkg.exports?.["."] as Record<string, string>;
+    expect(Object.entries(entry)).toEqual([
+      ["types", "./dist/index.d.ts"],
+      ["default", "./dist/index.js"],
+    ]);
   });
 });
 
