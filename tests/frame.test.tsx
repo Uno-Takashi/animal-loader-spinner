@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EggSpinner } from "../src/stories/fixtures/EggSpinner";
 
@@ -8,6 +9,30 @@ import { EggSpinner } from "../src/stories/fixtures/EggSpinner";
 function frame(): HTMLElement {
   return screen.getByRole("status");
 }
+
+/**
+ * The width the component writes for a `size`, read from the server-rendered markup: the string as
+ * the component passed it on, before a browser (or jsdom) parses and rewrites it.
+ */
+function writtenWidth(size: number | string): string | undefined {
+  return /[";]width:([^;"]*)/.exec(renderToStaticMarkup(<EggSpinner size={size} />))?.[1];
+}
+
+// Every length unit of CSS Values and Units Level 4 except `lh` (specs/001-spinner-core/data-model.md,
+// "Size strings").
+const FONT_UNITS = [
+  ...["em", "ex", "ch", "cap", "ic"].flatMap((unit) => [unit, `r${unit}`]),
+  "rlh",
+];
+const VIEWPORT_UNITS = ["vw", "vh", "vi", "vb", "vmin", "vmax"].flatMap((unit) => [
+  unit,
+  `s${unit}`,
+  `l${unit}`,
+  `d${unit}`,
+]);
+const CONTAINER_UNITS = ["cqw", "cqh", "cqi", "cqb", "cqmin", "cqmax"];
+const ABSOLUTE_UNITS = ["px", "cm", "mm", "Q", "in", "pt", "pc"];
+const LENGTH_UNITS = [...FONT_UNITS, ...VIEWPORT_UNITS, ...CONTAINER_UNITS, ...ABSOLUTE_UNITS, "%"];
 
 describe("US1: Place a spinner with one line", () => {
   it("with no props, an SVG is rendered inside the status element", () => {
@@ -42,17 +67,62 @@ describe("US1: Place a spinner with one line", () => {
     ["48px", "48px"],
     ["100%", "100%"],
     ["calc(1em + 4px)", "calc(1em + 4px)"],
+    ["10dvh", "10dvh"],
+    ["5cqi", "5cqi"],
+    ["2rlh", "2rlh"],
+    [".5in", "0.5in"],
   ])("size=%j becomes %s", (size, expected) => {
     render(<EggSpinner size={size} />);
     expect(frame().style.width).toBe(expected);
     expect(frame().style.height).toBe(expected);
   });
 
-  it.each([[-10], [0], [Number.NaN], ["40"], ["big"], ["-3px"], ["0px"]])(
+  it("a size in any CSS length unit is used as written, in lower and in upper case", () => {
+    expect(LENGTH_UNITS).toHaveLength(49);
+    for (const unit of LENGTH_UNITS) {
+      for (const size of [`10${unit}`, `1.5${unit.toUpperCase()}`]) {
+        expect(writtenWidth(size), size).toBe(size);
+      }
+    }
+  });
+
+  it.each([
+    ["calc(1em + 4px)"],
+    ["CALC(1px + 2px)"],
+    ["min(10vw, 4rem)"],
+    ["max(1em, 16px)"],
+    ["Clamp(1rem, 5vw, 4rem)"],
+    ["var(--side)"],
+  ])("size=%j (a CSS function) is used as written", (size) => {
+    expect(writtenWidth(size)).toBe(size);
+  });
+
+  it.each([[-10], [0], [Number.NaN], ["40"], ["big"], ["-3px"], ["0px"], ["0dvh"], ["px"], [""]])(
     "an invalid size=%j falls back to the default size",
     (size) => {
       render(<EggSpinner size={size} />);
       expect(frame().style.width).toBe("64px");
+    },
+  );
+
+  // The units are an explicit list. A number with any other suffix is not a length: a browser would
+  // drop the declaration and leave the frame without a size, so it gets the default instead.
+  it.each([["10foo"], ["10xp"], ["10deg"], ["10s"], ["10fr"], ["10rpx"], ["10cq"], ["10svx"]])(
+    "size=%j (a suffix that is not a length unit) falls back to the default size",
+    (size) => {
+      expect(writtenWidth(size)).toBe("64px");
+    },
+  );
+
+  // `lh` is a CSS length unit, but it is measured against the element's own line height, and the
+  // frame's is 0: a size in `lh` would compute to 0 and the spinner would vanish. If the frame's
+  // line height ever changes, the second assertion fails and `lh` can be accepted.
+  it.each([["4lh"], ["4LH"]])(
+    "size=%j falls back to the default size, because the frame's own line height is 0",
+    (size) => {
+      expect(writtenWidth(size)).toBe("64px");
+      render(<EggSpinner size={size} />);
+      expect(frame().style.lineHeight).toBe("0");
     },
   );
 
