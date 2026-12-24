@@ -121,14 +121,22 @@ const BACK = "M37.5 18H36A16 16 0 0 0 36 50H62A16 16 0 0 1 62 82H44";
 // The tail: short, tapering to a fine point.
 const TAIL = "M46 73C36 73.2 24 77 13 84.5C24 88 36 90.9 46 91Z";
 
-// Swapping back and belly (rs-wh-roll): on the center line lie a line in the body color (hiding the
-// dorsal blotches) and a line in the belly color; their dash offset goes 105 → 0 → -105. The belly
-// appears from head to tail and the back returns in the same direction (the dash period is 210, so
-// nothing jumps at the seam; at rest the dash is clear of both ends of the line).
-// Head and neck (rs-wh-f): a dorsal side (rs-wh-d = the neck that can spread + the head seen from
-// above) and a ventral side (rs-wh-v = the belly of the neck + a profile with the mouth open) are
-// stacked and flipped about the body axis (scaleY). The ventral side is squashed away by default
-// (the artwork without animation = lying on its belly with the mouth closed).
+// Rolling over is drawn as a turn about the long axis of the body, travelling from head to tail.
+// Head and neck: the outline stays; what is drawn on the back (rs-wh-d: neck blotches, head band)
+// slides to one edge and is squashed away there, while what is drawn on the underside (rs-wh-v: the
+// belly of the neck; rs-wh-vh: the open mouth, the lower jaw, the tongue) slides in from the other
+// edge. The head narrows to a point, so its underside is sheared about the tip of the snout instead
+// of shifted (rs-wh-chin): it stays inside the outline all the way. While squashed away the
+// underside is also transparent (a shape squashed to no height can still leave a hairline when the
+// head is turned or widened by another behavior). The
+// eyes sit on the sides of the head, so they stay: one crosses the head (rs-wh-e1 / rs-wh-e2) while
+// the other passes around the edge. Halfway the head is seen from its side and is narrower
+// (rs-wh-sq). Righting turns on in the same direction.
+// Body: the full-width line (rs-wh-ln) has a gap that travels along it (rs-wh-pinch), leaving only
+// the narrower core (rs-wh-co) there: the stretch that is on its side. Behind that front the body
+// color hides the dorsal blotches and the belly band shows (rs-wh-roll). The dash periods equal the
+// distance each offset travels in a cycle, so nothing jumps at the seam.
+// Tail (rs-wh-tq): narrows as the front reaches it and swaps to its belly side (rs-wh-tu).
 // Neck (rs-wh-hood): squashed to the width of the body by default, spread only in "hood bluff".
 // Sand grains (rs-wh-grain): hidden by default, thrown only in "dig".
 // Do not embed expressions in the CSS (with a `${…}`, the consumer's bundler cannot drop the CSS
@@ -139,27 +147,37 @@ const CSS = `
 .rs-wh-belly{fill:var(--rs-belly)}
 .rs-wh-eye{fill:var(--rs-eye)}
 .rs-wh-mouth{fill:var(--rs-mouth)}
-.rs-wh-ln{fill:none;stroke:var(--rs-body);stroke-width:18}
+.rs-wh-ln{fill:none;stroke:var(--rs-body);stroke-width:18;stroke-linecap:round;stroke-dasharray:100 16;stroke-dashoffset:116px}
+.rs-wh-co{fill:none;stroke:var(--rs-body);stroke-width:14}
 .rs-wh-bl{fill:none;stroke:var(--rs-blotch);stroke-width:10.5;stroke-dasharray:6 6.5}
 .rs-wh-tb{fill:none;stroke:var(--rs-blotch);stroke-width:3.4}
 .rs-wh-m-anaconda .rs-wh-bl{stroke-width:6;stroke-dasharray:4 21;stroke-dashoffset:-6}
 .rs-wh-m-anaconda .rs-wh-tb,.rs-wh-m-anaconda .rs-wh-nx{opacity:0}
-.rs-wh-roll{fill:none;stroke-dasharray:101 109;stroke-dashoffset:105px}
-.rs-wh-cv{stroke:var(--rs-body);stroke-width:13}
+.rs-wh-roll{fill:none;stroke-dasharray:108 116;stroke-dashoffset:116px}
+.rs-wh-cv{stroke:var(--rs-body);stroke-width:12}
 .rs-wh-bs{stroke:var(--rs-belly);stroke-width:8.5}
 .rs-wh-tu{opacity:0}
+.rs-wh-tq{transform-origin:46px 82px}
 .rs-wh-all{transform-origin:50px 50px}
 .rs-wh-f{transform-origin:50px 18px}
 .rs-wh-hood{transform-origin:60px 18px;transform:scaleY(.58)}
-.rs-wh-d{transform-origin:68px 18px}
-.rs-wh-v{transform-origin:68px 18px;transform:scaleY(0)}
-.rs-wh-hd{transform-origin:70px 18px}
-.rs-wh-tongue{fill:none;stroke:var(--rs-tongue);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform-origin:79px 15.5px}
+.rs-wh-d,.rs-wh-sq,.rs-wh-hd{transform-origin:70px 18px}
+.rs-wh-v{transform-origin:70px 18px;transform:translateY(-9px) scaleY(0);opacity:0}
+.rs-wh-vh{transform-origin:90px 18px;transform:skewY(26.6deg) scaleY(0);opacity:0}
+.rs-wh-e1{transform-origin:80px 11.5px}
+.rs-wh-e2{transform-origin:80px 24.5px}
+.rs-wh-tongue{fill:none;stroke:var(--rs-tongue);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform-origin:79.6px 18px}
 .rs-wh-grain{fill:var(--rs-body);opacity:0}
 .rs-wh-b-play-dead .rs-wh-all{animation:rs-wh-writhe calc(6s / var(--rs-speed)) ease-in-out infinite}
-.rs-wh-b-play-dead .rs-wh-d{animation:rs-wh-over calc(6s / var(--rs-speed)) linear infinite}
-.rs-wh-b-play-dead .rs-wh-v{animation:rs-wh-under calc(6s / var(--rs-speed)) linear infinite}
+.rs-wh-b-play-dead .rs-wh-d{animation:rs-wh-over calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-wh-b-play-dead .rs-wh-v{animation:rs-wh-under calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-wh-b-play-dead .rs-wh-vh{animation:rs-wh-chin calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-wh-b-play-dead .rs-wh-sq{animation:rs-wh-side calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-wh-b-play-dead .rs-wh-e1{animation:rs-wh-eye1 calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-wh-b-play-dead .rs-wh-e2{animation:rs-wh-eye2 calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-wh-b-play-dead .rs-wh-ln{animation:rs-wh-pinch calc(6s / var(--rs-speed)) linear infinite}
 .rs-wh-b-play-dead .rs-wh-roll{animation:rs-wh-roll calc(6s / var(--rs-speed)) linear infinite}
+.rs-wh-b-play-dead .rs-wh-tq{animation:rs-wh-thin calc(6s / var(--rs-speed)) ease-in-out infinite}
 .rs-wh-b-play-dead .rs-wh-tu{animation:rs-wh-tail calc(6s / var(--rs-speed)) linear infinite}
 .rs-wh-b-play-dead .rs-wh-tongue{animation:rs-wh-loll calc(6s / var(--rs-speed)) ease-out infinite}
 .rs-wh-b-hood-bluff .rs-wh-hood{animation:rs-wh-hood calc(4s / var(--rs-speed)) ease-in-out infinite}
@@ -170,11 +188,17 @@ const CSS = `
 .rs-wh-b-dig .rs-wh-grain{animation:rs-wh-toss calc(1s / var(--rs-speed)) ease-out infinite}
 .rs-wh-b-dig .rs-wh-g2{animation-delay:calc(-.5s / var(--rs-speed))}
 @keyframes rs-wh-writhe{0%,2%,16%,100%{transform:rotate(0deg)}5.5%,12.5%{transform:rotate(-4.5deg)}9%{transform:rotate(4.5deg)}}
-@keyframes rs-wh-over{0%,16%,74%,100%{transform:scaleY(1)}20%,70%{transform:scaleY(0)}}
-@keyframes rs-wh-under{0%,20%,70%,100%{transform:scaleY(0)}24%,66%{transform:scaleY(1)}}
-@keyframes rs-wh-roll{0%,22%{stroke-dashoffset:105px}36%,70%{stroke-dashoffset:0px}84%,100%{stroke-dashoffset:-105px}}
-@keyframes rs-wh-tail{0%,35%,84%,100%{opacity:0}36%,83%{opacity:1}}
-@keyframes rs-wh-loll{0%,26%,66%,100%{transform:scaleX(0)}32%,62%{transform:scaleX(1)}}
+@keyframes rs-wh-over{0%,16%{transform:translateY(0) scaleY(1)}24%{transform:translateY(9px) scaleY(0)}66%{transform:translateY(-9px) scaleY(0)}74%,100%{transform:translateY(0) scaleY(1)}}
+@keyframes rs-wh-under{0%,16%{transform:translateY(-9px) scaleY(0);opacity:0}17%,73%{opacity:1}24%,66%{transform:translateY(0) scaleY(1)}74%,100%{transform:translateY(9px) scaleY(0);opacity:0}}
+@keyframes rs-wh-chin{0%,16%{transform:skewY(26.6deg) scaleY(0);opacity:0}17%,73%{opacity:1}24%,66%{transform:skewY(0deg) scaleY(1)}74%,100%{transform:skewY(-26.6deg) scaleY(0);opacity:0}}
+@keyframes rs-wh-side{0%,16%,24%,66%,74%,100%{transform:scaleY(1)}20%,70%{transform:scaleY(.86)}}
+@keyframes rs-wh-eye1{0%,16%{transform:translateY(0) scaleY(1)}24%,66%{transform:translateY(13px) scaleY(1)}68.5%{transform:translateY(15.6px) scaleY(0)}71.5%{transform:translateY(-2.6px) scaleY(0)}74%,100%{transform:translateY(0) scaleY(1)}}
+@keyframes rs-wh-eye2{0%,16%{transform:translateY(0) scaleY(1)}18.5%{transform:translateY(2.6px) scaleY(0)}21.5%{transform:translateY(-15.6px) scaleY(0)}24%,66%{transform:translateY(-13px) scaleY(1)}74%,100%{transform:translateY(0) scaleY(1)}}
+@keyframes rs-wh-pinch{0%,22%{stroke-dashoffset:116px}36%,70%{stroke-dashoffset:0px}84%,100%{stroke-dashoffset:-116px}}
+@keyframes rs-wh-roll{0%,22%{stroke-dashoffset:116px}36%{stroke-dashoffset:0px}70%{stroke-dashoffset:8px}84%,100%{stroke-dashoffset:-108px}}
+@keyframes rs-wh-thin{0%,33.4%,36%,81.4%,84%,100%{transform:scaleY(1)}34.8%,82.8%{transform:scaleY(.78)}}
+@keyframes rs-wh-tail{0%,34.3%,83.3%,100%{opacity:0}35.3%,82.3%{opacity:1}}
+@keyframes rs-wh-loll{0%,26%,66%,100%{transform:scale(0)}32%,62%{transform:scale(1)}}
 @keyframes rs-wh-hood{0%,4%,98%,100%{transform:scaleY(.58)}14%,26%,38%,88%{transform:scaleY(1)}20%,32%{transform:scaleY(.86)}}
 @keyframes rs-wh-flat{0%,4%,98%,100%{transform:scaleY(1)}14%,88%{transform:scaleY(1.14)}}
 @keyframes rs-wh-strike{0%,40%,58%,60%,78%,100%{transform:translateX(0)}44%,64%{transform:translateX(-2.5px)}48%,68%{transform:translateX(6px)}}
@@ -185,21 +209,25 @@ const CSS = `
 
 const ART = (
   <g className="rs-wh-all">
-    {/* Tail and body. The tail ends in a fine point (no rattle) */}
-    <path className="rs-wh-body" d={TAIL} />
+    {/* Tail and body. The tail ends in a fine point (no rattle). The body is a narrower core under
+        a full-width line */}
+    <path className="rs-wh-body rs-wh-tq" d={TAIL} />
+    <path className="rs-wh-co" d={SPINE} />
     <path className="rs-wh-ln" d={SPINE} pathLength={100} />
 
     {/* Dorsal blotches: dark, squarish, in a row from the neck to the tail */}
     <path className="rs-wh-bl" d={BACK} />
-    <path className="rs-wh-tb" d="M38.5 77V87.4M31 78.5V86.4M24 80.4V85.6" />
 
     {/* The side seen when belly-up: the body color hides the dorsal blotches and the belly band
         lies on top of it (from head to tail) */}
     <path className="rs-wh-roll rs-wh-cv" d={SPINE} pathLength={100} />
     <path className="rs-wh-roll rs-wh-bs" d={SPINE} pathLength={100} />
-    <g className="rs-wh-tu">
-      <path className="rs-wh-body" d={TAIL} />
-      <path className="rs-wh-belly" d="M47 77.75C37 78 26 81 17 84.5C26 86.2 37 86.3 47 86.25Z" />
+    <g className="rs-wh-tq">
+      <path className="rs-wh-tb" d="M38.5 77V87.4M31 78.5V86.4M24 80.4V85.6" />
+      <g className="rs-wh-tu">
+        <path className="rs-wh-body" d={TAIL} />
+        <path className="rs-wh-belly" d="M47 77.75C37 78 26 81 17 84.5C26 86.2 37 86.3 47 86.25Z" />
+      </g>
     </g>
 
     {/* Sand grains thrown while digging (on either side of the snout) */}
@@ -218,44 +246,66 @@ const ART = (
 
     {/* Head and neck (it faces +x) */}
     <g className="rs-wh-f">
-      <path className="rs-wh-body" d="M48 9H72V27H48Z" />
+      {/* The neck joins the body and the head. Its rear end is round, like the ends of the
+          full-width line of the body */}
+      <path className="rs-wh-body" d="M50 9H72.5V27H50A9 9 0 0 1 50 9Z" />
 
-      {/* Dorsal side: the neck that can spread, and the head seen from above */}
+      {/* The back of the neck: it can spread; a long blotch on each side and a shorter one
+          between them */}
       <g className="rs-wh-d">
         <g className="rs-wh-hood">
           <path
             className="rs-wh-body"
             d="M40 18C44 9.5 53 2.5 62 2.5C69 2.5 72 9.5 73 18C72 26.5 69 33.5 62 33.5C53 33.5 44 26.5 40 18Z"
           />
-          <ellipse className="rs-wh-blotch rs-wh-nx" cx="47.5" cy="18" rx="2.7" ry="7.5" />
-          <ellipse className="rs-wh-blotch" cx="56" cy="18" rx="2.7" ry="9.5" />
-          <ellipse className="rs-wh-blotch rs-wh-nx" cx="64.5" cy="18" rx="2.7" ry="9.5" />
-        </g>
-        {/* The head is about as wide as the neck. At its tip the upturned snout sticks out as a
-            small point. The mouth is closed */}
-        <g className="rs-wh-hd">
-          <path
-            className="rs-wh-body"
-            d="M68 8.8C73 7.2 80 8.3 83 12.4C84.1 13.9 84.5 14.8 85.3 15.4L89.2 18L85.3 20.6C84.5 21.2 84.1 22.1 83 23.6C80 27.7 73 28.8 68 27.2Z"
-          />
-          <path className="rs-wh-blotch" d="M74.6 12H77.2V24H74.6Z" />
-          <circle className="rs-wh-eye" cx="80" cy="12.2" r="1.8" />
-          <circle className="rs-wh-eye" cx="80" cy="23.8" r="1.8" />
+          <ellipse className="rs-wh-blotch" cx="59.5" cy="9" rx="6.5" ry="3" />
+          <ellipse className="rs-wh-blotch" cx="59.5" cy="27" rx="6.5" ry="3" />
+          <ellipse className="rs-wh-blotch rs-wh-nx" cx="47" cy="18" rx="3.6" ry="4.4" />
         </g>
       </g>
+      {/* The underside of the neck: the end of the belly band, at the throat */}
+      <path
+        className="rs-wh-belly rs-wh-v"
+        d="M40 13.75H68Q71.5 13.75 71.5 18Q71.5 22.25 68 22.25H40Z"
+      />
 
-      {/* Ventral side: the belly of the neck and the head lying on its side in profile (back
-          down). The mouth gapes and the tongue lolls. The eye stays open */}
-      <g className="rs-wh-v">
-        <path className="rs-wh-belly" d="M47 13.75H67L71.5 18L67 22.25H47Z" />
-        <path className="rs-wh-mouth" d="M72 17.5L86 7L86.6 22.8Z" />
-        <path className="rs-wh-body" d="M70 9L84.8 4.2L86 7L72 17.5H70Z" />
-        <path
-          className="rs-wh-body"
-          d="M70 27C76 28 81 27.6 84.2 26L88.8 28.2L86.6 22.8L72 17.5H70Z"
-        />
-        <circle className="rs-wh-eye" cx="80.6" cy="24.3" r="1.7" />
-        <path className="rs-wh-tongue" d="M79 15.5Q86 12.5 91 15.5L93.4 14.3M91 15.5L92.8 17.5" />
+      {/* The head: short and broad, barely wider than the neck, narrowing to the upturned snout,
+          which shows from above as a point. The outline is the same from above and from below */}
+      <g className="rs-wh-hd">
+        <g className="rs-wh-sq">
+          <path
+            className="rs-wh-body"
+            d="M66 10C69 9.4 71.5 7.7 74.5 7.7C78 7.7 82.5 9.6 85 13C86.3 14.9 87.6 16.5 90 18C87.6 19.5 86.3 21.1 85 23C82.5 26.4 78 28.3 74.5 28.3C71.5 28.3 69 26.6 66 26Z"
+          />
+          {/* From above: the dark band across the top, between the eyes, and a dark stripe behind
+              each eye. The mouth is closed */}
+          <g className="rs-wh-d">
+            <path className="rs-wh-blotch" d="M77.4 13.6Q79 18 77.4 22.4H81Q82.6 18 81 13.6Z" />
+            <path
+              className="rs-wh-blotch"
+              d="M77.8 10.2L73.8 9.1L73.6 10.7L77.6 11.8ZM77.8 25.8L73.8 26.9L73.6 25.3L77.6 24.2Z"
+            />
+          </g>
+          {/* From below: the mouth gapes (the lining shows around the lower jaw, which is pulled
+              back) and the tongue lolls out over the lip */}
+          <g className="rs-wh-vh">
+            <path
+              className="rs-wh-mouth"
+              d="M72 18C72 14.4 73.6 12.8 76 12.8C80.4 12.8 85 15 87.6 18C85 21 80.4 23.2 76 23.2C73.6 23.2 72 21.6 72 18Z"
+            />
+            <path
+              className="rs-wh-body"
+              d="M71.8 15.6C75 15.1 78 15.8 79.6 18C78 20.2 75 20.9 71.8 20.4Z"
+            />
+            <path
+              className="rs-wh-tongue"
+              d="M79.6 18Q85.6 17.8 88.4 13.4L91 12.6M88.4 13.4L88.2 10.6"
+            />
+          </g>
+          {/* The eyes are on the sides of the head: seen from above and from below, always open */}
+          <circle className="rs-wh-eye rs-wh-e1" cx="80" cy="11.5" r="1.5" />
+          <circle className="rs-wh-eye rs-wh-e2" cx="80" cy="24.5" r="1.5" />
+        </g>
       </g>
     </g>
   </g>
