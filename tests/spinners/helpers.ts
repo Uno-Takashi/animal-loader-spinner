@@ -9,46 +9,117 @@ export function speciesCss(frame: HTMLElement): string {
   return css.slice(BASE_CSS.length);
 }
 
-/** The body of a keyframes rule (the `…` in `@keyframes <name>{…}`). Empty string if none. */
+const KEYFRAMES = /@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g;
+const BLOCK = /([^{}]+)\{([^{}]*)\}/g;
+
+/**
+ * The body of a keyframes rule (the `…` in `@keyframes <name>{…}`). Throws when the CSS has no
+ * keyframes of that name, so that asserting something is absent from the body cannot pass on
+ * keyframes that were renamed or removed.
+ */
 export function keyframes(css: string, name: string): string {
-  return new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(css)?.[1] ?? "";
+  const body = new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(css)?.[1];
+  if (body === undefined) throw new Error(`@keyframes ${name} is not in the species CSS`);
+  return body;
 }
+
+type Declaration = [property: string, value: string];
+
+function declarations(body: string): Declaration[] {
+  return body
+    .split(";")
+    .filter((declaration) => declaration.trim() !== "")
+    .map((declaration) => {
+      const colon = declaration.indexOf(":");
+      return [declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim()];
+    });
+}
+
+interface StyleRule {
+  selectors: string[];
+  declarations: Declaration[];
+}
+
+/** The rules outside keyframes, in source order. */
+function styleRules(css: string): StyleRule[] {
+  return [...css.replace(KEYFRAMES, "").matchAll(BLOCK)].map(([, selectors = "", body = ""]) => ({
+    selectors: selectors.split(",").map((selector) => selector.trim()),
+    declarations: declarations(body),
+  }));
+}
+
+/**
+ * The only form accepted for motion: the duration divided by the speed multiplier, one of the
+ * easing keywords (or a cubic-bezier) and `infinite`, with nothing after it. Motion that plays a
+ * set number of times stops while the consumer is still loading; `alternate` doubles the period,
+ * so the pose jumps at the seam of the cycle.
+ */
+const MOTION =
+  /^([\w-]+) calc\(([\d.]+)s \/ var\(--rs-speed\)\) (?:linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier\([\d., -]+\)) infinite$/;
+const DELAY = /^calc\(-([\d.]+)s \/ var\(--rs-speed\)\)$/;
 
 interface AnimatedRule {
   selector: string;
+  name: string;
   seconds: number;
   /** The behaviors this rule applies to. If empty, it applies to every behavior. */
   behaviors: string[];
 }
 
 /**
- * Rules that have motion. The only form accepted for the duration is
- * `animation:<name> calc(<seconds>s / var(--rs-speed))`.
+ * Rules that have motion. Motion is written with the `animation` shorthand in the form of
+ * `MOTION`; the only longhand a rule may add is `animation-delay`, negative and divided by the
+ * speed multiplier too.
  */
 function animatedRules(css: string, prefix: string): AnimatedRule[] {
-  const rules = css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
   const found: AnimatedRule[] = [];
-  for (const [, selector = "", body = ""] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const declared = [...body.matchAll(/animation:/g)].length;
-    const timed = [...body.matchAll(/animation:[\w-]+ calc\(([\d.]+)s \/ var\(--rs-speed\)\)/g)];
-    // No motion is left undivided by the speed multiplier (FR-005)
-    expect(timed.length, selector).toBe(declared);
+  for (const rule of styleRules(css)) {
+    const selector = rule.selectors.join(",");
     const behaviors = [...selector.matchAll(new RegExp(`\\.rs-${prefix}-b-([a-z-]+)`, "g"))].map(
       (m) => m[1] ?? "",
     );
-    for (const match of timed) {
-      found.push({ selector: selector.trim(), seconds: Number(match[1]), behaviors });
+    for (const [property, value] of rule.declarations) {
+      if (property === "animation") {
+        // No motion is left undivided by the speed multiplier (FR-005), and none stops
+        expect(value, `animation of ${selector}`).toMatch(MOTION);
+        const [, name = "", seconds = ""] = MOTION.exec(value) ?? [];
+        found.push({ selector, name, seconds: Number(seconds), behaviors });
+      } else if (property === "animation-delay") {
+        // Negative, so that the motion is already under way at the start
+        expect(value, `animation-delay of ${selector}`).toMatch(DELAY);
+      } else {
+        // Any other longhand could undo what the shorthand is checked for (the iteration count,
+        // the direction, the duration)
+        expect(property.startsWith("animation"), `${property} of ${selector}`).toBe(false);
+      }
     }
   }
   return found;
 }
 
+/** What a keyframe may set: the properties that are cheap to animate, and its own easing. */
+const KEYFRAME_PROPERTIES = [
+  "transform",
+  "opacity",
+  "stroke-dashoffset",
+  "offset-distance",
+  "fill",
+  "stroke",
+  "animation-timing-function",
+];
+
 /**
- * The conventions every species follows ("CSS rules" in .claude/skills/add-species).
+ * The conventions every species follows ("Rules for CSS" in .claude/skills/add-species).
  *
  * - Class names and keyframes names carry a per-species prefix (they are shared across the whole
  *   document).
- * - The duration and delay of motion are divided by the speed multiplier.
+ * - Motion loops: every `animation` is `<name> calc(<seconds>s / var(--rs-speed)) <easing>
+ *   infinite` and nothing else, and `animation-delay` is the only `animation-*` longhand in a rule.
+ * - The duration and delay of motion are divided by the speed multiplier, and a delay is negative.
+ * - Every keyframes name an `animation` uses is defined, once, and every keyframes defined is used.
+ * - Keyframes set only `transform`, `opacity`, `stroke-dashoffset`, `offset-distance`, `fill` and
+ *   `stroke` (and `animation-timing-function`, the easing of that keyframe).
+ * - `transform-origin` is two lengths in px (viewBox coordinates).
  * - Behavior classes (`rs-<abbreviation>-b-<behavior>`) and morph classes
  *   (`rs-<abbreviation>-m-<morph>`) use only names that are in the metadata.
  * - For each behavior, the period of every motion divides that behavior's cycle evenly (the pose
@@ -66,8 +137,24 @@ export function expectSpinnerConventions(css: string, prefix: string, info: Spec
   expect(names.length).toBeGreaterThan(0);
   for (const name of names) expect(name.startsWith(`rs-${prefix}-`), name).toBe(true);
 
-  for (const delay of css.matchAll(/animation-delay:([^;}]+)/g)) {
-    expect(delay[1]).toMatch(/^calc\(-?[\d.]+s \/ var\(--rs-speed\)\)$/);
+  // Every @keyframes is closed and holds nothing but keyframes (so that it is read as one below)
+  const defined = [...css.matchAll(KEYFRAMES)];
+  expect(defined.map((m) => m[1])).toEqual(names);
+  for (const [, name = "", body = ""] of defined) {
+    for (const [, , keyframe = ""] of body.matchAll(BLOCK)) {
+      for (const [property] of declarations(keyframe)) {
+        expect(KEYFRAME_PROPERTIES, `${property} in @keyframes ${name}`).toContain(property);
+      }
+    }
+  }
+
+  for (const rule of styleRules(css)) {
+    for (const [property, value] of rule.declarations) {
+      if (property !== "transform-origin") continue;
+      expect(value, `transform-origin of ${rule.selectors.join(",")}`).toMatch(
+        /^-?[\d.]+px -?[\d.]+px$/,
+      );
+    }
   }
 
   const behaviorIds = info.behaviors.map((b) => b.id);
@@ -84,6 +171,13 @@ export function expectSpinnerConventions(css: string, prefix: string, info: Spec
   }
 
   const rules = animatedRules(css, prefix);
+  // A name without keyframes animates nothing; keyframes without a name using them are dead, and
+  // of two keyframes with one name the first is
+  expect(
+    [...new Set(rules.map((r) => r.name))].sort(),
+    "keyframes used by an animation = keyframes defined",
+  ).toEqual([...names].sort());
+
   for (const behavior of info.behaviors) {
     expect(behavior.cycleSeconds).toBeGreaterThanOrEqual(2);
     expect(behavior.cycleSeconds).toBeLessThanOrEqual(6);
