@@ -20,8 +20,8 @@ function writtenWidth(size: number | string): string | undefined {
   return /[";]width:([^;"]*)/.exec(renderToStaticMarkup(<EggSpinner size={size} />))?.[1];
 }
 
-// Every length unit of CSS Values and Units Level 4 except `lh` (specs/001-spinner-core/data-model.md,
-// "Size strings").
+// Every length unit of CSS Values and Units Level 4 except `lh`, and the container query length units
+// of CSS Conditional Rules Level 5 (specs/001-spinner-core/data-model.md, "Size strings").
 const FONT_UNITS = [
   ...["em", "ex", "ch", "cap", "ic"].flatMap((unit) => [unit, `r${unit}`]),
   "rlh",
