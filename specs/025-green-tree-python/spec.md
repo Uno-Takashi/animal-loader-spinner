@@ -21,7 +21,7 @@ accessibility)
 | Scientific name | *Morelia viridis* |
 | Classification | Squamata, Pythonidae |
 | Distribution | New Guinea, nearby islands of Indonesia (including the Aru Islands) and the Cape York Peninsula of Australia. A 2020 revision treats the populations north of New Guinea's central highlands as a separate species, *Morelia azurea* |
-| Why chosen | A tree-living python popular with keepers for its adult and juvenile colors: a vivid green adult that hatches yellow or red, and rests draped over a branch |
+| Why chosen | A tree-living python popular with keepers for its adult and juvenile colors: a vivid green adult that hatches bright yellow, and rests draped over a branch |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -32,8 +32,10 @@ What makes this species distinctive (what the motion and the shape take in):
 - **Lures prey with its tail tip**: it dangles the tail and wriggles the tip to bring small animals within
   reach, while the rest of the body stays still (caudal luring). Reported especially in juveniles; it becomes
   less frequent with age.
-- **Changes color as it grows**: hatchlings are bright yellow or brick red, with white blotches edged in dark
-  brown along the back. Between about six months and a year of age they turn green.
+- **Changes color as it grows**: hatchlings are bright yellow, with white blotches edged in dark brown along
+  the back. Between about six months and a year of age they turn green. (Red hatchlings, well known in the
+  trade, are recorded only in some northern populations that are now treated as *Morelia azurea*, never in
+  this species; see Assumptions.)
 - **Bright green adult with pale flecks on the spine**: the adult is a brilliant green; the ridge of the back
   is usually marked with white to yellow scales, as broken flecks, not as regular bands.
 - **Large, angular head and a prehensile tail**: the head is large and clearly set off from the neck. The tail
@@ -53,16 +55,15 @@ motions are not mixed. No behavior includes a blink.
 
 ## Morph options (`morph`)
 
-The options are **life stages of the same wild animal, not breeds**: every green tree python hatches yellow or
-red and turns green as it grows. They are offered as morph options because the three look completely
+The options are **life stages of the same wild animal, not breeds**: every green tree python of this species
+hatches yellow and turns green as it grows. They are offered as morph options because the two look completely
 different and keepers know them by these names. Only the colors and the pattern differ; the shape and the
-motion are the same.
+motion are the same. A red juvenile is deliberately not offered (see FR-016 and Assumptions).
 
 | ID | Name | Appearance | Default |
 | --- | --- | --- | --- |
 | `normal` | Normal (adult) | Brilliant green, with small white-to-yellow flecks scattered along the ridge of the back | ✔ |
 | `yellow-juvenile` | Yellow juvenile | Bright lemon yellow, with a row of white blotches edged in dark brown along the back. No green | |
-| `red-juvenile` | Red juvenile | Brick red, with a row of white blotches edged in dark along the back. No green | |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -116,10 +117,9 @@ outline, the loops, the head and the motion are visible.
 ### User Story 3 - Choose a behavior and a morph (Priority: P3)
 
 A developer chooses a behavior (rest in a saddle coil / lure with the tail tip / tongue flick) and a morph
-(Normal, Yellow juvenile, Red juvenile). With nothing specified, it is the green adult resting in a saddle
-coil.
+(Normal, Yellow juvenile). With nothing specified, it is the green adult resting in a saddle coil.
 
-**Why this priority**: Keepers want to pick the look closest to their own animal, and the juvenile colors are
+**Why this priority**: Keepers want to pick the look closest to their own animal, and the juvenile color is
 a large part of this species' appeal. The behavior options let the spinner be matched to the situation.
 
 **Independent Test**: Switch the behavior and the morph in turn, and confirm that the motion and the colors
@@ -133,7 +133,7 @@ change and that the shape does not.
    watched, **Then** they do not move and the tongue does not come out.
 3. **Given** a spinner with the "tongue flick" behavior, **When** one cycle is watched, **Then** the forked
    tongue comes out briefly and goes back in twice, and the tail does not wriggle.
-4. **Given** a spinner with a juvenile morph, **When** it is viewed, **Then** the body is yellow (or red) with
+4. **Given** a spinner with the yellow juvenile morph, **When** it is viewed, **Then** the body is yellow with
    dark-edged white blotches, nothing on the animal is green, and the shape and the motion are unchanged.
 
 ---
@@ -179,11 +179,13 @@ change and that the shape does not.
 - **FR-012**: Mono MUST fill the branch and the body with a single color and draw the lines between
   neighboring loops, the flecks, the eyes and the tongue in the paper (cut-out) color.
 - **FR-013**: In every behavior, one cycle MUST last 2–6 seconds at 1× speed.
-- **FR-014**: The juvenile morphs MUST be drawn with a yellow (or brick-red) body and white blotches edged in
-  a dark color, and MUST NOT use green anywhere on the animal.
+- **FR-014**: The yellow juvenile morph MUST be drawn with a yellow body and white blotches edged in a dark
+  color, and MUST NOT use green anywhere on the animal.
 - **FR-015**: A morph MUST change only the colors and the pattern, and MUST NOT change the shape or the
   motion. When adding a morph that is not in the table above, confirm that it really exists and write it into
   the spec.
+- **FR-016**: The spinner MUST NOT offer a red juvenile morph. Red hatchlings are recorded only in some
+  populations of *Morelia azurea* and were never recorded in *Morelia viridis*.
 
 ### Key Entities
 
@@ -203,19 +205,24 @@ change and that the shape does not.
 - **SC-004**: The mono variant is recognizable as a silhouette on both a white and a black background.
 - **SC-005**: The spinner core's success criteria (size, reduced motion, transfer size) are met for this
   species too.
-- **SC-006**: Every combination of the 3 behaviors × 3 morphs can be displayed; changing the behavior changes
+- **SC-006**: Every combination of the 3 behaviors × 2 morphs can be displayed; changing the behavior changes
   the motion, and changing the morph changes the colors and the pattern.
 
 ## Assumptions
 
-- The three morph options are life stages, not breeds. Locality types named in the trade (such as Biak, Aru
+- The two morph options are life stages, not breeds. Locality types named in the trade (such as Biak, Aru
   and Sorong) and line-bred color forms are out of scope: their appearance was not researched, the
   differences would be too small for this artwork, and under the 2020 revision the populations north of New
   Guinea's central highlands, on the Vogelkop Peninsula (where Sorong lies) and on Biak belong to *Morelia
   azurea*, not to this species.
+- There is no red juvenile morph. General accounts written before the 2020 revision say that hatchlings are
+  yellow or red, and red hatchlings are sold as green tree pythons, but a survey of 1090 animals found the
+  yellow juvenile in every population of both species and the red juvenile only in some populations of
+  *Morelia azurea* (Natusch & Lyons 2021). Under the taxonomy this spec follows, a red juvenile would be a
+  different species.
 - Caudal luring is reported especially in juveniles and is said to diminish with age. The behavior can be
   combined with the adult colors because it has been observed beyond the juvenile stage too, but the
-  combination that matches the reports best is a juvenile morph.
+  combination that matches the reports best is the juvenile morph.
 - The slight shift of the head in the default behavior, the size of the breathing motion, the dip of the head
   during a tongue flick, and the frequency and speed of the tail wriggle and of the tongue flicks are
   stylizations for the design, not a reproduction of the real thing.
@@ -235,14 +242,25 @@ change and that the shape does not.
   branch, total length, the hatchling colors ("lemon-yellow with broken stripes and spots of purple and
   brown; or golden- or orange-red"), the white markings along the backbone of the Australian population, the
   northern and southern lineages and their ranges:
-  [Green tree python — Wikipedia](https://en.wikipedia.org/wiki/Green_tree_python)
+  [Green tree python — Wikipedia](https://en.wikipedia.org/wiki/Green_tree_python) (the article still
+  describes the species in the broad sense, including the northern populations; its red hatchlings are
+  not this species, see below)
 - The resting posture ("coiled up and hanging on a horizontal branch or vine"), adults a brilliant green with
   a white-to-yellow dorsal ridge, juveniles bright yellow or brick red with "a series of white blotches edged
   in black or brown", the color change between six months and a year of age, an obligate ambush predator that
   does not move often, "Caudal luring has been observed, especially in juveniles, where the tip of the tail is
   used to attract small animals", the prehensile tail:
   [Morelia viridis — Animal Diversity Web](https://animaldiversity.org/accounts/Morelia_viridis/) (an account
-  compiled from the literature by university students; not primary literature)
+  compiled from the literature by university students; not primary literature. It also describes the
+  species in the broad sense; its brick-red juveniles are not this species, see below)
+- Red juveniles occur only in *Morelia azurea* ("The yellow juvenile morph occurs in all populations of
+  *M. azurea* and *M. viridis*, whereas the red morph occurs only in some populations of *M. azurea* and at
+  varying frequencies"): Natusch, D. J. D. & Lyons, J. A. (2021) "Geographic frequency and ecological
+  correlates of juvenile colour polymorphism in green pythons (*Morelia azurea* and *Morelia viridis*)."
+  *Australian Journal of Zoology* 68(2), 62–67.
+  [doi:10.1071/ZO21002](https://doi.org/10.1071/ZO21002) (bibliographic details and the abstract, which
+  contains the quoted sentence, confirmed with Crossref. The full text could not be read; the publisher's
+  page refused automated access)
 - Dangling and wiggling the tail as a lure, holding the branch with the tail when striking, the diamond-shaped
   head, white or yellow vertebral markings:
   [Green tree python — Smithsonian's National Zoo](https://nationalzoo.si.edu/animals/green-tree-python) (a
@@ -258,7 +276,7 @@ change and that the shape does not.
   stationary; most snakes that do it are juveniles):
   [Caudal luring — Wikipedia](https://en.wikipedia.org/wiki/Caudal_luring) (the article does not mention this
   species)
-- The color change from yellow or red juveniles to green adults: Wilson, D., Heinsohn, R. & Endler, J. A.
+- The color change from yellow juveniles to green adults: Wilson, D., Heinsohn, R. & Endler, J. A.
   (2007) "The adaptive significance of ontogenetic colour change in a tropical python." *Biology Letters*
   3(1), 40–43. [doi:10.1098/rsbl.2006.0574](https://doi.org/10.1098/rsbl.2006.0574) (bibliographic details
   confirmed with Crossref. The full text could not be read; the publisher's page refused automated access)
@@ -281,4 +299,5 @@ change and that the shape does not.
   How the tail moves during luring in this species (the speed and the shape of the wriggle) could not be read
   in the primary paper. Whether adults in the wild lure with the tail is not confirmed beyond the secondary
   account above. The appearance of the trade's locality types was not researched, because they are not
-  offered.
+  offered. The animals in the 1978 luring paper were captive, and whether they would now be assigned to
+  *Morelia viridis* or to *Morelia azurea* is not known.

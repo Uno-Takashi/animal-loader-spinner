@@ -9,8 +9,8 @@ horizontal branch crosses the frame; the body hangs from it in three nested loop
 lies on top of the loops in the middle, and the thin tail hangs from the branch beside them. There are three
 behaviors (rest in a saddle coil / lure with the tail tip / tongue flick), and one cycle is 4 seconds in all
 of them. The tail is made of nested segments; in the lure the same kind of swing is layered with a lag that
-grows toward the tip, so that the wave travels down the tail. There are three morphs (the green adult and the
-yellow and red juveniles, which are life stages), expressed as palette differences plus one pattern switch
+grows toward the tip, so that the wave travels down the tail. There are two morphs (the green adult and the
+yellow juvenile, which are life stages), expressed as palette differences plus one pattern switch
 (the dark edge of the juvenile blotches).
 
 ## Technical Context
@@ -67,13 +67,12 @@ The behavior is switched by rules under the SVG class `rs-gt-b-<behavior>`. Ther
 
 The palette tokens are `body`, `seam`, `spot`, `branch`, `eye` and `tongue`. Morphs are expressed as
 differences in `Palette.morphs`; the juvenile blotches are switched on in the CSS under
-`rs-gt-m-yellow-juvenile` and `rs-gt-m-red-juvenile`.
+`rs-gt-m-yellow-juvenile`. There is no red juvenile (spec FR-016: red hatchlings are *Morelia azurea*).
 
 | Morph | Body | Seam | Spots | Tongue | Pattern | Mono |
 | --- | --- | --- | --- | --- | --- | --- |
 | `normal` | Green `#3fa63a` | Dark green `#256b2b` | Pale yellow-white `#f4f1c6` | `#ffc9d3` | Small uneven flecks | The body and the branch are ink; the seams, the flecks, the eyes and the tongue are paper |
 | `yellow-juvenile` | Yellow `#f0c52c` | Brown `#84502a` | White `#fffaf0` | `#c2506a` | A row of white blotches edged in brown | Same (the blotches are cut out at the size of their edge) |
-| `red-juvenile` | Brick red `#c8482e` | Dark red-brown `#641d19` | White `#fff4e2` | `#ffc9d3` | A row of white blotches edged in dark red-brown | Same |
 
 The branch (`#8b5e3c`) and the eyes (`#1c2616`) are the same in every morph.
 

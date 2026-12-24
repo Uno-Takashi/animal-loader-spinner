@@ -11,7 +11,8 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
 // tongue flick (the forked tongue goes out and in).
 // It has no eyelids, so it never blinks. No fangs, no open mouth, no rattle, no prey, and no
 // regular white crossbars (that is the emerald tree boa).
-// Morphs: life stages, not breeds. Juveniles are yellow or red with dark-edged white blotches.
+// Morphs: life stages, not breeds. The juvenile is yellow with dark-edged white blotches. There
+// is no red juvenile: red hatchlings are recorded only in Morelia azurea, never in this species.
 
 /** Species metadata. */
 export const GREEN_TREE_PYTHON_INFO = {
@@ -51,12 +52,12 @@ export const GREEN_TREE_PYTHON_INFO = {
       cycleSeconds: 4,
     },
   ],
-  // Life stages of the same wild animal, not breeds: every hatchling is yellow or red and turns
-  // green within about a year.
+  // Life stages of the same wild animal, not breeds: every hatchling of this species is yellow
+  // and turns green within about a year. Red hatchlings occur only in some populations of
+  // Morelia azurea (Natusch & Lyons 2021), so a red juvenile is not offered.
   morphs: [
     { id: "normal", nameJa: "ノーマル（成体）", nameEn: "Normal (adult)" },
     { id: "yellow-juvenile", nameJa: "イエロー（幼体）", nameEn: "Yellow juvenile" },
-    { id: "red-juvenile", nameJa: "レッド（幼体）", nameEn: "Red juvenile" },
   ],
   spec: "025-green-tree-python",
 } as const satisfies SpeciesInfo;
@@ -68,7 +69,7 @@ export type GreenTreePythonBehavior = (typeof GREEN_TREE_PYTHON_INFO)["behaviors
 
 // Keep just the IDs separately (if the component referenced the metadata, even the descriptions
 // would end up in the consumer's bundle).
-const MORPHS = ["normal", "yellow-juvenile", "red-juvenile"] as const;
+const MORPHS = ["normal", "yellow-juvenile"] as const;
 const BEHAVIORS = ["perch", "caudal-lure", "tongue-flick"] as const;
 
 // body = the snake, seam = the darker line between neighboring loops and around the head (and the
@@ -99,8 +100,6 @@ const PALETTE: Palette<"body" | "seam" | "spot" | "branch" | "eye" | "tongue"> =
     "yellow-juvenile": {
       color: { body: "#f0c52c", seam: "#84502a", spot: "#fffaf0", tongue: "#c2506a" },
     },
-    // Brick red, with white blotches edged in a darker red-brown. No green.
-    "red-juvenile": { color: { body: "#c8482e", seam: "#641d19", spot: "#fff4e2" } },
   },
 };
 
@@ -109,7 +108,7 @@ const PALETTE: Palette<"body" | "seam" | "spot" | "branch" | "eye" | "tongue"> =
 // seams draw the lines between the loops.
 // Pattern: on the center line of each loop lie the body (width 9), the dark edge of the juvenile
 // blotches (rs-gt-rm, hidden in the adult) and the pale flecks (rs-gt-sp: irregular small dots in
-// the adult, a row of larger dots in the juveniles). Never crossbars.
+// the adult, a row of larger dots in the juvenile). Never crossbars.
 // Head and neck (rs-gt-hd): drawn last, on top of the loops; they turn around the point where the
 // neck comes over the branch.
 // Tongue (rs-gt-tg): squashed away by default, extended only in "tongue flick".
@@ -127,8 +126,8 @@ const CSS = `
 .rs-gt-sm{stroke:var(--rs-seam);stroke-width:11.4}
 .rs-gt-rm{stroke:var(--rs-seam);stroke-width:4.6;stroke-dasharray:0 13 0 18;opacity:0}
 .rs-gt-sp{stroke:var(--rs-spot);stroke-width:2.2;stroke-dasharray:0 9 0 3.6 0 17 0 12.4}
-.rs-gt-m-yellow-juvenile .rs-gt-rm,.rs-gt-m-red-juvenile .rs-gt-rm{opacity:1}
-.rs-gt-m-yellow-juvenile .rs-gt-sp,.rs-gt-m-red-juvenile .rs-gt-sp{stroke-width:2.5;stroke-dasharray:0 13 0 18}
+.rs-gt-m-yellow-juvenile .rs-gt-rm{opacity:1}
+.rs-gt-m-yellow-juvenile .rs-gt-sp{stroke-width:2.5;stroke-dasharray:0 13 0 18}
 .rs-gt-ns{stroke:var(--rs-seam);stroke-width:8.8}
 .rs-gt-nk{stroke:var(--rs-body);stroke-width:6.4}
 .rs-gt-head{fill:var(--rs-body);stroke:var(--rs-seam);stroke-width:1.4}
@@ -219,7 +218,7 @@ const ART = (
 
 /**
  * Green tree python spinner. A behavior (rest in a saddle coil / lure with the tail tip / tongue
- * flick) and a morph (the green adult, or a yellow or red juvenile) can be chosen.
+ * flick) and a morph (the green adult or the yellow juvenile) can be chosen.
  */
 export function GreenTreePythonSpinner(
   props: ReptileSpinnerProps<GreenTreePythonMorph, GreenTreePythonBehavior>,
