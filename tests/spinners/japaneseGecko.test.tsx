@@ -20,6 +20,16 @@ function swing(css: string, part: string): number {
   return Number(value ?? Number.NaN);
 }
 
+/** The duration in seconds of the motion rule `selector{animation:<name> calc(<s>s / …) …}`. */
+function seconds(css: string, selector: string, name: string): number {
+  const at = css.indexOf(`${selector}{animation:${name} calc(`);
+  if (at < 0) return Number.NaN;
+  return Number.parseFloat(css.slice(at + `${selector}{animation:${name} calc(`.length));
+}
+
+/** The four limbs in document order: left fore, right fore, left hind, right hind. */
+const LIMBS = ["fl", "fr", "hl", "hr"] as const;
+
 /** A rough measure of how vivid a color is (the largest RGB value minus the smallest). */
 function chroma(hex: string): number {
   const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
@@ -72,31 +82,95 @@ describe("Schlegel's Japanese gecko", () => {
         "0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}",
       );
       // The center of rotation is the center of the frame
-      expect(css).toMatch(/\.rs-jg-orbit\{transform-origin:50px 50px\}/);
+      expect(css).toMatch(/\.rs-jg-orbit[^{]*\{transform-origin:50px 50px\}/);
     });
 
-    it("FR-005, FR-008: diagonal limbs move together, and the fore and hind limbs on the same side move in opposite directions", () => {
+    it("FR-005, FR-008: diagonal limbs step together, and the two pairs are half a stride apart", () => {
       const { frame, css } = setup();
-      for (const limb of ["fl", "fr", "hl", "hr"]) {
-        const group = frame.querySelector(`.rs-jg-${limb}`);
-        expect(group?.classList.contains("rs-jg-sw"), limb).toBe(true);
-        expect(group?.querySelectorAll(".rs-jg-leg").length, limb).toBe(1);
-      }
-      const [fl, fr, hl, hr] = ["fl", "fr", "hl", "hr"].map((limb) => swing(css, limb));
-      expect(Math.abs(fl ?? 0)).toBeGreaterThan(0);
-      // Turning the limbs on the left and right of the body in the same direction sends one forward
-      // and the other backward. The left and right forelimbs turn the same way and the hind limbs
-      // the opposite way → left fore and right hind move together, and so do right fore and left
-      // hind.
-      expect(fr).toBe(fl);
-      expect(hr).toBe(hl);
-      expect(hl).toBe(-(fl ?? 0));
+      const limbs = [...frame.querySelectorAll(".rs-jg-st")];
+      expect(limbs.length).toBe(4);
+      LIMBS.forEach((limb, i) => {
+        // Two segments (lower, then upper nested in it) and one foot with its toes
+        const lower = limbs[i]?.querySelector(`.rs-jg-ik.rs-jg-${limb}1`);
+        expect(lower?.querySelector(`.rs-jg-ik.rs-jg-${limb}2`), limb).not.toBeNull();
+        expect(limbs[i]?.querySelectorAll(".rs-jg-leg").length, limb).toBe(2);
+        expect(limbs[i]?.querySelectorAll(".rs-jg-pad").length, limb).toBe(1);
+      });
+      // Left fore + right hind are one pair; right fore + left hind are the other (rs-jg-p2)
+      expect(limbs.map((limb) => limb.classList.contains("rs-jg-p2"))).toEqual([
+        false,
+        true,
+        true,
+        false,
+      ]);
+      const stride = seconds(css, ".rs-jg-b-wall-walk .rs-jg-st", "rs-jg-plant");
+      expect(css).toContain(
+        ".rs-jg-b-wall-walk .rs-jg-p2,.rs-jg-b-wall-walk .rs-jg-p2 .rs-jg-ik{animation-delay:calc(-.25s / var(--rs-speed))}",
+      );
+      expect(stride / 2).toBe(0.25);
+      // The segments keep time with their foot
+      expect(seconds(css, ".rs-jg-b-wall-walk .rs-jg-ik", "rs-jg-reach")).toBe(stride);
     });
 
-    it("SC-001: 4 steps per lap (the step period is 1 second)", () => {
-      expect(setup().css).toContain(
-        ".rs-jg-b-wall-walk .rs-jg-sw{animation:rs-jg-step calc(1s / var(--rs-speed)) ease-in-out infinite}",
+    it("FR-018: a planted foot stays at one place on the wall while the body passes it", () => {
+      const { frame, css } = setup();
+      const lap = seconds(css, ".rs-jg-b-wall-walk .rs-jg-orbit", "rs-jg-lap");
+      const stride = seconds(css, ".rs-jg-b-wall-walk .rs-jg-st", "rs-jg-plant");
+      expect(css).toContain(
+        ".rs-jg-b-wall-walk .rs-jg-st{animation:rs-jg-plant calc(.5s / var(--rs-speed)) linear infinite}",
       );
+      // Planted from 70 % through 100 % = 0 % to 30 % of the stride (60 %), swinging for the rest
+      expect(keyframes(css, "rs-jg-plant")).toBe(
+        "0%,100%{transform:rotate(0deg)}30%{transform:rotate(-13.5deg);animation-timing-function:ease-in-out}70%{transform:rotate(13.5deg)}",
+      );
+      // While planted the foot turns backward about the center of the circle exactly as fast as the
+      // body goes forward (both linear): 27° in 60 % of a stride = 360° in a lap
+      expect(27 / (0.6 * stride)).toBeCloseTo(360 / lap, 9);
+      // …so one stride of every foot covers the distance the body travels in one stride
+      expect(360 / (lap / stride)).toBe(45);
+      // The feet turn about the center of the circle (the frame center seen through rs-jg-pose)
+      const pose =
+        /\.rs-jg-b-wall-walk \.rs-jg-pose\{transform:translate\(([\d.-]+)px,([\d.-]+)px\) scale\(([\d.]+)\)\}/.exec(
+          css,
+        );
+      const origin = /\.rs-jg-st\{transform-origin:([\d.]+)px ([\d.]+)px\}/.exec(css);
+      const [tx, ty, scale] = [Number(pose?.[1]), Number(pose?.[2]), Number(pose?.[3])];
+      expect(Number(origin?.[1]) * scale + tx).toBeCloseTo(50, 1);
+      expect(Number(origin?.[2]) * scale + ty).toBeCloseTo(50, 1);
+      // The toes do not turn with the limb segments, and no limb hangs from a part that swings
+      expect(frame.querySelectorAll(".rs-jg-ik .rs-jg-pad").length).toBe(0);
+      expect(frame.querySelectorAll(".rs-jg-sw .rs-jg-st, .rs-jg-sw .rs-jg-leg").length).toBe(0);
+      expect(frame.querySelectorAll(".rs-jg-st .rs-jg-sw").length).toBe(0);
+      // The limbs are drawn under the trunk, which hides where they join it
+      const order = [...frame.querySelectorAll(".rs-jg-pose > *")].map((el) => el.classList[0]);
+      expect(order).toEqual(["rs-jg-st", "rs-jg-st", "rs-jg-st", "rs-jg-st", "rs-jg-bod"]);
+    });
+
+    it("FR-018: each limb segment has a pose for lifting off and one for touching down", () => {
+      const { css } = setup();
+      expect(keyframes(css, "rs-jg-reach")).toBe(
+        "0%,100%{transform:rotate(0deg)}30%{transform:rotate(var(--rs-jg-a));animation-timing-function:ease-in-out}70%{transform:rotate(var(--rs-jg-b))}",
+      );
+      for (const limb of LIMBS) {
+        for (const segment of ["1", "2"]) {
+          expect(css, limb + segment).toMatch(
+            new RegExp(
+              `\\.rs-jg-${limb}${segment}\\{transform-origin:[\\d.]+px [\\d.]+px;--rs-jg-a:-?[\\d.]+deg;--rs-jg-b:-?[\\d.]+deg\\}`,
+            ),
+          );
+        }
+      }
+    });
+
+    it("SC-001: 8 strides per lap (the stride period is 0.5 seconds), in time with the trunk", () => {
+      const { css } = setup();
+      expect(css).toContain(
+        ".rs-jg-b-wall-walk .rs-jg-sw{animation:rs-jg-step calc(.5s / var(--rs-speed)) ease-in-out infinite;animation-delay:calc(-.375s / var(--rs-speed))}",
+      );
+      expect(
+        seconds(css, ".rs-jg-b-wall-walk .rs-jg-orbit", "rs-jg-lap") /
+          seconds(css, ".rs-jg-b-wall-walk .rs-jg-st", "rs-jg-plant"),
+      ).toBe(8);
     });
 
     it("FR-006: the front and rear halves of the body swing in opposite directions (the trunk undulates), and the tail is nested segments that lag more toward the tip", () => {
@@ -140,7 +214,7 @@ describe("Schlegel's Japanese gecko", () => {
     it("FR-012, FR-015: does not go around the circle, does not move the limbs, and does not show the prey", () => {
       const { css } = setup({ behavior: "eye-lick" });
       expect(css).not.toMatch(/\.rs-jg-b-eye-lick [^{]*\.rs-jg-(orbit|sw|moth|wing)/);
-      expect(css).not.toMatch(/\.rs-jg-b-eye-lick [^{]*\.rs-jg-(fl|fr|hl|hr)\b/);
+      expect(css).not.toMatch(/\.rs-jg-b-eye-lick [^{]*\.rs-jg-(st|ik|bod)\b/);
     });
 
     it("FR-012: only the part from the neck forward turns toward the side being licked (the front and rear halves that carry the limbs do not rotate)", () => {
@@ -164,13 +238,34 @@ describe("Schlegel's Japanese gecko", () => {
   describe("Behavior: Ambush", () => {
     it("FR-013: waits motionless for 70 % of the cycle or more, and pounces just once near the end", () => {
       const { css } = setup({ behavior: "ambush" });
-      expect(css).toContain(".rs-jg-b-ambush .rs-jg-orbit{animation:rs-jg-pounce calc(4s / ");
+      expect(css).toContain(".rs-jg-b-ambush .rs-jg-bod{animation:rs-jg-pounce calc(4s / ");
       const pounce = keyframes(css, "rs-jg-pounce");
       expect(pounce).toMatch(/^0%,72%,96%,100%\{transform:rotate\(0deg\)\}/);
       // The pounced pose appears in only one place
       expect([...pounce.matchAll(/rotate\((?!0deg)/g)].length).toBe(1);
       // It does not walk while waiting
-      expect(css).not.toMatch(/\.rs-jg-b-ambush [^{]*\.rs-jg-sw/);
+      expect(css).not.toMatch(/\.rs-jg-b-ambush [^{]*\.rs-jg-(sw|orbit)/);
+    });
+
+    it("FR-019: the feet stay on the wall during the pounce, and the limbs follow the body", () => {
+      const { frame, css } = setup({ behavior: "ambush" });
+      // Only the trunk, head and tail lunge. The limbs are outside that group
+      expect(frame.querySelectorAll(".rs-jg-bod").length).toBe(1);
+      expect(frame.querySelectorAll(".rs-jg-bod .rs-jg-leg, .rs-jg-bod .rs-jg-pad").length).toBe(0);
+      expect(frame.querySelectorAll(".rs-jg-bod .rs-jg-eye").length).toBe(2);
+      // Nothing moves the feet
+      expect(css).not.toMatch(/\.rs-jg-b-ambush [^{]*\.rs-jg-(st|pad)\b/);
+      // The limb segments bend at the same moments as the body lunges
+      expect(css).toContain(
+        ".rs-jg-b-ambush .rs-jg-ik{animation:rs-jg-lunge calc(4s / var(--rs-speed)) linear infinite}",
+      );
+      expect(css).toContain(
+        ".rs-jg-b-ambush .rs-jg-bod{animation:rs-jg-pounce calc(4s / var(--rs-speed)) linear infinite}",
+      );
+      const stops = (name: string) =>
+        [...keyframes(css, name).matchAll(/([\d%,]+)\{/g)].map((m) => m[1]);
+      expect(stops("rs-jg-lunge")).toEqual(stops("rs-jg-pounce"));
+      expect(keyframes(css, "rs-jg-lunge")).toContain("76%,80%{transform:rotate(var(--rs-jg-a))}");
     });
 
     it("FR-013: the moth, its prey, appears only in this behavior and disappears at the pounce", () => {
