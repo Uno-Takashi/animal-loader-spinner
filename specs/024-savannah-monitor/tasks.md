@@ -31,7 +31,7 @@ the limbs in both halves of the stride, the tongue out and the tongue in
 
 ### Tests for User Story 1
 
-- [ ] T001 [P] [US1] In `tests/spinners/savannahMonitor.test.tsx`, write tests that the front and rear halves
+- [X] T001 [P] [US1] In `tests/spinners/savannahMonitor.test.tsx`, write tests that the front and rear halves
   turn in opposite directions and the limbs form diagonal pairs half a stride apart (FR-005), that the tongue
   is a single forked shape that is retracted by default and comes out twice per cycle (FR-006), that the tail
   is nested segments delayed more toward the tip and does not use the lash in the walk (FR-007), and that the
@@ -39,12 +39,12 @@ the limbs in both halves of the stride, the tongue out and the tongue in
 
 ### Implementation for User Story 1
 
-- [ ] T002 [US1] In `src/spinners/SavannahMonitor.tsx`, write the metadata and draw the artwork seen from
+- [X] T002 [US1] In `src/spinners/SavannahMonitor.tsx`, write the metadata and draw the artwork seen from
   directly above (head, eyes, tongue, front half, rear half, limbs, 5-segment tail, spots, tail rings)
   (FR-001 to FR-004, FR-011)
-- [ ] T003 [US1] In `src/spinners/SavannahMonitor.tsx`, write the CSS for the walk: body bend, steps and tail
+- [X] T003 [US1] In `src/spinners/SavannahMonitor.tsx`, write the CSS for the walk: body bend, steps and tail
   wave (`rs-sm-sway`) and the tongue flick (`rs-sm-flick`) (FR-005 to FR-007, FR-014)
-- [ ] T004 [P] [US1] In `src/spinners/SavannahMonitor.stories.tsx`, write the Playground, Mono and Showcase
+- [X] T004 [P] [US1] In `src/spinners/SavannahMonitor.stories.tsx`, write the Playground, Mono and Showcase
   stories
 
 **Checkpoint**: The walk repeats seamlessly every 4 seconds
@@ -57,10 +57,10 @@ silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
 visible
 
-- [ ] T005 [P] [US2] In `tests/spinners/savannahMonitor.test.tsx`, write tests for the color palette and the
+- [X] T005 [P] [US2] In `tests/spinners/savannahMonitor.test.tsx`, write tests for the color palette and the
   mono assignment (the body, the tongue and the soil are ink; the spots and the eyes are paper) (FR-012,
   FR-013)
-- [ ] T006 [US2] Decide the palette (body, spots, eyes, tongue, soil) in `src/spinners/SavannahMonitor.tsx`,
+- [X] T006 [US2] Decide the palette (body, spots, eyes, tongue, soil) in `src/spinners/SavannahMonitor.tsx`,
   and confirm in Showcase that it is distinguishable on both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -70,24 +70,24 @@ visible
 **Independent Test**: With the `Behaviors` story (which lays out every behavior), check the differences in
 motion
 
-- [ ] T007 [P] [US3] In `tests/spinners/savannahMonitor.test.tsx`, write tests for the tail lash (the whip is
+- [X] T007 [P] [US3] In `tests/spinners/savannahMonitor.test.tsx`, write tests for the tail lash (the whip is
   short and the holds are long, the limbs do not step, the tongue stays in; FR-008), that nothing swells
   (FR-009), for the dig (the forelimbs are half a stroke apart, the soil is hidden by default and shown only
   in the dig, the hind limbs do not step; FR-010), that there is no crest, frill or dewlap element (FR-011),
   the single morph (FR-015) and the handling of unknown names
-- [ ] T008 [US3] In `src/spinners/SavannahMonitor.tsx`, add the motion of the "tail lash" behavior
+- [X] T008 [US3] In `src/spinners/SavannahMonitor.tsx`, add the motion of the "tail lash" behavior
   (`rs-sm-lash` on the tail segments and the head)
-- [ ] T009 [US3] In `src/spinners/SavannahMonitor.tsx`, add the soil crumbs (hidden by default) and the motion
+- [X] T009 [US3] In `src/spinners/SavannahMonitor.tsx`, add the soil crumbs (hidden by default) and the motion
   of the "dig" behavior (`rs-sm-scratch`, `rs-sm-fling`, `rs-sm-nod`, and `rs-sm-sway` on the chest and the
   tail)
-- [ ] T010 [P] [US3] In `src/spinners/SavannahMonitor.stories.tsx`, add the behavior control and the
+- [X] T010 [P] [US3] In `src/spinners/SavannahMonitor.stories.tsx`, add the behavior control and the
   `Behaviors` story (no `Morphs` story: there is one morph)
 
 ## Phase 6: Polish
 
-- [ ] T011 Capture the Showcase frozen at several times for each behavior, and the `Behaviors` story; look at
+- [X] T011 Capture the Showcase frozen at several times for each behavior, and the `Behaviors` story; look at
   the stills and fix the artwork and the motion (skill `add-species` §6)
-- [ ] T012 Confirm with `pnpm run registry && pnpm run build && pnpm run check:size` that it is 5 kB or less
+- [X] T012 Confirm with `pnpm run registry && pnpm run build && pnpm run check:size` that it is 5 kB or less
   after compression (spinner core SC-005), then restore the generated files
 - [ ] T013 Register the species (`pnpm run registry`) and capture the videos for the PR (done by the
   integrator after the species branches are merged)
