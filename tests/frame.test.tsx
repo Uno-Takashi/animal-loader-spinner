@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { paletteVars } from "../src/core/palette";
+import type { Palette } from "../src/core/types";
 import { EggSpinner } from "../src/stories/fixtures/EggSpinner";
 
 // Verifies the common props (specs/001-spinner-core/contracts/public-api.md) with the sample
@@ -358,5 +360,26 @@ describe("Types: what cannot work is not accepted", () => {
     render(<EggSpinner prefix="og: https://ogp.me/ns#" />);
     expect(frame().hasAttribute("prefix")).toBe(false);
     expect(frame().querySelector("svg")?.getAttribute("class")).toContain("rs-egg-b-wobble");
+  });
+
+  it("a palette that is given the species' morph names has the keys of morphs checked", () => {
+    const palette: Palette<"body", "normal" | "albino"> = {
+      color: { body: "#111111" },
+      mono: { body: "ink" },
+      primary: "body",
+      secondary: "body",
+      morphs: {
+        albino: { color: { body: "#eeeeee" } },
+        // @ts-expect-error -- not one of the morph names, so it could never be selected
+        "not-a-morph": { color: { body: "#222222" } },
+      },
+    };
+    // A palette narrowed this way is still what the frame takes
+    expect(paletteVars(palette, "color", undefined, undefined, "albino")).toEqual({
+      "--rs-body": "#eeeeee",
+    });
+    expect(paletteVars(palette, "color", undefined, undefined, "normal")).toEqual({
+      "--rs-body": "#111111",
+    });
   });
 });
