@@ -259,6 +259,11 @@ change and that the shape does not.
 - The sand or mud the animal is buried in is not drawn (it would cover the shell and the limbs that identify
   the species). "Snorkel" and "strike" show it lying still on the bottom instead. The behavior description
   shipped with the component states what was confirmed (it lies buried in sand or mud).
+- The description of "strike" shipped with the component says the same thing in Japanese and in English: the
+  animal lies in wait on the bottom and stretches out its neck to snatch at prey that comes close. The source
+  says "lifting its head to … snatch at prey"; the description names the neck, in the words the "snorkel"
+  description already uses. It says nothing about how fast the neck moves (words such as "shoots" stay out of
+  it), because the timing of the strike is a stylization (below).
 - The water surface is not drawn as a line (the view is from directly above). The ripples around the snout
   tip are the one sign of the surface; they are a stylization for the design. Their number (two per breath),
   size and speed are not a reproduction of the real thing.
