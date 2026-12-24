@@ -106,6 +106,14 @@ describe("Blue-tongued skink", () => {
       // The belly is no more than a few units above the soles of the feet
       expect(soles - trunk.bottom).toBeGreaterThan(0);
       expect(soles - trunk.bottom).toBeLessThan(4);
+      // Each near limb is drawn twice, the wide rim first and the limb on top: both are the same
+      // path (the far limbs have no rim)
+      const rims = frame.querySelectorAll("path.rs-bt-rim");
+      expect(rims.length).toBe(2);
+      rims.forEach((rim) => {
+        expect(rim.nextElementSibling?.classList.contains("rs-bt-limb")).toBe(true);
+        expect(rim.nextElementSibling?.getAttribute("d")).toBe(rim.getAttribute("d"));
+      });
     });
 
     it("FR-003: the tail is shorter than the head and trunk together and tapers to the tip", () => {
