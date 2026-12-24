@@ -14,6 +14,10 @@
 //   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
 //   export function <Species>Spinner(props: ReptileSpinnerProps) { … }
 //
+// Relative specifiers in the generated files carry the `.js` extension, like every other file under
+// src/: tsc copies them into the type declarations as written, and a consumer on moduleResolution
+// node16 or nodenext cannot resolve them without it (specs/001-spinner-core/research.md §5).
+//
 // What it generates (do not edit by hand):
 //   src/species.ts            SPECIES, SpeciesId
 //   src/spinners/registry.ts  SPINNERS (species ID → component)
@@ -113,7 +117,7 @@ if (check) {
     // If it does not exist, treat it as nothing registered
   }
   const registered = new Set(
-    [...current.matchAll(/from "\.\/spinners\/(\w+)"/g)].map((match) => match[1]),
+    [...current.matchAll(/from "\.\/spinners\/(\w+)\.js"/g)].map((match) => match[1]),
   );
   const missing = [...registered].filter((name) => !all.some((s) => s.name === name));
   if (missing.length > 0) {
@@ -126,8 +130,8 @@ const species = check ? all.filter((s) => !unregistered.includes(s)) : all;
 
 const files = {
   "src/species.ts": `${HEADER}
-import type { SpeciesInfo } from "./core/types";
-${species.map((s) => `import { ${s.info} } from "./spinners/${s.name}";`).join("\n")}
+import type { SpeciesInfo } from "./core/types.js";
+${species.map((s) => `import { ${s.info} } from "./spinners/${s.name}.js";`).join("\n")}
 
 /** The available species, ordered by spec number. */
 export const SPECIES = [${species.map((s) => s.info).join(", ")}] as const satisfies readonly SpeciesInfo[];
@@ -137,9 +141,9 @@ export type SpeciesId = (typeof SPECIES)[number]["id"];
 `,
   "src/spinners/registry.ts": `${HEADER}
 import type { ComponentType } from "react";
-import type { ReptileSpinnerProps } from "../core/types";
-import type { SpeciesId } from "../species";
-${species.map((s) => `import { ${s.component} } from "./${s.name}";`).join("\n")}
+import type { ReptileSpinnerProps } from "../core/types.js";
+import type { SpeciesId } from "../species.js";
+${species.map((s) => `import { ${s.component} } from "./${s.name}.js";`).join("\n")}
 
 // Each per-species component narrows the morph and behavior names to those of its species. The
 // generic component takes the names as strings, and the frame (SpinnerFrame) falls back to the
@@ -159,14 +163,14 @@ export type {
   ReptileSpinnerProps,
   SpeciesInfo,
   SpinnerVariant,
-} from "./core/types";
-export { SPECIES } from "./species";
-export type { SpeciesId } from "./species";
-export { ReptileSpinner } from "./spinners/ReptileSpinner";
-export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner";
+} from "./core/types.js";
+export { SPECIES } from "./species.js";
+export type { SpeciesId } from "./species.js";
+export { ReptileSpinner } from "./spinners/ReptileSpinner.js";
+export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner.js";
 
 // Per-species components (in spec number order).
-${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}";\nexport type { ${s.name}Behavior, ${s.name}Morph } from "./spinners/${s.name}";`).join("\n")}
+${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}.js";\nexport type { ${s.name}Behavior, ${s.name}Morph } from "./spinners/${s.name}.js";`).join("\n")}
 `,
 };
 

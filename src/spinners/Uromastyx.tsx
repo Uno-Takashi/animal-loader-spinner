@@ -1,5 +1,5 @@
-import { SpinnerFrame } from "../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
+import { SpinnerFrame } from "../core/SpinnerFrame.js";
+import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Spiny-tailed lizard (Uromastyx geyri, the Saharan spiny-tailed lizard).
 // Spec: specs/023-uromastyx/spec.md

@@ -1,5 +1,5 @@
-import { SpinnerFrame } from "../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
+import { SpinnerFrame } from "../core/SpinnerFrame.js";
+import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Frilled lizard (Chlamydosaurus kingii). Spec: specs/012-frilled-lizard/spec.md
 //

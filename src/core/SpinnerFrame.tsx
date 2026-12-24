@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
-import { BASE_CSS } from "./baseCss";
-import { normalizeSize, normalizeSpeed } from "./normalize";
-import { paletteVars } from "./palette";
-import type { Palette, ReptileSpinnerProps } from "./types";
+import { BASE_CSS } from "./baseCss.js";
+import { normalizeSize, normalizeSpeed } from "./normalize.js";
+import { paletteVars } from "./palette.js";
+import type { Palette, ReptileSpinnerProps } from "./types.js";
 
 export interface SpinnerFrameProps extends ReptileSpinnerProps {
   /** Species ID. Appears in `data-species`. */

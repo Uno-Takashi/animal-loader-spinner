@@ -1,5 +1,5 @@
-import { SpinnerFrame } from "../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
+import { SpinnerFrame } from "../core/SpinnerFrame.js";
+import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Western hognose snake (Heterodon nasicus). Spec: specs/010-western-hognose-snake/spec.md
 //

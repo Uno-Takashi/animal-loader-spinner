@@ -97,8 +97,8 @@ target, keyframes, period, content). If things change during implementation, upd
 What the file exports (`scripts/gen-registry.mjs` reads this shape):
 
 ```tsx
-import { SpinnerFrame } from "../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types";
+import { SpinnerFrame } from "../core/SpinnerFrame.js";
+import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 export const BEARDED_DRAGON_INFO = {
   id: "bearded-dragon",
@@ -142,6 +142,16 @@ export function BeardedDragonSpinner(
   );
 }
 ```
+
+### Rule for imports
+
+- **Every relative import under `src/` is written with the `.js` extension**, in the species file and in
+  its story alike: `from "../core/types.js"`, although the file is `types.ts` (or `.tsx`). `tsc` copies the
+  specifier into the shipped type definitions as written, and without the extension a consumer on
+  TypeScript's `moduleResolution` `node16` or `nodenext` gets an error per import, or, with `skipLibCheck`,
+  every export silently typed `any`. `pnpm run build` (TS2835), `tests/package.test.ts` and
+  `pnpm run check:package` (arethetypeswrong) each fail on a missing extension. Files under `tests/` are
+  not shipped and keep importing `../../src/spinners/<Species>` as the model test does.
 
 ### Rules for behaviors (`behavior`)
 

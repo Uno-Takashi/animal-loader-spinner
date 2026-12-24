@@ -1,4 +1,4 @@
-import type { Palette, SpinnerVariant } from "./types";
+import type { Palette, SpinnerVariant } from "./types.js";
 
 /**
  * Default cut-out color for mono. The background color that follows the page's `color-scheme`.

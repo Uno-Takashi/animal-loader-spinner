@@ -1,5 +1,5 @@
-import { SpinnerFrame } from "../../core/SpinnerFrame";
-import type { Palette, ReptileSpinnerProps } from "../../core/types";
+import { SpinnerFrame } from "../../core/SpinnerFrame.js";
+import type { Palette, ReptileSpinnerProps } from "../../core/types.js";
 
 // Sample artwork (a reptile egg). Not published. Used to check and to show the common props
 // independently of any species (in the tests and in the catalog's "Common props" stories). Its

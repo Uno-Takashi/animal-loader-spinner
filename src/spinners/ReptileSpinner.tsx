@@ -1,6 +1,6 @@
-import type { ReptileSpinnerProps } from "../core/types";
-import type { SpeciesId } from "../species";
-import { SPINNERS } from "./registry";
+import type { ReptileSpinnerProps } from "../core/types.js";
+import type { SpeciesId } from "../species.js";
+import { SPINNERS } from "./registry.js";
 
 export interface ReptileSpinnerByNameProps extends ReptileSpinnerProps {
   /** Species ID: an `id` in `SPECIES`. */

@@ -1,6 +1,6 @@
 import type { ArgTypes } from "@storybook/react-vite";
-import type { SpeciesInfo } from "../core/types";
-import { spinnerArgTypes } from "./argTypes";
+import type { SpeciesInfo } from "../core/types.js";
+import { spinnerArgTypes } from "./argTypes.js";
 
 const SPEC_URL = "https://github.com/Uno-Takashi/reptiles-spinner/blob/main/specs";
 

@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs } from "../stories/argTypes";
-import { Showcase as ShowcaseGrid } from "../stories/Showcase";
-import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs";
-import { Variations } from "../stories/Variations";
-import { ALDABRA_GIANT_TORTOISE_INFO, AldabraGiantTortoiseSpinner } from "./AldabraGiantTortoise";
+import { spinnerArgs } from "../stories/argTypes.js";
+import { Showcase as ShowcaseGrid } from "../stories/Showcase.js";
+import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs.js";
+import { Variations } from "../stories/Variations.js";
+import {
+  ALDABRA_GIANT_TORTOISE_INFO,
+  AldabraGiantTortoiseSpinner,
+} from "./AldabraGiantTortoise.js";
 
 const meta = {
   title: "Spinners/AldabraGiantTortoise",

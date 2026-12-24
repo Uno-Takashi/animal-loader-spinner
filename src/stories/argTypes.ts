@@ -1,5 +1,5 @@
 import type { ArgTypes } from "@storybook/react-vite";
-import type { ReptileSpinnerProps } from "../core/types";
+import type { ReptileSpinnerProps } from "../core/types.js";
 
 /** Controls for the common props. Used by every spinner's stories. */
 export const spinnerArgTypes = {

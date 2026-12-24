@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs } from "../stories/argTypes";
-import { Showcase as ShowcaseGrid } from "../stories/Showcase";
-import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs";
-import { Variations } from "../stories/Variations";
-import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "./LeopardGecko";
+import { spinnerArgs } from "../stories/argTypes.js";
+import { Showcase as ShowcaseGrid } from "../stories/Showcase.js";
+import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs.js";
+import { Variations } from "../stories/Variations.js";
+import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "./LeopardGecko.js";
 
 const meta = {
   title: "Spinners/LeopardGecko",

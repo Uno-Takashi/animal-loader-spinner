@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { spinnerArgs } from "../stories/argTypes";
-import { Showcase as ShowcaseGrid } from "../stories/Showcase";
-import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs";
-import { Variations } from "../stories/Variations";
-import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "./FrilledLizard";
+import { spinnerArgs } from "../stories/argTypes.js";
+import { Showcase as ShowcaseGrid } from "../stories/Showcase.js";
+import { speciesArgTypes, speciesDocs } from "../stories/speciesDocs.js";
+import { Variations } from "../stories/Variations.js";
+import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "./FrilledLizard.js";
 
 const meta = {
   title: "Spinners/FrilledLizard",
