@@ -27,7 +27,7 @@ asking, pushes the tag; publishing happens in the workflow or, for the first ver
 | Target | What | How | Who acts |
 | --- | --- | --- | --- |
 | npm, package `reptiles-spinner` | `dist/`, `README.md`, `LICENSE`, `package.json` | First version: by hand. Later versions: the workflow `Package / Release` (`.github/workflows/package-release.yml`) on a `v*` tag, with npm trusted publishing | Owner: the first publish, the trusted publisher, approving each deployment to the environment `npm` |
-| GitHub release | The same tarball, with the version's section of `CHANGELOG.md` as the notes | The same workflow, after npm has the version | Nobody after the tag |
+| GitHub release | The tarball the workflow packed from the tag (the very file it published; for `0.1.0`, a second packing of the same commit, since that version is published by hand), with the version's section of `CHANGELOG.md` as the notes | The same workflow, after npm has the version | Nobody after the tag |
 | Catalog, <https://uno-takashi.github.io/reptiles-spinner/> | Storybook with every species | `Storybook / Deploy` on every push to `main` that touches the package | Nobody |
 
 The release workflow is added by its own pull request. Until it is on `main`, steps 1 to 3 below can be
@@ -112,10 +112,15 @@ What it needs:
   job.
 - `repository.url` in `package.json` "must exactly match your GitHub repository". It is
   `git+https://github.com/Uno-Takashi/reptiles-spinner.git`; `tests/package.test.ts` holds it there.
-- The workflow file that npm is told about is the one that starts the run. With `workflow_call` or
-  `workflow_dispatch`, "validation checks the calling workflow's name", so the publish step stays in
-  `package-release.yml` itself, and that file is not renamed: renaming it means deleting the trusted
-  publisher and creating it again.
+- The workflow file name registered on npm has to be the one npm sees for the run. npm's documentation says
+  only this about which file that is: when a workflow reaches the publish command through `workflow_call`,
+  or is started with `workflow_dispatch`, "validation checks the calling workflow's name instead of the
+  workflow that actually contains the publish command". So the publish step stays in `package-release.yml`
+  itself and the run is started by the tag and nothing else, which leaves one file name in play. That a
+  run started by a tag is matched on the file that holds the publish step is what this implies, not
+  something the page states; the first version published by the workflow is what confirms it.
+- That file is not renamed. "Existing trusted publisher connections cannot be changed": a new file name
+  means deleting the trusted publisher and creating it again.
 
 The fields on npmjs.com (the package's **Settings**, **Trusted publishing**, **GitHub Actions**), with this
 repository's values:
@@ -204,7 +209,11 @@ Repository **Settings**, **Environments**, **New environment**, name `npm`. Then
   the environment.
 
 ([Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments))
-The trusted publisher of step 5 names this environment, so npm refuses a publish from any other job.
+The trusted publisher of step 5 names this environment. npm's page describes the field in one line ("If
+using GitHub environments for deployment protection") and does not say how it is matched; GitHub puts the
+job's environment into the token npm reads, so a publish from a job outside the environment is expected to
+be refused. That has not been tried here. What is certain is GitHub's side: the publishing job declares
+`environment: npm`, so it does not start without the approval.
 
 ### 3. The first publish, by hand
 
@@ -235,7 +244,7 @@ npm view reptiles-spinner version         # must fail with E404: the name is sti
 Still in that shell, publish the tarball that was just checked:
 
 ```bash
-npm login                                 # opens npmjs.com; sign in and confirm with 2FA
+npm login                                 # prints a link to npmjs.com: open it in a browser, sign in, confirm with 2FA
 npm publish .captures/release/reptiles-spinner-0.1.0.tgz --access public
 npm logout
 ```
@@ -249,8 +258,9 @@ npm logout
   ([npm login](https://docs.npmjs.com/cli/v12/commands/npm-login/)). Left alone it lasts two hours.
 
 Then check it ([How to verify a release](#how-to-verify-a-release)), and let the release go on: the tag
-`v0.1.0` is pushed, `Package / Release` finds `0.1.0` on npm, does not publish again, and creates the GitHub
-release with the tarball and the changelog section.
+`v0.1.0` is pushed, and the publishing job of `Package / Release` waits for the owner's approval of the
+deployment to `npm` like any other (step 2). Once approved it finds `0.1.0` on npm, does not publish again,
+and creates the GitHub release with the tarball and the changelog section.
 
 ### 4. Nothing, until the second version is ready
 
