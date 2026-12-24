@@ -11,7 +11,10 @@ export type SpinnerVariant = "color" | "mono";
  *
  * `loading`, `color`, `size`, and `speedMultiplier` have the same names and meanings as in
  * react-spinners, and `secondaryColor` as in react-loader-spinner. Any other attribute is passed
- * to the outer `span`.
+ * to the outer `span`. Left out are the attributes that cannot work: `children` and
+ * `dangerouslySetInnerHTML` (the component fills the `span` itself, and React throws when both are
+ * set) and `prefix` (the species components use that name for their CSS prefix, so it never
+ * reaches the `span`).
  *
  * `Morph` and `Behavior` are set per species (each per-species component narrows them to that
  * species' morph and behavior names).
@@ -19,7 +22,10 @@ export type SpinnerVariant = "color" | "mono";
 export interface ReptileSpinnerProps<
   Morph extends string = string,
   Behavior extends string = string,
-> extends Omit<HTMLAttributes<HTMLSpanElement>, "color" | "children"> {
+> extends Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  "color" | "children" | "dangerouslySetInnerHTML" | "prefix"
+> {
   /** Renders nothing when false. Defaults to `true`. */
   loading?: boolean;
   /**
