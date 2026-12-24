@@ -89,6 +89,10 @@ The palette tokens are `body`, `spot`, `eye` and `tongue`. Morphs are expressed 
 | `normal` | Dark olive-brown `#62604a` | Yellow `#e8c95a` | `#1b1912` | Slate blue `#6f83c4` | The body and the tongue are ink; the spots and the eyes are paper |
 | `black-dragon` | Charcoal `#40424a` | Same as the body (they disappear) | `#16171b` | Same | The spots are ink too (not cut out) |
 
+"Same as the body" is written as a reference to the body token (`var(--rs-body)`), not as the body's hex
+again, so the ocelli, the bands and the eye streak of `black-dragon` stay hidden when the `color` prop
+replaces the body ([data-model.md](../001-spinner-core/data-model.md), Palette).
+
 ## Project Structure
 
 ```text

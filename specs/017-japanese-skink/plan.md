@@ -94,6 +94,10 @@ differences in `Palette.morphs`.
 | `adult-female` | Brown `#a47650` | Pale tan `#e3c88f` | Grayish brown `#8a7566` | Dark brown `#5f4230` | `#1c130d` | `#f6ead6` | Same |
 | `adult-male` | Brown `#a9774b` | Same as the body (they disappear) | Brown `#946a48` | Dark brown `#5f4230` | `#1c130d` | `#f6ead6` | The lines are ink too (not cut out) |
 
+"Same as the body" is written as a reference to the body token (`var(--rs-body)`), not as the body's hex
+again, so the flank band of the juvenile and the lines of the adult male stay hidden when the `color` prop
+replaces the body ([data-model.md](../001-spinner-core/data-model.md), Palette).
+
 ## Project Structure
 
 ```text

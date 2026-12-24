@@ -76,6 +76,10 @@ differences in `Palette.morphs`. No CSS rule depends on the morph.
 | `red` | Reddish brown `#b5573a` | `#47221a` | `#8c4029` | `#e0aa5c` | Same | Same | Same |
 | `melanistic` | Near black `#433e3c` | `#2b2726` | Same as the body | Dull tan `#9a8e78` | Same | Same | Blotch is ink too (only the eye and the thin lines between parts are cut out) |
 
+"Same as the body" is written as a reference to the body token (`var(--rs-body)`), not as the body's hex
+again, so the middle of each blotch of `melanistic` stays the color of the body when the `color` prop replaces
+it ([data-model.md](../001-spinner-core/data-model.md), Palette).
+
 ## Project Structure
 
 ```text

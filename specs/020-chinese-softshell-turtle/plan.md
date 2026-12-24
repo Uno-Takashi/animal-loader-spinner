@@ -83,6 +83,10 @@ The palette tokens are `shell`, `blotch`, `skin`, `eye` and `water`. `primary` i
 | `normal` | Olive `#76853a` | Dark olive `#465123` | Lighter olive `#9c9e58` | `#22260f` | `#4a9cc2` | The shell, the skin and the ripples are ink; the blotches and the eyes are paper |
 | `albino` | Golden yellow `#d99a2b` | Same as the shell (no blotches) | Pale gold `#e6b45c` | Red `#c2413a` | (same) | The blotches are ink too (not cut out) |
 
+"Same as the shell" is written as a reference to the shell token (`var(--rs-shell)`), not as the shell's hex
+again, so `albino` stays without blotches when the `color` prop replaces the shell
+([data-model.md](../001-spinner-core/data-model.md), Palette).
+
 ## Project Structure
 
 ```text

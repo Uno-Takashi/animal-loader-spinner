@@ -102,6 +102,12 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
   same tokens.
 - The order of precedence is: the species' default → the morph's diff → the `color` and `secondaryColor`
   props.
+- A token that a palette paints in the body's color (the pattern of a morph that has none: no spots, no
+  stripes, no blotches; or a marking that only the other morphs show) does not repeat the body's hex. Its
+  value points at the primary token (`spot: "var(--rs-body)"`), so the pattern stays hidden when the `color`
+  prop replaces the primary token. A repeated hex would bring the pattern back in the morph's own body
+  color. `secondaryColor` still replaces such a token when it is the secondary one: passing it asks for that
+  color.
 - They are passed to the outer element as `--rs-<token>`. In mono, `--rs-ink` and `--rs-paper` are also
   passed, and each token points to one of the two.
 
