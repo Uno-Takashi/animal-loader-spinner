@@ -16,9 +16,8 @@ on:
       - "pnpm-workspace.yaml"
       - "tsconfig*.json"
       - "*.config.ts"
-      - "*.config.js"
-      - ".prettierrc.json"
-      - ".prettierignore"
+      - ".oxlintrc.json"
+      - ".oxfmtrc.json"
       # The species metadata tests verify that the spec directories exist.
       - "specs/**"
       # The tests check the species table in the README (registry:check) and the shape of the changelog.
@@ -36,9 +35,8 @@ on:
       - "pnpm-workspace.yaml"
       - "tsconfig*.json"
       - "*.config.ts"
-      - "*.config.js"
-      - ".prettierrc.json"
-      - ".prettierignore"
+      - ".oxlintrc.json"
+      - ".oxfmtrc.json"
       - "specs/**"
       - "README.md"
       - "CHANGELOG.md"

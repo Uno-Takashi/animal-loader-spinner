@@ -97,8 +97,8 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 
 | Script | What it does |
 | --- | --- |
-| `pnpm run format:check` / `format` | Prettier (code and config; documents and `.github/` are excluded) |
-| `pnpm run lint` | ESLint |
+| `pnpm run format:check` / `format` | oxfmt (code and config; documents and `.github/` are excluded) |
+| `pnpm run lint` | oxlint, with its default rules and its React plugin; a warning fails |
 | `pnpm run typecheck` | `tsc --noEmit` |
 | `pnpm run test` | Vitest (jsdom) |
 | `pnpm run build` | ESM (Vite library mode) and type definitions (tsc) into `dist/` |
@@ -174,7 +174,7 @@ pnpm run capture --story spinners-leopardgecko--showcase --out "$W" --name reduc
 Dependency updates, security fixes and the runtime and tool versions (Node, pnpm, the Dev Container,
 Playwright's browser, Spec Kit, zizmor, gitleaks, Actions) are taken in by following the skill `maintenance`
 (`.claude/skills/maintenance/`). It runs in the main checkout, keeps its working files in `.maintenance/`
-(ignored by git, ESLint, Prettier and yamllint), investigates every Dependabot PR before merging it, and
+(ignored by git, oxlint, oxfmt and yamllint), investigates every Dependabot PR before merging it, and
 never publishes: it asks, then hands over to the skill `release`.
 
 `.claude/skills/maintenance/scripts/pins.sh` lists every place a version is written and flags the places

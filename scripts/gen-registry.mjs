@@ -26,7 +26,7 @@
 //                             <!-- species:end -->)
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import prettier from "prettier";
+import { format } from "oxfmt";
 
 const DIR = "src/spinners";
 const HEADER =
@@ -218,8 +218,9 @@ if (nextReadme !== readme) {
   }
 }
 for (const [path, raw] of Object.entries(files)) {
-  const config = await prettier.resolveConfig(path);
-  const content = await prettier.format(raw, { ...config, filepath: path });
+  // The defaults of oxfmt, which is what .oxfmtrc.json uses
+  const { code: content, errors } = await format(path, raw);
+  if (errors.length > 0) throw new Error(`${path}: ${errors[0].message}`);
   if (check) {
     let current = "";
     try {

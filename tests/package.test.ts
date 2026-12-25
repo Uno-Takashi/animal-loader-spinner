@@ -58,7 +58,8 @@ describe("package.json as the registry reads it (FR-033)", () => {
   });
 
   it("names the entry for tools that do not read `exports`", () => {
-    expect(pkg.main).toBe((pkg.exports?.["."] as Record<string, string>).default);
+    expect(pkg.main).toBeTruthy();
+    expect(pkg.exports?.["."]).toMatchObject({ default: pkg.main });
   });
 
   it("is public, and asks for nothing else at publish time", () => {
