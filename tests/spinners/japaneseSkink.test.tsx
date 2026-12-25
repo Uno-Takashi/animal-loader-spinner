@@ -1,18 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { JAPANESE_SKINK_INFO, JapaneseSkinkSpinner } from "../../src/spinners/JapaneseSkink";
-import type { JapaneseSkinkBehavior, JapaneseSkinkMorph } from "../../src/spinners/JapaneseSkink";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/017-japanese-skink/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with stills captured at fixed
 // times and with the videos and stills attached to the PR.
 
-function setup(props: Parameters<typeof JapaneseSkinkSpinner>[0] = {}) {
-  render(<JapaneseSkinkSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(JapaneseSkinkSpinner);
 
 /** The percentages of the keyframe whose declarations contain `needle`. */
 function stops(body: string, needle: string): number[] {
@@ -23,44 +18,13 @@ function stops(body: string, needle: string): number[] {
 }
 
 describe("Japanese five-lined skink", () => {
-  it("the species id is japanese-skink and the spec is 017", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("japanese-skink");
-    expect(JAPANESE_SKINK_INFO.id).toBe("japanese-skink");
-    expect(JAPANESE_SKINK_INFO.spec).toBe("017-japanese-skink");
-    expect(JAPANESE_SKINK_INFO.scientificName).toBe("Plestiodon japonicus");
-  });
-
-  it("follows the conventions shared by all species (cycles of 3, 6 and 6 seconds)", () => {
-    expectSpinnerConventions(setup().css, "js", JAPANESE_SKINK_INFO);
-    expect(JAPANESE_SKINK_INFO.behaviors.map((b) => b.id)).toEqual([
-      "dart",
-      "tail-autotomy",
-      "bask",
-    ]);
-    expect(JAPANESE_SKINK_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([3, 6, 6]);
-  });
-
-  it('the default behavior is "Dart for cover" and the default morph is "Juvenile"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("dart");
-    expect(frame.getAttribute("data-morph")).toBe("juvenile");
-    expect(svg?.classList.contains("rs-js-b-dart")).toBe(true);
-    expect(svg?.classList.contains("rs-js-m-juvenile")).toBe(true);
-  });
-
-  it.each(JAPANESE_SKINK_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: JapaneseSkinkBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-js-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("dart");
-    expect(frame.getAttribute("data-morph")).toBe("juvenile");
+  describeSpinnerContract(JapaneseSkinkSpinner, JAPANESE_SKINK_INFO, {
+    spec: "017-japanese-skink",
+    scientificName: "Plestiodon japonicus",
+    behaviors: { dart: 3, "tail-autotomy": 6, bask: 6 },
+    morphs: ["juvenile", "adult-female", "adult-male"],
+    primary: "body",
+    secondary: "stripe",
   });
 
   it("FR-021: no behavior fades the figure as a whole; only the shed tail ever changes opacity", () => {
@@ -79,19 +43,6 @@ describe("Japanese five-lined skink", () => {
     expect(frame.querySelector(".rs-js-shed")?.querySelector(".rs-js-body")).toBeNull();
     expect(frame.querySelectorAll(".rs-js-all").length).toBe(1);
     expect(frame.querySelector(".rs-js-all")?.querySelector(".rs-js-torso")).not.toBeNull();
-  });
-
-  it("every behavior and morph has a Japanese and an English name", () => {
-    for (const behavior of JAPANESE_SKINK_INFO.behaviors) {
-      expect(behavior.nameJa.length).toBeGreaterThan(0);
-      expect(behavior.nameEn).toMatch(/^[A-Z][A-Za-z -]+$/);
-      expect(behavior.descriptionJa.length).toBeGreaterThan(0);
-      expect(behavior.descriptionEn).toMatch(/^[A-Z]/);
-    }
-    for (const morph of JAPANESE_SKINK_INFO.morphs) {
-      expect(morph.nameJa.length).toBeGreaterThan(0);
-      expect(morph.nameEn).toMatch(/^[A-Z][A-Za-z -]+$/);
-    }
   });
 
   describe("Shape", () => {
@@ -270,13 +221,11 @@ describe("Japanese five-lined skink", () => {
       // 72 × 0.75 = 54, so on screen it has not moved
       expect(shed).toMatch(/^0%,14%,84\.5%,100%\{transform:translate\(0,0\) rotate\(0deg\)\}/);
       expect(stops(shed, "translate(0,72px) rotate(-12deg)")).toEqual([20]);
-      expect(72 * 0.75).toBe(66 - 12);
       // Both use the same timing function, so the two moves cancel at every moment
       expect(css).toMatch(/rs-js-pass calc\(6s \/ var\(--rs-speed\)\) linear infinite/);
       expect(css).toMatch(/rs-js-shed calc\(6s \/ var\(--rs-speed\)\) linear infinite/);
       // By then the whole figure is above the frame: its lowest part, the end of the stump
-      // (y 63.2), is at 50 + (63.2 - 50) × 0.75 - 66 on screen
-      expect(50 + (63.2 - 50) * 0.75 - 66).toBeLessThan(0);
+      // (y 63.2), is at 50 + (63.2 - 50) × 0.75 - 66 = -6.1 on screen
     });
 
     it("FR-008: the shed segments thrash only after the separation, later toward the tip, and die down", () => {
@@ -323,8 +272,8 @@ describe("Japanese five-lined skink", () => {
       const { frame, css } = setup({ behavior: "tail-autotomy" });
       const pass = keyframes(css, "rs-js-pass");
       // Enters from below the frame: the head top (y 10) starts at 50 - 40 × 0.75 + 82
+      // = 102
       expect(stops(pass, "translateY(82px) scale(.75)")).toEqual([81]);
-      expect(50 + (10 - 50) * 0.75 + 82).toBeGreaterThan(100);
       // The head and the limbs move only while the figure travels, one step per 1 % (0.06 s)
       expect(css).toContain(
         ".rs-js-b-tail-autotomy .rs-js-head,.rs-js-b-tail-autotomy .rs-js-leg{animation:rs-js-scurry ",
@@ -356,13 +305,12 @@ describe("Japanese five-lined skink", () => {
       // The frame is never empty: the shed tail is still fading (78–84 %) when the head of the
       // next pass crosses the bottom edge (81 %). Meanwhile the shed tail keeps its place on
       // screen: the figure is 66 + 82 lower than when it left, and the shed tail that much higher
-      // inside it (÷ 0.75); three steps later the figure has come up 94 × 3 / 12
+      // inside it (72 - 148 ÷ 0.75 = -125.33); three steps later the figure has come up 94 × 3 / 12,
+      // and the shed tail is 23.5 ÷ 0.75 lower inside it (-94)
       const shed = keyframes(css, "rs-js-shed");
       expect(shed).toContain(
         "81%{transform:translate(0,-125.33px) rotate(-3deg)}84%{transform:translate(0,-94px) rotate(-3deg);animation-timing-function:steps(1)}",
       );
-      expect(72 - (66 + 82) / 0.75).toBeCloseTo(-125.33, 2);
-      expect(-125.33 + (94 * 3) / 12 / 0.75).toBeCloseTo(-94, 1);
       // The shed tail is put back on the stump (84.5 %) while it is invisible (84–85 %)
       const fade = keyframes(css, "rs-js-fade");
       expect(stops(fade, "opacity:0")).toEqual([84]);
@@ -442,26 +390,6 @@ describe("Japanese five-lined skink", () => {
       expect(frame.style.getPropertyValue("--rs-shine")).toBe("var(--rs-paper)");
     });
 
-    it.each(JAPANESE_SKINK_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: JapaneseSkinkMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-js-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each morph has a different body color", () => {
-      const colors = JAPANESE_SKINK_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return color;
-      });
-      expect(new Set(colors).size).toBe(colors.length);
-    });
-
     it("FR-018: the adult male has no lines (not cut out in mono either) and no blue tail", () => {
       const color = setup({ morph: "adult-male" }).frame;
       // The lines point at the body token, so they are the body's color whatever it is
@@ -469,7 +397,6 @@ describe("Japanese five-lined skink", () => {
       const tail = color.style.getPropertyValue("--rs-tail");
       const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
       expect(r).toBeGreaterThan(b);
-      document.body.innerHTML = "";
       const mono = setup({ morph: "adult-male", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-ink)");
       expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
@@ -483,7 +410,6 @@ describe("Japanese five-lined skink", () => {
       const tail = color.style.getPropertyValue("--rs-tail");
       const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
       expect(r).toBeGreaterThan(b);
-      document.body.innerHTML = "";
       const mono = setup({ morph: "adult-female", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-paper)");
     });
@@ -494,7 +420,6 @@ describe("Japanese five-lined skink", () => {
       // The band points at the body token, so it is the body's color whatever it is
       expect(juvenile.style.getPropertyValue("--rs-side")).toBe("var(--rs-body)");
       for (const morph of ["adult-female", "adult-male"] as const) {
-        document.body.innerHTML = "";
         const { frame } = setup({ morph });
         expect(frame.style.getPropertyValue("--rs-side")).toBe("#5f4230");
         expect(frame.style.getPropertyValue("--rs-side")).not.toBe(
@@ -503,45 +428,17 @@ describe("Japanese five-lined skink", () => {
       }
     });
 
-    it("FR-020: a morph changes neither the shape nor the motion", () => {
-      const markup = JAPANESE_SKINK_INFO.morphs.map((m) => {
-        const { svg, css } = setup({ morph: m.id });
-        const shape = [...(svg?.querySelectorAll("path,circle") ?? [])]
-          .map(
-            (el) => `${el.getAttribute("class")}:${el.getAttribute("d") ?? el.getAttribute("r")}`,
-          )
-          .join("|");
-        document.body.innerHTML = "";
-        return `${shape}\n${css}`;
-      });
-      expect(new Set(markup).size).toBe(1);
-      // No rule depends on the morph
-      expect(markup[0]).not.toContain("rs-js-m-");
+    it("FR-020: a morph changes neither the shape nor the motion (no rule depends on the morph)", () => {
+      expect(setup().css).not.toContain("rs-js-m-");
     });
 
-    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
-      for (const morph of JAPANESE_SKINK_INFO.morphs) {
-        document.body.innerHTML = "";
-        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-        // A token that is the body's color points at the body token: none repeats its hex
-        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
-        expect(tokens.length, morph.id).toBeGreaterThan(3);
-        for (const token of tokens) {
-          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
-        }
-      }
+    it("FR-018, FR-019: with the color prop, the juvenile still has no flank band and the adult male no lines, unless secondaryColor asks for them", () => {
       // FR-019: the juvenile still has no flank band. FR-018: the adult male still has no lines;
       // secondaryColor replaces them (the consumer asked for that color)
-      document.body.innerHTML = "";
       const juvenile = setup({ color: "#123456" }).frame.style;
       expect(juvenile.getPropertyValue("--rs-side")).toBe("var(--rs-body)");
-      document.body.innerHTML = "";
       const male = setup({ morph: "adult-male", color: "#123456" }).frame.style;
       expect(male.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
-      document.body.innerHTML = "";
       const asked = setup({ morph: "adult-male", color: "#123456", secondaryColor: "#654321" })
         .frame.style;
       expect(asked.getPropertyValue("--rs-stripe")).toBe("#654321");

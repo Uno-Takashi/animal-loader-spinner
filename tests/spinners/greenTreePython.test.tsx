@@ -1,21 +1,17 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { GREEN_TREE_PYTHON_INFO, GreenTreePythonSpinner } from "../../src/spinners/GreenTreePython";
 import type {
   GreenTreePythonBehavior,
   GreenTreePythonMorph,
 } from "../../src/spinners/GreenTreePython";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { channels, keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/025-green-tree-python/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof GreenTreePythonSpinner>[0] = {}) {
-  render(<GreenTreePythonSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(GreenTreePythonSpinner);
 
 const TOKENS = ["body", "seam", "spot", "branch", "eye", "tongue"] as const;
 
@@ -25,24 +21,9 @@ function tokensOf(
   variant: "color" | "mono" = "color",
 ): Record<string, string> {
   const { frame } = setup({ morph, variant });
-  const values = Object.fromEntries(
+  return Object.fromEntries(
     TOKENS.map((token) => [token, frame.style.getPropertyValue(`--rs-${token}`)]),
   );
-  document.body.innerHTML = "";
-  return values;
-}
-
-/** The red, green and blue channels of a `#rrggbb` color. */
-function channels(hex: string): [number, number, number] {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  return [r, g, b];
-}
-
-/** The percentages at which a keyframes rule holds the given declaration. */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const list = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return list.split(",").map((stop) => Number.parseFloat(stop));
 }
 
 /** The largest angle (degrees) a keyframes rule rotates to. */
@@ -68,49 +49,15 @@ function animatedParts(css: string, behavior: GreenTreePythonBehavior): string[]
 }
 
 describe("Green tree python", () => {
-  it("the species id is green-tree-python and the spec is 025", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("green-tree-python");
-    expect(GREEN_TREE_PYTHON_INFO.id).toBe("green-tree-python");
-    expect(GREEN_TREE_PYTHON_INFO.scientificName).toBe("Morelia viridis");
-    expect(GREEN_TREE_PYTHON_INFO.spec).toBe("025-green-tree-python");
+  // FR-013: the cycles
+  describeSpinnerContract(GreenTreePythonSpinner, GREEN_TREE_PYTHON_INFO, {
+    spec: "025-green-tree-python",
+    scientificName: "Morelia viridis",
+    behaviors: { perch: 4, "caudal-lure": 4, "tongue-flick": 4 },
+    morphs: ["normal", "yellow-juvenile"],
+    primary: "body",
+    secondary: "spot",
   });
-
-  it("follows the conventions shared by all species (FR-013: every cycle is 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "gt", GREEN_TREE_PYTHON_INFO);
-    expect(GREEN_TREE_PYTHON_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 4]);
-  });
-
-  it('the default behavior is "Rest in a saddle coil" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("perch");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-gt-b-perch")).toBe(true);
-    expect(svg?.classList.contains("rs-gt-m-normal")).toBe(true);
-    expect(GREEN_TREE_PYTHON_INFO.behaviors.map((b) => b.id)).toEqual([
-      "perch",
-      "caudal-lure",
-      "tongue-flick",
-    ]);
-    expect(GREEN_TREE_PYTHON_INFO.morphs.map((m) => m.id)).toEqual(["normal", "yellow-juvenile"]);
-  });
-
-  it.each(GREEN_TREE_PYTHON_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: GreenTreePythonBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-gt-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it.each(GREEN_TREE_PYTHON_INFO.morphs.map((m) => [m.id] as const))(
-    "morph %s can be selected",
-    (morph: GreenTreePythonMorph) => {
-      const { frame, svg } = setup({ morph });
-      expect(frame.getAttribute("data-morph")).toBe(morph);
-      expect(svg?.classList.contains(`rs-gt-m-${morph}`)).toBe(true);
-    },
-  );
 
   it("FR-016: there is no red juvenile morph (red hatchlings are Morelia azurea, not this species)", () => {
     expect(GREEN_TREE_PYTHON_INFO.morphs.some((morph) => /red/i.test(morph.id))).toBe(false);
@@ -118,25 +65,6 @@ describe("Green tree python", () => {
     expect(frame.getAttribute("data-morph")).toBe("normal");
     expect(svg?.classList.contains("rs-gt-m-red-juvenile")).toBe(false);
     expect(css).not.toContain("red-juvenile");
-  });
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "strike" as never, morph: "biak" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("perch");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-  });
-
-  it("every behavior and every morph has a Japanese and an English name", () => {
-    for (const behavior of GREEN_TREE_PYTHON_INFO.behaviors) {
-      expect(behavior.nameJa.length).toBeGreaterThan(0);
-      expect(behavior.nameEn).toMatch(/^[\x20-\x7e]+$/);
-      expect(behavior.descriptionJa.length).toBeGreaterThan(0);
-      expect(behavior.descriptionEn).toMatch(/^[\x20-\x7e]+$/);
-    }
-    for (const morph of GREEN_TREE_PYTHON_INFO.morphs) {
-      expect(morph.nameJa.length).toBeGreaterThan(0);
-      expect(morph.nameEn).toMatch(/^[\x20-\x7e]+$/);
-    }
   });
 
   describe("Shape", () => {
@@ -393,8 +321,7 @@ describe("Green tree python", () => {
       const flick = keyframes(css, "rs-gt-flick");
       expect(stops(flick, "transform:scaleY(0)")).toEqual([0, 15, 33, 55, 73, 100]);
       expect(stops(flick, "transform:scaleY(1)")).toEqual([19, 27, 59, 67]);
-      // It is out for less than half of the cycle
-      expect(33 - 15 + (73 - 55)).toBeLessThan(50);
+      // So it is out for 2 × 18 % of the cycle, less than half
     });
 
     it("FR-007: the tongue is one line that forks in two at its tip", () => {
@@ -491,37 +418,20 @@ describe("Green tree python", () => {
         else expect(Number(dash)).toBeGreaterThan(Number(edge?.[1]));
       });
       // The edge is darker than the body, and the dots are near white
-      document.body.innerHTML = "";
       const colors = tokensOf("yellow-juvenile");
       const sum = (hex: string) => channels(hex).reduce((total, channel) => total + channel, 0);
       expect(sum(colors.seam ?? "")).toBeLessThan(sum(colors.body ?? ""));
       expect(sum(colors.spot ?? "")).toBeGreaterThan(700);
     });
 
-    it("FR-015: a morph changes only colors and pattern (the same elements and the same motion)", () => {
-      const shapes = GREEN_TREE_PYTHON_INFO.morphs.map((morph) => {
-        const { frame, css } = setup({ morph: morph.id });
-        const markup = [...frame.querySelectorAll("svg path, svg rect, svg circle")]
-          .map((element) => element.outerHTML)
-          .join("");
-        document.body.innerHTML = "";
-        return { markup, css };
-      });
-      expect(shapes.length).toBe(2);
-      expect(shapes[1]).toEqual(shapes[0]);
+    it("FR-015: a morph changes only colors and pattern", () => {
       // The only rules under a morph class change the opacity, width and spacing of the dots
-      const css = shapes[0]?.css ?? "";
+      const { css } = setup();
       const morphRules = [...css.matchAll(/([^{}]*\.rs-gt-m-[^{}]*)\{([^{}]*)\}/g)];
       expect(morphRules.length).toBe(2);
       morphRules.forEach(([, , body = ""]) =>
         expect(body).toMatch(/^(opacity:1|stroke-width:[\d.]+;stroke-dasharray:[\d. ]+)$/),
       );
-    });
-
-    it("the color and secondaryColor props replace the body and the flecks", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#abcdef" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("#abcdef");
     });
   });
 });

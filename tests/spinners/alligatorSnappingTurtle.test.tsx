@@ -1,31 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   ALLIGATOR_SNAPPING_TURTLE_INFO,
   AlligatorSnappingTurtleSpinner,
 } from "../../src/spinners/AlligatorSnappingTurtle";
-import type { AlligatorSnappingTurtleBehavior } from "../../src/spinners/AlligatorSnappingTurtle";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/029-alligator-snapping-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof AlligatorSnappingTurtleSpinner>[0] = {}) {
-  render(<AlligatorSnappingTurtleSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The list of % stops in a keyframes body that carry the declaration (`0%,6%{…}` → [0, 6]). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const found = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return found
-    .split(",")
-    .filter(Boolean)
-    .map((v) => Number.parseFloat(v));
-}
+const setup = spinnerSetup(AlligatorSnappingTurtleSpinner);
 
 /** All coordinate pairs that follow an M or an L in a path. */
 function points(d: string): [number, number][] {
@@ -52,57 +37,32 @@ function luminance(hex: string): number {
 
 // The jaw joint: the head, the lower jaw and the inside of the mouth all turn about it.
 const JOINT = { x: 31, y: 56 };
-// The inside of the mouth at rest: a wedge between the lower jaw (drawn level, then dropped) and
-// the skull, with its corner at the jaw joint.
-const WEDGE: [number, number][] = [
-  [32, 56],
-  [12.5, 56],
-  [17.3, 42.8],
-];
-/** Whether a point is inside the wedge of the open mouth (lower-jaw coordinates). */
-function inMouth(x: number, y: number): boolean {
+/**
+ * Whether a point is inside the open mouth at rest (lower-jaw coordinates): the wedge between the
+ * lower jaw (drawn level, then dropped) and the skull, with its corner at the jaw joint.
+ */
+function inMouth(gape: Element, x: number, y: number): boolean {
+  const wedge = /^M([\d.]+) ([\d.]+)H([\d.]+)L([\d.]+) ([\d.]+)Z$/.exec(
+    gape.getAttribute("d") ?? "",
+  );
+  const [ax = NaN, ay = NaN, bx = NaN, cx = NaN, cy = NaN] = (wedge ?? []).slice(1).map(Number);
   const side = (a: [number, number], b: [number, number]) =>
     (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
-  const [a, b, c] = WEDGE as [[number, number], [number, number], [number, number]];
-  const signs = [side(a, b), side(b, c), side(c, a)];
+  const signs = [side([ax, ay], [bx, ay]), side([bx, ay], [cx, cy]), side([cx, cy], [ax, ay])];
   return signs.every((s) => s <= 0) || signs.every((s) => s >= 0);
 }
 
 const LIMBS = ["nf", "ff", "nh", "fh"] as const;
 
 describe("Alligator snapping turtle", () => {
-  it("the species id is alligator-snapping-turtle and the spec is 029", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("alligator-snapping-turtle");
-    expect(ALLIGATOR_SNAPPING_TURTLE_INFO.id).toBe("alligator-snapping-turtle");
-    expect(ALLIGATOR_SNAPPING_TURTLE_INFO.spec).toBe("029-alligator-snapping-turtle");
-  });
-
-  it("FR-017: follows the conventions shared by all species (cycles: Lure 2 seconds, Snap 4 seconds, Walk 3 seconds)", () => {
-    expectSpinnerConventions(setup().css, "as", ALLIGATOR_SNAPPING_TURTLE_INFO);
-    expect(ALLIGATOR_SNAPPING_TURTLE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([2, 4, 3]);
-  });
-
-  it('the default behavior is "Lure" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("lure");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-as-b-lure")).toBe(true);
-    expect(svg?.classList.contains("rs-as-m-normal")).toBe(true);
-  });
-
-  it.each(ALLIGATOR_SNAPPING_TURTLE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: AlligatorSnappingTurtleBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-as-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "swim" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("lure");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-017: the cycles
+  describeSpinnerContract(AlligatorSnappingTurtleSpinner, ALLIGATOR_SNAPPING_TURTLE_INFO, {
+    spec: "029-alligator-snapping-turtle",
+    scientificName: "Macrochelys temminckii",
+    behaviors: { lure: 2, snap: 4, walk: 3 },
+    morphs: ["normal"],
+    primary: "shell",
+    secondary: "skin",
   });
 
   describe("Behavior: Lure", () => {
@@ -175,7 +135,7 @@ describe("Alligator snapping turtle", () => {
 
       const body = bait?.querySelector("ellipse.rs-as-lure");
       const cx = Number(body?.getAttribute("cx"));
-      expect(inMouth(cx, Number(body?.getAttribute("cy")))).toBe(true);
+      expect(inMouth(gape, cx, Number(body?.getAttribute("cy")))).toBe(true);
       const ends = [...(bait?.querySelectorAll(".rs-as-horn") ?? [])].map((horn) =>
         [...horn.querySelectorAll("path")].flatMap((p) => points(p.getAttribute("d") ?? "")),
       );
@@ -183,7 +143,7 @@ describe("Alligator snapping turtle", () => {
       for (const end of ends) {
         // Each end starts at the body, and every point of it is inside the mouth
         expect(end[0]?.[0]).toBe(cx);
-        for (const [x, y] of end) expect(inMouth(x, y), `${x},${y}`).toBe(true);
+        for (const [x, y] of end) expect(inMouth(gape, x, y), `${x},${y}`).toBe(true);
       }
       // Not forked: the two ends leave the body in opposite directions (front and back)
       const tipX = ends.map((end) => end[end.length - 1]?.[0] ?? Number.NaN);
@@ -600,12 +560,6 @@ describe("Alligator snapping turtle", () => {
     it("FR-018: there is only one morph, the wild type", () => {
       expect(ALLIGATOR_SNAPPING_TURTLE_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
       expect(setup().css).not.toMatch(/\.rs-as-m-/);
-    });
-
-    it("the color prop replaces the shell color, and the secondaryColor prop replaces the skin color", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#654321" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#654321");
     });
   });
 });

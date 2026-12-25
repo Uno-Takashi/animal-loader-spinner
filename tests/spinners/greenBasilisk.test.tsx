@@ -1,23 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { GREEN_BASILISK_INFO, GreenBasiliskSpinner } from "../../src/spinners/GreenBasilisk";
-import type { GreenBasiliskBehavior, GreenBasiliskMorph } from "../../src/spinners/GreenBasilisk";
-import {
-  expectSpinnerConventions,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-} from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/022-green-basilisk/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof GreenBasiliskSpinner>[0] = {}) {
-  render(<GreenBasiliskSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(GreenBasiliskSpinner);
 
 /** The angles of a keyframes rule whose steps are all `transform:rotate(<n>deg)`, by percentage. */
 function rotations(css: string, name: string): Map<number, number> {
@@ -31,52 +21,14 @@ function rotations(css: string, name: string): Map<number, number> {
 }
 
 describe("Plumed basilisk", () => {
-  it("the species id is green-basilisk and the spec is 022", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("green-basilisk");
-    expect(GREEN_BASILISK_INFO.id).toBe("green-basilisk");
-    expect(GREEN_BASILISK_INFO.spec).toBe("022-green-basilisk");
-    expect(GREEN_BASILISK_INFO.scientificName).toBe("Basiliscus plumifrons");
-  });
-
-  it("follows the conventions shared by all species (the run cycles in 2 seconds, perching in 6)", () => {
-    expectSpinnerConventions(setup().css, "gb", GREEN_BASILISK_INFO);
-    expect(GREEN_BASILISK_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([2, 6]);
-  });
-
-  it("every behavior and morph has a Japanese and an English name", () => {
-    for (const behavior of GREEN_BASILISK_INFO.behaviors) {
-      expect(behavior.nameJa.length).toBeGreaterThan(0);
-      expect(behavior.nameEn.length).toBeGreaterThan(0);
-      expect(behavior.descriptionJa.length).toBeGreaterThan(0);
-      expect(behavior.descriptionEn.length).toBeGreaterThan(0);
-    }
-    for (const morph of GREEN_BASILISK_INFO.morphs) {
-      expect(morph.nameJa.length).toBeGreaterThan(0);
-      expect(morph.nameEn.length).toBeGreaterThan(0);
-    }
-  });
-
-  it('the default behavior is "Water run" and the default morph is "Normal" (the adult male)', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("water-run");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-gb-b-water-run")).toBe(true);
-    expect(svg?.classList.contains("rs-gb-m-normal")).toBe(true);
-  });
-
-  it.each(GREEN_BASILISK_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: GreenBasiliskBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-gb-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "head-bob" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("water-run");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(GreenBasiliskSpinner, GREEN_BASILISK_INFO, {
+    spec: "022-green-basilisk",
+    scientificName: "Basiliscus plumifrons",
+    behaviors: { "water-run": 2, perch: 6 },
+    morphs: ["normal", "female"],
+    primary: "body",
+    secondary: "spot",
+    sameColorAs: { female: "normal" },
   });
 
   describe("Morphology", () => {
@@ -313,16 +265,6 @@ describe("Plumed basilisk", () => {
       }
     });
 
-    it.each(GREEN_BASILISK_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: GreenBasiliskMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-gb-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
     it("FR-016: the female hides both sails and shrinks the head crest, with the same colors and motion", () => {
       const { frame: female, css } = setup({ morph: "female" });
       expect(css).toContain(".rs-gb-m-female .rs-gb-sail{display:none}");
@@ -333,7 +275,6 @@ describe("Plumed basilisk", () => {
       const colors = ["--rs-body", "--rs-line", "--rs-spot", "--rs-eye"].map((token) =>
         female.style.getPropertyValue(token),
       );
-      document.body.innerHTML = "";
       const male = setup().frame;
       expect(
         ["--rs-body", "--rs-line", "--rs-spot", "--rs-eye"].map((token) =>
@@ -344,11 +285,6 @@ describe("Plumed basilisk", () => {
 
     it("FR-017: the only options are the two sexes of the wild type (no color morph)", () => {
       expect(GREEN_BASILISK_INFO.morphs.map((m) => m.id)).toEqual(["normal", "female"]);
-    });
-
-    it("the color prop replaces the body color", () => {
-      const { frame } = setup({ color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
     });
   });
 });

@@ -1,31 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   ALDABRA_GIANT_TORTOISE_INFO,
   AldabraGiantTortoiseSpinner,
 } from "../../src/spinners/AldabraGiantTortoise";
-import type { AldabraGiantTortoiseBehavior } from "../../src/spinners/AldabraGiantTortoise";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/027-aldabra-giant-tortoise/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the stills
 // captured from the Showcase story.
 
-function setup(props: Parameters<typeof AldabraGiantTortoiseSpinner>[0] = {}) {
-  render(<AldabraGiantTortoiseSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The list of % stops in a keyframes body that carry the declaration (`0%,6%{…}` → [0, 6]). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const found = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return found
-    .split(",")
-    .filter(Boolean)
-    .map((v) => Number.parseFloat(v));
-}
+const setup = spinnerSetup(AldabraGiantTortoiseSpinner);
 
 /** When a leg lands while walking (a phase, with one cycle as 1). 0 without a (negative) delay. */
 function footfall(css: string, leg: string, cycle: number): number {
@@ -41,38 +26,13 @@ function numbers(d: string | null | undefined): number[] {
 }
 
 describe("Aldabra giant tortoise", () => {
-  it("the species id is aldabra-giant-tortoise and the spec is 027", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("aldabra-giant-tortoise");
-    expect(ALDABRA_GIANT_TORTOISE_INFO.id).toBe("aldabra-giant-tortoise");
-    expect(ALDABRA_GIANT_TORTOISE_INFO.spec).toBe("027-aldabra-giant-tortoise");
-  });
-
-  it("follows the conventions shared by all species (cycles: walk 4 seconds, neck stretch 6 seconds, withdraw 6 seconds)", () => {
-    expectSpinnerConventions(setup().css, "ag", ALDABRA_GIANT_TORTOISE_INFO);
-    expect(ALDABRA_GIANT_TORTOISE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 6, 6]);
-  });
-
-  it('the default behavior is "Walk with the shell held high" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("walk");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-ag-b-walk")).toBe(true);
-    expect(svg?.classList.contains("rs-ag-m-normal")).toBe(true);
-  });
-
-  it.each(ALDABRA_GIANT_TORTOISE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: AldabraGiantTortoiseBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-ag-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "swim" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("walk");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(AldabraGiantTortoiseSpinner, ALDABRA_GIANT_TORTOISE_INFO, {
+    spec: "027-aldabra-giant-tortoise",
+    scientificName: "Aldabrachelys gigantea",
+    behaviors: { walk: 4, "neck-stretch": 6, withdraw: 6 },
+    morphs: ["normal"],
+    primary: "shell",
+    secondary: "skin",
   });
 
   describe("Behavior: Walk with the shell held high", () => {
@@ -144,28 +104,30 @@ describe("Aldabra giant tortoise", () => {
       expect(stops(extend, "transform:scaleX(2.1)")).toEqual([38, 56, 74]);
       expect(stops(extend, "transform:scaleX(2.25)")).toEqual([47, 65]);
       // The head stays on the end of the neck: it slides by what the 16-long neck line gains
+      // (16 × 1.1 = 17.6 and 16 × 1.25 = 20)
       expect(stops(slide, "transform:translateX(0)")).toEqual([0, 8, 94, 100]);
       expect(stops(slide, "transform:translateX(17.6px)")).toEqual([38, 56, 74]);
       expect(stops(slide, "transform:translateX(20px)")).toEqual([47, 65]);
-      expect(16 * (2.1 - 1)).toBeCloseTo(17.6);
-      expect(16 * (2.25 - 1)).toBeCloseTo(20);
     });
 
-    it("FR-008: at full stretch the head is at least as high as the top of the shell", () => {
-      const { frame } = setup({ behavior: "neck-stretch" });
+    it("FR-008: at full stretch the neck ends high enough for the head to reach the top of the shell", () => {
+      const { frame, css } = setup({ behavior: "neck-stretch" });
       // The neck starts at the front opening (72.5, 58.5), 30° above the horizontal, and is
-      // raised by another 35°. Its end (the back of the head) is 16 × 2.25 away
+      // raised by the motion. Its end (the back of the head) is 16 × the largest stretch away
       const inner = frame.querySelector(".rs-ag-neck > g")?.getAttribute("transform");
       expect(inner).toBe("translate(72.5 58.5) rotate(-30)");
-      const jointY = 58.5 - 16 * 2.25 * Math.sin(((30 + 35) * Math.PI) / 180);
-      // The head rises about 6 above its joint with the neck
-      const headTop = jointY - 6;
+      const largest = (name: string, value: RegExp) =>
+        Math.max(...[...keyframes(css, name).matchAll(value)].map((m) => Number(m[1])));
+      const raised = largest("rs-ag-raise", /rotate\(-([\d.]+)deg\)/g);
+      const stretch = largest("rs-ag-extend", /scaleX\(([\d.]+)\)/g);
+      const jointY = 58.5 - 16 * stretch * Math.sin(((30 + raised) * Math.PI) / 180);
       // The shell path starts M rear C … C … top: the eighth number is the y of the top of the dome
       const shellTop = numbers(frame.querySelector(".rs-ag-shell")?.getAttribute("d"))[7];
       expect(shellTop).toBe(21);
-      expect(headTop).toBeLessThanOrEqual(21);
-      // … and stays inside the frame
-      expect(headTop).toBeGreaterThan(5);
+      // The head rises about 6 above its joint with the neck (it also tilts, so how high it looks
+      // is judged by eye): up to the top of the shell, and well inside the frame
+      expect(jointY).toBeLessThanOrEqual(21 + 6);
+      expect(jointY).toBeGreaterThan(5 + 6);
     });
 
     it("FR-008: the legs and the shell do not move, and nothing is pulled in", () => {
@@ -187,8 +149,7 @@ describe("Aldabra giant tortoise", () => {
       expect(stops(pull, "transform:translateX(-30px)")).toEqual([11, 24]);
       expect(stops(pull, "transform:translateX(-17px)")).toEqual([40, 52]);
       // Fully in: the head (which ends 26.5 from the front opening) is pulled back past the
-      // opening, and the neck line has shrunk to nothing
-      expect(30).toBeGreaterThan(26.5);
+      // opening (by 30), and the neck line has shrunk to nothing
       expect(stops(keyframes(css, "rs-ag-shrink"), "transform:scaleX(0)")).toEqual([11, 52]);
     });
 
@@ -416,7 +377,6 @@ describe("Aldabra giant tortoise", () => {
       // The edge and the leg on top of it are painted with those two tokens, not with a fixed color
       expect(css).toContain(".rs-ag-gap{fill:var(--rs-gap)}");
       expect(css).toContain(".rs-ag-skin{fill:var(--rs-skin)}");
-      document.body.innerHTML = "";
 
       const recolored = setup({ secondaryColor: "#654321" }).frame;
       expect(recolored.style.getPropertyValue("--rs-skin")).toBe("#654321");
@@ -436,15 +396,6 @@ describe("Aldabra giant tortoise", () => {
     it("FR-015: there is only one morph, the wild type", () => {
       expect(ALDABRA_GIANT_TORTOISE_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
       expect(setup().css).not.toMatch(/\.rs-ag-m-/);
-    });
-
-    it("the color prop replaces the shell color, and the secondaryColor prop replaces the skin color", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#654321" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#654321");
-      // The far legs keep their own darker gray; the edge of the near legs goes with the skin
-      expect(frame.style.getPropertyValue("--rs-far")).toBe("#736d64");
-      expect(frame.style.getPropertyValue("--rs-gap")).toBe("var(--rs-skin)");
     });
   });
 });

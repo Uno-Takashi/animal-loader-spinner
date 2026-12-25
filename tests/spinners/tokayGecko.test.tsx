@@ -1,18 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../../src/spinners/TokayGecko";
-import type { TokayGeckoBehavior, TokayGeckoMorph } from "../../src/spinners/TokayGecko";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/031-tokay-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof TokayGeckoSpinner>[0] = {}) {
-  render(<TokayGeckoSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(TokayGeckoSpinner);
 
 /** The times (in %) of the keyframe selector that holds the given declaration. */
 function timesOf(body: string, declaration: string): number[] {
@@ -37,45 +32,13 @@ function rulesUnder(css: string, behavior: string): string[] {
 }
 
 describe("Tokay gecko", () => {
-  it("the species id is tokay-gecko and the spec is 031", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("tokay-gecko");
-    expect(TOKAY_GECKO_INFO.id).toBe("tokay-gecko");
-    expect(TOKAY_GECKO_INFO.spec).toBe("031-tokay-gecko");
-  });
-
-  it("follows the conventions shared by all species (cycles of 4, 2 and 6 seconds)", () => {
-    expectSpinnerConventions(setup().css, "tg", TOKAY_GECKO_INFO);
-    expect(TOKAY_GECKO_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 2, 6]);
-  });
-
-  it('the default behavior is "Threat gape" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("gape");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-tg-b-gape")).toBe(true);
-    expect(svg?.classList.contains("rs-tg-m-normal")).toBe(true);
-  });
-
-  it.each(TOKAY_GECKO_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: TokayGeckoBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-tg-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("gape");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-  });
-
-  it("every behavior and morph has a Japanese and an English name", () => {
-    for (const item of [...TOKAY_GECKO_INFO.behaviors, ...TOKAY_GECKO_INFO.morphs]) {
-      expect(item.nameJa.length).toBeGreaterThan(0);
-      expect(item.nameEn.length).toBeGreaterThan(0);
-    }
+  describeSpinnerContract(TokayGeckoSpinner, TOKAY_GECKO_INFO, {
+    spec: "031-tokay-gecko",
+    scientificName: "Gekko gecko",
+    behaviors: { gape: 4, "wall-walk": 2, call: 6 },
+    morphs: ["normal", "powder-blue", "granite", "leucistic"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Behavior: Threat gape", () => {
@@ -284,33 +247,12 @@ describe("Tokay gecko", () => {
       expect(frame.style.getPropertyValue("--rs-mouth")).toBe("var(--rs-paper)");
     });
 
-    it.each(TOKAY_GECKO_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: TokayGeckoMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-tg-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each morph has a different body color", () => {
-      const colors = TOKAY_GECKO_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return color;
-      });
-      expect(new Set(colors).size).toBe(colors.length);
-    });
-
     it.each([["powder-blue"], ["leucistic"]] as const)(
       "FR-015: %s has no spots (they take the body color; in mono they are not cut out)",
       (morph) => {
         const color = setup({ morph }).frame;
         // The spots point at the body token, so they are the body's color whatever it is
         expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
-        document.body.innerHTML = "";
         const mono = setup({ morph, variant: "mono" }).frame;
         expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
         expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
@@ -345,27 +287,12 @@ describe("Tokay gecko", () => {
       expect(setup().css).not.toMatch(/rs-tg-m-/);
     });
 
-    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
-      for (const morph of TOKAY_GECKO_INFO.morphs) {
-        document.body.innerHTML = "";
-        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-        // A token that is the body's color points at the body token: none repeats its hex
-        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
-        expect(tokens.length, morph.id).toBeGreaterThan(3);
-        for (const token of tokens) {
-          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
-        }
-      }
+    it("FR-015: with the color prop, Powder Blue and Leucistic still have no spots, unless secondaryColor asks for them", () => {
       // FR-015: Powder Blue and Leucistic still have no spots. secondaryColor replaces them (the
       // consumer asked for that color)
       for (const morph of ["powder-blue", "leucistic"] as const) {
-        document.body.innerHTML = "";
         const plain = setup({ morph, color: "#123456" }).frame.style;
         expect(plain.getPropertyValue("--rs-spot"), morph).toBe("var(--rs-body)");
-        document.body.innerHTML = "";
         const asked = setup({ morph, color: "#123456", secondaryColor: "#654321" }).frame.style;
         expect(asked.getPropertyValue("--rs-spot"), morph).toBe("#654321");
       }

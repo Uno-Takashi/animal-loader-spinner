@@ -1,23 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../../src/spinners/WaterMonitor";
-import type { WaterMonitorBehavior, WaterMonitorMorph } from "../../src/spinners/WaterMonitor";
-import {
-  expectSpinnerConventions,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-} from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/030-water-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion, staying inside the frame) is verified with
 // the videos and stills attached to the PR.
 
-function setup(props: Parameters<typeof WaterMonitorSpinner>[0] = {}) {
-  render(<WaterMonitorSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(WaterMonitorSpinner);
 
 /** The y extent of a vertical line path such as `M50 47V55.5`. */
 function span(path: Element): [number, number] {
@@ -26,38 +16,13 @@ function span(path: Element): [number, number] {
 }
 
 describe("Asian water monitor", () => {
-  it("the species id is water-monitor and the spec is 030", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("water-monitor");
-    expect(WATER_MONITOR_INFO.id).toBe("water-monitor");
-    expect(WATER_MONITOR_INFO.spec).toBe("030-water-monitor");
-  });
-
-  it("follows the conventions shared by all species (cycles of 2, 4 and 2 seconds)", () => {
-    expectSpinnerConventions(setup().css, "wm", WATER_MONITOR_INFO);
-    expect(WATER_MONITOR_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([2, 4, 2]);
-  });
-
-  it('the default behavior is "Swimming" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("swim");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-wm-b-swim")).toBe(true);
-    expect(svg?.classList.contains("rs-wm-m-normal")).toBe(true);
-  });
-
-  it.each(WATER_MONITOR_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: WaterMonitorBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-wm-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("swim");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(WaterMonitorSpinner, WATER_MONITOR_INFO, {
+    spec: "030-water-monitor",
+    scientificName: "Varanus salvator",
+    behaviors: { swim: 2, "tongue-flick": 4, "tail-lash": 2 },
+    morphs: ["normal", "black-dragon"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Shape", () => {
@@ -257,16 +222,6 @@ describe("Asian water monitor", () => {
       expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
     });
 
-    it.each(WATER_MONITOR_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: WaterMonitorMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-wm-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
     it("FR-014: Black Dragon has no yellow markings (not cut out in mono either) and is charcoal, not pure black", () => {
       const color = setup({ morph: "black-dragon" }).frame;
       const body = color.style.getPropertyValue("--rs-body");
@@ -276,7 +231,6 @@ describe("Asian water monitor", () => {
       // Dark, but far enough from black to show on a dark background
       expect(Math.max(...channels)).toBeLessThan(0x60);
       expect(Math.min(...channels)).toBeGreaterThan(0x30);
-      document.body.innerHTML = "";
       const mono = setup({ morph: "black-dragon", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
       expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
@@ -286,26 +240,11 @@ describe("Asian water monitor", () => {
       expect(setup({ morph: "black-dragon" }).css).not.toContain(".rs-wm-m-");
     });
 
-    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
-      for (const morph of WATER_MONITOR_INFO.morphs) {
-        document.body.innerHTML = "";
-        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-        // A token that is the body's color points at the body token: none repeats its hex
-        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
-        expect(tokens.length, morph.id).toBeGreaterThan(3);
-        for (const token of tokens) {
-          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
-        }
-      }
+    it("FR-014: with the color prop, Black Dragon still has no markings, unless secondaryColor asks for them", () => {
       // FR-014: Black Dragon still has no markings. secondaryColor replaces them (the consumer
       // asked for that color)
-      document.body.innerHTML = "";
       const dragon = setup({ morph: "black-dragon", color: "#123456" }).frame.style;
       expect(dragon.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
-      document.body.innerHTML = "";
       const asked = setup({ morph: "black-dragon", color: "#123456", secondaryColor: "#654321" })
         .frame.style;
       expect(asked.getPropertyValue("--rs-spot")).toBe("#654321");

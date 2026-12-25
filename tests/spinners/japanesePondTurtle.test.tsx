@@ -1,31 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   JAPANESE_POND_TURTLE_INFO,
   JapanesePondTurtleSpinner,
 } from "../../src/spinners/JapanesePondTurtle";
-import type { JapanesePondTurtleBehavior } from "../../src/spinners/JapanesePondTurtle";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/019-japanese-pond-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof JapanesePondTurtleSpinner>[0] = {}) {
-  render(<JapanesePondTurtleSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The list of % stops in a keyframes body that carry the declaration (`0%,6%{…}` → [0, 6]). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const found = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return found
-    .split(",")
-    .filter(Boolean)
-    .map((v) => Number.parseFloat(v));
-}
+const setup = spinnerSetup(JapanesePondTurtleSpinner);
 
 /** How far behind the first limb a limb starts (seconds). 0 without a (negative) delay. */
 function lag(css: string, behavior: string, limb: string, cycle: number): number {
@@ -56,38 +41,14 @@ function outside(x: number, y: number): number {
 const LIMBS = ["fl", "fr", "hl", "hr"] as const;
 
 describe("Japanese pond turtle", () => {
-  it("the species id is japanese-pond-turtle and the spec is 019", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("japanese-pond-turtle");
-    expect(JAPANESE_POND_TURTLE_INFO.id).toBe("japanese-pond-turtle");
-    expect(JAPANESE_POND_TURTLE_INFO.spec).toBe("019-japanese-pond-turtle");
-  });
-
-  it("FR-016: follows the conventions shared by all species (cycles: Bask 6 seconds, Swim 2 seconds)", () => {
-    expectSpinnerConventions(setup().css, "jp", JAPANESE_POND_TURTLE_INFO);
-    expect(JAPANESE_POND_TURTLE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([6, 2]);
-  });
-
-  it('the default behavior is "Bask" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("bask");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-jp-b-bask")).toBe(true);
-    expect(svg?.classList.contains("rs-jp-m-normal")).toBe(true);
-  });
-
-  it.each(JAPANESE_POND_TURTLE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: JapanesePondTurtleBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-jp-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "retreat" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("bask");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-016: the cycles
+  describeSpinnerContract(JapanesePondTurtleSpinner, JAPANESE_POND_TURTLE_INFO, {
+    spec: "019-japanese-pond-turtle",
+    scientificName: "Mauremys japonica",
+    behaviors: { bask: 6, swim: 2 },
+    morphs: ["normal"],
+    primary: "shell",
+    secondary: "skin",
   });
 
   describe("Behavior: Bask", () => {
@@ -128,7 +89,6 @@ describe("Japanese pond turtle", () => {
       }
       // Held: the last limb (left fore, 18 % behind) has spread its webbing (30 + 18 = 48 %)
       // before the first limb starts to fold it (62 %)
-      expect(30 + (1.08 / 6) * 100).toBeLessThan(62);
     });
 
     it("FR-009: the head and the feet are never hidden completely, and drawing back takes at least half as long as stretching out", () => {
@@ -477,12 +437,6 @@ describe("Japanese pond turtle", () => {
     it("FR-017: there is only one morph, the wild type", () => {
       expect(JAPANESE_POND_TURTLE_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
       expect(setup().css).not.toMatch(/\.rs-jp-m-/);
-    });
-
-    it("the color prop replaces the shell color, and the secondaryColor prop replaces the skin color", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#654321" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#654321");
     });
   });
 });

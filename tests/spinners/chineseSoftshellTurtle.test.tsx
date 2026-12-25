@@ -1,38 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   CHINESE_SOFTSHELL_TURTLE_INFO,
   ChineseSoftshellTurtleSpinner,
 } from "../../src/spinners/ChineseSoftshellTurtle";
-import type {
-  ChineseSoftshellTurtleBehavior,
-  ChineseSoftshellTurtleMorph,
-} from "../../src/spinners/ChineseSoftshellTurtle";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/020-chinese-softshell-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof ChineseSoftshellTurtleSpinner>[0] = {}) {
-  render(<ChineseSoftshellTurtleSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/**
- * The list of % stops in a keyframes body that carry the declaration (`0%,6%{…}` → [0, 6]),
- * across every block that carries it.
- */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return [...body.matchAll(new RegExp(`([\\d.%,]+)\\{${escaped}\\}`, "g"))].flatMap((m) =>
-    (m[1] ?? "")
-      .split(",")
-      .filter(Boolean)
-      .map((v) => Number.parseFloat(v)),
-  );
-}
+const setup = spinnerSetup(ChineseSoftshellTurtleSpinner);
 
 /** How far behind the first limb a limb starts (seconds). 0 without a (negative) delay. */
 function lag(css: string, behavior: string, limb: string, cycle: number): number {
@@ -72,56 +50,18 @@ function shellFront(shell: Element | null): number {
 }
 
 const LIMBS = ["fl", "fr", "hl", "hr"] as const;
-const TOKENS = ["shell", "blotch", "skin", "eye", "water"] as const;
 // How far the neck is drawn back at most (the anticipation of the strike), in viewBox units.
 const DRAWN_BACK = 21;
 
 describe("Chinese softshell turtle", () => {
-  it("the species id is chinese-softshell-turtle and the spec is 020", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("chinese-softshell-turtle");
-    expect(CHINESE_SOFTSHELL_TURTLE_INFO.id).toBe("chinese-softshell-turtle");
-    expect(CHINESE_SOFTSHELL_TURTLE_INFO.spec).toBe("020-chinese-softshell-turtle");
-  });
-
-  it("FR-018: follows the conventions shared by all species (cycles: Snorkel 6 seconds, Swim 2 seconds, Strike 3 seconds)", () => {
-    expectSpinnerConventions(setup().css, "st", CHINESE_SOFTSHELL_TURTLE_INFO);
-    expect(CHINESE_SOFTSHELL_TURTLE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([6, 2, 3]);
-  });
-
-  it('the default behavior is "Snorkel" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("snorkel");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-st-b-snorkel")).toBe(true);
-    expect(svg?.classList.contains("rs-st-m-normal")).toBe(true);
-  });
-
-  it.each(CHINESE_SOFTSHELL_TURTLE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: ChineseSoftshellTurtleBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-st-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "bask" as never, morph: "golden" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("snorkel");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-  });
-
-  it("every behavior and morph has a Japanese and an English name, and every behavior a description in both", () => {
-    for (const behavior of CHINESE_SOFTSHELL_TURTLE_INFO.behaviors) {
-      expect(behavior.nameJa).not.toBe("");
-      expect(behavior.nameEn).toMatch(/^[A-Z][A-Za-z ]+$/);
-      expect(behavior.descriptionJa).not.toBe("");
-      expect(behavior.descriptionEn).toMatch(/^[A-Z].*\.$/);
-    }
-    for (const morph of CHINESE_SOFTSHELL_TURTLE_INFO.morphs) {
-      expect(morph.nameJa).not.toBe("");
-      expect(morph.nameEn).toMatch(/^[A-Z]/);
-    }
+  // FR-018: the cycles
+  describeSpinnerContract(ChineseSoftshellTurtleSpinner, CHINESE_SOFTSHELL_TURTLE_INFO, {
+    spec: "020-chinese-softshell-turtle",
+    scientificName: "Pelodiscus sinensis",
+    behaviors: { snorkel: 6, swim: 2, strike: 3 },
+    morphs: ["normal", "albino"],
+    primary: "shell",
+    secondary: "skin",
   });
 
   describe("Behavior: Snorkel", () => {
@@ -555,21 +495,6 @@ describe("Chinese softshell turtle", () => {
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
-    it.each(CHINESE_SOFTSHELL_TURTLE_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: ChineseSoftshellTurtleMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-st-m-${morph}`)).toBe(true);
-        for (const token of TOKENS) {
-          // A color, or a reference to the shell token (the blotches of Albino)
-          expect(frame.style.getPropertyValue(`--rs-${token}`), token).toMatch(
-            /^(#[0-9a-f]{6}|var\(--rs-shell\))$/,
-          );
-        }
-      },
-    );
-
     it("FR-016: Albino is a golden-yellow shell without blotches (not cut out in mono either), paler skin and reddish eyes, with no near-black color", () => {
       const { frame } = setup({ morph: "albino" });
       const value = (token: string) => frame.style.getPropertyValue(`--rs-${token}`);
@@ -597,40 +522,18 @@ describe("Chinese softshell turtle", () => {
         expect(Math.max(...channels(token)), token).toBeGreaterThan(0x90);
         expect(Math.min(...channels(token)), token).toBeLessThan(0xa0);
       }
-      document.body.innerHTML = "";
       const mono = setup({ morph: "albino", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-blotch")).toBe("var(--rs-ink)");
       expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
-    it("FR-017: there are exactly two morphs, and a morph changes colors only (no morph rule in the CSS, the same artwork)", () => {
+    it("FR-017: there are exactly two morphs, and a morph changes colors only (no morph rule in the CSS)", () => {
       expect(CHINESE_SOFTSHELL_TURTLE_INFO.morphs.map((m) => m.id)).toEqual(["normal", "albino"]);
-      const normal = setup();
-      expect(normal.css).not.toMatch(/\.rs-st-m-/);
-      const art = normal.frame.querySelector(".rs-st-all")?.innerHTML;
-      document.body.innerHTML = "";
-      const albino = setup({ morph: "albino" });
-      expect(albino.frame.querySelector(".rs-st-all")?.innerHTML).toBe(art);
-      expect(albino.css).toBe(normal.css);
+      expect(setup().css).not.toMatch(/\.rs-st-m-/);
     });
 
-    it("the color prop replaces the shell color and the secondaryColor prop the skin color in every morph, and nothing keeps the morph's own shell color", () => {
-      for (const morph of CHINESE_SOFTSHELL_TURTLE_INFO.morphs) {
-        document.body.innerHTML = "";
-        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-shell");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456", secondaryColor: "#654321" });
-        expect(frame.style.getPropertyValue("--rs-shell"), morph.id).toBe("#123456");
-        expect(frame.style.getPropertyValue("--rs-skin"), morph.id).toBe("#654321");
-        // A token that is the shell's color points at the shell token: none repeats its hex
-        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
-        expect(tokens.length, morph.id).toBeGreaterThan(3);
-        for (const token of tokens) {
-          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
-        }
-      }
+    it("FR-016: with both color props, Albino still has no blotches", () => {
       // FR-016: Albino still has no blotches
-      document.body.innerHTML = "";
       const albino = setup({ morph: "albino", color: "#123456", secondaryColor: "#654321" }).frame
         .style;
       expect(albino.getPropertyValue("--rs-blotch")).toBe("var(--rs-shell)");

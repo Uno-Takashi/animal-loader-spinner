@@ -1,23 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { JAPANESE_GECKO_INFO, JapaneseGeckoSpinner } from "../../src/spinners/JapaneseGecko";
-import type { JapaneseGeckoBehavior } from "../../src/spinners/JapaneseGecko";
-import {
-  expectSpinnerConventions,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-} from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/007-japanese-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof JapaneseGeckoSpinner>[0] = {}) {
-  render(<JapaneseGeckoSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(JapaneseGeckoSpinner);
 
 /** The swing amplitude of each part (`--rs-jg-a`). The sign is the direction of the swing. */
 function swing(css: string, part: string): number {
@@ -42,38 +32,14 @@ function chroma(hex: string): number {
 }
 
 describe("Schlegel's Japanese gecko", () => {
-  it("the species id is japanese-gecko and the spec is 007", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("japanese-gecko");
-    expect(JAPANESE_GECKO_INFO.id).toBe("japanese-gecko");
-    expect(JAPANESE_GECKO_INFO.spec).toBe("007-japanese-gecko");
-  });
-
-  it("FR-011: follows the conventions shared by all species (every behavior has a 4-second cycle)", () => {
-    expectSpinnerConventions(setup().css, "jg", JAPANESE_GECKO_INFO);
-    expect(JAPANESE_GECKO_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 4]);
-  });
-
-  it('the default behavior is "Wall walk" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("wall-walk");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-jg-b-wall-walk")).toBe(true);
-    expect(svg?.classList.contains("rs-jg-m-normal")).toBe(true);
-  });
-
-  it.each(JAPANESE_GECKO_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: JapaneseGeckoBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-jg-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("wall-walk");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-011: the cycles
+  describeSpinnerContract(JapaneseGeckoSpinner, JAPANESE_GECKO_INFO, {
+    spec: "007-japanese-gecko",
+    scientificName: "Gekko japonicus",
+    behaviors: { "wall-walk": 4, "eye-lick": 4, ambush: 4 },
+    morphs: ["normal"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Behavior: Wall walk", () => {
@@ -347,16 +313,9 @@ describe("Schlegel's Japanese gecko", () => {
     });
 
     it("FR-017: there is only one morph, the wild type (it has no per-morph rules)", () => {
-      const { frame, svg, css } = setup({ morph: "normal" });
+      const { css } = setup();
       expect(JAPANESE_GECKO_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
-      expect(frame.getAttribute("data-morph")).toBe("normal");
-      expect(svg?.classList.contains("rs-jg-m-normal")).toBe(true);
       expect(css).not.toContain(".rs-jg-m-");
-    });
-
-    it("the color prop replaces the body color", () => {
-      const { frame } = setup({ color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
     });
   });
 });

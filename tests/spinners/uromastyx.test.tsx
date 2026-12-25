@@ -1,23 +1,14 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { UROMASTYX_INFO, UromastyxSpinner } from "../../src/spinners/Uromastyx";
-import type { UromastyxBehavior, UromastyxMorph } from "../../src/spinners/Uromastyx";
-import {
-  expectSpinnerConventions,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-} from "./helpers";
+import type { UromastyxMorph } from "../../src/spinners/Uromastyx";
+import { describeSpinnerContract } from "./contract";
+import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/023-uromastyx/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof UromastyxSpinner>[0] = {}) {
-  render(<UromastyxSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(UromastyxSpinner);
 
 /** Relative brightness of a `#rrggbb` color (0–255). */
 function brightness(hex: string): number {
@@ -26,39 +17,13 @@ function brightness(hex: string): number {
 }
 
 describe("Spiny-tailed lizard", () => {
-  it("the species id is uromastyx, the species is Uromastyx geyri and the spec is 023", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("uromastyx");
-    expect(UROMASTYX_INFO.id).toBe("uromastyx");
-    expect(UROMASTYX_INFO.scientificName).toBe("Uromastyx geyri");
-    expect(UROMASTYX_INFO.spec).toBe("023-uromastyx");
-  });
-
-  it("follows the conventions shared by all species (cycles of 4 and 6 seconds)", () => {
-    expectSpinnerConventions(setup().css, "um", UROMASTYX_INFO);
-    expect(UROMASTYX_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 6]);
-  });
-
-  it('the default behavior is "Tail lash" and the default morph is "Red"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("tail-lash");
-    expect(frame.getAttribute("data-morph")).toBe("red");
-    expect(svg?.classList.contains("rs-um-b-tail-lash")).toBe(true);
-    expect(svg?.classList.contains("rs-um-m-red")).toBe(true);
-  });
-
-  it.each(UROMASTYX_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: UromastyxBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-um-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "burrow" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("tail-lash");
-    expect(frame.getAttribute("data-morph")).toBe("red");
+  describeSpinnerContract(UromastyxSpinner, UROMASTYX_INFO, {
+    spec: "023-uromastyx",
+    scientificName: "Uromastyx geyri",
+    behaviors: { "tail-lash": 4, bask: 6 },
+    morphs: ["red", "yellow", "tan"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Shape", () => {
@@ -249,34 +214,22 @@ describe("Spiny-tailed lizard", () => {
     });
 
     it.each(UROMASTYX_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected, and its dull shade for basking is darker than its body color",
+      "morph %s has a dull shade for basking that is darker than its body color",
       (morph: UromastyxMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-um-m-${morph}`)).toBe(true);
+        const { frame } = setup({ morph });
         const body = frame.style.getPropertyValue("--rs-body");
         const cool = frame.style.getPropertyValue("--rs-cool");
-        expect(body).toMatch(/^#[0-9a-f]{6}$/);
-        expect(cool).toMatch(/^#[0-9a-f]{6}$/);
         expect(brightness(cool)).toBeLessThan(brightness(body));
       },
     );
 
-    it("FR-015: each morph has a different body color and a different dull shade, and no morph changes the shape", () => {
-      const seen = UROMASTYX_INFO.morphs.map((m) => {
-        const { frame, css } = setup({ morph: m.id });
-        const result = {
-          body: frame.style.getPropertyValue("--rs-body"),
-          cool: frame.style.getPropertyValue("--rs-cool"),
-          css,
-        };
-        document.body.innerHTML = "";
-        return result;
-      });
-      expect(new Set(seen.map((s) => s.body)).size).toBe(seen.length);
-      expect(new Set(seen.map((s) => s.cool)).size).toBe(seen.length);
+    it("FR-015: each morph has a dull shade of its own (and a body color, see the contract), and no morph changes the shape", () => {
+      const shades = UROMASTYX_INFO.morphs.map((m) =>
+        setup({ morph: m.id }).frame.style.getPropertyValue("--rs-cool"),
+      );
+      expect(new Set(shades).size).toBe(shades.length);
       // No morph class in the CSS: a morph is a palette difference only
-      expect(seen[0]?.css).not.toMatch(/\.rs-um-m-/);
+      expect(setup().css).not.toMatch(/\.rs-um-m-/);
     });
 
     it("FR-014: Yellow is a bright yellow body with lighter spots", () => {
@@ -293,14 +246,6 @@ describe("Spiny-tailed lizard", () => {
       const body = frame.style.getPropertyValue("--rs-body");
       expect(body).toBe("#cfab80");
       expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeLessThan(brightness(body));
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of UROMASTYX_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });

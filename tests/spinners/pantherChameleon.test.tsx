@@ -1,24 +1,17 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   PANTHER_CHAMELEON_INFO,
   PantherChameleonSpinner,
 } from "../../src/spinners/PantherChameleon";
-import type {
-  PantherChameleonBehavior,
-  PantherChameleonMorph,
-} from "../../src/spinners/PantherChameleon";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import type { PantherChameleonMorph } from "../../src/spinners/PantherChameleon";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/014-panther-chameleon/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof PantherChameleonSpinner>[0] = {}) {
-  render(<PantherChameleonSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(PantherChameleonSpinner);
 
 /** The times (%) in a keyframes rule at which a given transform or value applies. */
 function stops(css: string, name: string, value: string): number[] {
@@ -30,14 +23,12 @@ function stops(css: string, name: string, value: string): number[] {
 /** The color tokens of a morph in the color variant. */
 function tokens(morph: PantherChameleonMorph): Record<string, string> {
   const { frame } = setup({ morph });
-  const values = Object.fromEntries(
+  return Object.fromEntries(
     ["body", "bar", "stripe", "glow", "shine", "eye", "branch", "flesh"].map((t) => [
       t,
       frame.style.getPropertyValue(`--rs-${t}`),
     ]),
   );
-  document.body.innerHTML = "";
-  return values;
 }
 
 /** Relative luminance (0 to 1) of a `#rrggbb` color. */
@@ -57,38 +48,14 @@ function ys(d: string): number[] {
 const MORPH_IDS = PANTHER_CHAMELEON_INFO.morphs.map((m) => m.id);
 
 describe("Panther chameleon", () => {
-  it("the species id is panther-chameleon and the spec is 014", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("panther-chameleon");
-    expect(PANTHER_CHAMELEON_INFO.id).toBe("panther-chameleon");
-    expect(PANTHER_CHAMELEON_INFO.spec).toBe("014-panther-chameleon");
-  });
-
-  it("FR-016: follows the conventions shared by all species (every behavior has a cycle of 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "pc", PANTHER_CHAMELEON_INFO);
-    expect(PANTHER_CHAMELEON_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 4]);
-  });
-
-  it('the default behavior is "Tongue strike" and the default morph is "Ambilobe"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("tongue-strike");
-    expect(frame.getAttribute("data-morph")).toBe("ambilobe");
-    expect(svg?.classList.contains("rs-pc-b-tongue-strike")).toBe(true);
-    expect(svg?.classList.contains("rs-pc-m-ambilobe")).toBe(true);
-  });
-
-  it.each(PANTHER_CHAMELEON_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: PantherChameleonBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-pc-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "camouflage" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("tongue-strike");
-    expect(frame.getAttribute("data-morph")).toBe("ambilobe");
+  // FR-016: the cycles
+  describeSpinnerContract(PantherChameleonSpinner, PANTHER_CHAMELEON_INFO, {
+    spec: "014-panther-chameleon",
+    scientificName: "Furcifer pardalis",
+    behaviors: { "tongue-strike": 4, "excited-colour": 4, "sway-scan": 4 },
+    morphs: ["ambilobe", "nosy-be", "ambanja", "sambava", "tamatave"],
+    primary: "body",
+    secondary: "bar",
   });
 
   describe("Shape", () => {
@@ -378,16 +345,6 @@ describe("Panther chameleon", () => {
       }
     });
 
-    it.each(MORPH_IDS.map((m) => [m] as const))(
-      "morph %s can be selected",
-      (morph: PantherChameleonMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-pc-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
     it("FR-017: the morphs are the 5 locales, with Ambilobe first (no female, juvenile or mixed-locale option)", () => {
       expect(MORPH_IDS).toEqual(["ambilobe", "nosy-be", "ambanja", "sambava", "tamatave"]);
     });
@@ -414,16 +371,7 @@ describe("Panther chameleon", () => {
       expect(css).not.toContain(".rs-pc-m-");
     });
 
-    it("the color prop replaces the resting body color in every morph, and the excited color stays the locale's", () => {
-      for (const morph of PANTHER_CHAMELEON_INFO.morphs) {
-        document.body.innerHTML = "";
-        const glow = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-glow");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-        expect(frame.style.getPropertyValue("--rs-glow"), morph.id).toBe(glow);
-      }
-      document.body.innerHTML = "";
+    it("with the color prop, the excited color stays the locale's", () => {
       const { frame } = setup({ morph: "sambava", color: "#123456" });
       expect(frame.style.getPropertyValue("--rs-glow")).toBe("#e6c530");
     });

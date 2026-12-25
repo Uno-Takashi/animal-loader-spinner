@@ -1,21 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   JAPANESE_GRASS_LIZARD_INFO,
   JapaneseGrassLizardSpinner,
 } from "../../src/spinners/JapaneseGrassLizard";
-import type { JapaneseGrassLizardBehavior } from "../../src/spinners/JapaneseGrassLizard";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/016-japanese-grass-lizard/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof JapaneseGrassLizardSpinner>[0] = {}) {
-  render(<JapaneseGrassLizardSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(JapaneseGrassLizardSpinner);
 
 type Point = [number, number];
 
@@ -56,13 +51,6 @@ function variable(css: string, name: string, property: string): number {
   return Number.parseFloat(new RegExp(`${property}:(-?[\\d.]+)`).exec(rule)?.[1] ?? "");
 }
 
-/** The percentages of the keyframe selector that sets `declaration` (as numbers). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const list = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return list.split(",").map((v) => Number.parseFloat(v));
-}
-
 /** The rules of the CSS without the keyframes. */
 function rulesOf(css: string): string {
   return css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
@@ -72,38 +60,14 @@ const TAIL = ["rs-gl-t1", "rs-gl-t2", "rs-gl-t3", "rs-gl-t4", "rs-gl-t5"];
 const FLAT = (scale: string) => `transform:rotate(137.7deg) scaleX(${scale}) rotate(-137.7deg)`;
 
 describe("Japanese grass lizard", () => {
-  it("the species id is japanese-grass-lizard and the spec is 016", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("japanese-grass-lizard");
-    expect(JAPANESE_GRASS_LIZARD_INFO.id).toBe("japanese-grass-lizard");
-    expect(JAPANESE_GRASS_LIZARD_INFO.spec).toBe("016-japanese-grass-lizard");
-  });
-
-  it("follows the conventions shared by all species (FR-013: cycles of 6, 4 and 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "gl", JAPANESE_GRASS_LIZARD_INFO);
-    expect(JAPANESE_GRASS_LIZARD_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([6, 4, 4]);
-  });
-
-  it('the default behavior is "Bask" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("bask");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-gl-b-bask")).toBe(true);
-    expect(svg?.classList.contains("rs-gl-m-normal")).toBe(true);
-  });
-
-  it.each(JAPANESE_GRASS_LIZARD_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: JapaneseGrassLizardBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-gl-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("bask");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-013: the cycles
+  describeSpinnerContract(JapaneseGrassLizardSpinner, JAPANESE_GRASS_LIZARD_INFO, {
+    spec: "016-japanese-grass-lizard",
+    scientificName: "Takydromus tachydromoides",
+    behaviors: { bask: 6, dash: 4, "tongue-flick": 4 },
+    morphs: ["normal"],
+    primary: "body",
+    secondary: "band",
   });
 
   describe("Shape", () => {
@@ -458,15 +422,8 @@ describe("Japanese grass lizard", () => {
 
     it("FR-014: the wild type is the only morph, and there are no morph-specific rules", () => {
       expect(JAPANESE_GRASS_LIZARD_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
-      const { frame, svg, css } = setup({ morph: "normal" });
-      expect(frame.getAttribute("data-morph")).toBe("normal");
-      expect(svg?.classList.contains("rs-gl-m-normal")).toBe(true);
+      const { css } = setup();
       expect(css).not.toContain(".rs-gl-m-");
-    });
-
-    it("the color prop replaces the body color", () => {
-      const { frame } = setup({ color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
     });
   });
 });

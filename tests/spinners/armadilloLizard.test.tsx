@@ -1,28 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ARMADILLO_LIZARD_INFO, ArmadilloLizardSpinner } from "../../src/spinners/ArmadilloLizard";
-import type { ArmadilloLizardBehavior } from "../../src/spinners/ArmadilloLizard";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/015-armadillo-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof ArmadilloLizardSpinner>[0] = {}) {
-  render(<ArmadilloLizardSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The list of % stops in a keyframes body that carry the declaration (`0%,6%{…}` → [0, 6]). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const found = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return found
-    .split(",")
-    .filter(Boolean)
-    .map((v) => Number.parseFloat(v));
-}
+const setup = spinnerSetup(ArmadilloLizardSpinner);
 
 /** The number of subpaths in a path (`M…Z M…Z`). */
 function subpaths(element: Element): number {
@@ -35,38 +20,14 @@ function chain(frame: HTMLElement, side: "h" | "t"): Element[] {
 }
 
 describe("Armadillo girdled lizard", () => {
-  it("the species id is armadillo-lizard and the spec is 015", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("armadillo-lizard");
-    expect(ARMADILLO_LIZARD_INFO.id).toBe("armadillo-lizard");
-    expect(ARMADILLO_LIZARD_INFO.spec).toBe("015-armadillo-lizard");
-  });
-
-  it("FR-015: follows the conventions shared by all species (the cycle is 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "al", ARMADILLO_LIZARD_INFO);
-    expect(ARMADILLO_LIZARD_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4]);
-  });
-
-  it('the default behavior is "Tail-biting ring" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("tail-bite");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-al-b-tail-bite")).toBe(true);
-    expect(svg?.classList.contains("rs-al-m-normal")).toBe(true);
-  });
-
-  it.each(ARMADILLO_LIZARD_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: ArmadilloLizardBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-al-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "roll" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("tail-bite");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-015: the cycles
+  describeSpinnerContract(ArmadilloLizardSpinner, ARMADILLO_LIZARD_INFO, {
+    spec: "015-armadillo-lizard",
+    scientificName: "Ouroborus cataphractus",
+    behaviors: { "tail-bite": 4 },
+    morphs: ["normal"],
+    primary: "body",
+    secondary: "scale",
   });
 
   describe("Artwork", () => {
@@ -276,12 +237,6 @@ describe("Armadillo girdled lizard", () => {
       const { frame, svg } = setup({ morph: "normal" });
       expect(frame.getAttribute("data-morph")).toBe("normal");
       expect(svg?.classList.contains("rs-al-m-normal")).toBe(true);
-    });
-
-    it("the color prop replaces the body color, and secondaryColor the seams", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#654321" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-scale")).toBe("#654321");
     });
   });
 });

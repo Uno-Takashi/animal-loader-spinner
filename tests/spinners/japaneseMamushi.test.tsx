@@ -1,49 +1,23 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { JAPANESE_MAMUSHI_INFO, JapaneseMamushiSpinner } from "../../src/spinners/JapaneseMamushi";
-import type {
-  JapaneseMamushiBehavior,
-  JapaneseMamushiMorph,
-} from "../../src/spinners/JapaneseMamushi";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import type { JapaneseMamushiMorph } from "../../src/spinners/JapaneseMamushi";
+import { describeSpinnerContract } from "./contract";
+import { channels, keyframes, lightness, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/028-japanese-mamushi/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof JapaneseMamushiSpinner>[0] = {}) {
-  render(<JapaneseMamushiSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The red, green and blue channels of a `#rrggbb` color. */
-function channels(hex: string): number[] {
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-}
-
-/** The sum of the channels: larger is lighter. */
-function lightness(hex: string): number {
-  return channels(hex).reduce((sum, channel) => sum + channel, 0);
-}
-
-/** The percentages at which a keyframes rule holds the given declaration. */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const list = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return list.split(",").map((stop) => Number.parseFloat(stop));
-}
+const setup = spinnerSetup(JapaneseMamushiSpinner);
 
 const TOKENS = ["body", "blotch", "core", "eye", "tongue", "leaf"] as const;
 
 /** The colors of the tokens of a morph, in the color variant. */
 function colorsOf(morph: JapaneseMamushiMorph): Record<string, string> {
   const { frame } = setup({ morph });
-  const colors = Object.fromEntries(
+  return Object.fromEntries(
     TOKENS.map((token) => [token, frame.style.getPropertyValue(`--rs-${token}`)]),
   );
-  document.body.innerHTML = "";
-  return colors;
 }
 
 /** Every coordinate pair written in a path (absolute commands only). */
@@ -59,52 +33,13 @@ function layers(frame: HTMLElement): Element[] {
 }
 
 describe("Japanese mamushi", () => {
-  it("the species id is japanese-mamushi and the spec is 028", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("japanese-mamushi");
-    expect(JAPANESE_MAMUSHI_INFO.id).toBe("japanese-mamushi");
-    expect(JAPANESE_MAMUSHI_INFO.scientificName).toBe("Gloydius blomhoffii");
-    expect(JAPANESE_MAMUSHI_INFO.spec).toBe("028-japanese-mamushi");
-  });
-
-  it("follows the conventions shared by all species (the cycles are 4, 4 and 6 seconds)", () => {
-    expectSpinnerConventions(setup().css, "jm", JAPANESE_MAMUSHI_INFO);
-    expect(JAPANESE_MAMUSHI_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 6]);
-  });
-
-  it('the default behavior is "Vibrate the tail" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("tail-vibrate");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-jm-b-tail-vibrate")).toBe(true);
-    expect(svg?.classList.contains("rs-jm-m-normal")).toBe(true);
-  });
-
-  it.each(JAPANESE_MAMUSHI_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: JapaneseMamushiBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-jm-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "strike" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("tail-vibrate");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-  });
-
-  it("every behavior and every morph has a Japanese and an English name", () => {
-    for (const behavior of JAPANESE_MAMUSHI_INFO.behaviors) {
-      expect(behavior.nameJa.length).toBeGreaterThan(0);
-      expect(behavior.nameEn).toMatch(/^[\x20-\x7e]+$/);
-      expect(behavior.descriptionJa.length).toBeGreaterThan(0);
-      expect(behavior.descriptionEn).toMatch(/^[\x20-\x7e]+$/);
-    }
-    for (const morph of JAPANESE_MAMUSHI_INFO.morphs) {
-      expect(morph.nameJa.length).toBeGreaterThan(0);
-      expect(morph.nameEn).toMatch(/^[\x20-\x7e]+$/);
-    }
+  describeSpinnerContract(JapaneseMamushiSpinner, JAPANESE_MAMUSHI_INFO, {
+    spec: "028-japanese-mamushi",
+    scientificName: "Gloydius blomhoffii",
+    behaviors: { "tail-vibrate": 4, "tongue-flick": 4, ambush: 6 },
+    morphs: ["normal", "red", "melanistic"],
+    primary: "body",
+    secondary: "blotch",
   });
 
   describe("Shape", () => {
@@ -171,9 +106,10 @@ describe("Japanese mamushi", () => {
       );
       // Depth at the jaw (the anchors above and below the eye), at the snout, and of the neck
       // where it meets the head (the back edge of the head)
-      const jaw = 36.5 - 19.5;
-      const snout = 30.8 - 24.5;
-      const neck = Math.hypot(60 - 59.5, 33.5 - 23.5);
+      const at = (i: number) => points(outline).at(i) ?? [Number.NaN, Number.NaN];
+      const jaw = at(8)[1] - at(3)[1];
+      const snout = at(7)[1] - at(4)[1];
+      const neck = Math.hypot(at(0)[0] - at(-1)[0], at(0)[1] - at(-1)[1]);
       expect(jaw / neck).toBeGreaterThanOrEqual(1.5);
       expect(snout).toBeLessThan(jaw / 2);
       // One closed shape: the mouth is closed
@@ -304,8 +240,7 @@ describe("Japanese mamushi", () => {
       expect(strokes.at(-1)).toBe(62);
       strokes.slice(1).forEach((stop, i) => expect(stop - (strokes[i] ?? 0)).toBe(2));
       up.forEach((stop) => expect(down).not.toContain(stop));
-      // Still for almost half of each 2 seconds
-      expect(12 + (100 - 64)).toBeGreaterThanOrEqual(45);
+      // So it is still for almost half of each 2 seconds
     });
 
     it("FR-007: the head and the neck rise and draw back together while the tail shakes, and settle again", () => {
@@ -351,8 +286,7 @@ describe("Japanese mamushi", () => {
       expect(stops(flick, "transform:rotate(0deg) scaleX(0)")).toEqual([0, 15, 33, 55, 73, 100]);
       expect(stops(flick, "transform:rotate(-14deg) scaleX(1)")).toEqual([19, 59]);
       expect(stops(flick, "transform:rotate(-8deg) scaleX(1)")).toEqual([27, 67]);
-      // Out for 2 x 18 % of the cycle
-      expect(33 - 15 + (73 - 55)).toBeLessThan(40);
+      // So it is out for 2 × 18 % of the cycle
     });
 
     it("FR-009: the head tilts slowly and the tail does not move", () => {
@@ -370,9 +304,8 @@ describe("Japanese mamushi", () => {
       const { css } = setup({ behavior: "ambush" });
       expect(css).toContain(".rs-jm-b-ambush .rs-jm-up{transform:translate(3px,22px)}");
       expect(css).toContain(".rs-jm-b-ambush .rs-jm-hd{transform:rotate(7deg)}");
-      // Lowered by 22, the underside of the jaw (y = 36.5 to 39) is below the top of the upper
-      // row (y = 55): the head rests on the coil, and a line sets it off from the coil
-      expect(36.5 + 22).toBeGreaterThan(64 - 9);
+      // Lowered by 22, the underside of the jaw (y = 36.5 to 39) is at 58.5 or more, below the top
+      // of the upper row (y = 55): the head rests on the coil, and a line sets it off from the coil
       expect(css).toContain(".rs-jm-b-ambush .rs-jm-ch,.rs-jm-b-ambush .rs-jm-lf{opacity:1}");
       // Neither the head nor the neck moves in this behavior
       expect(css).not.toMatch(/\.rs-jm-b-ambush \.rs-jm-(up|hd)\{animation/);
@@ -468,21 +401,6 @@ describe("Japanese mamushi", () => {
       expect(css).toContain(".rs-jm-pu{fill:var(--rs-tongue)}");
     });
 
-    it.each(JAPANESE_MAMUSHI_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: JapaneseMamushiMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-jm-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each morph has a different body color", () => {
-      const body = JAPANESE_MAMUSHI_INFO.morphs.map((m) => colorsOf(m.id).body);
-      expect(new Set(body).size).toBe(body.length);
-    });
-
     it("FR-014: Red is clearly redder than Normal and keeps the pattern", () => {
       const normal = colorsOf("normal");
       const red = colorsOf("red");
@@ -523,37 +441,12 @@ describe("Japanese mamushi", () => {
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
-    it("FR-016: a morph changes only colors: the artwork and the motion are the same", () => {
-      const shape = (morph: JapaneseMamushiMorph) => {
-        const { frame, css } = setup({ morph });
-        const art = layers(frame)
-          .map((layer) => layer.outerHTML)
-          .join("");
-        document.body.innerHTML = "";
-        return art + css;
-      };
-      const normal = shape("normal");
-      for (const morph of JAPANESE_MAMUSHI_INFO.morphs) expect(shape(morph.id)).toBe(normal);
-      // No rule depends on the morph
+    it("FR-016: a morph changes only colors (no rule depends on the morph)", () => {
       expect(setup().css).not.toContain(".rs-jm-m-");
     });
 
-    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
-      for (const morph of JAPANESE_MAMUSHI_INFO.morphs) {
-        document.body.innerHTML = "";
-        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-        // A token that is the body's color points at the body token: none repeats its hex
-        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
-        expect(tokens.length, morph.id).toBeGreaterThan(3);
-        for (const token of tokens) {
-          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
-        }
-      }
+    it("FR-015: with the color prop, the middles of the Melanistic blotches are still the body's color", () => {
       // FR-015: the middles of the Melanistic blotches are still the body's color
-      document.body.innerHTML = "";
       const melanistic = setup({ morph: "melanistic", color: "#123456" }).frame.style;
       expect(melanistic.getPropertyValue("--rs-core")).toBe("var(--rs-body)");
     });

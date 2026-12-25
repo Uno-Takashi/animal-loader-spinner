@@ -1,24 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   JAPANESE_RAT_SNAKE_INFO,
   JapaneseRatSnakeSpinner,
 } from "../../src/spinners/JapaneseRatSnake";
-import type {
-  JapaneseRatSnakeBehavior,
-  JapaneseRatSnakeMorph,
-} from "../../src/spinners/JapaneseRatSnake";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/018-japanese-rat-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof JapaneseRatSnakeSpinner>[0] = {}) {
-  render(<JapaneseRatSnakeSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(JapaneseRatSnakeSpinner);
 
 /** The value of a token, following a reference to another token (`var(--rs-body)`). */
 function resolved(style: CSSStyleDeclaration, token: string): string {
@@ -54,51 +46,13 @@ const SNAKE_TOKENS = ["--rs-body", "--rs-stripe", "--rs-eye", "--rs-tongue"] as 
 const TREE_TOKENS = ["--rs-bark", "--rs-rim"] as const;
 
 describe("Japanese rat snake", () => {
-  it("the species id is japanese-rat-snake and the spec is 018", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("japanese-rat-snake");
-    expect(JAPANESE_RAT_SNAKE_INFO.id).toBe("japanese-rat-snake");
-    expect(JAPANESE_RAT_SNAKE_INFO.spec).toBe("018-japanese-rat-snake");
-  });
-
-  it("follows the conventions shared by all species (every behavior has a 4-second cycle)", () => {
-    expectSpinnerConventions(setup().css, "jr", JAPANESE_RAT_SNAKE_INFO);
-    expect(JAPANESE_RAT_SNAKE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4]);
-  });
-
-  it("every behavior and morph has a Japanese and an English name", () => {
-    for (const behavior of JAPANESE_RAT_SNAKE_INFO.behaviors) {
-      expect(behavior.nameJa).not.toBe("");
-      expect(behavior.nameEn).toMatch(/^[\x20-\x7e]+$/);
-      expect(behavior.descriptionJa).not.toBe("");
-      expect(behavior.descriptionEn).toMatch(/^[\x20-\x7e]+$/);
-    }
-    for (const morph of JAPANESE_RAT_SNAKE_INFO.morphs) {
-      expect(morph.nameJa).not.toBe("");
-      expect(morph.nameEn).toMatch(/^[\x20-\x7e]+$/);
-    }
-  });
-
-  it('the default behavior is "Climb a tree trunk" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("climb");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-jr-b-climb")).toBe(true);
-    expect(svg?.classList.contains("rs-jr-m-normal")).toBe(true);
-  });
-
-  it.each(JAPANESE_RAT_SNAKE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: JapaneseRatSnakeBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-jr-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("climb");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(JapaneseRatSnakeSpinner, JAPANESE_RAT_SNAKE_INFO, {
+    spec: "018-japanese-rat-snake",
+    scientificName: "Elaphe climacophora",
+    behaviors: { climb: 4, slither: 4 },
+    morphs: ["normal", "albino", "juvenile"],
+    primary: "body",
+    secondary: "stripe",
   });
 
   describe("Shape", () => {
@@ -378,28 +332,13 @@ describe("Japanese rat snake", () => {
       expect(frame.style.getPropertyValue("--rs-rim")).toBe("var(--rs-ink)");
     });
 
-    it.each(JAPANESE_RAT_SNAKE_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: JapaneseRatSnakeMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-jr-m-${morph}`)).toBe(true);
-        for (const token of [...SNAKE_TOKENS, ...TREE_TOKENS]) {
-          expect(resolved(frame.style, token), token).toMatch(/^#[0-9a-f]{6}$/);
-        }
-      },
-    );
-
-    it("each morph has a different body color, and the trunk is the same in all", () => {
-      const read = (token: string) =>
-        JAPANESE_RAT_SNAKE_INFO.morphs.map((m) => {
-          const { frame } = setup({ morph: m.id });
-          const color = frame.style.getPropertyValue(token);
-          document.body.innerHTML = "";
-          return color;
-        });
-      expect(new Set(read("--rs-body")).size).toBe(JAPANESE_RAT_SNAKE_INFO.morphs.length);
-      for (const token of TREE_TOKENS) expect(new Set(read(token)).size, token).toBe(1);
+    it("the trunk is the same in every morph", () => {
+      for (const token of TREE_TOKENS) {
+        const colors = JAPANESE_RAT_SNAKE_INFO.morphs.map((m) =>
+          setup({ morph: m.id }).frame.style.getPropertyValue(token),
+        );
+        expect(new Set(colors).size, token).toBe(1);
+      }
     });
 
     it("FR-014: Albino uses no dark pigment on the snake, has no pattern, and has red eyes", () => {
@@ -418,7 +357,6 @@ describe("Japanese rat snake", () => {
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
       // In mono too, no stripes are cut out
-      document.body.innerHTML = "";
       const mono = setup({ morph: "albino", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-ink)");
       expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
@@ -444,7 +382,6 @@ describe("Japanese rat snake", () => {
       expect(dashes.length / 2).toBeGreaterThanOrEqual(12);
       expect(dashes[0]).toBeLessThan(dashes[1] ?? 0);
       // In mono the crossbars are cut out
-      document.body.innerHTML = "";
       const mono = setup({ morph: "juvenile", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-paper)");
     });
@@ -458,26 +395,11 @@ describe("Japanese rat snake", () => {
       expect(css).not.toMatch(/\.rs-jr-m-(normal|albino)/);
     });
 
-    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
-      for (const morph of JAPANESE_RAT_SNAKE_INFO.morphs) {
-        document.body.innerHTML = "";
-        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-        // A token that is the body's color points at the body token: none repeats its hex
-        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
-        expect(tokens.length, morph.id).toBeGreaterThan(3);
-        for (const token of tokens) {
-          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
-        }
-      }
+    it("FR-014: with the color prop, Albino still has no stripes, unless secondaryColor asks for them", () => {
       // FR-014: Albino still has no stripes. secondaryColor replaces them (the consumer asked for
       // that color)
-      document.body.innerHTML = "";
       const albino = setup({ morph: "albino", color: "#123456" }).frame.style;
       expect(albino.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
-      document.body.innerHTML = "";
       const asked = setup({ morph: "albino", color: "#123456", secondaryColor: "#654321" }).frame
         .style;
       expect(asked.getPropertyValue("--rs-stripe")).toBe("#654321");

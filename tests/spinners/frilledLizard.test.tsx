@@ -1,18 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "../../src/spinners/FrilledLizard";
-import type { FrilledLizardBehavior } from "../../src/spinners/FrilledLizard";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/012-frilled-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof FrilledLizardSpinner>[0] = {}) {
-  render(<FrilledLizardSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(FrilledLizardSpinner);
 
 /** The points (x, y) in a path's d. This species' artwork uses only absolute M, L, C, Q and Z. */
 function points(d: string | null | undefined): [number, number][] {
@@ -50,38 +45,14 @@ function users(css: string, name: string): string[] {
 }
 
 describe("Frilled lizard", () => {
-  it("the species id is frilled-lizard and the spec is 012", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("frilled-lizard");
-    expect(FRILLED_LIZARD_INFO.id).toBe("frilled-lizard");
-    expect(FRILLED_LIZARD_INFO.spec).toBe("012-frilled-lizard");
-  });
-
-  it("follows the conventions shared by all species (FR-014: cycles of 4, 2 and 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "fl", FRILLED_LIZARD_INFO);
-    expect(FRILLED_LIZARD_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 2, 4]);
-  });
-
-  it('the default behavior is "Frill display" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("frill-display");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-fl-b-frill-display")).toBe(true);
-    expect(svg?.classList.contains("rs-fl-m-normal")).toBe(true);
-  });
-
-  it.each(FRILLED_LIZARD_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: FrilledLizardBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-fl-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "arm-wave" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("frill-display");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-014: the cycles
+  describeSpinnerContract(FrilledLizardSpinner, FRILLED_LIZARD_INFO, {
+    spec: "012-frilled-lizard",
+    scientificName: "Chlamydosaurus kingii",
+    behaviors: { "frill-display": 4, "bipedal-run": 2, freeze: 4 },
+    morphs: ["normal"],
+    primary: "body",
+    secondary: "frill",
   });
 
   describe("Shape", () => {
@@ -304,16 +275,9 @@ describe("Frilled lizard", () => {
 
     it("FR-015: there is one morph, the wild type", () => {
       expect(FRILLED_LIZARD_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
-      const { frame, svg, css } = setup({ morph: "normal" });
-      expect(frame.getAttribute("data-morph")).toBe("normal");
-      expect(svg?.classList.contains("rs-fl-m-normal")).toBe(true);
+      const { css } = setup();
       // No morph changes the pattern
       expect(css).not.toContain(".rs-fl-m-");
-    });
-
-    it("the color prop replaces the body color", () => {
-      const { frame } = setup({ color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
     });
   });
 });
