@@ -9,10 +9,12 @@ import {
   type Point,
   boxOf,
   distance,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   isInside,
   isOver,
+  paintOf,
   pathStrokes,
   poseOf,
   range,
@@ -98,6 +100,7 @@ describe("Seven-spot ladybird", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "spot",
+    paper: ["edge", "seam", "spot", "vein", "white"],
   });
 
   it("FR-002: three spots on each wing case, and a seventh shared by the two at the front of the seam", () => {
@@ -251,47 +254,38 @@ describe("Seven-spot ladybird", () => {
         for (const { foot } of s.legs)
           expect(isInside(s.onLeaf(foot(t), t), leaf, 0.5), `${t}`).toBe(true);
       }
-      for (const t of TIMES) {
-        const box = s.pose.box(".rs-ld-go", t);
-        expect(Math.min(box.left, box.top), `${t}`).toBeGreaterThan(0.6);
-        expect(Math.max(box.right, box.bottom), `${t}`).toBeLessThan(99.4);
-      }
+      expectInFrame(s.pose, CYCLE, { overshoot: -0.6 });
     }
   });
 
   it("FR-010: red cases, near-black spots, white patches, a dark front, and legs that show on the leaf", () => {
-    const { pose } = scene("take-off");
-    const colors = (selector: string, property = "fill") =>
-      pose.all(selector).map((e) => pose.value(e, property, "rest") ?? "");
-    const leaf = colors(".rs-ld-leaf")[0] ?? "";
-    for (const red of colors(".rs-ld-case")) {
-      const [r, g, b] = channels(red);
-      expect(r).toBeGreaterThan(200);
-      expect(Math.max(g, b)).toBeLessThan(80);
-      for (const spot of colors(".rs-ld-spot")) expect(contrast(red, spot)).toBeGreaterThan(3);
-    }
-    for (const dark of [...colors(".rs-ld-dark"), ...colors(".rs-ld-leg", "stroke")]) {
-      expect(Math.max(...channels(dark))).toBeLessThan(80);
-      expect(contrast(leaf, dark)).toBeGreaterThan(3);
-      for (const patch of colors(".rs-ld-white")) expect(contrast(patch, dark)).toBeGreaterThan(7);
+    for (const behavior of ["take-off", "walk"] as const) {
+      const { pose } = scene(behavior);
+      for (const t of ["rest", 0, 3] as const) {
+        const paint = (selector: string, property?: string) => paintOf(pose, selector, property, t);
+        const [red, white] = [paint(".rs-ld-case"), paint(".rs-ld-white")];
+        const [r, g, b] = channels(red);
+        expect(r).toBeGreaterThan(200);
+        expect(Math.max(g, b)).toBeLessThan(80);
+        expect(contrast(red, paint(".rs-ld-spot"))).toBeGreaterThan(3);
+        for (const dark of [paint(".rs-ld-dark"), paint(".rs-ld-leg", "stroke")]) {
+          expect(Math.max(...channels(dark))).toBeLessThan(80);
+          expect(contrast(paint(".rs-ld-leaf"), dark)).toBeGreaterThan(3);
+          expect(contrast(white, dark)).toBeGreaterThan(7);
+        }
+      }
     }
   });
 
   it("FR-011: mono is ink with paper spots, on the bare outline of a leaf that fades in flight", () => {
-    const { frame } = setup({ variant: "mono", color: "#112233", secondaryColor: "#ddeeff" });
+    const [ink, paper] = ["#112233", "#ddeeff"];
+    const { frame } = setup({ variant: "mono", color: ink, secondaryColor: paper });
     const pose = poseOf(frame);
-    const paint = (selector: string, property: string, color: string) => {
-      for (const e of pose.all(selector))
-        expect(pose.value(e, property, "rest"), selector).toBe(color);
-    };
-    for (const part of [".rs-ld-case", ".rs-ld-dark", ".rs-ld-back", ".rs-ld-belly", ".rs-ld-wing"])
-      paint(part, "fill", "#112233");
-    for (const line of [".rs-ld-leg", ".rs-ld-ant", ".rs-ld-line"])
-      paint(line, "stroke", "#112233");
-    for (const part of [".rs-ld-spot", ".rs-ld-white"]) paint(part, "fill", "#ddeeff");
-    for (const part of [".rs-ld-case", ".rs-ld-dark", ".rs-ld-wing"])
-      paint(part, "stroke", "#ddeeff");
-    paint(".rs-ld-line", "fill", "none");
+    expect(paintOf(pose, ".rs-ld-case,.rs-ld-dark,.rs-ld-back,.rs-ld-belly,.rs-ld-wing")).toBe(ink);
+    expect(paintOf(pose, ".rs-ld-leg,.rs-ld-ant,.rs-ld-line", "stroke")).toBe(ink);
+    expect(paintOf(pose, ".rs-ld-spot,.rs-ld-white")).toBe(paper);
+    expect(paintOf(pose, ".rs-ld-case,.rs-ld-dark,.rs-ld-wing", "stroke")).toBe(paper);
+    expect(pose.value(".rs-ld-line", "fill", "rest")).toBe("none");
     expect(frame.querySelector(".rs-ld-leaf, .rs-ld-rib")).toBeNull();
     expect(pose.opacity(".rs-ld-line", 0)).toBe(1);
     expect(pose.opacity(".rs-ld-line", 3)).toBeLessThan(0.4);

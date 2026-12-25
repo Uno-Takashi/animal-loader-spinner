@@ -50,6 +50,16 @@ export function stops(body: string, declaration: string): number[] {
   );
 }
 
+/**
+ * What a rendered spinner sets a color token (`--rs-<name>`) to: a color, `var(--rs-<other>)` or `transparent`.
+ * Fails if it has no such token. The color a part is painted with is `paintOf` its pose.
+ */
+export function tokenOf(frame: HTMLElement, name: string): string {
+  const value = frame.style.getPropertyValue(`--rs-${name}`);
+  expect(value, `--rs-${name}`).not.toBe("");
+  return value;
+}
+
 /** The red, green and blue channels of a `#rrggbb` color. Fails for anything else. */
 export function channels(hex: string): [number, number, number] {
   expect(hex).toMatch(/^#[0-9a-f]{6}$/);
@@ -62,17 +72,23 @@ export function lightness(hex: string): number {
   return channels(hex).reduce((sum, channel) => sum + channel, 0);
 }
 
+/** How vivid a `#rrggbb` color is: its largest channel less the smallest; 0 for a gray. */
+export function chroma(hex: string): number {
+  return Math.max(...channels(hex)) - Math.min(...channels(hex));
+}
+
+/** How bright a `#rrggbb` color looks (its relative luminance), 0 to 1: green counts most, blue least. */
+export function luminance(hex: string): number {
+  const [red = 0, green = 0, blue = 0] = channels(hex).map((channel) => {
+    const v = channel / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
 /** The contrast ratio of WCAG between two `#rrggbb` colors, 1 to 21. */
 export function contrast(a: string, b: string): number {
-  const [high = 0, low = 0] = [a, b]
-    .map((hex) => {
-      const [red = 0, green = 0, blue = 0] = channels(hex).map((channel) => {
-        const v = channel / 255;
-        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-    })
-    .sort((x, y) => y - x);
+  const [high = 0, low = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
 }
 

@@ -2,18 +2,13 @@ import { describe, expect, it } from "vitest";
 import { BEARDED_DRAGON_INFO, BeardedDragonSpinner } from "../../src/reptiles/bearded-dragon";
 import type { BeardedDragonMorph } from "../../src/reptiles/bearded-dragon";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup } from "../helpers";
+import { keyframes, lightness, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/003-bearded-dragon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(BeardedDragonSpinner);
-
-/** A rough measure of the brightness of a color (#rrggbb): the sum of its three components. */
-function brightness(hex: string): number {
-  return [1, 3, 5].reduce((sum, i) => sum + Number.parseInt(hex.slice(i, i + 2), 16), 0);
-}
 
 /** The points (x, y) in a path's d. This species' artwork uses only absolute M, L, C and Z. */
 function points(d: string | null | undefined): [number, number][] {
@@ -205,9 +200,9 @@ describe("Central bearded dragon", () => {
   describe("Colors and morphs", () => {
     it("FR-007: Normal is a sand-colored body with a darker pattern and a pale throat", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#c9a063");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("#8f6a3e");
-      expect(frame.style.getPropertyValue("--rs-beard")).toBe("#dfc38c");
+      expect(tokenOf(frame, "body")).toBe("#c9a063");
+      expect(tokenOf(frame, "spot")).toBe("#8f6a3e");
+      expect(tokenOf(frame, "beard")).toBe("#dfc38c");
     });
 
     it("FR-008: a rim in the color of the pattern sets the turning foreleg apart from the torso", () => {
@@ -220,8 +215,8 @@ describe("Central bearded dragon", () => {
       'morph %s has a "beard" that is pale by default',
       (morph: BeardedDragonMorph) => {
         const { frame } = setup({ morph });
-        expect(brightness(frame.style.getPropertyValue("--rs-beard"))).toBeGreaterThan(
-          brightness(frame.style.getPropertyValue("--rs-body")),
+        expect(lightness(tokenOf(frame, "beard"))).toBeGreaterThan(
+          lightness(tokenOf(frame, "body")),
         );
       },
     );
@@ -236,15 +231,11 @@ describe("Central bearded dragon", () => {
 
     it("FR-015: Hypo has a lighter body and pattern than Normal", () => {
       const normal = setup().frame;
-      const body = normal.style.getPropertyValue("--rs-body");
-      const spot = normal.style.getPropertyValue("--rs-spot");
+      const body = tokenOf(normal, "body");
+      const spot = tokenOf(normal, "spot");
       const hypo = setup({ morph: "hypo" }).frame;
-      expect(brightness(hypo.style.getPropertyValue("--rs-body"))).toBeGreaterThan(
-        brightness(body),
-      );
-      expect(brightness(hypo.style.getPropertyValue("--rs-spot"))).toBeGreaterThan(
-        brightness(spot),
-      );
+      expect(lightness(tokenOf(hypo, "body"))).toBeGreaterThan(lightness(body));
+      expect(lightness(tokenOf(hypo, "spot"))).toBeGreaterThan(lightness(spot));
     });
   });
 });

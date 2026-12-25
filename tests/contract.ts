@@ -32,7 +32,7 @@ export interface SpeciesPin {
    */
   keepsPrimaryColor?: string[];
   /** The color tokens that are paper in mono, in every morph. Every other one has to be ink. */
-  paper?: string[];
+  paper: string[];
   /** The morphs for which that is another list. */
   paperOf?: Record<string, string[]>;
 }
@@ -197,18 +197,16 @@ export function describeSpinnerContract<P extends AnimalSpinnerProps>(
       expect(mono.frame.style.getPropertyValue("--rs-paper")).toBe("#654321");
     });
 
-    const { paper = [], paperOf = {} } = pin;
-    if (pin.paper || pin.paperOf) {
-      it(`mono paints ${paper.join(", ")} in paper and everything else in ink`, () => {
-        expect(pin.morphs).toEqual(expect.arrayContaining(Object.keys(paperOf)));
-        for (const morph of pin.morphs) {
-          const mono = tokensOf(setup({ morph, variant: "mono" }).frame);
-          const pinned = new Map([...mono.keys()].map((token) => [token, "var(--rs-ink)"]));
-          for (const token of paperOf[morph] ?? paper) pinned.set(token, "var(--rs-paper)");
-          expect(mono, morph).toEqual(pinned);
-        }
-      });
-    }
+    const { paper, paperOf = {} } = pin;
+    it(`mono paints ${paper.join(", ")} in paper and everything else in ink`, () => {
+      expect(pin.morphs).toEqual(expect.arrayContaining(Object.keys(paperOf)));
+      for (const morph of pin.morphs) {
+        const mono = tokensOf(setup({ morph, variant: "mono" }).frame);
+        const pinned = new Map([...mono.keys()].map((token) => [token, "var(--rs-ink)"]));
+        for (const token of paperOf[morph] ?? paper) pinned.set(token, "var(--rs-paper)");
+        expect(mono, morph).toEqual(pinned);
+      }
+    });
 
     it(`each morph has a ${pin.primary} color of its own`, () => {
       const colors = pin.morphs.map((morph) => tokensOf(setup({ morph }).frame).get(pin.primary));

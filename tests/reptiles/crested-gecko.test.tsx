@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CRESTED_GECKO_INFO, CrestedGeckoSpinner } from "../../src/reptiles/crested-gecko";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, keyframes, spinnerSetup } from "../helpers";
+import { appliedMotion, luminance, keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/008-crested-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -15,12 +15,6 @@ function stops(body: string, declaration: string): number[] {
     if (content === declaration) return selector.split(",").map((v) => Number.parseFloat(v));
   }
   return [];
-}
-
-/** Perceived brightness of a `#rrggbb` color (0–255). */
-function brightness(hex: string): number {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
 /** The x of a point given in the lying coordinates of the artwork, on the screen (at rest). */
@@ -318,13 +312,11 @@ describe("Crested gecko", () => {
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a tan body with a dark eye, a pink tongue and a darker brown trunk", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#cf9552");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("#3b2516");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("#e58a9b");
-      expect(frame.style.getPropertyValue("--rs-trunk")).toBe("#7d5a3c");
-      expect(brightness(frame.style.getPropertyValue("--rs-trunk"))).toBeLessThan(
-        brightness(frame.style.getPropertyValue("--rs-body")),
-      );
+      expect(tokenOf(frame, "body")).toBe("#cf9552");
+      expect(tokenOf(frame, "eye")).toBe("#3b2516");
+      expect(tokenOf(frame, "tongue")).toBe("#e58a9b");
+      expect(tokenOf(frame, "trunk")).toBe("#7d5a3c");
+      expect(luminance(tokenOf(frame, "trunk"))).toBeLessThan(luminance(tokenOf(frame, "body")));
     });
 
     it("every pattern element is hidden by default and shown only under a morph's class", () => {
@@ -351,9 +343,7 @@ describe("Crested gecko", () => {
 
     it("FR-016: Tiger has stripes, darker than the ground, running down from the back", () => {
       const { frame } = setup({ morph: "tiger" });
-      expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeLessThan(
-        brightness(frame.style.getPropertyValue("--rs-body")),
-      );
+      expect(luminance(tokenOf(frame, "spot"))).toBeLessThan(luminance(tokenOf(frame, "body")));
       const stripes = frame.querySelector(".rs-cg-torso .rs-cg-tig")?.getAttribute("d") ?? "";
       const lines = [...stripes.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)];
       expect(lines.length).toBeGreaterThanOrEqual(4);
@@ -372,9 +362,7 @@ describe("Crested gecko", () => {
       // No limb carries the pale band of the back
       expect(frame.querySelector(".rs-cg-leg .rs-cg-dor")).toBeNull();
       expect(css).not.toContain(".rs-cg-m-flame .rs-cg-har");
-      expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeGreaterThan(
-        brightness(frame.style.getPropertyValue("--rs-body")),
-      );
+      expect(luminance(tokenOf(frame, "spot"))).toBeGreaterThan(luminance(tokenOf(frame, "body")));
     });
 
     it("FR-018: Pinstripe is a thin pale line from the head along the back, not a band", () => {
@@ -383,9 +371,7 @@ describe("Crested gecko", () => {
       expect(frame.querySelector(".rs-cg-head .rs-cg-pin")).not.toBeNull();
       expect(frame.querySelector(".rs-cg-torso .rs-cg-pin")).not.toBeNull();
       expect(css).not.toContain(".rs-cg-m-pinstripe .rs-cg-dor");
-      expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeGreaterThan(
-        brightness(frame.style.getPropertyValue("--rs-body")),
-      );
+      expect(luminance(tokenOf(frame, "spot"))).toBeGreaterThan(luminance(tokenOf(frame, "body")));
     });
 
     it("FR-019: Dalmatian has dark spots on the head, the torso and the tail", () => {
@@ -393,9 +379,7 @@ describe("Crested gecko", () => {
       for (const part of [".rs-cg-head", ".rs-cg-torso", ".rs-cg-t1"]) {
         expect(frame.querySelector(`${part} .rs-cg-dot`), part).not.toBeNull();
       }
-      expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeLessThan(
-        brightness(frame.style.getPropertyValue("--rs-body")),
-      );
+      expect(luminance(tokenOf(frame, "spot"))).toBeLessThan(luminance(tokenOf(frame, "body")));
     });
   });
 });

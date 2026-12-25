@@ -12,6 +12,7 @@ import {
   expectSeamless,
   isInside,
   moments,
+  paintOf,
   poseOf,
   runs,
   turnOf,
@@ -67,8 +68,7 @@ function calls({ gape, seconds }: ReturnType<typeof body>) {
   });
 }
 
-const colorOf = (morph: LionMorph, token: string) =>
-  setup({ morph }).frame.style.getPropertyValue(`--rs-${token}`);
+const colorOf = (morph: LionMorph, part: string) => paintOf(poseOf(setup({ morph }).frame), part);
 
 describe("Lion", () => {
   describeSpinnerContract(LionSpinner, LION_INFO, {
@@ -212,7 +212,7 @@ describe("Lion", () => {
       for (const { at, peak } of calls(lion))
         if (peak > 15) expect(lion.insideShows(at), `${behavior} at ${at}`).toBe(true);
     }
-    const [red, green, blue] = channels(colorOf("male", "mouth"));
+    const [red, green, blue] = channels(colorOf("male", ".rs-li-mo"));
     expect(red).toBeGreaterThan(2 * Math.max(green, blue));
   });
 
@@ -235,14 +235,15 @@ describe("Lion", () => {
   });
 
   it("FR-009: the colors of the morphs", () => {
-    const light = (morph: LionMorph, token: string) => lightness(colorOf(morph, token));
-    expect(light("dark-mane", "mane")).toBeLessThan(0.8 * light("male", "mane"));
-    expect(light("white", "body")).toBeGreaterThan(light("male", "body"));
+    const BODY = ".rs-li-f:not(.rs-li-far *)";
+    const light = (morph: LionMorph, part: string) => lightness(colorOf(morph, part));
+    expect(light("dark-mane", ".rs-li-mn")).toBeLessThan(0.8 * light("male", ".rs-li-mn"));
+    expect(light("white", BODY)).toBeGreaterThan(light("male", BODY));
     // Leucism, not albinism: nose, eye and mouth keep their pigment
-    const [red, green, blue] = channels(colorOf("white", "eye"));
+    const [red, green, blue] = channels(colorOf("white", ".rs-li-ey"));
     expect(red).toBeGreaterThan(green);
     expect(green).toBeGreaterThan(2 * blue);
-    expect(contrast(colorOf("white", "dark"), colorOf("white", "body"))).toBeGreaterThan(3);
+    expect(contrast(colorOf("white", ".rs-li-dk"), colorOf("white", BODY))).toBeGreaterThan(3);
   });
 
   it("FR-010: the lines that part mane, ruff and face lie inside the shape", () => {

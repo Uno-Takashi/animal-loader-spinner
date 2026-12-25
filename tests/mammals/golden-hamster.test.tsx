@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GOLDEN_HAMSTER_INFO, GoldenHamsterSpinner } from "../../src/mammals/golden-hamster";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -12,6 +12,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   pathStrokes,
   poseOf,
   runs,
@@ -428,22 +429,24 @@ describe("Golden hamster", () => {
 
   it("FR-010, FR-011: the colors of the morphs", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
+      tokenOf(setup(props).frame, name);
+    const color = (morph: (typeof MORPHS)[number], part: string) =>
+      paintOf(poseOf(setup({ morph }).frame), `.rs-gh-${part}`);
     for (const morph of MORPHS) {
       const agouti = morph === "golden" || morph === "banded";
       expect(token({ morph }, "mark") === "var(--rs-body)", morph).toBe(!agouti);
       expect(token({ morph }, "brow") === "var(--rs-body)", morph).toBe(!agouti);
       expect(token({ morph }, "band") === "transparent", morph).toBe(morph !== "banded");
       expect(token({ morph }, "ring") === "transparent", morph).toBe(morph !== "sable");
-      const [red, green] = channels(token({ morph }, "eye"));
+      const [red, green] = channels(color(morph, "eye"));
       expect(red - green > 80, morph).toBe(morph === "white");
     }
-    expect(lightness(token({ morph: "sable" }, "body"))).toBeLessThan(260);
+    expect(lightness(color("sable", "body"))).toBeLessThan(260);
     // The belly of the sable is dark too: only the rings are pale.
-    const pale = (name: string) => lightness(token({ morph: "sable" }, name));
+    const pale = (part: string) => lightness(color("sable", part));
     expect(pale("light") - pale("body")).toBeLessThan(60);
     expect(pale("ring") - pale("body")).toBeGreaterThan(300);
-    expect(lightness(token({ morph: "white" }, "body"))).toBeGreaterThan(720);
+    expect(lightness(color("white", "body"))).toBeGreaterThan(720);
     expect(token({ morph: "white" }, "edge")).toMatch(/^#/);
   });
 });

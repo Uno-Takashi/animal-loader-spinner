@@ -4,7 +4,7 @@ import {
   LoggerheadSeaTurtleSpinner,
 } from "../../src/reptiles/loggerhead-sea-turtle";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, stops } from "../helpers";
+import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/021-loggerhead-sea-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -503,15 +503,12 @@ describe("Loggerhead sea turtle", () => {
   describe("Colors and morphs", () => {
     it("FR-015: a reddish-brown shell with darker seams, and an orange-brown head and flippers with pale yellowish margins; no green", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#a34a2a");
-      expect(frame.style.getPropertyValue("--rs-seam")).toBe("#5e2413");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#cc9448");
-      expect(frame.style.getPropertyValue("--rs-scale")).toBe("#bf6f3a");
-      expect(frame.style.getPropertyValue("--rs-water")).toBe("#4d9fd6");
-      const rgb = (token: string) =>
-        (/^#(..)(..)(..)$/.exec(frame.style.getPropertyValue(`--rs-${token}`))?.slice(1) ?? []).map(
-          (v) => Number.parseInt(v, 16),
-        );
+      expect(tokenOf(frame, "shell")).toBe("#a34a2a");
+      expect(tokenOf(frame, "seam")).toBe("#5e2413");
+      expect(tokenOf(frame, "skin")).toBe("#cc9448");
+      expect(tokenOf(frame, "scale")).toBe("#bf6f3a");
+      expect(tokenOf(frame, "water")).toBe("#4d9fd6");
+      const rgb = (token: string) => channels(tokenOf(frame, token));
       // The animal: red is the strongest channel and blue the weakest everywhere
       for (const token of ["shell", "seam", "skin", "scale", "eye"]) {
         const [r = 0, g = 0, b = 0] = rgb(token);

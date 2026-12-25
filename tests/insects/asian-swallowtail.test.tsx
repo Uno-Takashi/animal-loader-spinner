@@ -5,7 +5,7 @@ import {
 } from "../../src/insects/asian-swallowtail";
 import type { AsianSwallowtailBehavior } from "../../src/insects/asian-swallowtail";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -16,6 +16,7 @@ import {
   expectSeamless,
   isOver,
   moments,
+  paintOf,
   poseOf,
   strokesOf,
   turnOf,
@@ -108,10 +109,7 @@ describe("Asian swallowtail", () => {
       ["near", "ground"],
       ["far", "shade"],
     ] as const) {
-      for (const panel of still.all(`.rs-aw-${side} .rs-aw-pale`)) {
-        const color = frame.style.getPropertyValue(`--rs-${token}`);
-        expect(still.value(panel, "fill", "rest")).toBe(color);
-      }
+      expect(paintOf(still, `.rs-aw-${side} .rs-aw-pale`)).toBe(tokenOf(frame, token));
     }
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const pose = posed(id);
@@ -131,7 +129,7 @@ describe("Asian swallowtail", () => {
     const { frame } = setup();
     const pose = poseOf(frame);
     const streak = pose.all(".rs-aw-near .rs-aw-streak")[0] as Element;
-    expect(pose.value(streak, "stroke", "rest")).toBe(frame.style.getPropertyValue("--rs-ground"));
+    expect(pose.value(streak, "stroke", "rest")).toBe(tokenOf(frame, "ground"));
     expect(pose.value(streak, "fill", "rest")).toBe("none");
     const lines = strokesOf(streak);
     expect(lines.length).toBeGreaterThanOrEqual(3);
@@ -160,15 +158,11 @@ describe("Asian swallowtail", () => {
     const width = (part: string) => Number(pose.value(part, "stroke-width", "rest"));
     expect(width(CLUBS)).toBeGreaterThan(1.4 * width(ANTENNAE));
     // Neither dark nor light: at least 3:1 on white and on the dark page
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    const thin = [LEGS, CLUBS, ANTENNAE, ".rs-aw-lip"].flatMap((part) => pose.all(part));
-    for (const part of thin) expect(pose.value(part, "stroke", "rest")).toBe(token("limb"));
-    expect(contrast(token("limb"), "#ffffff")).toBeGreaterThan(3);
-    expect(contrast(token("limb"), "#0d1117")).toBeGreaterThan(3);
+    const thin = paintOf(pose, [LEGS, CLUBS, ANTENNAE, ".rs-aw-lip"].join(), "stroke");
+    expect(contrast(thin, "#ffffff")).toBeGreaterThan(3);
+    expect(contrast(thin, "#0d1117")).toBeGreaterThan(3);
     // The veins and the borders of the wings stay dark
-    for (const wing of pose.all(".rs-aw-near > .rs-aw-dark")) {
-      expect(pose.value(wing, "fill", "rest")).toBe(token("dark"));
-    }
+    expect(paintOf(pose, ".rs-aw-near > .rs-aw-dark")).toBe(tokenOf(frame, "dark"));
   });
 
   it("FR-006: all six feet are on what she stands on, the leaf or the flower", () => {
@@ -463,14 +457,12 @@ describe("Asian swallowtail", () => {
 
   it("FR-012: spring has wider pale panels, a wider and lighter blue band and the same ground", () => {
     const look = (morph: "summer" | "spring") => {
-      const { frame } = setup({ morph });
-      const pose = poseOf(frame);
-      const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
+      const pose = poseOf(setup({ morph }).frame);
       const width = (part: string) =>
         Number(pose.value(pose.all(part)[0] as Element, "stroke-width", "rest"));
       return {
-        ground: token("ground"),
-        blue: token("blue"),
+        ground: paintOf(pose, ".rs-aw-near .rs-aw-pale"),
+        blue: paintOf(pose, ".rs-aw-blue", "stroke"),
         band: width(".rs-aw-blue"),
         panels: width(".rs-aw-pale"),
       };

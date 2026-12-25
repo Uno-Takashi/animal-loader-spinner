@@ -12,6 +12,7 @@ import {
   expectPlanted,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   range,
   runs,
@@ -256,12 +257,9 @@ describe("African elephant", () => {
 
   it("FR-009: skin, dust and ground take the color of the soil: red in Tsavo, pale in Etosha", () => {
     const colors = (morph?: "tsavo-red" | "etosha-white") => {
-      const { frame } = setup({ morph });
-      const [skin = "", dust = "", coat = ""] = ["body", "dust", "coat"].map((name) =>
-        frame.style.getPropertyValue(`--rs-${name}`),
-      );
-      const ground = poseOf(frame).value(".rs-ae-gr", "stroke", 0) ?? "";
-      return [skin, dust, coat, ground];
+      const pose = poseOf(setup({ morph }).frame);
+      const skin = [".rs-ae-f:not(.rs-ae-far *)", ".rs-ae-d", ".rs-ae-c"];
+      return [...skin.map((part) => paintOf(pose, part)), paintOf(pose, ".rs-ae-gr", "stroke")];
     };
     const [gray, tsavo, etosha] = [colors(), colors("tsavo-red"), colors("etosha-white")];
     const warmth = (color = "") => channels(color)[0] - channels(color)[2];

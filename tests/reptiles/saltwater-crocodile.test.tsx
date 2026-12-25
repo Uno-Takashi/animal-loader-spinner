@@ -4,7 +4,7 @@ import {
   SaltwaterCrocodileSpinner,
 } from "../../src/reptiles/saltwater-crocodile";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, speciesCss, spinnerSetup } from "../helpers";
+import { keyframes, speciesCss, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/026-saltwater-crocodile/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -384,11 +384,11 @@ describe("Saltwater crocodile", () => {
   describe("Colors and morphs", () => {
     it("FR-016: a dark greenish-drab body, darker markings, a pale yellow underside and teeth", () => {
       const { frame, css } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#6a7a43");
-      expect(frame.style.getPropertyValue("--rs-belly")).toBe("#d9c77f");
-      expect(frame.style.getPropertyValue("--rs-band")).toBe("#35401f");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("#e6da55");
-      expect(frame.style.getPropertyValue("--rs-water")).toBe("#3f9ccf");
+      expect(tokenOf(frame, "body")).toBe("#6a7a43");
+      expect(tokenOf(frame, "belly")).toBe("#d9c77f");
+      expect(tokenOf(frame, "band")).toBe("#35401f");
+      expect(tokenOf(frame, "eye")).toBe("#e6da55");
+      expect(tokenOf(frame, "water")).toBe("#3f9ccf");
       // The teeth take the color of the underside
       expect(frame.querySelectorAll(".rs-sc-tooth.rs-sc-belly").length).toBe(2);
       expect(css).toContain(".rs-sc-belly{fill:var(--rs-belly)}");

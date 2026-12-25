@@ -16,6 +16,7 @@ import {
   expectSeamless,
   isOver,
   moments,
+  paintOf,
   poseOf,
   runs,
   turnOf,
@@ -231,7 +232,7 @@ describe("Ocellaris clownfish", () => {
 
   it("FR-009: the morphs: orange or black, wider and irregular bars, and no bars", () => {
     const body = (morph: ClownfishMorph) =>
-      setup({ morph }).frame.style.getPropertyValue("--rs-body");
+      paintOf(scene("nestle", morph), ".rs-cl-body,.rs-cl-fin");
     for (const morph of ["normal", "snowflake", "naked"] as const) {
       const [red, green, blue] = channels(body(morph));
       expect(red, morph).toBeGreaterThan(1.5 * green);

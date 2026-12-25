@@ -5,7 +5,7 @@ import {
 } from "../../src/insects/rhinoceros-beetle";
 import type { RhinocerosBeetleBehavior } from "../../src/insects/rhinoceros-beetle";
 import { describeSpinnerContract } from "../contract";
-import { contrast, lightness, spinnerSetup } from "../helpers";
+import { contrast, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -19,6 +19,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   strokesOf,
   turnOf,
@@ -376,7 +377,7 @@ describe("Japanese rhinoceros beetle", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const { frame } = setup({ behavior: id });
       const pose = poseOf(frame);
-      const edge = frame.style.getPropertyValue("--rs-edge");
+      const edge = tokenOf(frame, "edge");
       const copies = pose.all(".rs-rb-edge path");
       const shapes = pose.all(OUTLINE).filter((shape) => !shape.closest(".rs-rb-edge"));
       expect(shapes.length).toBeGreaterThan(15);
@@ -406,7 +407,7 @@ describe("Japanese rhinoceros beetle", () => {
       );
     }
     for (const morph of ["normal", "red", "black"] as const) {
-      const edge = setup({ morph }).frame.style.getPropertyValue("--rs-edge");
+      const edge = tokenOf(setup({ morph }).frame, "edge");
       expect(contrast(edge, "#0d1117"), morph).toBeGreaterThanOrEqual(3);
       expect(contrast(edge, "#ffffff"), morph).toBeGreaterThanOrEqual(3);
     }
@@ -429,13 +430,14 @@ describe("Japanese rhinoceros beetle", () => {
   });
 
   it("FR-011: the morphs differ in lightness", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
+    const light = (morph: "normal" | "red" | "black", part: string) =>
+      lightness(paintOf(poseOf(setup({ morph }).frame), own(part)));
     for (const morph of ["normal", "red", "black"] as const) {
       // Dark, but none so dark that it is lost on the dark background (#0d1117)
-      expect(lightness(token({ morph }, "horn"))).toBeGreaterThan(lightness("#0d1117") + 90);
-      expect(lightness(token({ morph }, "horn"))).toBeLessThan(lightness(token({ morph }, "body")));
+      const horn = light(morph, ".rs-rb-dark");
+      expect(horn).toBeGreaterThan(lightness("#0d1117") + 90);
+      expect(horn).toBeLessThan(light(morph, ".rs-rb-body"));
     }
-    expect(lightness(token({ morph: "black" }, "body"))).toBeLessThan(lightness(token({}, "body")));
+    expect(light("black", ".rs-rb-body")).toBeLessThan(light("normal", ".rs-rb-body"));
   });
 });

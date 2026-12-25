@@ -5,16 +5,18 @@ import {
   AmericanFlamingoSpinner,
 } from "../../src/birds/american-flamingo";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, chroma, contrast, lightness, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
   apply,
   distance,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   isInside,
   isOver,
+  paintOf,
   poseOf,
   turnOf,
 } from "../pose";
@@ -58,6 +60,23 @@ function scene(behavior: AmericanFlamingoBehavior) {
 
 const SHARES = Array.from({ length: 100 }, (_, i) => i / 100);
 const between = (from: number, to: number) => SHARES.filter((t) => t >= from && t <= to);
+/** The colors of the parts of a morph. */
+const look = (morph: "adult" | "juvenile") => {
+  const pose = poseOf(setup({ morph }).frame);
+  return {
+    body: paintOf(pose, ".rs-fg-body,.rs-fg-skull"),
+    neck: paintOf(pose, ".rs-fg-neck", "stroke"),
+    wing: paintOf(pose, ".rs-fg-wing"),
+    leg: paintOf(pose, ".rs-fg-near .rs-fg-leg", "stroke"),
+    foot: paintOf(pose, ".rs-fg-near .rs-fg-foot"),
+    far: paintOf(pose, ".rs-fg-far .rs-fg-leg", "stroke"),
+    bill: paintOf(pose, ".rs-fg-bill"),
+    mid: paintOf(pose, ".rs-fg-mid"),
+    tip: paintOf(pose, ".rs-fg-tip"),
+    eye: paintOf(pose, ".rs-fg-iris"),
+    pupil: paintOf(pose, ".rs-fg-pupil"),
+  };
+};
 const x = (p: Point) => p[0];
 const y = (p: Point) => p[1];
 /** The surface of the water, read from the line it is drawn with. */
@@ -74,6 +93,7 @@ describe("American flamingo", () => {
     morphs: ["adult", "juvenile"],
     primary: "body",
     secondary: "wing",
+    paper: ["eye", "lid", "line", "seam"],
   });
 
   it("FR-001: the feet stand on the bottom, under the surface, and the body is above it", () => {
@@ -145,14 +165,13 @@ describe("American flamingo", () => {
   });
 
   it("FR-004, FR-005: a bill pale at the root, pink in the middle and dark at the tip, and dark flight feathers under a deeper pink wing", () => {
-    const { frame } = setup();
-    const value = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    expect(contrast(value("bill"), value("tip"))).toBeGreaterThan(5);
-    expect(lightness(value("wing"))).toBeLessThan(lightness(value("body")));
-    expect(contrast(value("mid"), value("tip"))).toBeGreaterThan(3);
-    expect(lightness(value("bill"))).toBeGreaterThan(lightness(value("mid")) + 60);
-    for (const pink of ["body", "wing", "leg", "mid"]) {
-      const [r, g, b] = channels(value(pink));
+    const color = look("adult");
+    expect(contrast(color.bill, color.tip)).toBeGreaterThan(5);
+    expect(lightness(color.wing)).toBeLessThan(lightness(color.body));
+    expect(contrast(color.mid, color.tip)).toBeGreaterThan(3);
+    expect(lightness(color.bill)).toBeGreaterThan(lightness(color.mid) + 60);
+    for (const pink of ["body", "neck", "wing", "leg", "foot", "far", "mid"] as const) {
+      const [r, g, b] = channels(color[pink]);
       expect(r, pink).toBeGreaterThan(Math.max(g, b) + 60);
     }
     const { pose } = scene("one-leg");
@@ -292,29 +311,26 @@ describe("American flamingo", () => {
   });
 
   it("FR-010: the juvenile is gray, without any pink, and has a dark eye", () => {
-    const { frame } = setup({ morph: "juvenile" });
-    for (const name of ["body", "wing", "leg", "far", "bill", "mid"]) {
-      const rgb = channels(frame.style.getPropertyValue(`--rs-${name}`));
-      expect(Math.max(...rgb) - Math.min(...rgb), name).toBeLessThan(20);
-    }
+    const { eye, pupil, tip: _, ...gray } = look("juvenile");
+    for (const [part, color] of Object.entries(gray)) expect(chroma(color), part).toBeLessThan(20);
     // Its eye is dark and dull, that of the adult is light
-    const value = (of: HTMLElement, name: string) => of.style.getPropertyValue(`--rs-${name}`);
-    expect(contrast(value(frame, "eye"), value(frame, "body"))).toBeGreaterThan(2);
-    expect(contrast(value(frame, "eye"), value(frame, "pupil"))).toBeGreaterThan(2);
-    expect(lightness(value(frame, "eye"))).toBeLessThan(lightness(value(frame, "body")));
-    const adult = setup().frame;
-    expect(lightness(value(adult, "eye"))).toBeGreaterThan(lightness(value(adult, "body")));
+    expect(contrast(eye, gray.body)).toBeGreaterThan(2);
+    expect(contrast(eye, pupil)).toBeGreaterThan(2);
+    expect(lightness(eye)).toBeLessThan(lightness(gray.body));
+    const adult = look("adult");
+    expect(lightness(adult.eye)).toBeGreaterThan(lightness(adult.body));
   });
 
   it("FR-011: mono cuts out only the eye, the lines of the wing and the edges of wing and bill", () => {
-    const { frame } = setup({ variant: "mono" });
-    const paper = [...frame.style]
-      .filter((name) => name.startsWith("--rs-") && name !== "--rs-paper")
-      .filter((name) => /paper|canvas$/i.test(frame.style.getPropertyValue(name)))
-      .map((name) => name.slice("--rs-".length));
-    expect(paper.sort()).toEqual(["eye", "lid", "line", "seam"]);
+    const [ink, paper] = ["#112233", "#ddeeff"];
+    const pose = poseOf(setup({ variant: "mono", color: ink, secondaryColor: paper }).frame);
+    const filled = ["body", "skull", "wing", "web", "ankle", "bill", "mid", "tip", "pupil"];
+    expect(paintOf(pose, filled.map((part) => `.rs-fg-${part}`).join())).toBe(ink);
+    expect(paintOf(pose, ".rs-fg-neck,.rs-fg-leg,.rs-fg-wave", "stroke")).toBe(ink);
+    expect(paintOf(pose, ".rs-fg-iris")).toBe(paper);
+    expect(paintOf(pose, ".rs-fg-line,.rs-fg-wing,.rs-fg-seam,.rs-fg-lid", "stroke")).toBe(paper);
     // The water is a line only
-    expect(poseOf(frame).opacity(".rs-fg-water", 0)).toBe(0);
+    expect(pose.opacity(".rs-fg-water", 0)).toBe(0);
     expect(poseOf(setup().frame).opacity(".rs-fg-water", 0)).toBeGreaterThan(0.2);
   });
 
@@ -330,21 +346,11 @@ describe("American flamingo", () => {
       expect(scene(behavior).pose.opacity(".rs-fg-lid", 0)).toBe(0);
   });
 
-  it("SC-002: no motion jumps where it begins again", () => {
-    for (const behavior of BEHAVIORS) expectSeamless(scene(behavior).pose);
-  });
-
-  it("SC-002: head, bill, tail and feet stay inside the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      const { pose, at } = scene(behavior);
-      for (const t of SHARES)
-        for (const part of [".rs-fg-bird", ".rs-fg-head"]) {
-          const box = pose.box(part, at(t));
-          expect(box.left, `${behavior} at ${t}`).toBeGreaterThan(1);
-          expect(box.right).toBeLessThan(99);
-          expect(box.top).toBeGreaterThan(1);
-          expect(box.bottom).toBeLessThan(98.5);
-        }
+  it("SC-002: no motion jumps where it begins again, and everything stays inside the frame", () => {
+    for (const { id, cycleSeconds } of AMERICAN_FLAMINGO_INFO.behaviors) {
+      const { pose } = scene(id);
+      expectSeamless(pose);
+      expectInFrame(pose, cycleSeconds, { overshoot: -1.5 });
     }
   });
 });

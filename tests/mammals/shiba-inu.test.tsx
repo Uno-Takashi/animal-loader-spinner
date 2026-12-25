@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SHIBA_INU_INFO, ShibaInuSpinner } from "../../src/mammals/shiba-inu";
 import { describeSpinnerContract } from "../contract";
-import { expectStrictlyDecreasing, lightness, spinnerSetup } from "../helpers";
+import { expectStrictlyDecreasing, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -12,6 +12,7 @@ import {
   expectPlanted,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   runs,
   strokesOf,
@@ -478,23 +479,26 @@ describe("Shiba Inu", () => {
     expect(rims).toHaveLength(3); // belly, chest, cheek
     for (const rim of rims) {
       expect(pose.opacity(rim, 0)).toBe(1);
-      expect(pose.value(rim, "stroke", 0)).toBe(frame.style.getPropertyValue("--rs-ink"));
+      expect(pose.value(rim, "stroke", 0)).toBe(tokenOf(frame, "ink"));
       expect(Number(pose.value(rim, "stroke-width", 0))).toBeGreaterThan(2);
     }
   });
 
   it("FR-010: the coats", () => {
-    const color = (morph: (typeof MORPHS)[number], name: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
+    const token = (morph: (typeof MORPHS)[number], name: string) =>
+      tokenOf(setup({ morph }).frame, name);
+    const own = ":not(.rs-si-edge *, .rs-si-hem *, .rs-si-far *)";
     for (const morph of MORPHS) {
       // Pale below in every coat, and dark eyes
-      expect(lightness(color(morph, "light"))).toBeGreaterThan(lightness(color(morph, "body")));
-      expect(lightness(color(morph, "eye"))).toBeLessThan(150);
+      const pose = poseOf(setup({ morph }).frame);
+      const light = (part: string) => lightness(paintOf(pose, part + own));
+      expect(light(".rs-si-lt")).toBeGreaterThan(light(".rs-si-f.rs-si-coat"));
+      expect(light(".rs-si-ey")).toBeLessThan(150);
       // Black tips in the sesame only; tan legs in the black and tan only
-      expect(color(morph, "tips") !== "transparent").toBe(morph === "sesame");
-      expect(color(morph, "leg") !== "var(--rs-body)").toBe(morph === "black-tan");
-      expect(color(morph, "edge") !== "transparent").toBe(["black-tan", "white"].includes(morph));
+      expect(token(morph, "tips") !== "transparent").toBe(morph === "sesame");
+      expect(token(morph, "leg") !== "var(--rs-body)").toBe(morph === "black-tan");
+      expect(token(morph, "edge") !== "transparent").toBe(["black-tan", "white"].includes(morph));
     }
-    expect(color("black-tan", "tan")).toBe(color("black-tan", "leg"));
+    expect(token("black-tan", "tan")).toBe(token("black-tan", "leg"));
   });
 });

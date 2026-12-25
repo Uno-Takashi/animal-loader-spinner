@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { JAPANESE_MAMUSHI_INFO, JapaneseMamushiSpinner } from "../../src/reptiles/japanese-mamushi";
 import type { JapaneseMamushiMorph } from "../../src/reptiles/japanese-mamushi";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, lightness, spinnerSetup, stops } from "../helpers";
+import { channels, keyframes, lightness, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/028-japanese-mamushi/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -15,9 +15,7 @@ const TOKENS = ["body", "blotch", "core", "eye", "tongue", "leaf"] as const;
 /** The colors of the tokens of a morph, in the color variant. */
 function colorsOf(morph: JapaneseMamushiMorph): Record<string, string> {
   const { frame } = setup({ morph });
-  return Object.fromEntries(
-    TOKENS.map((token) => [token, frame.style.getPropertyValue(`--rs-${token}`)]),
-  );
+  return Object.fromEntries(TOKENS.map((token) => [token, tokenOf(frame, token)]));
 }
 
 /** Every coordinate pair written in a path (absolute commands only). */
@@ -437,8 +435,8 @@ describe("Japanese mamushi", () => {
 
     it("FR-015: with the color prop, the middles of the Melanistic blotches are still the body's color", () => {
       // FR-015: the middles of the Melanistic blotches are still the body's color
-      const melanistic = setup({ morph: "melanistic", color: "#123456" }).frame.style;
-      expect(melanistic.getPropertyValue("--rs-core")).toBe("var(--rs-body)");
+      const melanistic = setup({ morph: "melanistic", color: "#123456" }).frame;
+      expect(tokenOf(melanistic, "core")).toBe("var(--rs-body)");
     });
   });
 });

@@ -4,7 +4,16 @@ import {
   AlligatorSnappingTurtleSpinner,
 } from "../../src/reptiles/alligator-snapping-turtle";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, stops } from "../helpers";
+import {
+  channels,
+  chroma,
+  contrast,
+  keyframes,
+  luminance,
+  spinnerSetup,
+  stops,
+  tokenOf,
+} from "../helpers";
 
 // The requirements in specs/029-alligator-snapping-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -24,15 +33,6 @@ function selectors(css: string, body: RegExp): string[] {
     .filter((m) => body.test(m[2] ?? ""))
     .flatMap((m) => (m[1] ?? "").split(","))
     .map((s) => s.trim());
-}
-
-/** Relative luminance of a `#rrggbb` color (0 = black, 1 = white). */
-function luminance(hex: string): number {
-  const [r = 0, g = 0, b = 0] = (/^#(..)(..)(..)$/.exec(hex)?.slice(1) ?? []).map((v) => {
-    const c = Number.parseInt(v, 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 // The jaw joint: the head, the lower jaw and the inside of the mouth all turn about it.
@@ -494,7 +494,7 @@ describe("Alligator snapping turtle", () => {
   describe("Colors and morphs", () => {
     it("FR-015: a dark brown shell with lighter keels on its face, yellowish-brown skin, a gray mouth, a dark eye and a pink lure", () => {
       const { frame } = setup();
-      const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
+      const token = (name: string) => tokenOf(frame, name);
       expect(token("shell")).toBe("#6f5a45");
       expect(token("shade")).toBe("#57452f");
       expect(token("keel")).toBe("#b39c74");
@@ -507,9 +507,7 @@ describe("Alligator snapping turtle", () => {
       expect(luminance(token("shade"))).toBeLessThan(luminance(token("shell")));
       expect(luminance(token("dark"))).toBeLessThan(luminance(token("shade")));
       // Pink: red is the largest channel, and blue is above green
-      const [r = 0, g = 0, b = 0] = (/^#(..)(..)(..)$/.exec(token("lure"))?.slice(1) ?? []).map(
-        (v) => Number.parseInt(v, 16),
-      );
+      const [r, g, b] = channels(token("lure"));
       expect(r).toBeGreaterThan(b);
       expect(b).toBeGreaterThan(g);
       // The eye is the dark token, the darkest of all; the tail is skin
@@ -519,7 +517,7 @@ describe("Alligator snapping turtle", () => {
 
     it("FR-020: the inside of the mouth is a mid gray of its own, not the black of the eye and not pink", () => {
       const { frame, css } = setup();
-      const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
+      const token = (name: string) => tokenOf(frame, name);
       // The wedge has its own token; the eye is the only thing drawn in the dark token
       const gape = frame.querySelector(".rs-as-gape");
       expect(gape?.classList.contains("rs-as-mouth")).toBe(true);
@@ -534,14 +532,10 @@ describe("Alligator snapping turtle", () => {
       // Not black: no darker than the shell, and well clear of the eye and of a dark page
       expect(luminance(token("mouth"))).toBeGreaterThanOrEqual(luminance(token("shell")));
       expect(luminance(token("mouth"))).toBeGreaterThan(3 * luminance(token("dark")));
-      const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      expect(contrast(luminance(token("mouth")), luminance("#0d1117"))).toBeGreaterThanOrEqual(3);
-      expect(contrast(luminance(token("mouth")), luminance("#ffffff"))).toBeGreaterThanOrEqual(3);
+      expect(contrast(token("mouth"), "#0d1117")).toBeGreaterThanOrEqual(3);
+      expect(contrast(token("mouth"), "#ffffff")).toBeGreaterThanOrEqual(3);
       // Gray: the three channels are within 16 of each other (the skin's are 59 apart)
-      const [r = 0, g = 0, b = 0] = (/^#(..)(..)(..)$/.exec(token("mouth"))?.slice(1) ?? []).map(
-        (v) => Number.parseInt(v, 16),
-      );
-      expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(16);
+      expect(chroma(token("mouth"))).toBeLessThanOrEqual(16);
     });
 
     it("FR-016: the rim that separates the shell from the neck and the limbs has the color of the near keels", () => {

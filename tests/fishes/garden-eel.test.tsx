@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../../src/fishes/garden-eel";
 import type { GardenEelBehavior } from "../../src/fishes/garden-eel";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup } from "../helpers";
+import { lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -11,6 +11,7 @@ import {
   expectInFrame,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   turnOf,
 } from "../pose";
@@ -282,11 +283,15 @@ describe("Spotted garden eel", () => {
   });
 
   it("FR-010: black on a pale body as an adult, dark without a visible pattern as a juvenile", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    expect(lightness(token({}, "body"))).toBeGreaterThan(3 * 0xc0);
-    expect(lightness(token({}, "spot"))).toBeLessThan(3 * 0x40);
-    expect(lightness(token({ morph: "juvenile" }, "body"))).toBeLessThan(3 * 0x60);
-    expect(token({ morph: "juvenile" }, "spot")).toBe("var(--rs-body)");
+    const [adult, juvenile] = [setup().frame, setup({ morph: "juvenile" }).frame];
+    for (const [body, spot, property] of [
+      [".rs-ge-body", ".rs-ge-spot", "fill"],
+      [".rs-ge-rod", ".rs-ge-dots", "stroke"],
+    ] as const) {
+      expect(lightness(paintOf(poseOf(adult), body, property))).toBeGreaterThan(3 * 0xc0);
+      expect(lightness(paintOf(poseOf(adult), spot, property))).toBeLessThan(3 * 0x40);
+      expect(lightness(paintOf(poseOf(juvenile), body, property))).toBeLessThan(3 * 0x60);
+    }
+    expect(tokenOf(juvenile, "spot")).toBe("var(--rs-body)");
   });
 });

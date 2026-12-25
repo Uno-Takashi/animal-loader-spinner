@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../../src/birds/humboldt-penguin";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
@@ -14,6 +14,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   runs,
   strokesOf,
@@ -63,7 +64,7 @@ function expectBetween(value: number | undefined, low: number, high: number, whe
 }
 const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 const token = (props: Parameters<typeof setup>[0], name: string) =>
-  setup(props).frame.style.getPropertyValue(`--rs-${name}`);
+  tokenOf(setup(props).frame, name);
 
 describe("Humboldt penguin", () => {
   describeSpinnerContract(HumboldtPenguinSpinner, HUMBOLDT_PENGUIN_INFO, {
@@ -324,19 +325,23 @@ describe("Humboldt penguin", () => {
     ["juvenile", "belly"],
   ] as const)("FR-003, FR-011, FR-012: the colors of %s", (morph, band) => {
     expect(token({ morph }, "band")).toBe(`var(--rs-${band})`);
+    const pose = poseOf(setup({ morph }).frame);
     // Dark feet, not orange ones, and pink skin
-    expect(Math.max(...channels(token({ morph }, "foot")))).toBeLessThan(0x80);
-    const [red, green, blue] = channels(token({ morph }, "skin"));
+    for (const foot of pose.all(".rs-hp-foot"))
+      expect(Math.max(...channels(pose.value(foot, "fill", 0) ?? ""))).toBeLessThan(0x80);
+    const [red, green, blue] = channels(paintOf(pose, ".rs-hp-skin"));
     expect(red).toBeGreaterThan(Math.max(0xa0, green));
     expect(Math.abs(green - blue)).toBeLessThan(0x20);
   });
 
   it("FR-003, FR-011: the throat and the border of the face are white, in the juvenile dull", () => {
-    const young = { morph: "juvenile" } as const;
+    const [adult, young] = [poseOf(setup().frame), poseOf(setup({ morph: "juvenile" }).frame)];
+    const light = (pose: typeof adult, part: string, property?: string) =>
+      lightness(paintOf(pose, part, property));
+    const border = (pose: typeof adult) =>
+      light(pose, ".rs-hp-pale", "stroke") - light(pose, ".rs-hp-f");
     expect(token({}, "throat")).toBe("var(--rs-belly)");
-    expect(lightness(token(young, "throat"))).toBeLessThan(lightness(token({}, "belly")) - 0x100);
-    const border = (props: Parameters<typeof setup>[0]) =>
-      lightness(token(props, "pale")) - lightness(token(props, "body"));
-    expectBetween(border(young), 0x40, border({}) / 3);
+    expect(light(young, ".rs-hp-throat")).toBeLessThan(light(adult, ".rs-hp-w") - 0x100);
+    expectBetween(border(young), 0x40, border(adult) / 3);
   });
 });

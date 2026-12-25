@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BALL_PYTHON_INFO, BallPythonSpinner } from "../../src/reptiles/ball-python";
 import type { BallPythonMorph } from "../../src/reptiles/ball-python";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, lightness, spinnerSetup, stops } from "../helpers";
+import { channels, keyframes, lightness, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/009-ball-python/spec.md that can be verified from the structure. The
 // look (outline, colors, impression of the motion) is verified with the videos and stills attached
@@ -16,7 +16,7 @@ function colorsOf(morph: BallPythonMorph): Record<string, string> {
   return Object.fromEntries(
     ["body", "back", "blotch", "eye", "tongue", "pied"].map((token) => [
       token,
-      frame.style.getPropertyValue(`--rs-${token}`),
+      tokenOf(frame, token),
     ]),
   );
 }

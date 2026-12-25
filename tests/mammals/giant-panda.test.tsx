@@ -5,7 +5,7 @@ import {
   GiantPandaSpinner,
 } from "../../src/mammals/giant-panda";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
@@ -15,6 +15,7 @@ import {
   expectPlanted,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   turnOf,
 } from "../pose";
@@ -114,7 +115,7 @@ describe("Giant panda", () => {
 
   it("FR-002: ears, legs and the band over the shoulders are dark; head, trunk and rump are light", () => {
     const { pose, outline } = scene("eat-bamboo");
-    const token = (name: string) => setup().frame.style.getPropertyValue(`--rs-${name}`);
+    const token = (name: string) => tokenOf(setup().frame, name);
     const drawn = (selector: string) => pose.all(`:not(.rs-gp-edge) > ${selector}`);
     for (const part of drawn(".rs-gp-w"))
       if (!part.closest(".rs-gp-edge")) expect(pose.value(part, "fill", 0)).toBe(token("body"));
@@ -376,19 +377,26 @@ describe("Giant panda", () => {
   });
 
   it("FR-014: the brown one is brown with a dark nose, the white one has no patches and a pink nose", () => {
-    const color = (morph: "normal" | "brown" | "white", name: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
-    expect(color("normal", "patch")).toBe("var(--rs-mark)");
-    expect(color("brown", "patch")).toBe("var(--rs-mark)");
-    expect(color("white", "patch")).toBe("transparent");
-    expect(lightness(color("normal", "mark"))).toBeLessThan(200);
+    const token = (morph: "normal" | "brown" | "white", name: string) =>
+      tokenOf(setup({ morph }).frame, name);
+    const own = ":not(.rs-gp-edge *, .rs-gp-hem *, .rs-gp-hem, .rs-gp-far *)";
+    const look = (morph: "normal" | "brown" | "white") => {
+      const pose = poseOf(setup({ morph }).frame);
+      const mark = paintOf(pose, `.rs-gp-k${own}`);
+      expect(paintOf(pose, `:is(.rs-gp-limb, .rs-gp-band)${own}`, "stroke")).toBe(mark);
+      return { mark, nose: paintOf(pose, ".rs-gp-nose"), eye: paintOf(pose, ".rs-gp-eye") };
+    };
+    const [normal, brown, white] = [look("normal"), look("brown"), look("white")];
+    expect(token("normal", "patch")).toBe("var(--rs-mark)");
+    expect(token("brown", "patch")).toBe("var(--rs-mark)");
+    expect(token("white", "patch")).toBe("transparent");
+    expect(lightness(normal.mark)).toBeLessThan(200);
     const red = (hex: string) => channels(hex)[0];
-    const blue = (hex: string) => channels(hex)[2];
-    expect(red(color("brown", "mark")) - blue(color("brown", "mark"))).toBeGreaterThan(50);
-    expect(color("brown", "nose")).toBe(color("normal", "nose"));
-    expect(color("brown", "eye")).toBe(color("normal", "eye"));
-    expect(red(color("white", "nose"))).toBeGreaterThan(200);
-    expect(red(color("white", "eye"))).toBeGreaterThan(150);
-    expect(lightness(color("white", "mark"))).toBeGreaterThan(lightness(color("brown", "mark")));
+    expect(red(brown.mark) - channels(brown.mark)[2]).toBeGreaterThan(50);
+    expect(brown.nose).toBe(normal.nose);
+    expect(brown.eye).toBe(normal.eye);
+    expect(red(white.nose)).toBeGreaterThan(200);
+    expect(red(white.eye)).toBeGreaterThan(150);
+    expect(lightness(white.mark)).toBeGreaterThan(lightness(brown.mark));
   });
 });

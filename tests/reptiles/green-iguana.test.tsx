@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { GREEN_IGUANA_INFO, GreenIguanaSpinner } from "../../src/reptiles/green-iguana";
 import { describeSpinnerContract } from "../contract";
-import { expectStrictlyDecreasing, keyframes, speciesCss, spinnerSetup } from "../helpers";
+import {
+  channels,
+  expectStrictlyDecreasing,
+  keyframes,
+  speciesCss,
+  spinnerSetup,
+  tokenOf,
+} from "../helpers";
 
 // The requirements in specs/013-green-iguana/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -34,11 +41,6 @@ function longestEdge(path: Element | null): number {
     );
   }
   return longest;
-}
-
-/** The brightest channel of a `#rrggbb` color. */
-function brightest(hex: string): number {
-  return Math.max(...[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)));
 }
 
 describe("Green iguana", () => {
@@ -273,11 +275,11 @@ describe("Green iguana", () => {
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a green body with a lighter yellow-green dewlap, dark bands and a pale rim on the cheek scale", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#4f9f45");
-      expect(frame.style.getPropertyValue("--rs-dewlap")).toBe("#93c456");
-      expect(frame.style.getPropertyValue("--rs-band")).toBe("#27472b");
-      expect(frame.style.getPropertyValue("--rs-shield")).toBe("#d9e8bd");
-      expect(frame.style.getPropertyValue("--rs-branch")).toBe("#8a623e");
+      expect(tokenOf(frame, "body")).toBe("#4f9f45");
+      expect(tokenOf(frame, "dewlap")).toBe("#93c456");
+      expect(tokenOf(frame, "band")).toBe("#27472b");
+      expect(tokenOf(frame, "shield")).toBe("#d9e8bd");
+      expect(tokenOf(frame, "branch")).toBe("#8a623e");
     });
 
     it("FR-013: the cheek scale is a ring, so that the eye stays the only hole in the head in mono", () => {
@@ -292,32 +294,31 @@ describe("Green iguana", () => {
 
     it("Red is red on the body, the dewlap and the tail bands", () => {
       const { frame } = setup({ morph: "red" });
-      for (const token of ["--rs-body", "--rs-dewlap", "--rs-band"]) {
-        const hex = frame.style.getPropertyValue(token);
-        const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-        expect(r, `${token} ${hex}`).toBeGreaterThan(Math.max(g ?? 0, b ?? 0));
+      for (const token of ["body", "dewlap", "band"]) {
+        const hex = tokenOf(frame, token);
+        const [r, g, b] = channels(hex);
+        expect(r, `${token} ${hex}`).toBeGreaterThan(Math.max(g, b));
       }
     });
 
     it("FR-015: Blue uses no green or yellow on the body or the dewlap (blue is the strongest channel)", () => {
       const { frame } = setup({ morph: "blue" });
-      for (const token of ["--rs-body", "--rs-dewlap"]) {
-        const hex = frame.style.getPropertyValue(token);
-        const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-        expect(b, `${token} ${hex}`).toBeGreaterThan(g ?? 0);
-        expect(g, `${token} ${hex}`).toBeGreaterThan(r ?? 0);
+      for (const token of ["body", "dewlap"]) {
+        const hex = tokenOf(frame, token);
+        const [r, g, b] = channels(hex);
+        expect(b, `${token} ${hex}`).toBeGreaterThan(g);
+        expect(g, `${token} ${hex}`).toBeGreaterThan(r);
       }
     });
 
     it("FR-016: Albino uses no black pigment (nothing on the animal is close to black) and has a reddish eye", () => {
       const { frame } = setup({ morph: "albino" });
-      for (const token of ["--rs-body", "--rs-dewlap", "--rs-band", "--rs-shield", "--rs-eye"]) {
-        const hex = frame.style.getPropertyValue(token);
-        expect(brightest(hex), `${token} ${hex}`).toBeGreaterThan(0x90);
+      for (const token of ["body", "dewlap", "band", "shield", "eye"]) {
+        const hex = tokenOf(frame, token);
+        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
       }
-      const eye = frame.style.getPropertyValue("--rs-eye");
-      const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(eye.slice(i, i + 2), 16));
-      expect(r).toBeGreaterThan(Math.max(g ?? 0, b ?? 0) + 0x40);
+      const [r, g, b] = channels(tokenOf(frame, "eye"));
+      expect(r).toBeGreaterThan(Math.max(g, b) + 0x40);
     });
 
     it("FR-017: a morph changes only the colors (no morph-specific CSS, so the shape and the motion are shared)", () => {

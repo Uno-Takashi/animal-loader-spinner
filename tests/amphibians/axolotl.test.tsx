@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { AXOLOTL_INFO, AxolotlSpinner } from "../../src/amphibians/axolotl";
 import type { AxolotlBehavior } from "../../src/amphibians/axolotl";
 import { describeSpinnerContract } from "../contract";
-import { spinnerSetup } from "../helpers";
-import { type Time, expectSeamless, isOver, moments, poseOf, turnOf } from "../pose";
+import { channels, spinnerSetup, tokenOf } from "../helpers";
+import { type Time, expectSeamless, isOver, moments, paintOf, poseOf, turnOf } from "../pose";
 
 // The requirements in specs/032-axolotl/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -199,12 +199,12 @@ describe("Axolotl", () => {
 
   it("FR-009, FR-010: speckles and a shiny iris only where they belong", () => {
     for (const morph of ["leucistic", "wild", "golden-albino", "melanoid", "copper"] as const) {
-      const { style } = setup({ morph }).frame;
-      const token = (name: string) => style.getPropertyValue(`--rs-${name}`);
+      const { frame } = setup({ morph });
+      const token = (name: string) => tokenOf(frame, name);
       expect(token("spot") === "var(--rs-body)").toBe(morph !== "wild" && morph !== "copper");
       expect(token("iris") === "var(--rs-eye)").toBe(morph === "melanoid");
       // Only an animal without melanin has red eyes.
-      const red = Number.parseInt(token("eye").slice(1, 3), 16);
+      const red = channels(paintOf(poseOf(frame), ".rs-ax-eye"))[0];
       expect(red > 0x90).toBe(morph === "golden-albino");
     }
   });

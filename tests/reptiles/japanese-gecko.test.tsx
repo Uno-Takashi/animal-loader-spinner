@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { JAPANESE_GECKO_INFO, JapaneseGeckoSpinner } from "../../src/reptiles/japanese-gecko";
 import { describeSpinnerContract } from "../contract";
-import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { chroma, expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/007-japanese-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -24,12 +24,6 @@ function seconds(css: string, selector: string, name: string): number {
 
 /** The four limbs in document order: left fore, right fore, left hind, right hind. */
 const LIMBS = ["fl", "fr", "hl", "hr"] as const;
-
-/** A rough measure of how vivid a color is (the largest RGB value minus the smallest). */
-function chroma(hex: string): number {
-  const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  return Math.max(...channels) - Math.min(...channels);
-}
 
 describe("Schlegel's Japanese gecko", () => {
   // FR-011: the cycles
@@ -298,8 +292,8 @@ describe("Schlegel's Japanese gecko", () => {
   describe("Colors and morphs", () => {
     it("FR-009: a gray-brown body with a slightly darker pattern (no vivid colors)", () => {
       const { frame } = setup();
-      const body = frame.style.getPropertyValue("--rs-body");
-      const spot = frame.style.getPropertyValue("--rs-spot");
+      const body = tokenOf(frame, "body");
+      const spot = tokenOf(frame, "spot");
       expect(body).toBe("#a09382");
       expect(spot).toBe("#7d7162");
       expect(chroma(body)).toBeLessThan(0x30);

@@ -972,6 +972,18 @@ export function poseOf(frame: HTMLElement): Pose {
   };
 }
 
+/**
+ * The color of a part: what a selector finds is all painted in it. `property` is "stroke" for a line. Fails for
+ * a part that is given no color, and if two of them differ.
+ */
+export function paintOf(pose: Pose, selector: string, property = "fill", time: Time = "rest") {
+  const colors = pose.all(selector).map((part) => pose.value(part, property, time));
+  expect([...new Set(colors)], `${property} of ${selector} at ${time}`).toEqual([
+    expect.stringMatching(/^#[0-9a-f]{6}$/),
+  ]);
+  return colors[0] as string;
+}
+
 /** What an inner svg does to the coordinates in it. */
 function viewport(svg: Element): Matrix {
   const n = (name: string) => attributeOf(svg, name);

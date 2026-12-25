@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../../src/insects/hercules-beetle";
 import type { HerculesBeetleBehavior } from "../../src/insects/hercules-beetle";
 import { describeSpinnerContract } from "../contract";
-import { contrast, lightness, spinnerSetup } from "../helpers";
+import { contrast, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -15,6 +15,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   strokesOf,
   turnOf,
@@ -114,9 +115,7 @@ describe("Hercules beetle", () => {
     expect((fur.at(-1)?.[0] ?? NaN) - (fur[0]?.[0] ?? NaN)).toBeGreaterThan(25);
     const [behind, front] = [`${BODY} > .rs-hb-fur`, UPPER].map((part) => pose.all(part)[0]);
     expect(isOver(front as Element, behind as Element)).toBe(true);
-    expect(pose.value(behind as Element, "stroke", "rest")).toBe(
-      frame.style.getPropertyValue("--rs-fur"),
-    );
+    expect(pose.value(behind as Element, "stroke", "rest")).toBe(tokenOf(frame, "fur"));
   });
 
   it("FR-003: the lower horn is on the head, curves up to its tip, with one strong and one small tooth", () => {
@@ -383,7 +382,7 @@ describe("Hercules beetle", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const { frame } = setup({ behavior: id });
       const pose = poseOf(frame);
-      const edge = frame.style.getPropertyValue("--rs-edge");
+      const edge = tokenOf(frame, "edge");
       const place = (element: Element) =>
         JSON.stringify(moments(cycleSeconds, 0.2).map((t) => pose.matrix(element, t)));
       const width = (element: Element) =>
@@ -401,11 +400,11 @@ describe("Hercules beetle", () => {
         expect(width(copy) - width(shape)).toBeGreaterThanOrEqual(1);
         expect(width(copy) - width(shape)).toBeLessThanOrEqual(2);
       }
-      for (const copy of copies) expect(pose.value(copy, "stroke", "rest")).toBe(edge);
+      expect(paintOf(pose, ".rs-hb-edge path", "stroke")).toBe(edge);
       expect(isOver(own(pose, ".rs-hb-fem")[0] as Element, copies.at(-1) as Element)).toBe(true);
     }
     for (const morph of ["normal", "dark"] as const) {
-      const edge = setup({ morph }).frame.style.getPropertyValue("--rs-edge");
+      const edge = tokenOf(setup({ morph }).frame, "edge");
       expect(contrast(edge, "#0d1117"), morph).toBeGreaterThanOrEqual(3);
       expect(contrast(edge, "#ffffff"), morph).toBeGreaterThanOrEqual(3);
     }
@@ -413,9 +412,11 @@ describe("Hercules beetle", () => {
 
   it("FR-011, FR-012: seam, spots and eye have the color of the cut-outs; the dark morph only darkens the wing cases", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    const [olive, dark] = [token({}, "body"), token({ morph: "dark" }, "body")];
-    expect(lightness(olive) - lightness(dark)).toBeGreaterThan(200);
+      tokenOf(setup(props).frame, name);
+    const [olive, dark] = (["normal", "dark"] as const).map((morph) =>
+      lightness(paintOf(poseOf(setup({ morph }).frame), ".rs-hb-case:not(.rs-hb-edge *)")),
+    ) as [number, number];
+    expect(olive - dark).toBeGreaterThan(200);
     for (const name of ["horn", "edge", "fur", "line", "shine", "bark"]) {
       expect(token({ morph: "dark" }, name)).toBe(token({}, name));
     }
@@ -429,7 +430,9 @@ describe("Hercules beetle", () => {
     ] as const) {
       expect(pose.value(`.rs-hb-${part}`, property, "rest")).toBe(token({}, color));
     }
-    expect(contrast(token({}, "shine"), token({}, "horn"))).toBeGreaterThan(2.5);
+    expect(
+      contrast(token({}, "shine"), paintOf(pose, ".rs-hb-dark:not(.rs-hb-edge *)")),
+    ).toBeGreaterThan(2.5);
     // The seam ends inside the shape, so that the silhouette stays in one piece
     const shapes = [UPPER, CASE].map((part) => outline(pose, part));
     const seam = outline(pose, ".rs-hb-seam");
