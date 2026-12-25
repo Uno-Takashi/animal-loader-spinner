@@ -398,9 +398,9 @@ const HEAD = (
 // Low where a paw presses, high where it is lifted.
 const MAT = (
   <>
-    <path className="rs-ct-q1" d="M1 91C10 91 9 81.5 18 81.5C27 81.5 26 91 35 91Z" />
+    <path className="rs-ct-q1" d="M1.6 91C10 91 9 81.5 18 81.5C27 81.5 26 91 35 91Z" />
     <path className="rs-ct-q2" d="M17 91C26 91 25 81.5 34 81.5C43 81.5 42 91 51 91Z" />
-    <path d="M6 86.6H46C49.4 86.6 51 88 51 89.4Q51 91.6 48 91.6H4Q1 91.6 1 89.4C1 88 2.6 86.6 6 86.6Z" />
+    <path d="M6 86.6H46C49.4 86.6 51 88 51 89.4Q51 91.6 48 91.6H4Q1.6 91.6 1.6 89.4C1.6 88 2.6 86.6 6 86.6Z" />
   </>
 );
 

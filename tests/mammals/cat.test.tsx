@@ -8,6 +8,7 @@ import {
   type Pose,
   boxOf,
   distance,
+  expectInFrame,
   expectSeamless,
   isInside,
   isOver,
@@ -196,17 +197,18 @@ describe("Cat", () => {
     for (const step of steps) expect(Math.abs(step) / (4 / 100)).toBeLessThan(450);
   });
 
-  it("FR-005: the tail stays inside the frame all the way, and is in one piece", () => {
+  it.each(BEHAVIORS)("%s: nothing leaves the frame", (behavior) => {
+    expectInFrame(cat(behavior).pose, SECONDS[behavior]);
+  });
+
+  it("FR-005: the tail stays above the ground all the way, and is in one piece", () => {
     const { pose, all, tail } = cat("tail-up");
     const [a, b] = pose.matrix(tail[0] as Element, 0);
     const width = pose.value(pose.all(".rs-ct-edge .rs-ct-tail")[0] as Element, "stroke-width", 0);
     const half = (Number(width) / 2) * Math.hypot(a, b);
     for (const time of all) {
       const pieces = tail.map((piece) => pose.strokes(piece, time)[0] as Point[]);
-      const { left, right, top, bottom } = boxOf(pieces.flat());
-      expect(left - half, `left at ${time}`).toBeGreaterThanOrEqual(0);
-      expect(right + half, `right at ${time}`).toBeLessThanOrEqual(100);
-      expect(top - half, `top at ${time}`).toBeGreaterThanOrEqual(0);
+      const { bottom } = boxOf(pieces.flat());
       expect(bottom + half, `bottom at ${time}`).toBeLessThanOrEqual(96);
       for (const [i, [start]] of pieces.slice(1).entries()) {
         expect(distance(start as Point, pieces[i]?.at(-1) as Point)).toBeLessThan(1e-6);
