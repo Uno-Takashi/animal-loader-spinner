@@ -15,7 +15,7 @@ of each species are handled in the plans of the per-species specs (`specs/002-â€
 
 ## Technical Context
 
-**Language/Version**: TypeScript 6 (strict), React 18 or later
+**Language/Version**: TypeScript 7 (strict), React 18 or later
 (development and verification use React 19)
 
 **Primary Dependencies**: At runtime, React only (`peerDependencies`). For development, Vite 8 (library

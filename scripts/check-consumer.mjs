@@ -75,7 +75,7 @@ const PROJECTS = [
   },
   {
     name: "react-18",
-    about: "the last React 18, with the TypeScript this repository builds with",
+    about: "the last React 18, with the last TypeScript 6",
     versions: {
       react: "18.3.1",
       "react-dom": "18.3.1",
@@ -102,7 +102,7 @@ const FOLLOWS = [
   ["react-19", "react"],
   ["react-19", "react-dom"],
   ["react-19", "@types/react"],
-  ["react-18", "typescript"],
+  ["react-19", "typescript"],
 ];
 
 const MODES = [

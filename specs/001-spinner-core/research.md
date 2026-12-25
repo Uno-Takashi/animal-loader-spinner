@@ -234,11 +234,11 @@ reporting it.
 
 **The consumer projects** (versions are constants at the top of the script):
 
-| Project    | React  | `@types/react` | TypeScript | What it stands for                                                   |
-| ---------- | ------ | -------------- | ---------- | -------------------------------------------------------------------- |
-| `react-19` | 19.3.1 | 19.3.4         | 7.1.2      | What a new project gets today (`latest` of each)                     |
-| `react-18` | 18.3.1 | 18.3.33        | 6.0.3      | The last React 18, with the TypeScript this repository is built with |
-| `floor`    | 18.0.0 | 18.2.6         | 5.0.2      | The oldest of each that the package supports (FR-038)                |
+| Project    | React  | `@types/react` | TypeScript | What it stands for                                    |
+| ---------- | ------ | -------------- | ---------- | ----------------------------------------------------- |
+| `react-19` | 19.3.1 | 19.3.4         | 7.1.2      | What a new project gets today (`latest` of each)      |
+| `react-18` | 18.3.1 | 18.3.33        | 6.0.3      | The last React 18, with the last TypeScript 6         |
+| `floor`    | 18.0.0 | 18.2.6         | 5.0.2      | The oldest of each that the package supports (FR-038) |
 
 In each project: `renderToString` of every exported `*Spinner` and of `ReptileSpinner` for every species,
 morph and behavior, in color and mono, with `console.error` counted; `tsc` under `bundler`, `node16` and
