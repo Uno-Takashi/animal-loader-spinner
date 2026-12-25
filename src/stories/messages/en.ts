@@ -1,10 +1,12 @@
 import type { AnimalGroup } from "../../core/groups.js";
 
 export const en = {
-  groups: { reptiles: "Reptiles", amphibians: "Amphibians", mammals: "Mammals" } satisfies Record<
-    AnimalGroup,
-    string
-  >,
+  groups: {
+    reptiles: "Reptiles",
+    amphibians: "Amphibians",
+    mammals: "Mammals",
+    insects: "Insects",
+  } satisfies Record<AnimalGroup, string>,
   /** Pages and stories, by the name they have in the sidebar. */
   names: {
     Gallery: "Gallery",

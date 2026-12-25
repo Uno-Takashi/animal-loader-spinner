@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 32. For behaviors and morphs, the first one is the default.
+Species available: 33. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -200,6 +200,14 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | Species                                                                                             | Scientific name | Component and id        | Behaviors (`behavior`)                                                 | Morphs (`morph`)                                                                                                                                |
 | --------------------------------------------------------------------------------------------------- | --------------- | ----------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Cat](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/033-cat/spec.md)<br>ネコ | _Felis catus_   | `CatSpinner`<br>`"cat"` | `tail-up` (Tail up)<br>`slow-blink` (Slow blink)<br>`knead` (Kneading) | `brown-tabby` (Brown tabby)<br>`red-tabby` (Red (orange) tabby)<br>`calico` (Calico)<br>`tuxedo` (Tuxedo)<br>`black` (Black)<br>`white` (White) |
+
+### Insects
+
+Import path: `animal-loader-spinner/insects`, or `animal-loader-spinner/insects/<id>` for one species.
+
+| Species                                                                                                                                        | Scientific name         | Component and id                                   | Behaviors (`behavior`)                                                           | Morphs (`morph`)                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [Japanese rhinoceros beetle](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/034-rhinoceros-beetle/spec.md)<br>カブトムシ | _Trypoxylus dichotomus_ | `RhinocerosBeetleSpinner`<br>`"rhinoceros-beetle"` | `horn-pry` (Horn pry)<br>`sap-feed` (Sap feeding)<br>`wing-spread` (Wing spread) | `normal` (Dark brown)<br>`red` (Red)<br>`black` (Black) |
 
 <!-- species:end -->
 
