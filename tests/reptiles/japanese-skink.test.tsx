@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { JAPANESE_SKINK_INFO, JapaneseSkinkSpinner } from "../../src/reptiles/japanese-skink";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup } from "../helpers";
+import { channels, keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/017-japanese-skink/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with stills captured at fixed
@@ -372,12 +372,11 @@ describe("Japanese five-lined skink", () => {
   describe("Colors and morphs", () => {
     it("FR-015: the juvenile is dark brown-black with golden lines and a blue tail", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#54433a");
-      expect(frame.style.getPropertyValue("--rs-stripe")).toBe("#ecc65c");
-      expect(frame.style.getPropertyValue("--rs-tail")).toBe("#2c8fe8");
+      expect(tokenOf(frame, "body")).toBe("#54433a");
+      expect(tokenOf(frame, "stripe")).toBe("#ecc65c");
+      expect(tokenOf(frame, "tail")).toBe("#2c8fe8");
       // Blue: the blue channel is the strongest
-      const tail = frame.style.getPropertyValue("--rs-tail");
-      const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
+      const [r, g, b] = channels(tokenOf(frame, "tail"));
       expect(b).toBeGreaterThan(r);
       expect(b).toBeGreaterThan(g);
     });
@@ -385,19 +384,15 @@ describe("Japanese five-lined skink", () => {
     it("FR-018: the adult male has no lines and no blue tail", () => {
       const color = setup({ morph: "adult-male" }).frame;
       // The lines point at the body token, so they are the body's color whatever it is
-      expect(color.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
-      const tail = color.style.getPropertyValue("--rs-tail");
-      const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
+      expect(tokenOf(color, "stripe")).toBe("var(--rs-body)");
+      const [r, , b] = channels(tokenOf(color, "tail"));
       expect(r).toBeGreaterThan(b);
     });
 
     it("FR-018: the adult female keeps the lines, and the blue of her tail has faded", () => {
       const color = setup({ morph: "adult-female" }).frame;
-      expect(color.style.getPropertyValue("--rs-stripe")).not.toBe(
-        color.style.getPropertyValue("--rs-body"),
-      );
-      const tail = color.style.getPropertyValue("--rs-tail");
-      const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
+      expect(tokenOf(color, "stripe")).not.toBe(tokenOf(color, "body"));
+      const [r, , b] = channels(tokenOf(color, "tail"));
       expect(r).toBeGreaterThan(b);
     });
 
@@ -405,13 +400,11 @@ describe("Japanese five-lined skink", () => {
       const juvenile = setup().frame;
       expect(juvenile.querySelectorAll(".rs-js-torso .rs-js-side").length).toBe(1);
       // The band points at the body token, so it is the body's color whatever it is
-      expect(juvenile.style.getPropertyValue("--rs-side")).toBe("var(--rs-body)");
+      expect(tokenOf(juvenile, "side")).toBe("var(--rs-body)");
       for (const morph of ["adult-female", "adult-male"] as const) {
         const { frame } = setup({ morph });
-        expect(frame.style.getPropertyValue("--rs-side")).toBe("#5f4230");
-        expect(frame.style.getPropertyValue("--rs-side")).not.toBe(
-          frame.style.getPropertyValue("--rs-body"),
-        );
+        expect(tokenOf(frame, "side")).toBe("#5f4230");
+        expect(tokenOf(frame, "side")).not.toBe(tokenOf(frame, "body"));
       }
     });
 
@@ -422,13 +415,16 @@ describe("Japanese five-lined skink", () => {
     it("FR-018, FR-019: with the color prop, the juvenile still has no flank band and the adult male no lines, unless secondaryColor asks for them", () => {
       // FR-019: the juvenile still has no flank band. FR-018: the adult male still has no lines;
       // secondaryColor replaces them (the consumer asked for that color)
-      const juvenile = setup({ color: "#123456" }).frame.style;
-      expect(juvenile.getPropertyValue("--rs-side")).toBe("var(--rs-body)");
-      const male = setup({ morph: "adult-male", color: "#123456" }).frame.style;
-      expect(male.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
-      const asked = setup({ morph: "adult-male", color: "#123456", secondaryColor: "#654321" })
-        .frame.style;
-      expect(asked.getPropertyValue("--rs-stripe")).toBe("#654321");
+      const juvenile = setup({ color: "#123456" }).frame;
+      expect(tokenOf(juvenile, "side")).toBe("var(--rs-body)");
+      const male = setup({ morph: "adult-male", color: "#123456" }).frame;
+      expect(tokenOf(male, "stripe")).toBe("var(--rs-body)");
+      const asked = setup({
+        morph: "adult-male",
+        color: "#123456",
+        secondaryColor: "#654321",
+      }).frame;
+      expect(tokenOf(asked, "stripe")).toBe("#654321");
     });
   });
 });

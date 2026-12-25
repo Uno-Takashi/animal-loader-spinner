@@ -5,16 +5,18 @@ import {
   HoneyBeeSpinner,
 } from "../../src/insects/honey-bee";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, chroma, contrast, lightness, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Pose,
   type Time,
   distance,
+  expectInFrame,
   expectSeamless,
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   runs,
   strokesOf,
@@ -60,6 +62,7 @@ describe("Western honey bee", () => {
     morphs: ["italian", "carniolan", "dark"],
     primary: "body",
     secondary: "band",
+    paper: ["band", "eye", "glint", "hair", "vein"],
   });
 
   it("FR-001: six legs from the thorax, four wings, two elbowed antennae, an eye on each side", () => {
@@ -276,55 +279,55 @@ describe("Western honey bee", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const pose = posed(id);
       expectSeamless(pose);
-      for (const shape of pose.all("path,ellipse,circle")) {
-        // Every drawing is made larger by 1.08 to 1.19
-        const line = (Number(pose.value(shape, "stroke-width", "rest") ?? 0) / 2) * 1.19;
-        for (const t of ["rest" as const, ...moments(cycleSeconds)]) {
-          if (pose.opacity(shape, t) === 0) continue;
-          const { left, right, top, bottom } = pose.box(shape, t);
-          const where = `${id} at ${t}: ${shape.getAttribute("class")}`;
-          expect(Math.min(left, top) - line, where).toBeGreaterThan(0);
-          expect(Math.max(right, bottom) + line, where).toBeLessThan(100);
-        }
-      }
+      expectInFrame(pose, cycleSeconds);
     }
   });
 
   it("FR-010: mono draws bee and scenery in ink, and cuts out eyes, rings and the edges of the wings", () => {
-    const { frame } = setup({ variant: "mono", behavior: "flower-visit" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    for (const name of ["body", "tail", "fuzz", "back", "dark", "wing", "pollen", "comb", "petal"])
-      expect(token(name), name).toBe("var(--rs-ink)");
-    for (const name of ["band", "hair", "eye", "vein"])
-      expect(token(name), name).toBe("var(--rs-paper)");
+    const [ink, paper] = ["#112233", "#ddeeff"];
+    const behavior = "flower-visit";
+    const pose = poseOf(
+      setup({ variant: "mono", behavior, color: ink, secondaryColor: paper }).frame,
+    );
+    const dark = [ABDOMEN, THORAX, ".rs-hy-tail", ".rs-hy-back", ".rs-hy-head", ".rs-hy-wing"];
+    expect(paintOf(pose, `${dark.join()},.rs-hy-pollen,.rs-hy-petal`)).toBe(ink);
+    expect(paintOf(pose, ".rs-hy-eye")).toBe(paper);
+    expect(paintOf(pose, ".rs-hy-band,.rs-hy-hair,.rs-hy-wing", "stroke")).toBe(paper);
     // The flower is pale under her
-    const pose = poseOf(frame);
     const petals = Number(pose.value(".rs-hy-petal", "fill-opacity", "rest"));
     expect(petals * pose.opacity(".rs-hy-petal", "rest")).toBeLessThan(0.25);
   });
 
   it("FR-011, FR-002: every abdomen has a dark end with pale hair; Italian is yellow, Carniolan a gray brown, the dark bee the darkest", () => {
     const look = (morph: "italian" | "carniolan" | "dark") => {
-      const { frame } = setup({ morph });
-      return (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
+      const pose = poseOf(setup({ morph }).frame);
+      const line = (part: string) => paintOf(pose, part, "stroke");
+      return {
+        body: paintOf(pose, ABDOMEN),
+        fuzz: paintOf(pose, THORAX),
+        tail: paintOf(pose, ".rs-hy-tail"),
+        head: paintOf(pose, ".rs-hy-head"),
+        legs: line(".rs-hy-leg path,.rs-hy-feeler"),
+        band: line(".rs-hy-band"),
+        hair: line(".rs-hy-hair"),
+      };
     };
     const [italian, carniolan, dark] = [look("italian"), look("carniolan"), look("dark")];
-    const range = (hex: string) => Math.max(...channels(hex)) - Math.min(...channels(hex));
-    const [red, green, blue] = channels(italian("body"));
+    const [red, green, blue] = channels(italian.body);
     expect(Math.min(red, green) - blue).toBeGreaterThan(100);
-    expect(range(carniolan("body"))).toBeLessThan(60);
-    for (const part of ["body", "fuzz"]) {
-      expect(lightness(dark(part))).toBeLessThan(lightness(carniolan(part)));
-      expect(lightness(carniolan(part))).toBeLessThan(lightness(italian(part)));
+    expect(chroma(carniolan.body)).toBeLessThan(60);
+    for (const part of ["body", "fuzz"] as const) {
+      expect(lightness(dark[part])).toBeLessThan(lightness(carniolan[part]));
+      expect(lightness(carniolan[part])).toBeLessThan(lightness(italian[part]));
     }
-    for (const morph of [italian, carniolan, dark]) {
-      expect(contrast(morph("band"), morph("body"))).toBeGreaterThan(1.8);
-      expect(lightness(morph("tail"))).toBeLessThan(lightness(morph("body")));
-      expect(contrast(morph("hair"), morph("tail"))).toBeGreaterThan(3);
-      for (const page of ["#ffffff", "#0d1117"])
-        for (const part of ["body", "dark"])
-          expect(contrast(morph(part), page), `${part} on ${page}`).toBeGreaterThan(1.9);
-      expect(contrast(morph("dark"), "#0d1117"), "head and legs").toBeGreaterThan(2.8);
+    for (const { body, tail, head, legs, band, hair } of [italian, carniolan, dark]) {
+      expect(contrast(band, body)).toBeGreaterThan(1.8);
+      expect(lightness(tail)).toBeLessThan(lightness(body));
+      expect(contrast(hair, tail)).toBeGreaterThan(3);
+      for (const part of [body, head, legs]) {
+        expect(contrast(part, "#ffffff")).toBeGreaterThan(1.9);
+        expect(contrast(part, "#0d1117")).toBeGreaterThan(part === body ? 1.9 : 2.8);
+      }
     }
   });
 });

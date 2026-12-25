@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { VEILED_CHAMELEON_INFO, VeiledChameleonSpinner } from "../../src/reptiles/veiled-chameleon";
 import type { VeiledChameleonMorph } from "../../src/reptiles/veiled-chameleon";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup } from "../helpers";
+import { keyframes, lightness, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/004-veiled-chameleon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -191,9 +191,9 @@ describe("Veiled chameleon", () => {
   describe("Colors and morphs", () => {
     it("FR-008: Normal is a green body with yellow bands. The brightened bands are blue-green", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#58a83c");
-      expect(frame.style.getPropertyValue("--rs-band")).toBe("#d9b534");
-      expect(frame.style.getPropertyValue("--rs-glow")).toBe("#5ff2e0");
+      expect(tokenOf(frame, "body")).toBe("#58a83c");
+      expect(tokenOf(frame, "band")).toBe("#d9b534");
+      expect(tokenOf(frame, "glow")).toBe("#5ff2e0");
     });
 
     it("FR-017: the depigmented patches (toes up to the lower legs, casque, jaw) take the pigment-free color only in Translucent", () => {
@@ -216,10 +216,7 @@ describe("Veiled chameleon", () => {
     it("FR-018: the body and band colors of Translucent are the same as Normal. The patch color does not change with the behavior", () => {
       const tokens = (morph: VeiledChameleonMorph) => {
         const { frame } = setup({ morph });
-        const values = ["body", "band", "glow", "flesh"].map((t) =>
-          frame.style.getPropertyValue(`--rs-${t}`),
-        );
-        return values;
+        return ["body", "band", "glow", "flesh"].map((t) => tokenOf(frame, t));
       };
       const [body, band, glow, flesh] = tokens("normal");
       const [tBody, tBand, tGlow, tFlesh] = tokens("translucent");
@@ -227,8 +224,6 @@ describe("Veiled chameleon", () => {
       // The patches are a pink that differs from the tongue color and is not too close to white
       // (the outline does not dissolve into a white background)
       expect(tFlesh).not.toBe(flesh);
-      const lightness = (hex: string) =>
-        [1, 3, 5].reduce((sum, i) => sum + Number.parseInt(hex.slice(i, i + 2), 16), 0);
       expect(lightness(tFlesh ?? "")).toBeLessThan(0xe0 * 3);
       // The patch parts have no rules for motion or color change
       const { css } = setup({ morph: "translucent", behavior: "display" });

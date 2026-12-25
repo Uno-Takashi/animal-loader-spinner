@@ -5,7 +5,14 @@ import {
   GriffonVultureSpinner,
 } from "../../src/birds/griffon-vulture";
 import { describeSpinnerContract } from "../contract";
-import { channels, expectStrictlyDecreasing, lightness, spinnerSetup } from "../helpers";
+import {
+  channels,
+  chroma,
+  expectStrictlyDecreasing,
+  lightness,
+  spinnerSetup,
+  tokenOf,
+} from "../helpers";
 import {
   type Point,
   type Time,
@@ -101,8 +108,8 @@ describe("Griffon vulture", () => {
 
   it("FR-001, FR-002, FR-008, FR-009: the artwork has the parts of the plan, in their colors, and nothing else", () => {
     const { pose } = scene("spread-wings");
-    const { style } = setup().frame;
-    const color = (token: string) => (token ? style.getPropertyValue(`--rs-${token}`) : undefined);
+    const { frame } = setup();
+    const color = (token: string) => (token ? tokenOf(frame, token) : undefined);
     const plan: Record<string, [count: number, fill: string, stroke: string]> = {
       tail: [1, "flight", ""],
       rock: [1, "rock", ""],
@@ -486,27 +493,26 @@ describe("Griffon vulture", () => {
   });
 
   it("FR-003, FR-009: the head is downy and pale, not pink; the flight feathers are darker than the coverts", () => {
-    const token = (name: string) => setup().frame.style.getPropertyValue(`--rs-${name}`);
+    const token = (name: string) => tokenOf(setup().frame, name);
     const rgb = channels(token("head"));
     expect(Math.min(...rgb)).toBeGreaterThan(0xb0);
-    expect(Math.max(...rgb) - Math.min(...rgb)).toBeLessThan(0x28);
+    expect(chroma(token("head"))).toBeLessThan(0x28);
     expectStrictlyDecreasing(
       ["ruff", "head", "tip", "hollow", "body", "vane", "flight"].map((n) => lightness(token(n))),
     );
   });
 
   it("FR-013: an adult's face: a golden brown eye with a dark pupil, a gray bill with a pale front half", () => {
-    const token = (name: string) => setup().frame.style.getPropertyValue(`--rs-${name}`);
+    const token = (name: string) => tokenOf(setup().frame, name);
     const [r, g, b] = channels(token("eye"));
     expectStrictlyDecreasing([r, g, b]);
     expect(r).toBeGreaterThan(0xa0);
     expect(lightness(token("eye"))).toBeGreaterThan(2 * lightness(token("dark")));
     expect(lightness(token("horn"))).toBeGreaterThan(lightness(token("bill")) + 150);
-    const gray = channels(token("bill"));
-    expect(Math.max(...gray) - Math.min(...gray)).toBeLessThan(12);
+    expect(chroma(token("bill"))).toBeLessThan(12);
   });
 
   it("FR-009: only mono cuts the bill out of the ruff", () => {
-    expect(setup().frame.style.getPropertyValue("--rs-rim")).toBe("transparent");
+    expect(tokenOf(setup().frame, "rim")).toBe("transparent");
   });
 });

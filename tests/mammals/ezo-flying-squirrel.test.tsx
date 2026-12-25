@@ -4,7 +4,7 @@ import {
   EzoFlyingSquirrelSpinner,
 } from "../../src/mammals/ezo-flying-squirrel";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
@@ -14,6 +14,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   runs,
   strokesOf,
@@ -464,19 +465,20 @@ describe("Ezo flying squirrel", () => {
   it("FR-010: the winter coat is grey, the summer coat brown, and both are white below with black eyes", () => {
     const warmth = { winter: 0, summer: 0 };
     for (const morph of ["winter", "summer"] as const) {
-      const token = (name: string) => setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
-      const [r, , b] = channels(token("body"));
+      const pose = poseOf(setup({ morph }).frame);
+      const light = (part: string) => lightness(paintOf(pose, part));
+      const [r, , b] = channels(paintOf(pose, ".rs-ef-f"));
       warmth[morph] = r - b;
-      expect(lightness(token("belly"))).toBeGreaterThan(700);
-      expect(lightness(token("web"))).toBeGreaterThan(lightness(token("body")) + 100);
-      expect(lightness(token("web"))).toBeLessThan(lightness(token("belly")));
-      expect(lightness(token("eye"))).toBeLessThan(100);
+      expect(light(".rs-ef-w")).toBeGreaterThan(700);
+      expect(light(".rs-ef-web")).toBeGreaterThan(light(".rs-ef-f") + 100);
+      expect(light(".rs-ef-web")).toBeLessThan(light(".rs-ef-w"));
+      expect(light(".rs-ef-eye")).toBeLessThan(100);
     }
     expect(warmth.winter).toBeLessThan(30);
     expect(warmth.summer).toBeGreaterThan(60);
   });
 
   it("FR-011: the edge of the hands is for mono alone", () => {
-    expect(setup().frame.style.getPropertyValue("--rs-gap")).toBe("transparent");
+    expect(tokenOf(setup().frame, "gap")).toBe("transparent");
   });
 });

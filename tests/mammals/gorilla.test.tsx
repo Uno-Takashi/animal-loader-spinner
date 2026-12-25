@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GORILLA_INFO, type GorillaBehavior, GorillaSpinner } from "../../src/mammals/gorilla";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
@@ -10,6 +10,7 @@ import {
   expectPlanted,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   turnOf,
 } from "../pose";
@@ -362,19 +363,19 @@ describe("Western lowland gorilla", () => {
   });
 
   it("FR-011: the colors of the three", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    const silverback = { morph: "silverback" } as const;
-    expect(lightness(token(silverback, "silver"))).toBeGreaterThan(
-      2 * lightness(token(silverback, "body")),
-    );
-    expect(token({ morph: "female" }, "silver")).toBe("var(--rs-body)");
+    const male = poseOf(setup({ morph: "silverback" }).frame);
+    const black = lightness(paintOf(male, ".rs-gr-f:not(.rs-gr-far *)"));
+    expect(lightness(paintOf(male, ".rs-gr-s"))).toBeGreaterThan(2 * black);
+    expect(lightness(paintOf(male, ".rs-gr-fl", "stroke"))).toBeGreaterThan(2 * black);
+    expect(tokenOf(setup({ morph: "female" }).frame, "silver")).toBe("var(--rs-body)");
     // White hair, pink skin, blue eyes
-    const albino = { morph: "albino" } as const;
-    expect(Math.min(...channels(token(albino, "body")))).toBeGreaterThan(0xb0);
-    const [red, green, blue] = channels(token(albino, "skin"));
+    const albino = poseOf(setup({ morph: "albino" }).frame);
+    expect(Math.min(...channels(paintOf(albino, ".rs-gr-f:not(.rs-gr-far *)")))).toBeGreaterThan(
+      0xb0,
+    );
+    const [red, green, blue] = channels(paintOf(albino, ".rs-gr-k:not(.rs-gr-far *)"));
     expect(red).toBeGreaterThan(Math.max(green, blue) + 40);
-    const [r, , b] = channels(token(albino, "eye"));
+    const [r, , b] = channels(paintOf(albino, ".rs-gr-e"));
     expect(b).toBeGreaterThan(r + 40);
   });
 });

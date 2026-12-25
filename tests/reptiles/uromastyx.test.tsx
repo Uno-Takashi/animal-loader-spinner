@@ -2,19 +2,13 @@ import { describe, expect, it } from "vitest";
 import { UROMASTYX_INFO, UromastyxSpinner } from "../../src/reptiles/uromastyx";
 import type { UromastyxMorph } from "../../src/reptiles/uromastyx";
 import { describeSpinnerContract } from "../contract";
-import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { luminance, expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/023-uromastyx/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(UromastyxSpinner);
-
-/** Relative brightness of a `#rrggbb` color (0–255). */
-function brightness(hex: string): number {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b;
-}
 
 describe("Spiny-tailed lizard", () => {
   describeSpinnerContract(UromastyxSpinner, UROMASTYX_INFO, {
@@ -196,28 +190,28 @@ describe("Spiny-tailed lizard", () => {
   describe("Colors and morphs", () => {
     it("FR-012: Red is a red-orange body with lighter spots and darker tail seams", () => {
       const { frame } = setup();
-      const body = frame.style.getPropertyValue("--rs-body");
-      const spot = frame.style.getPropertyValue("--rs-spot");
-      const ring = frame.style.getPropertyValue("--rs-ring");
+      const body = tokenOf(frame, "body");
+      const spot = tokenOf(frame, "spot");
+      const ring = tokenOf(frame, "ring");
       expect(body).toBe("#e0652b");
       expect(spot).toBe("#f8cf7a");
-      expect(brightness(spot)).toBeGreaterThan(brightness(body));
-      expect(brightness(ring)).toBeLessThan(brightness(body));
+      expect(luminance(spot)).toBeGreaterThan(luminance(body));
+      expect(luminance(ring)).toBeLessThan(luminance(body));
     });
 
     it.each(UROMASTYX_INFO.morphs.map((m) => [m.id] as const))(
       "morph %s has a dull shade for basking that is darker than its body color",
       (morph: UromastyxMorph) => {
         const { frame } = setup({ morph });
-        const body = frame.style.getPropertyValue("--rs-body");
-        const cool = frame.style.getPropertyValue("--rs-cool");
-        expect(brightness(cool)).toBeLessThan(brightness(body));
+        const body = tokenOf(frame, "body");
+        const cool = tokenOf(frame, "cool");
+        expect(luminance(cool)).toBeLessThan(luminance(body));
       },
     );
 
     it("FR-015: each morph has a dull shade of its own (and a body color, see the contract), and no morph changes the shape", () => {
       const shades = UROMASTYX_INFO.morphs.map((m) =>
-        setup({ morph: m.id }).frame.style.getPropertyValue("--rs-cool"),
+        tokenOf(setup({ morph: m.id }).frame, "cool"),
       );
       expect(new Set(shades).size).toBe(shades.length);
       // No morph class in the CSS: a morph is a palette difference only
@@ -226,18 +220,16 @@ describe("Spiny-tailed lizard", () => {
 
     it("FR-014: Yellow is a bright yellow body with lighter spots", () => {
       const { frame } = setup({ morph: "yellow" });
-      const body = frame.style.getPropertyValue("--rs-body");
+      const body = tokenOf(frame, "body");
       expect(body).toBe("#e8b923");
-      expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeGreaterThan(
-        brightness(body),
-      );
+      expect(luminance(tokenOf(frame, "spot"))).toBeGreaterThan(luminance(body));
     });
 
     it("FR-014: Tan is a pale tan body with darker freckles instead of lighter spots", () => {
       const { frame } = setup({ morph: "tan" });
-      const body = frame.style.getPropertyValue("--rs-body");
+      const body = tokenOf(frame, "body");
       expect(body).toBe("#cfab80");
-      expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeLessThan(brightness(body));
+      expect(luminance(tokenOf(frame, "spot"))).toBeLessThan(luminance(body));
     });
   });
 });

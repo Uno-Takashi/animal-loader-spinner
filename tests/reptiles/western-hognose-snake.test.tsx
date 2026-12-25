@@ -4,7 +4,7 @@ import {
   WesternHognoseSnakeSpinner,
 } from "../../src/reptiles/western-hognose-snake";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, lightness, spinnerSetup } from "../helpers";
+import { channels, chroma, keyframes, lightness, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/010-western-hognose-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -345,19 +345,19 @@ describe("Western hognose snake", () => {
   describe("Colors and morphs", () => {
     it("FR-013: Normal is a tan body with dark brown blotches and a near-black belly", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#c9a063");
-      expect(frame.style.getPropertyValue("--rs-blotch")).toBe("#5a4028");
-      expect(frame.style.getPropertyValue("--rs-belly")).toBe("#2d2622");
-      expect(Math.max(...channels(frame.style.getPropertyValue("--rs-belly")))).toBeLessThan(0x40);
+      expect(tokenOf(frame, "body")).toBe("#c9a063");
+      expect(tokenOf(frame, "blotch")).toBe("#5a4028");
+      expect(tokenOf(frame, "belly")).toBe("#2d2622");
+      expect(Math.max(...channels(tokenOf(frame, "belly")))).toBeLessThan(0x40);
     });
 
     it("FR-016: Albino uses no black pigment (blotches, belly and eyes are not close to black) and has reddish eyes", () => {
       const { frame } = setup({ morph: "albino" });
-      for (const token of ["--rs-body", "--rs-blotch", "--rs-belly", "--rs-eye"]) {
-        const hex = frame.style.getPropertyValue(token);
+      for (const token of ["body", "blotch", "belly", "eye"]) {
+        const hex = tokenOf(frame, token);
         expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
       }
-      const [red = 0, green = 0, blue = 0] = channels(frame.style.getPropertyValue("--rs-eye"));
+      const [red = 0, green = 0, blue = 0] = channels(tokenOf(frame, "eye"));
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
     });
@@ -385,7 +385,7 @@ describe("Western hognose snake", () => {
       expect(streaks[0]?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
       expect(frame.querySelectorAll(".rs-wh-hd .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(2);
       // The colors are those of Normal
-      expect(frame.style.getPropertyValue("--rs-blotch")).toBe("#5a4028");
+      expect(tokenOf(frame, "blotch")).toBe("#5a4028");
       // No other morph changes the pattern
       expect([...css.matchAll(/\.rs-wh-m-([a-z-]+)/g)].every((m) => m[1] === "anaconda")).toBe(
         true,
@@ -394,23 +394,18 @@ describe("Western hognose snake", () => {
 
     it("FR-018: Axanthic uses no yellow or brown (body, blotches, belly and eyes are neutral grays)", () => {
       const { frame } = setup({ morph: "axanthic" });
-      for (const token of ["--rs-body", "--rs-blotch", "--rs-belly", "--rs-eye"]) {
-        const rgb = channels(frame.style.getPropertyValue(token));
-        expect(Math.max(...rgb) - Math.min(...rgb), token).toBeLessThanOrEqual(8);
+      for (const token of ["body", "blotch", "belly", "eye"]) {
+        expect(chroma(tokenOf(frame, token)), token).toBeLessThanOrEqual(8);
       }
     });
 
     it("FR-018: Arctic has a lighter ground and darker blotches than Normal", () => {
       const normal = setup().frame;
-      const body = normal.style.getPropertyValue("--rs-body");
-      const blotch = normal.style.getPropertyValue("--rs-blotch");
+      const body = tokenOf(normal, "body");
+      const blotch = tokenOf(normal, "blotch");
       const arctic = setup({ morph: "arctic" }).frame;
-      expect(lightness(arctic.style.getPropertyValue("--rs-body"))).toBeGreaterThan(
-        lightness(body),
-      );
-      expect(lightness(arctic.style.getPropertyValue("--rs-blotch"))).toBeLessThan(
-        lightness(blotch),
-      );
+      expect(lightness(tokenOf(arctic, "body"))).toBeGreaterThan(lightness(body));
+      expect(lightness(tokenOf(arctic, "blotch"))).toBeLessThan(lightness(blotch));
     });
   });
 });

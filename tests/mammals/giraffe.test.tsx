@@ -11,6 +11,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   range,
   runs,
@@ -74,9 +75,10 @@ describe("Giraffe", () => {
     expect(head.filter((box) => box.bottom < eye.top - 3)).toHaveLength(2);
     expect(pose.all(".rs-gc-ta .rs-gc-dk")).toHaveLength(1);
     for (const morph of MORPHS) {
-      const color = (name: string) => setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
-      expect(contrast(color("dark"), color("body")), morph).toBeGreaterThan(3);
-      expect(lightness(color("dark")), morph).toBeLessThan(lightness(color("body")) / 2);
+      const coat = poseOf(setup({ morph }).frame);
+      const [dark, body] = [paintOf(coat, ".rs-gc-dk"), paintOf(coat, ".rs-gc-f:not(.rs-gc-fa *)")];
+      expect(contrast(dark, body), morph).toBeGreaterThan(3);
+      expect(lightness(dark), morph).toBeLessThan(lightness(body) / 2);
     }
   });
 
@@ -140,7 +142,7 @@ describe("Giraffe", () => {
     const lips = pose.point(".rs-gc-h", MUZZLE, "rest");
     expect(distance(start, lips)).toBeGreaterThan(5);
     expect(isOver(pose.all(".rs-gc-h .rs-gc-mo")[0] as Element, tongue)).toBe(true);
-    const [red, green, blue] = channels(setup().frame.style.getPropertyValue("--rs-tongue"));
+    const [red, green, blue] = channels(paintOf(pose, ".rs-gc-to", "stroke"));
     expect(blue).toBeGreaterThan(red);
     expect(red).toBeGreaterThan(green);
     expect(red + green + blue).toBeLessThan(300);
@@ -270,20 +272,19 @@ describe("Giraffe", () => {
 
   it("FR-011: patches reach the lower legs except in the Nubian giraffe, and their edges differ", () => {
     const edges = MORPHS.map((morph) => {
-      const { frame } = setup({ morph });
-      const pose = poseOf(frame);
+      const pose = poseOf(setup({ morph }).frame);
       const low = pose.all(".rs-gc-hd .rs-gc-lo,.rs-gc-fn .rs-gc-lo");
       expect(
         low.some((part) => pose.opacity(part, "rest") > 0),
         morph,
       ).toBe(morph !== "nubian");
       const patch = pose.all(".rs-gc-k .rs-gc-p")[0] as Element;
-      const color = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-      expect(contrast(color("body"), color("patch")), morph).toBeGreaterThan(2);
+      const color = paintOf(pose, ".rs-gc-p");
+      expect(contrast(paintOf(pose, ".rs-gc-f:not(.rs-gc-fa *)"), color), morph).toBeGreaterThan(2);
       return {
         width: Number.parseFloat(pose.value(patch, "stroke-width", "rest") ?? ""),
         jagged: /\d/.test(pose.value(patch, "stroke-dasharray", "rest") ?? ""),
-        light: lightness(color("patch")),
+        light: lightness(color),
       };
     });
     type Edge = (typeof edges)[0];

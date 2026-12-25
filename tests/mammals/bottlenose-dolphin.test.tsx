@@ -14,6 +14,7 @@ import {
   expectPlanted,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   runs,
   turnOf,
@@ -52,7 +53,6 @@ function dolphin(behavior: Behavior) {
   };
 }
 const height = (p: Point) => p[1];
-const color = (frame: HTMLElement, token: string) => frame.style.getPropertyValue(`--rs-${token}`);
 
 describe("Bottlenose dolphin", () => {
   describeSpinnerContract(BottlenoseDolphinSpinner, BOTTLENOSE_DOLPHIN_INFO, {
@@ -97,8 +97,9 @@ describe("Bottlenose dolphin", () => {
     }) as [number, number];
     expect(near - far).toBeGreaterThan(15);
     expect(near - far).toBeLessThan(40);
-    const { frame } = setup();
-    expect(lightness(color(frame, "far"))).toBeLessThan(lightness(color(frame, "body")) - 60);
+    expect(lightness(paintOf(pose, ".rs-dl-far"))).toBeLessThan(
+      lightness(paintOf(pose, ".rs-dl-body")) - 60,
+    );
 
     const fin = pose.strokes(".rs-dl-dorsal", "rest").flat();
     const tip = fin.reduce((a, b) => (b[1] < a[1] ? b : a));
@@ -232,32 +233,32 @@ describe("Bottlenose dolphin", () => {
   });
 
   it("FR-009: white below and grey above; the albino is pale all over with a reddish eye", () => {
-    const { frame } = setup();
-    const albino = setup({ morph: "albino" }).frame;
-    expect(contrast(color(frame, "belly"), color(frame, "body"))).toBeGreaterThan(2);
-    expect(lightness(color(frame, "belly"))).toBeGreaterThan(lightness(color(frame, "body")));
-    for (const token of ["body", "belly", "fin", "far"])
-      expect(lightness(color(albino, token)), token).toBeGreaterThan(
-        lightness(color(frame, "body")),
-      );
-    const [red, green, blue] = channels(color(albino, "eye"));
+    const normal = poseOf(setup().frame);
+    const albino = poseOf(setup({ morph: "albino" }).frame);
+    const [belly, body] = [paintOf(normal, ".rs-dl-belly"), paintOf(normal, ".rs-dl-body")];
+    expect(contrast(belly, body)).toBeGreaterThan(2);
+    expect(lightness(belly)).toBeGreaterThan(lightness(body));
+    for (const part of [".rs-dl-body", ".rs-dl-belly", ".rs-dl-fin", ".rs-dl-far"])
+      expect(lightness(paintOf(albino, part)), part).toBeGreaterThan(lightness(body));
+    const [red, green, blue] = channels(paintOf(albino, ".rs-dl-eye"));
     expect(red).toBeGreaterThan(1.5 * Math.max(green, blue));
   });
 
   it("User Story 2: under water the body still stands out from the sea", () => {
-    const { frame } = setup();
-    const veil = Number(poseOf(frame).value(".rs-dl-veil", "opacity", 0));
-    const [body, water] = [channels(color(frame, "body")), channels(color(frame, "water"))];
-    const seen = body.map((c, i) => Math.round(c * (1 - veil) + (water[i] as number) * veil));
+    const pose = poseOf(setup().frame);
+    const veil = Number(pose.value(".rs-dl-veil", "opacity", 0));
+    const water = paintOf(pose, ".rs-dl-sea");
+    const seen = channels(paintOf(pose, ".rs-dl-body")).map((c, i) =>
+      Math.round(c * (1 - veil) + (channels(water)[i] as number) * veil),
+    );
     const hex = `#${seen.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
-    expect(contrast(hex, color(frame, "water"))).toBeGreaterThan(1.8);
+    expect(contrast(hex, water)).toBeGreaterThan(1.8);
   });
 
   it("FR-010: mono has the line of the surface, but neither a slab of water nor lumps of splash", () => {
-    const pose = poseOf(setup({ variant: "mono" }).frame);
-    for (const part of ["body", "belly", "fin", "far"])
-      for (const element of pose.all(`.rs-dl-${part}`))
-        expect(pose.value(element, "fill", 0), part).toBe(pose.value(".rs-dl-dorsal", "fill", 0));
+    const pose = poseOf(setup({ variant: "mono", color: "#123456" }).frame);
+    const animal = ".rs-dl-body,.rs-dl-belly,.rs-dl-fin,.rs-dl-far,.rs-dl-dorsal";
+    expect(paintOf(pose, animal)).toBe("#123456");
     for (const part of [".rs-dl-sea", ".rs-dl-crown", ".rs-dl-dr"])
       for (const element of pose.all(part)) expect(pose.opacity(element, 0), part).toBe(0);
     for (const arc of pose.all(".rs-dl-arc")) expect(pose.opacity(arc, 0)).toBe(1);

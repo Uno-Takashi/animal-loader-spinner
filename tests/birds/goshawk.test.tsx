@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { GOSHAWK_INFO, type GoshawkBehavior, GoshawkSpinner } from "../../src/birds/goshawk";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
   expectInFrame,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   turnOf,
 } from "../pose";
@@ -315,28 +316,31 @@ describe("Goshawk", () => {
   });
 
   it("FR-009, FR-011: gray bars without rust in the adult, white coverts, yellow feet and eyes", () => {
-    const color = (morph: (typeof MORPHS)[number], name: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
-    for (const name of ["mark", "bar", "tail", "wing"]) {
-      const [red, , blue] = channels(color("normal", name));
-      expect(Math.abs(red - blue), name).toBeLessThan(0x18);
+    const color = (morph: (typeof MORPHS)[number], part: string, property?: string) =>
+      paintOf(poseOf(setup({ morph }).frame), part, property);
+    const light = (morph: (typeof MORPHS)[number], part: string) => lightness(color(morph, part));
+    for (const part of [".rs-gk-m", ".rs-gk-b", ".rs-gk-bars", ".rs-gk-q"]) {
+      const property = part === ".rs-gk-q" ? "fill" : "stroke";
+      const [red, , blue] = channels(color("normal", part, property));
+      expect(Math.abs(red - blue), part).toBeLessThan(0x18);
     }
     for (const morph of MORPHS) {
-      expect(lightness(color(morph, "covert"))).toBeGreaterThan(lightness(color(morph, "wing")));
-      for (const name of ["iris", "gold"]) {
-        const [red, green, blue] = channels(color(morph, name));
+      expect(light(morph, ".rs-gk-cov")).toBeGreaterThan(light(morph, ".rs-gk-q"));
+      for (const part of [".rs-gk-iris", ".rs-gk-foot"]) {
+        const [red, green, blue] = channels(color(morph, part));
         expect(Math.min(red, green)).toBeGreaterThan(blue + 0x40);
       }
     }
-    expect(lightness(color("white", "cap"))).toBeGreaterThan(lightness(color("normal", "body")));
-    expect(lightness(color("normal", "cap"))).toBeLessThan(lightness(color("juvenile", "cap")));
+    expect(light("white", ".rs-gk-cap")).toBeGreaterThan(light("normal", ".rs-gk-body"));
+    expect(light("normal", ".rs-gk-cap")).toBeLessThan(light("juvenile", ".rs-gk-cap"));
   });
 
   it("the white form keeps a dark, wider edge and dark flight feathers for a white page", () => {
-    const { frame } = setup({ morph: "white" });
-    const light = (name: string) => lightness(frame.style.getPropertyValue(`--rs-${name}`));
-    expect(light("edge")).toBeLessThan(light("body") - 300);
-    expect(light("wing")).toBeLessThan(light("body") - 150);
+    const white = poseOf(setup({ morph: "white" }).frame);
+    const body = lightness(paintOf(white, ".rs-gk-body"));
+    const edges = ".rs-gk-q,.rs-gk-line,.rs-gk-bend,.rs-gk-cov,.rs-gk-throat";
+    expect(lightness(paintOf(white, edges, "stroke"))).toBeLessThan(body - 300);
+    expect(lightness(paintOf(white, ".rs-gk-q"))).toBeLessThan(body - 150);
     const width = (morph: (typeof MORPHS)[number]) => {
       const pose = poseOf(setup({ morph }).frame);
       return Number(pose.value(pose.all(".rs-gk-q")[0] as Element, "stroke-width", 0));
@@ -353,6 +357,6 @@ describe("Goshawk", () => {
     expect((ends[1]?.[0] ?? 0) - (ends[0]?.[0] ?? 0)).toBeGreaterThan(2);
     // The white coverts have a rim of ink, so that they join the body and the tail.
     for (const covert of pose.all(".rs-gk-cov"))
-      expect(pose.value(covert, "stroke", 0)).toBe(frame.style.getPropertyValue("--rs-edge"));
+      expect(pose.value(covert, "stroke", 0)).toBe(tokenOf(frame, "edge"));
   });
 });

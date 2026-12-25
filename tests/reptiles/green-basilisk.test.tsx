@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GREEN_BASILISK_INFO, GreenBasiliskSpinner } from "../../src/reptiles/green-basilisk";
 import { describeSpinnerContract } from "../contract";
-import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/022-green-basilisk/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -247,10 +247,10 @@ describe("Plumed basilisk", () => {
   describe("Colors and morphs", () => {
     it("FR-013: a bright green body, pale bluish spots and a yellow eye with a dark pupil", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#35b053");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("#bfe9ef");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("#f6c531");
-      expect(frame.style.getPropertyValue("--rs-line")).toBe("#1d5a34");
+      expect(tokenOf(frame, "body")).toBe("#35b053");
+      expect(tokenOf(frame, "spot")).toBe("#bfe9ef");
+      expect(tokenOf(frame, "eye")).toBe("#f6c531");
+      expect(tokenOf(frame, "line")).toBe("#1d5a34");
       expect(frame.querySelectorAll(".rs-gb-eye").length).toBe(1);
       expect(frame.querySelectorAll(".rs-gb-pupil").length).toBe(1);
       expect(frame.querySelectorAll(".rs-gb-spot").length).toBeGreaterThanOrEqual(3);
@@ -263,15 +263,9 @@ describe("Plumed basilisk", () => {
       // Nothing else depends on the morph, and no motion does
       expect([...css.matchAll(/\.rs-gb-m-/g)].length).toBe(2);
       expect(css).not.toMatch(/\.rs-gb-m-[a-z]+ [^{]*\{[^}]*animation/);
-      const colors = ["--rs-body", "--rs-line", "--rs-spot", "--rs-eye"].map((token) =>
-        female.style.getPropertyValue(token),
-      );
+      const colors = ["body", "line", "spot", "eye"].map((token) => tokenOf(female, token));
       const male = setup().frame;
-      expect(
-        ["--rs-body", "--rs-line", "--rs-spot", "--rs-eye"].map((token) =>
-          male.style.getPropertyValue(token),
-        ),
-      ).toEqual(colors);
+      expect(["body", "line", "spot", "eye"].map((token) => tokenOf(male, token))).toEqual(colors);
     });
 
     it("FR-017: the only options are the two sexes of the wild type (no color morph)", () => {

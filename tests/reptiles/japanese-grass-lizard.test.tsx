@@ -4,7 +4,7 @@ import {
   JapaneseGrassLizardSpinner,
 } from "../../src/reptiles/japanese-grass-lizard";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, stops } from "../helpers";
+import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/016-japanese-grass-lizard/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -395,16 +395,14 @@ describe("Japanese grass lizard", () => {
   describe("Colors and morphs", () => {
     it("FR-011: Normal is brown with dark brown bands, slightly darker keels and dark eyes; no green", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#9c7b52");
-      expect(frame.style.getPropertyValue("--rs-band")).toBe("#5b4330");
-      expect(frame.style.getPropertyValue("--rs-keel")).toBe("#7d6040");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("#211810");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("#d98a94");
-      for (const token of ["--rs-body", "--rs-band", "--rs-keel"]) {
-        const hex = frame.style.getPropertyValue(token);
-        const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) =>
-          Number.parseInt(hex.slice(i, i + 2), 16),
-        );
+      expect(tokenOf(frame, "body")).toBe("#9c7b52");
+      expect(tokenOf(frame, "band")).toBe("#5b4330");
+      expect(tokenOf(frame, "keel")).toBe("#7d6040");
+      expect(tokenOf(frame, "eye")).toBe("#211810");
+      expect(tokenOf(frame, "tongue")).toBe("#d98a94");
+      for (const token of ["body", "band", "keel"]) {
+        const hex = tokenOf(frame, token);
+        const [r, g, b] = channels(hex);
         // Brown: red above green above blue
         expect(r, token).toBeGreaterThan(g);
         expect(g, token).toBeGreaterThan(b);

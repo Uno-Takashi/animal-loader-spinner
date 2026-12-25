@@ -8,7 +8,7 @@ import type {
   GreenTreePythonMorph,
 } from "../../src/reptiles/green-tree-python";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup, stops } from "../helpers";
+import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/025-green-tree-python/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -24,9 +24,7 @@ function tokensOf(
   variant: "color" | "mono" = "color",
 ): Record<string, string> {
   const { frame } = setup({ morph, variant });
-  return Object.fromEntries(
-    TOKENS.map((token) => [token, frame.style.getPropertyValue(`--rs-${token}`)]),
-  );
+  return Object.fromEntries(TOKENS.map((token) => [token, tokenOf(frame, token)]));
 }
 
 /** The largest angle (degrees) a keyframes rule rotates to. */

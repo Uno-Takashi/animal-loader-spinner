@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../../src/arachnids/earth-tiger";
 import type { EarthTigerBehavior } from "../../src/arachnids/earth-tiger";
 import { describeSpinnerContract } from "../contract";
-import { channels, spinnerSetup } from "../helpers";
+import { channels, chroma, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
@@ -11,6 +11,7 @@ import {
   expectSeamless,
   isOver,
   moments,
+  paintOf,
   poseOf,
   range,
   strokesOf,
@@ -335,26 +336,27 @@ describe("Earth tiger", () => {
   });
 
   it("FR-011: in color the inner edge of the rim and the threads are silk", () => {
-    const { style } = setup().frame;
-    for (const name of ["lip", "thread"])
-      expect(style.getPropertyValue(`--rs-${name}`)).toBe(style.getPropertyValue("--rs-silk"));
+    const pose = poseOf(setup().frame);
+    const silk = paintOf(pose, ".rs-et-hood,.rs-et-rim");
+    expect(paintOf(pose, ".rs-et-hole,.rs-et-thread", "stroke")).toBe(silk);
   });
 
   it("FR-012: the legs of the female are blue and her body gray; the mature male has no blue", () => {
-    const rgb = (morph: "normal" | "mature-male", name: string) =>
-      channels(setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`));
-    for (const name of ["leg", "thigh"]) {
-      const [r, g, b] = rgb("normal", name);
-      expect(b - Math.max(r, g), name).toBeGreaterThan(60);
+    const female = poseOf(setup().frame);
+    const male = poseOf(setup({ morph: "mature-male" }).frame);
+    const paint = (pose: typeof female, part: string) =>
+      paintOf(pose, part, /body|abdomen/.test(part) ? "fill" : "stroke");
+    const legs = [".rs-et-shin", ".rs-et-thigh"];
+    const body = [".rs-et-body", ".rs-et-abdomen", ".rs-et-jaw,.rs-et-groove"];
+    for (const part of legs) {
+      const [r, g, b] = channels(paint(female, part));
+      expect(b - Math.max(r, g), part).toBeGreaterThan(60);
     }
-    for (const name of ["body", "abdomen"]) {
-      const female = rgb("normal", name);
-      expect(Math.max(...female) - Math.min(...female), name).toBeLessThan(20);
-    }
-    for (const name of ["leg", "thigh", "body", "abdomen", "mark", "joint"]) {
-      const [r, g, b] = rgb("mature-male", name);
-      expect(r, name).toBeGreaterThan(g);
-      expect(g, name).toBeGreaterThan(b);
+    for (const part of body) expect(chroma(paint(female, part)), part).toBeLessThan(20);
+    for (const part of [...legs, ...body, ".rs-et-joint", ".rs-et-line,.rs-et-eye"]) {
+      const [r, g, b] = channels(paint(male, part));
+      expect(r, part).toBeGreaterThan(g);
+      expect(g, part).toBeGreaterThan(b);
     }
   });
 });

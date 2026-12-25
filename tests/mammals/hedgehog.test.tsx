@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HEDGEHOG_INFO, HedgehogSpinner } from "../../src/mammals/hedgehog";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
@@ -13,6 +13,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   runs,
   strokesOf,
@@ -466,22 +467,26 @@ describe("Four-toed hedgehog", () => {
   });
 
   it("FR-011: the morphs: dark, light brown, white with red eyes, and a white patch", () => {
-    const color = (morph: (typeof MORPHS)[number], name: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
-    const [normal, cinnamon, albino] = MORPHS.map((morph) => lightness(color(morph, "spine")));
+    const token = (morph: (typeof MORPHS)[number], name: string) =>
+      tokenOf(setup({ morph }).frame, name);
+    const color = (morph: (typeof MORPHS)[number], part: string) =>
+      paintOf(poseOf(setup({ morph }).frame), part);
+    const spine = (morph: (typeof MORPHS)[number]) =>
+      lightness(color(morph, ".rs-hh-d:not(.rs-hh-p)"));
+    const [normal, cinnamon, albino] = MORPHS.map(spine);
     expect(cinnamon).toBeGreaterThan((normal ?? 0) + 100);
     expect(albino).toBeGreaterThan((cinnamon ?? 0) + 100);
     // Red eyes in the albino only; pink noses in the pale ones
     const redness = (hex: string) => channels(hex)[0] - channels(hex)[1];
     for (const morph of MORPHS) {
       // The spines are pale at the tip, with a dark band below it (FR-004)
-      expect(lightness(color(morph, "tip"))).toBeGreaterThan(lightness(color(morph, "spine")));
-      expect(redness(color(morph, "eye")) > 80, morph).toBe(morph === "albino");
-      expect(redness(color(morph, "nose")) > 40, morph).toBe(
+      expect(lightness(color(morph, ".rs-hh-t"))).toBeGreaterThan(spine(morph));
+      expect(redness(color(morph, ".rs-hh-e")) > 80, morph).toBe(morph === "albino");
+      expect(redness(color(morph, ".rs-hh-n")) > 40, morph).toBe(
         morph === "albino" || morph === "cinnamon",
       );
-      expect(color(morph, "patch") === "var(--rs-spine)", morph).toBe(morph !== "pinto");
-      expect(color(morph, "patchb") === "var(--rs-mantle)", morph).toBe(morph !== "pinto");
+      expect(token(morph, "patch") === "var(--rs-spine)", morph).toBe(morph !== "pinto");
+      expect(token(morph, "patchb") === "var(--rs-mantle)", morph).toBe(morph !== "pinto");
     }
     // The patch is on the back, not on the crown or the hem
     const pose = poseOf(setup({ morph: "pinto" }).frame);

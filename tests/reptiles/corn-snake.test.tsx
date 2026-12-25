@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CORN_SNAKE_INFO, CornSnakeSpinner } from "../../src/reptiles/corn-snake";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup } from "../helpers";
+import { channels, chroma, keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/005-corn-snake/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -21,7 +21,7 @@ function lines(css: string, name: string): { width: number; length: number }[] {
   ].map((m) => ({ width: Number(m[1]), length: Number(m[2]) }));
 }
 
-const TOKENS = ["--rs-body", "--rs-blotch", "--rs-edge", "--rs-eye", "--rs-tongue"] as const;
+const TOKENS = ["body", "blotch", "edge", "eye", "tongue"] as const;
 
 describe("Corn snake", () => {
   describeSpinnerContract(CornSnakeSpinner, CORN_SNAKE_INFO, {
@@ -224,14 +224,14 @@ describe("Corn snake", () => {
   describe("Colors and morphs", () => {
     it("FR-009: Normal is an orange body with red-brown blotches edged in a dark color", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#e8872b");
-      expect(frame.style.getPropertyValue("--rs-blotch")).toBe("#b3361c");
-      expect(frame.style.getPropertyValue("--rs-edge")).toBe("#3a1c14");
+      expect(tokenOf(frame, "body")).toBe("#e8872b");
+      expect(tokenOf(frame, "blotch")).toBe("#b3361c");
+      expect(tokenOf(frame, "edge")).toBe("#3a1c14");
     });
 
     it("each morph has a different blotch color", () => {
       const colors = CORN_SNAKE_INFO.morphs.map((m) =>
-        setup({ morph: m.id }).frame.style.getPropertyValue("--rs-blotch"),
+        tokenOf(setup({ morph: m.id }).frame, "blotch"),
       );
       expect(new Set(colors).size).toBe(colors.length);
     });
@@ -239,12 +239,12 @@ describe("Corn snake", () => {
     it("FR-016: Amelanistic uses no black pigment. The blotch edges are whitish and the eyes are red", () => {
       const { frame } = setup({ morph: "amelanistic" });
       for (const token of TOKENS) {
-        const hex = frame.style.getPropertyValue(token);
+        const hex = tokenOf(frame, token);
         expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
       }
-      const edge = channels(frame.style.getPropertyValue("--rs-edge"));
+      const edge = channels(tokenOf(frame, "edge"));
       expect(Math.min(...edge)).toBeGreaterThan(0xd0);
-      const [red, green, blue] = channels(frame.style.getPropertyValue("--rs-eye"));
+      const [red, green, blue] = channels(tokenOf(frame, "eye"));
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
     });
@@ -252,10 +252,9 @@ describe("Corn snake", () => {
     it("FR-017: Anerythristic uses no red or orange (gray, black and gray-brown)", () => {
       const { frame } = setup({ morph: "anerythristic" });
       for (const token of TOKENS) {
-        const hex = frame.style.getPropertyValue(token);
-        const rgb = channels(hex);
+        const hex = tokenOf(frame, token);
         // Low saturation (the difference between red and the other colors is small)
-        expect(Math.max(...rgb) - Math.min(...rgb), `${token} ${hex}`).toBeLessThanOrEqual(0x18);
+        expect(chroma(hex), `${token} ${hex}`).toBeLessThanOrEqual(0x18);
       }
     });
 

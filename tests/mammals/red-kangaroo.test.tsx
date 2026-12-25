@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../../src/mammals/red-kangaroo";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup } from "../helpers";
+import { lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   apply,
@@ -9,6 +9,7 @@ import {
   expectInFrame,
   expectPlanted,
   expectSeamless,
+  paintOf,
   poseOf,
 } from "../pose";
 
@@ -382,15 +383,18 @@ describe("Red kangaroo", () => {
 
   it("FR-009: white stripe and black nose on the face, light underside, dark paws", () => {
     const { frame } = setup();
-    const value = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    expect(lightness(value("stripe"))).toBeGreaterThan(lightness(value("belly")));
-    expect(lightness(value("belly"))).toBeGreaterThan(lightness(value("body")));
-    expect(lightness(value("dark"))).toBeLessThan(lightness(value("far")));
+    const pose = poseOf(frame);
+    const light = (part: string) => lightness(paintOf(pose, part));
+    const near = (part: string) => light(`${part}:not(.rs-rk-far *)`);
+    const far = (part: string) => light(`.rs-rk-far ${part}`);
+    expect(light(".rs-rk-st")).toBeGreaterThan(light(".rs-rk-be"));
+    expect(light(".rs-rk-be")).toBeGreaterThan(near(".rs-rk-f"));
+    expect(light(".rs-rk-dk")).toBeLessThan(far(".rs-rk-f"));
     // Whitish shank and foot under a thigh in the body color, the far ones darker
-    expect(lightness(value("leg"))).toBeGreaterThan(lightness(value("body")) + 15);
-    expect(lightness(value("leg"))).toBeLessThan(lightness(value("belly")));
-    expect(lightness(value("shin"))).toBeLessThan(lightness(value("leg")));
-    expect(lightness(value("shin"))).toBeGreaterThan(lightness(value("far")));
+    expect(near(".rs-rk-lg")).toBeGreaterThan(near(".rs-rk-f") + 15);
+    expect(near(".rs-rk-lg")).toBeLessThan(light(".rs-rk-be"));
+    expect(far(".rs-rk-lg")).toBeLessThan(near(".rs-rk-lg"));
+    expect(far(".rs-rk-lg")).toBeGreaterThan(far(".rs-rk-f"));
     // Behind the corner of the mouth, toward the ear
     const head = frame.querySelector(".rs-rk-d") as Element;
     for (const part of [".rs-rk-st", ".rs-rk-ey", ".rs-rk-dk"])
@@ -398,7 +402,7 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-011: the line under the foot is for mono alone", () => {
-    expect(setup().frame.style.getPropertyValue("--rs-edge")).toBe("transparent");
+    expect(tokenOf(setup().frame, "edge")).toBe("transparent");
   });
 
   it("FR-011: ink stays between the eye and the stripe", () => {

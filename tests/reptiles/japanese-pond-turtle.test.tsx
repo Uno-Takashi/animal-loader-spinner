@@ -4,7 +4,7 @@ import {
   JapanesePondTurtleSpinner,
 } from "../../src/reptiles/japanese-pond-turtle";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, stops } from "../helpers";
+import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/019-japanese-pond-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -360,10 +360,7 @@ describe("Japanese pond turtle", () => {
       // channel by a wide margin anywhere; the palette is browns)
       const tokens = ["shell", "seam", "head", "skin", "eye"];
       for (const token of tokens) {
-        const value = frame.style.getPropertyValue(`--rs-${token}`);
-        const [r = 0, g = 0, b = 0] = (/^#(..)(..)(..)$/.exec(value)?.slice(1) ?? []).map((v) =>
-          Number.parseInt(v, 16),
-        );
+        const [r, g, b] = channels(tokenOf(frame, token));
         expect(g, token).toBeLessThan(r);
         expect(b, token).toBeLessThan(g);
         expect(r - g, token).toBeLessThan(80);
@@ -415,10 +412,10 @@ describe("Japanese pond turtle", () => {
   describe("Colors and morphs", () => {
     it("FR-014: a yellowish-brown shell and head, and darker brown limbs and tail", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#c8922e");
-      expect(frame.style.getPropertyValue("--rs-head")).toBe("#b39b5c");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#7b6646");
-      expect(frame.style.getPropertyValue("--rs-seam")).toBe("#74501a");
+      expect(tokenOf(frame, "shell")).toBe("#c8922e");
+      expect(tokenOf(frame, "head")).toBe("#b39b5c");
+      expect(tokenOf(frame, "skin")).toBe("#7b6646");
+      expect(tokenOf(frame, "seam")).toBe("#74501a");
       // The tail and the feet are painted with the skin token, the head with the head token
       expect(frame.querySelector(".rs-jp-tail")?.classList.contains("rs-jp-skin")).toBe(true);
       expect(frame.querySelectorAll(".rs-jp-web .rs-jp-skin").length).toBe(4);

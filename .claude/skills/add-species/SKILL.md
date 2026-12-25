@@ -392,8 +392,10 @@ transforms or keyframes of its own.
   in.
 - Per morph: whether there is a pattern, and the traits of the real morph (for example, an albino has no black).
 - What must not be drawn: that the element and the motion are absent.
-- Colors: a **hue or a contrast** ("orange", "darker than the body"; `channels`, `lightness` and `contrast` in
-  `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment is `paper` in the contract.
+- Colors: a **hue or a contrast** ("orange", "darker than the body"; `channels`, `chroma`, `lightness` and `contrast` in
+  `tests/helpers.ts`), not the hex that the source has. Ask for the color a part is painted with
+  (`paintOf(pose, selector)` in `tests/pose.ts`): the value of a token (`tokenOf`) does not show which part has it.
+  The mono `ink` / `paper` assignment is `paper` in the contract.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
 automatically. Look at it with your own eyes in §6.

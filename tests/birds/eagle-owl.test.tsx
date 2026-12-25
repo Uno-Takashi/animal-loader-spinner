@@ -14,6 +14,7 @@ import {
   boxOf,
   expectInFrame,
   expectSeamless,
+  paintOf,
   poseOf,
   range,
   turnOf,
@@ -195,11 +196,14 @@ describe("Eurasian eagle-owl", () => {
 
   it("FR-004, FR-006: the markings and the bill stand out dark in both birds", () => {
     for (const morph of ["normal", "siberian"] as const) {
-      const color = (token: string) =>
-        lightness(setup({ morph }).frame.style.getPropertyValue(`--rs-${token}`));
-      expect(color("body") - color("mark")).toBeGreaterThan(150);
-      expect(color("wing") - color("mark")).toBeGreaterThan(100);
-      expect(color("face") - color("bill")).toBeGreaterThan(250);
+      const pose = poseOf(setup({ morph }).frame);
+      const color = (part: string, property?: string) => lightness(paintOf(pose, part, property));
+      const mark = color(".rs-eo-spot,.rs-eo-streak,.rs-eo-rim", "stroke");
+      expect(color(".rs-eo-body,.rs-eo-skull") - mark).toBeGreaterThan(150);
+      expect(color(".rs-eo-wing") - mark).toBeGreaterThan(100);
+      const bill = color(".rs-eo-bill");
+      expect(color(".rs-eo-claw", "stroke")).toBe(bill);
+      expect(color(".rs-eo-disc,.rs-eo-lid") - bill).toBeGreaterThan(250);
     }
   });
 
@@ -480,24 +484,24 @@ describe("Eurasian eagle-owl", () => {
   });
 
   it("FR-003, FR-011: orange eyes, and the Siberian bird is clearly the paler one", () => {
-    const color = (morph: EagleOwlMorph, token: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${token}`);
+    const color = (morph: EagleOwlMorph, part: string) =>
+      paintOf(poseOf(setup({ morph }).frame), part);
     for (const morph of ["normal", "siberian"] as const) {
-      const [r, g, b] = channels(color(morph, "eye"));
+      const [r, g, b] = channels(color(morph, ".rs-eo-iris"));
       expect(r).toBeGreaterThan(220);
       expect(g).toBeGreaterThan(90);
       expect(g).toBeLessThan(morph === "normal" ? 145 : 180);
       expect(b).toBeLessThan(60);
     }
-    for (const token of ["body", "wing", "face", "leg"]) {
+    for (const part of [".rs-eo-body", ".rs-eo-wing", ".rs-eo-disc", ".rs-eo-leg"]) {
       expect(
-        lightness(color("siberian", token)) - lightness(color("normal", token)),
-        token,
+        lightness(color("siberian", part)) - lightness(color("normal", part)),
+        part,
       ).toBeGreaterThan(80);
     }
     // Not white: it has to be seen on a white page.
-    expect(lightness(color("siberian", "body"))).toBeLessThan(620);
-    expect(color("siberian", "throat")).toBe(color("normal", "throat"));
+    expect(lightness(color("siberian", ".rs-eo-body"))).toBeLessThan(620);
+    expect(color("siberian", ".rs-eo-throat")).toBe(color("normal", ".rs-eo-throat"));
   });
 
   it("FR-012: the full throat ends inside the body on both sides, so the head stays joined to it", () => {

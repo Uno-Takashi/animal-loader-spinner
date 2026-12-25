@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAT_INFO, CatSpinner } from "../../src/mammals/cat";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup } from "../helpers";
+import { lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Matrix,
   type Point,
@@ -13,6 +13,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   runs,
   strokesOf,
@@ -417,7 +418,7 @@ describe("Cat", () => {
 
   it("FR-010: only the tabbies have stripes", () => {
     for (const morph of MORPHS) {
-      const mark = setup({ morph }).frame.style.getPropertyValue("--rs-mark");
+      const mark = tokenOf(setup({ morph }).frame, "mark");
       expect(mark === "transparent", morph).toBe(!morph.endsWith("tabby"));
     }
   });
@@ -465,26 +466,33 @@ describe("Cat", () => {
   });
 
   it("FR-011: the coats: stripes darker than the body, three colors, white parts, one color", () => {
-    const color = (morph: (typeof MORPHS)[number], name: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
+    const token = (morph: (typeof MORPHS)[number], name: string) =>
+      tokenOf(setup({ morph }).frame, name);
+    const light = (morph: (typeof MORPHS)[number], part: string, property?: string) => {
+      const own = `:is(${part}):not(.rs-ct-edge *, .rs-ct-hem *)`;
+      return lightness(paintOf(poseOf(setup({ morph }).frame), own, property));
+    };
     for (const morph of ["brown-tabby", "red-tabby"] as const) {
-      expect(lightness(color(morph, "mark"))).toBeLessThan(lightness(color(morph, "body")) - 100);
-      expect(lightness(color(morph, "light"))).toBeGreaterThan(lightness(color(morph, "body")));
+      const body = light(morph, ".rs-ct-f");
+      expect(light(morph, ".rs-ct-bar")).toBeLessThan(body - 100);
+      expect(light(morph, ".rs-ct-st", "stroke")).toBeLessThan(body - 100);
+      expect(light(morph, ".rs-ct-lt")).toBeGreaterThan(body);
     }
     for (const morph of MORPHS) {
       // The far legs are set apart (FR-003)
-      expect(lightness(color(morph, "far"))).toBeLessThan(lightness(color(morph, "body")));
+      expect(light(morph, ".rs-ct-far:not(.rs-ct-p1)")).toBeLessThan(light(morph, ".rs-ct-f"));
+      expect(light(morph, ".rs-ct-fl", "stroke")).toBeLessThan(light(morph, ".rs-ct-f"));
       const patched = morph === "calico";
-      expect(color(morph, "patcha") === "var(--rs-body)").toBe(!patched);
-      expect(color(morph, "patchb") === "var(--rs-body)").toBe(!patched);
+      expect(token(morph, "patcha") === "var(--rs-body)").toBe(!patched);
+      expect(token(morph, "patchb") === "var(--rs-body)").toBe(!patched);
       // Coats close to black or white have a rim
-      expect(color(morph, "edge") === "transparent").toBe(morph.endsWith("tabby"));
+      expect(token(morph, "edge") === "transparent").toBe(morph.endsWith("tabby"));
     }
-    expect(lightness(color("tuxedo", "light"))).toBeGreaterThan(
-      lightness(color("tuxedo", "body")) + 300,
+    expect(light("tuxedo", ".rs-ct-lt,.rs-ct-blz,.rs-ct-sock")).toBeGreaterThan(
+      light("tuxedo", ".rs-ct-f") + 300,
     );
-    expect(color("black", "light")).toBe("var(--rs-body)");
-    expect(color("white", "light")).toBe("var(--rs-body)");
+    expect(token("black", "light")).toBe("var(--rs-body)");
+    expect(token("white", "light")).toBe("var(--rs-body)");
   });
 
   it("FR-011: the calico has a patch of each color on its rump, back and tail; the tuxedo a white chest", () => {

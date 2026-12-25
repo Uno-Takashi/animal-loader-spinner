@@ -13,6 +13,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   pathStrokes,
   poseOf,
   range,
@@ -248,6 +249,17 @@ describe("value and opacity", () => {
     expect(posed(".a{opacity:.5}", art).opacity(".a", 0)).toBe(0.25);
     expect(posed(".b{display:none}", art).opacity(".a", 0)).toBe(0);
   });
+});
+
+it("paintOf: the one color of all parts found; fails if one differs or has none, or there is no part", () => {
+  const pair = `${DOT}<circle class="a b" r="1"/>`;
+  const css = `.a{fill:var(--rs-body);${RUN("k")}}@keyframes k{0%{stroke:#000000}100%{stroke:#ffffff}}`;
+  const pose = posed(css, pair, "--rs-body:#ff0000");
+  expect(paintOf(pose, ".a")).toBe("#ff0000");
+  expect(paintOf(pose, ".a", "stroke", 2)).toBe("#808080");
+  for (const bad of [".a{fill:#ff0000}.b{fill:#fe0000}", ".b{fill:#ff0000}", ".a{fill:none}"])
+    expect(() => paintOf(posed(bad, pair), ".a"), bad).toThrow("fill of .a at rest");
+  expect(() => paintOf(pose, ".c")).toThrow("nothing is .c");
 });
 
 describe("outlines", () => {

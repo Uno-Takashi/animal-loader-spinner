@@ -10,6 +10,7 @@ import {
   distance,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   turnOf,
 } from "../pose";
@@ -414,14 +415,14 @@ describe("Sea otter", () => {
   });
 
   it("FR-012: the head is paler than the body in every morph, palest in the white-headed one", () => {
-    const token = (morph: (typeof MORPHS)[number], name: string) =>
-      lightness(setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`));
+    const light = (morph: (typeof MORPHS)[number], part: string) =>
+      lightness(paintOf(poseOf(setup({ morph }).frame), `.rs-so-${part}:not(.rs-so-hem *)`));
     for (const morph of MORPHS) {
-      expect(token(morph, "head")).toBeGreaterThan(token(morph, "body"));
-      expect(token(morph, "foot")).toBeLessThan(token(morph, "body"));
+      expect(light(morph, "head")).toBeGreaterThan(light(morph, "body"));
+      expect(light(morph, "foot")).toBeLessThan(light(morph, "body"));
     }
-    expect(token("white-headed", "head")).toBeGreaterThan(token("normal", "head"));
-    expect(token("dark", "head")).toBeLessThan(token("normal", "head"));
-    expect(token("dark", "body")).toBeLessThan(token("normal", "body"));
+    expect(light("white-headed", "head")).toBeGreaterThan(light("normal", "head"));
+    expect(light("dark", "head")).toBeLessThan(light("normal", "head"));
+    expect(light("dark", "body")).toBeLessThan(light("normal", "body"));
   });
 });

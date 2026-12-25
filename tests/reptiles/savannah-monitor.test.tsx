@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { SAVANNAH_MONITOR_INFO, SavannahMonitorSpinner } from "../../src/reptiles/savannah-monitor";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import {
+  appliedMotion,
+  channels,
+  expectStrictlyDecreasing,
+  keyframes,
+  spinnerSetup,
+  tokenOf,
+} from "../helpers";
 
 // The requirements in specs/024-savannah-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -300,16 +307,11 @@ describe("Savannah monitor", () => {
   describe("Colors and morphs", () => {
     it("FR-012: a grey-brown body, pale yellowish spots and a blue tongue", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#8f8068");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("#e6d49a");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("#1e1a14");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("#4f7fd6");
-      expect(frame.style.getPropertyValue("--rs-soil")).toBe("#b98a58");
+      const colors = ["body", "spot", "eye", "tongue", "soil"].map((name) => tokenOf(frame, name));
+      expect(colors).toEqual(["#8f8068", "#e6d49a", "#1e1a14", "#4f7fd6", "#b98a58"]);
       // Blue: the blue channel of the tongue is the strongest
-      const [r, g, b] = [1, 3, 5].map((i) =>
-        Number.parseInt(frame.style.getPropertyValue("--rs-tongue").slice(i, i + 2), 16),
-      );
-      expect(b).toBeGreaterThan(Math.max(r ?? 0, g ?? 0));
+      const [r, g, b] = channels(tokenOf(frame, "tongue"));
+      expect(b).toBeGreaterThan(Math.max(r, g));
     });
 
     it("FR-012: rows of spots on the back and a pale ring on every tail segment", () => {

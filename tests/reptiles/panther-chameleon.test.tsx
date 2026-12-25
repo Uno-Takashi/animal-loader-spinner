@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/panther-chameleon";
 import type { PantherChameleonMorph } from "../../src/reptiles/panther-chameleon";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup } from "../helpers";
+import { channels, keyframes, luminance, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/014-panther-chameleon/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -26,18 +26,9 @@ function tokens(morph: PantherChameleonMorph): Record<string, string> {
   return Object.fromEntries(
     ["body", "bar", "stripe", "glow", "shine", "eye", "branch", "flesh"].map((t) => [
       t,
-      frame.style.getPropertyValue(`--rs-${t}`),
+      tokenOf(frame, t),
     ]),
   );
-}
-
-/** Relative luminance (0 to 1) of a `#rrggbb` color. */
-function luminance(hex: string): number {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
-    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 /** The y coordinates of the points written in a path. */
@@ -247,19 +238,18 @@ describe("Panther chameleon", () => {
     );
 
     it("FR-010: blue and purple bars turn as whitish as the side stripe; red bars stay red and only brighten", () => {
-      const channel = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
       for (const morph of ["ambilobe", "nosy-be", "ambanja"] as const) {
         const t = tokens(morph);
         // The resting bars are bluish (more blue than red)
-        expect(channel(t.bar ?? "", 5), morph).toBeGreaterThan(channel(t.bar ?? "", 1));
+        expect(channels(t.bar ?? "")[2], morph).toBeGreaterThan(channels(t.bar ?? "")[0]);
         expect(t.shine, morph).toBe(t.stripe);
       }
       for (const morph of ["sambava", "tamatave"] as const) {
         const t = tokens(morph);
         // Red dominates the bars at rest and when excited: red pigment does not whiten
-        expect(channel(t.bar ?? "", 1), morph).toBeGreaterThan(channel(t.bar ?? "", 5) * 2);
-        expect(channel(t.shine ?? "", 1), morph).toBeGreaterThan(channel(t.shine ?? "", 5) * 2);
-        expect(channel(t.shine ?? "", 1), morph).toBeGreaterThan(channel(t.shine ?? "", 3) * 2);
+        expect(channels(t.bar ?? "")[0], morph).toBeGreaterThan(channels(t.bar ?? "")[2] * 2);
+        expect(channels(t.shine ?? "")[0], morph).toBeGreaterThan(channels(t.shine ?? "")[2] * 2);
+        expect(channels(t.shine ?? "")[0], morph).toBeGreaterThan(channels(t.shine ?? "")[1] * 2);
         expect(t.shine, morph).not.toBe(t.stripe);
         // The excited bars stay distinct from the excited body
         expect(t.shine, morph).not.toBe(t.glow);
@@ -330,10 +320,9 @@ describe("Panther chameleon", () => {
       expect(t.bar).toBe("#2f7ec6");
       expect(t.stripe).toBe("#eef0e4");
       expect(t.glow).toBe("#f5713f");
-      const channel = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
       // Red dominates the body and blue dominates the bars
-      expect(channel(t.body ?? "", 1)).toBeGreaterThan(channel(t.body ?? "", 5) * 2);
-      expect(channel(t.bar ?? "", 5)).toBeGreaterThan(channel(t.bar ?? "", 1) * 2);
+      expect(channels(t.body ?? "")[0]).toBeGreaterThan(channels(t.body ?? "")[2] * 2);
+      expect(channels(t.bar ?? "")[2]).toBeGreaterThan(channels(t.bar ?? "")[0] * 2);
     });
 
     it("FR-017: the morphs are the 5 locales, with Ambilobe first (no female, juvenile or mixed-locale option)", () => {
@@ -364,7 +353,7 @@ describe("Panther chameleon", () => {
 
     it("with the color prop, the excited color stays the locale's", () => {
       const { frame } = setup({ morph: "sambava", color: "#123456" });
-      expect(frame.style.getPropertyValue("--rs-glow")).toBe("#e6c530");
+      expect(tokenOf(frame, "glow")).toBe("#e6c530");
     });
   });
 

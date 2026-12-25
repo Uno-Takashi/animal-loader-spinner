@@ -6,13 +6,15 @@ import {
   CommonOctopusSpinner,
 } from "../../src/mollusks/common-octopus";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, chroma, contrast, lightness, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Pose,
   type Time,
   distance,
+  expectInFrame,
   expectSeamless,
+  paintOf,
   poseOf,
   range,
   turnOf,
@@ -30,6 +32,9 @@ const pose = (behavior: CommonOctopusBehavior, morph?: CommonOctopusMorph): Pose
 const ARMS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `.rs-oc-a${n}`);
 const MANTLE = ".rs-oc-m > .rs-oc-bo";
 const HEAD = ".rs-oc-hd";
+/** Everything of the animal's own color, and the same of its far side. */
+const NEAR = ".rs-oc-bo:not(.rs-oc-fa *)";
+const FAR = ".rs-oc-fa .rs-oc-bo";
 const EYE = ".rs-oc-ey";
 const PUPIL = ".rs-oc-pu > rect";
 
@@ -62,6 +67,7 @@ describe("Common octopus", () => {
     morphs: ["normal", "pale", "dark"],
     primary: "body",
     secondary: "sucker",
+    paper: ["eye", "glint", "shade", "spot", "sucker"],
   });
 
   it("FR-001, FR-005: jetting, the mantle leads to the upper right and all arms are behind the head", () => {
@@ -99,10 +105,15 @@ describe("Common octopus", () => {
       const [first, last] = [pieces(p, ".rs-oc-a1")[0], pieces(p, ".rs-oc-a1").at(-1)];
       expect(width(last as Element)).toBeLessThan(width(first as Element) / 2);
     }
-    const p = pose("jet");
-    const tone = (arm: string) => lightness(p.value(pieces(p, arm)[0] as Element, "fill", 0) ?? "");
-    for (const far of ARMS.slice(4)) {
-      for (const near of ARMS.slice(0, 4)) expect(tone(far)).toBeLessThan(tone(near) - 60);
+    // The far ones are darker, also when they have taken the color of the ground
+    for (const morph of MORPHS) {
+      for (const behavior of BEHAVIORS) {
+        const p = pose(behavior, morph);
+        for (const t of ["rest", 0, 3] as const) {
+          const [near, far] = [NEAR, FAR].map((part) => lightness(paintOf(p, part, "fill", t)));
+          expect(far, `${morph}, ${behavior} at ${t}`).toBeLessThan((near as number) - 60);
+        }
+      }
     }
   });
 
@@ -279,10 +290,7 @@ describe("Common octopus", () => {
   });
 
   it("FR-009: normal is red-brown, pale is light and gray, dark is a deep red", () => {
-    const color = (morph: CommonOctopusMorph, token: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${token}`);
-    const chroma = (hex: string) => Math.max(...channels(hex)) - Math.min(...channels(hex));
-    const [normal, pale, dark] = MORPHS.map((m) => color(m, "body"));
+    const [normal, pale, dark] = MORPHS.map((morph) => paintOf(pose("jet", morph), NEAR));
     expect(lightness(pale as string)).toBeGreaterThan(lightness(normal as string) + 80);
     expect(lightness(dark as string)).toBeLessThan(lightness(normal as string) - 80);
     expect(chroma(pale as string)).toBeLessThan(50);
@@ -291,38 +299,30 @@ describe("Common octopus", () => {
       expect(r).toBeGreaterThan(1.7 * g);
       expect(r).toBeGreaterThan(1.7 * b);
     }
-    for (const morph of MORPHS) {
-      expect(contrast(color(morph, "body"), "#ffffff")).toBeGreaterThan(1.8);
-      expect(contrast(color(morph, "body"), "#0d1117")).toBeGreaterThan(2.5);
+    for (const hex of [normal, pale, dark] as string[]) {
+      expect(contrast(hex, "#ffffff")).toBeGreaterThan(1.8);
+      expect(contrast(hex, "#0d1117")).toBeGreaterThan(2.5);
     }
   });
 
   it("FR-010: in mono the ground is a line and the animal ink, with eye, suckers and marks cut out", () => {
-    const { frame } = setup({ variant: "mono" });
-    const value = (token: string) => frame.style.getPropertyValue(`--rs-${token}`);
-    for (const token of ["far", "camo", "dusk", "bar", "pupil", "rock", "water"]) {
-      expect(value(token), token).toBe(value("body"));
+    const [color, secondaryColor] = ["#112233", "#ddeeff"];
+    const { frame } = setup({ variant: "mono", behavior: "camouflage", color, secondaryColor });
+    const p = poseOf(frame);
+    for (const t of [0, 3]) {
+      expect(paintOf(p, ".rs-oc-bo,.rs-oc-pu,.rs-oc-ro", "fill", t)).toBe(color);
+      expect(paintOf(p, `${EYE},.rs-oc-su,.rs-oc-sp,.rs-oc-m .rs-oc-mo`, "fill", t)).toBe(
+        secondaryColor,
+      );
     }
-    for (const token of ["sucker", "spot", "shade", "glint"]) {
-      expect(value(token), token).toBe(value("eye"));
-    }
-    expect(value("eye")).not.toBe(value("body"));
-    const p = poseOf(setup({ variant: "mono", behavior: "camouflage" }).frame);
     expect(p.opacity(".rs-oc-sl", 0)).toBe(0);
     expect(p.box(".rs-oc-ro", 0).height).toBeLessThan(2);
   });
 
   it("FR-011: nothing jumps at the seam, and the animal stays in the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      const p = pose(behavior);
-      expectSeamless(p);
-      for (const t of ["rest" as const, ...range(0, 6, 0.1)]) {
-        const all = p.box(".rs-oc-al", t);
-        expect(all.left).toBeGreaterThan(1);
-        expect(all.top).toBeGreaterThan(1);
-        expect(all.right).toBeLessThan(99);
-        expect(all.bottom).toBeLessThan(99);
-      }
+    for (const { id, cycleSeconds } of COMMON_OCTOPUS_INFO.behaviors) {
+      expectSeamless(pose(id));
+      expectInFrame(pose(id), cycleSeconds, { overshoot: -1 });
     }
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GENJI_FIREFLY_INFO, GenjiFireflySpinner } from "../../src/insects/genji-firefly";
 import type { GenjiFireflyBehavior } from "../../src/insects/genji-firefly";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -14,6 +14,7 @@ import {
   isInside,
   isOver,
   moments,
+  paintOf,
   poseOf,
   strokesOf,
   turnOf,
@@ -222,7 +223,7 @@ describe("Genji firefly", () => {
     const leaf = pose.strokes(".rs-gf-leaf", lit)[0] as Point[];
     for (const point of pose.strokes(patch, lit).flat()) expect(isInside(point, leaf)).toBe(true);
     expect(pose.box(patch, dark).width).toBeLessThan(pose.box(patch, lit).width / 2);
-    expect(pose.value(patch, "fill", lit)).toBe(frame.style.getPropertyValue("--rs-lit"));
+    expect(pose.value(patch, "fill", lit)).toBe(tokenOf(frame, "lit"));
     const [halo] = own(pose, ".rs-gf-halo") as [Element];
     expect(pose.opacity(patch, lit)).toBeGreaterThan(2 * pose.opacity(halo, lit));
     const [back] = own(pose, ".rs-gf-e1 > .rs-gf-body") as [Element];
@@ -233,7 +234,7 @@ describe("Genji firefly", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const { frame } = setup({ behavior: id });
       const pose = poseOf(frame);
-      const color = (name: string) => channels(frame.style.getPropertyValue(`--rs-${name}`));
+      const color = (name: string) => channels(tokenOf(frame, name));
       const [off, on] = [color("lantern"), color("lit")];
       const bugs = seen(pose, ".rs-gf-bug");
       expect(bugs).toHaveLength(id === "sync" ? 5 : 1);
@@ -390,23 +391,24 @@ describe("Genji firefly", () => {
 
   it("FR-010: pink, black and yellow-green, an ivory lantern, and a rim lighter than the body", () => {
     const { frame } = setup();
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    const [r, g, b] = channels(token("pink"));
+    const pose = poseOf(frame);
+    const [r, g, b] = channels(paintOf(pose, ".rs-gf-pink"));
     expect(r).toBeGreaterThan(Math.max(g, b) * 1.5);
     expect(b).toBeGreaterThan(g); // pink, not orange
-    for (const name of ["glow", "lit"]) {
-      const light = channels(token(name));
+    for (const part of [".rs-gf-halo", ".rs-gf-lit,.rs-gf-lamp"]) {
+      const light = channels(paintOf(pose, part));
       expect(light[1]).toBeGreaterThan(light[0]); // greener than yellow
       expect(light[2]).toBeLessThan(100);
     }
-    expect(Math.max(...channels(token("body")))).toBeLessThan(0x50);
-    const ivory = channels(token("lantern"));
+    const body = paintOf(pose, ".rs-gf-body:not(.rs-gf-edge *, .rs-gf-more *)");
+    expect(Math.max(...channels(body))).toBeLessThan(0x50);
+    const ivory = channels(paintOf(pose, ".rs-gf-lamp", "fill", 0));
     expect(Math.min(...ivory)).toBeGreaterThan(150);
     expect(ivory[0]).toBeGreaterThan(ivory[2]);
-    expect(lightness(token("edge"))).toBeGreaterThan(lightness(token("body")) * 1.7);
-    const pose = poseOf(frame);
+    const edge = paintOf(pose, ".rs-gf-edge .rs-gf-body", "stroke");
+    expect(edge).toBe(tokenOf(frame, "edge"));
+    expect(lightness(edge)).toBeGreaterThan(lightness(body) * 1.7);
     for (const part of pose.all(".rs-gf-edge .rs-gf-body")) {
-      expect(pose.value(part, "stroke", "rest")).toBe(token("edge"));
       expect(Number.parseFloat(pose.value(part, "stroke-width", "rest") ?? "")).toBeGreaterThan(1);
     }
   });
@@ -454,7 +456,7 @@ describe("Genji firefly", () => {
         }
       }
       for (const lamp of seen(pose, ".rs-gf-lamp")) {
-        expect(pose.value(lamp, "fill", "rest")).toBe(frame.style.getPropertyValue("--rs-lit"));
+        expect(pose.value(lamp, "fill", "rest")).toBe(tokenOf(frame, "lit"));
       }
     }
   });

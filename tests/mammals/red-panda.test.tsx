@@ -11,6 +11,7 @@ import {
   expectPlanted,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   range,
   strokesOf,
@@ -146,13 +147,9 @@ describe("Red panda", () => {
     for (const belly of all(".rs-rp-back .rs-rp-solid")) {
       expect(belly.closest(".rs-rp-limb")).toBeTruthy();
     }
-    const { frame } = setup();
-    for (const limb of all(".rs-rp-limb"))
-      for (const paint of ["fill", "stroke"])
-        expect(pose.value(limb, paint, 0)).toBe(frame.style.getPropertyValue("--rs-limb"));
-    expect(lightness(frame.style.getPropertyValue("--rs-limb"))).toBeLessThan(
-      lightness(frame.style.getPropertyValue("--rs-body")) / 1.5,
-    );
+    const limb = paintOf(pose, ".rs-rp-limb");
+    expect(paintOf(pose, ".rs-rp-limb", "stroke")).toBe(limb);
+    expect(lightness(limb)).toBeLessThan(lightness(paintOf(pose, ".rs-rp-f")) / 1.5);
   });
 
   it("FR-004: two ears, two eyes, and on each side a brow, a cheek and a stripe below the eye", () => {
@@ -424,9 +421,9 @@ describe("Red panda", () => {
 
   it("FR-011: the Chinese form is darker, with a darker face and a stronger contrast in the tail", () => {
     const tokens = (morph: "styani" | "fulgens") => {
-      const { frame } = setup({ morph });
-      const light = (name: string) => lightness(frame.style.getPropertyValue(`--rs-${name}`));
-      return { body: light("body"), face: light("face"), rings: light("pale") - light("ring") };
+      const pose = poseOf(setup({ morph }).frame);
+      const light = (part: string) => lightness(paintOf(pose, `.rs-rp-${part}`));
+      return { body: light("f"), face: light("face"), rings: light("pale") - light("ring") };
     };
     const [chinese, himalayan] = [tokens("styani"), tokens("fulgens")];
     expect(chinese.body).toBeLessThan(himalayan.body);

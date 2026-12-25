@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RABBIT_INFO, RabbitSpinner } from "../../src/mammals/rabbit";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -9,6 +9,7 @@ import {
   expectInFrame,
   expectSeamless,
   moments,
+  paintOf,
   poseOf,
   runs,
   turnOf,
@@ -342,23 +343,26 @@ describe("Rabbit", () => {
     for (const behavior of BEHAVIORS) expectInFrame(animal(behavior).pose, CYCLE[behavior]);
   });
 
-  const token = (morph: (typeof MORPHS)[number], name: string, variant?: "mono") =>
-    setup({ morph, variant }).frame.style.getPropertyValue(`--rs-${name}`);
+  const token = (morph: (typeof MORPHS)[number], name: string) =>
+    tokenOf(setup({ morph }).frame, name);
+  const color = (morph: (typeof MORPHS)[number], part: string, property?: string) =>
+    paintOf(poseOf(setup({ morph }).frame), `${part}:not(.rs-rt-edge *)`, property);
+  const light = (morph: (typeof MORPHS)[number], part: string) => lightness(color(morph, part));
+  const BODY = ".rs-rt-f:not(.rs-rt-ff)";
 
   it("FR-011: only the Himalayan has dark points, and only it and the white have pink eyes", () => {
     for (const morph of MORPHS) {
-      const point = token(morph, "point");
       if (morph === "himalayan") {
-        expect(lightness(point)).toBeLessThan(lightness(token(morph, "body")) / 2);
-      } else expect(point).toBe("var(--rs-body)");
-      const [red, , blue] = channels(token(morph, "iris"));
+        expect(light(morph, ".rs-rt-pt")).toBeLessThan(light(morph, BODY) / 2);
+      } else expect(token(morph, "point")).toBe("var(--rs-body)");
+      const [red, , blue] = channels(color(morph, ".rs-rt-eye", "stroke"));
       const pink = red > 200 && blue > 120;
       expect(pink, morph).toBe(morph === "himalayan" || morph === "ruby-eyed-white");
     }
     // On the ears, the nose, the tail and all four feet, the far ones included
     const pose = poseOf(setup({ morph: "himalayan" }).frame);
     const dark = drawn(pose, "path,ellipse").filter(
-      (part) => pose.value(part, "fill", "rest") === token("himalayan", "point"),
+      (part) => pose.value(part, "fill", "rest") === color("himalayan", ".rs-rt-pt"),
     );
     const places = [".rs-rt-e1", ".rs-rt-e2", ".rs-rt-n", ".rs-rt-r", ".rs-rt-c", ".rs-rt-l2"];
     expect(places.map((place) => dark.filter((part) => part.closest(place)).length)).toEqual([
@@ -369,10 +373,9 @@ describe("Rabbit", () => {
 
   it("FR-011: the belly is pale in the chestnut and the orange, and in the body color in the others", () => {
     for (const morph of MORPHS) {
-      const light = token(morph, "light");
       if (morph === "chestnut" || morph === "orange") {
-        expect(lightness(light)).toBeGreaterThan(lightness(token(morph, "body")) + 100);
-      } else expect(light).toBe("var(--rs-body)");
+        expect(light(morph, ".rs-rt-lt")).toBeGreaterThan(light(morph, BODY) + 100);
+      } else expect(token(morph, "light")).toBe("var(--rs-body)");
     }
   });
 });

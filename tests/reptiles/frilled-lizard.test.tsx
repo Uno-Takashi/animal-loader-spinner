@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "../../src/reptiles/frilled-lizard";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup } from "../helpers";
+import { keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/012-frilled-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -250,13 +250,13 @@ describe("Frilled lizard", () => {
   describe("Colors and morph", () => {
     it("FR-012: a grey-brown body, an orange-red frill with darker ridges, a yellow mouth, a dark eye", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#8c7a64");
-      expect(frame.style.getPropertyValue("--rs-frill")).toBe("#dd6a35");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("#4a3626");
-      expect(frame.style.getPropertyValue("--rs-mouth")).toBe("#f1c93f");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("#21170f");
+      expect(tokenOf(frame, "body")).toBe("#8c7a64");
+      expect(tokenOf(frame, "frill")).toBe("#dd6a35");
+      expect(tokenOf(frame, "spot")).toBe("#4a3626");
+      expect(tokenOf(frame, "mouth")).toBe("#f1c93f");
+      expect(tokenOf(frame, "eye")).toBe("#21170f");
       // The separating edge is not visible in color
-      expect(frame.style.getPropertyValue("--rs-rim")).toBe("transparent");
+      expect(tokenOf(frame, "rim")).toBe("transparent");
     });
 
     it("FR-013: an edge separates the spread frill from the body, and the head and the jaw from the frill", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RED_RUNNER_ROACH_INFO, RedRunnerRoachSpinner } from "../../src/insects/red-runner-roach";
 import type { RedRunnerRoachBehavior } from "../../src/insects/red-runner-roach";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -14,6 +14,7 @@ import {
   expectSeamless,
   isInside,
   moments,
+  paintOf,
   poseOf,
   strokesOf,
   turnOf,
@@ -373,9 +374,7 @@ describe("Red runner cockroach", () => {
       const { frame } = setup({ morph });
       const pose = poseOf(frame);
       expect(pose.opacity(".rs-rr-rim", "rest"), morph).toBe(morph === "male" ? 1 : 0);
-      expect(pose.value(".rs-rr-rim", "stroke", "rest")).toBe(
-        frame.style.getPropertyValue("--rs-stripe"),
-      );
+      expect(pose.value(".rs-rr-rim", "stroke", "rest")).toBe(tokenOf(frame, "stripe"));
     }
     // Nothing of it in the middle, neither in front nor behind
     const rim = outlineOf(posed("walk"), ".rs-rr-rim");
@@ -383,17 +382,19 @@ describe("Red runner cockroach", () => {
   });
 
   it("FR-011: the male is orange-brown, the female dark, the nymph red in front and dark behind", () => {
-    const color = (morph: "male" | "female" | "nymph", token: string) =>
-      setup({ morph }).frame.style.getPropertyValue(`--rs-${token}`);
-    const [r, g, b] = channels(color("male", "body"));
+    const color = (morph: "male" | "female" | "nymph", part: string, property?: string) =>
+      paintOf(poseOf(setup({ morph }).frame), part, property);
+    const [r, g, b] = channels(color("male", ".rs-rr-body"));
     expect(r).toBeGreaterThan(g * 1.4);
     expect(g).toBeGreaterThan(b);
-    expect(lightness(color("female", "body"))).toBeLessThan(lightness(color("male", "body")) / 2);
-    expect(lightness(color("female", "stripe"))).toBeGreaterThan(
-      lightness(color("female", "body")) * 3,
+    expect(lightness(color("female", ".rs-rr-body"))).toBeLessThan(
+      lightness(color("male", ".rs-rr-body")) / 2,
     );
-    expect(channels(color("nymph", "shield"))[0]).toBeGreaterThan(
-      channels(color("nymph", "body"))[0] * 1.8,
+    expect(lightness(color("female", ".rs-rr-stripe,.rs-rr-rim", "stroke"))).toBeGreaterThan(
+      lightness(color("female", ".rs-rr-body")) * 3,
+    );
+    expect(channels(color("nymph", ".rs-rr-shield"))[0]).toBeGreaterThan(
+      channels(color("nymph", ".rs-rr-body"))[0] * 1.8,
     );
   });
 

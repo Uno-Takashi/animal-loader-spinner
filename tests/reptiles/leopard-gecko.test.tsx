@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "../../src/reptiles/leopard-gecko";
 import { describeSpinnerContract } from "../contract";
-import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { channels, expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/002-leopard-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -129,16 +129,12 @@ describe("Leopard gecko", () => {
       }
       expect(css).toMatch(/\.rs-lg-lid\{fill:none;stroke:var\(--rs-lid\);/);
       for (const morph of LEOPARD_GECKO_INFO.morphs) {
-        const style = setup({ morph: morph.id }).frame.style;
-        const lid = style.getPropertyValue("--rs-lid");
-        expect(lid, morph.id).toMatch(/^#[0-9a-f]{6}$/);
-        const brightest = Math.max(
-          ...[1, 3, 5].map((i) => Number.parseInt(lid.slice(i, i + 2), 16)),
-        );
-        expect(brightest, `${morph.id} ${lid}`).toBeGreaterThan(0x60);
-        expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-eye"));
-        expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-spot"));
-        expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-body"));
+        const { frame } = setup({ morph: morph.id });
+        const lid = tokenOf(frame, "lid");
+        expect(Math.max(...channels(lid)), `${morph.id} ${lid}`).toBeGreaterThan(0x60);
+        expect(lid, morph.id).not.toBe(tokenOf(frame, "eye"));
+        expect(lid, morph.id).not.toBe(tokenOf(frame, "spot"));
+        expect(lid, morph.id).not.toBe(tokenOf(frame, "body"));
       }
     });
   });
@@ -155,38 +151,34 @@ describe("Leopard gecko", () => {
   describe("Colors and morphs", () => {
     it("FR-009: Normal is a yellow body with dark spots", () => {
       const { frame } = setup();
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#f0be3c");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("#3a2a1c");
+      expect(tokenOf(frame, "body")).toBe("#f0be3c");
+      expect(tokenOf(frame, "spot")).toBe("#3a2a1c");
     });
 
     it("FR-014: Blizzard has no pattern (the spots and tail bands are the body color)", () => {
       const color = setup({ morph: "blizzard" }).frame;
       // They point at the body token, so they are the body's color whatever it is
-      expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
-      expect(color.style.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
+      expect(tokenOf(color, "spot")).toBe("var(--rs-body)");
+      expect(tokenOf(color, "tail")).toBe("var(--rs-body)");
     });
 
     it("FR-015: Albino uses no black pigment (the spots and eyes are not close to black)", () => {
       const { frame } = setup({ morph: "albino" });
-      for (const token of ["--rs-spot", "--rs-eye"]) {
-        const hex = frame.style.getPropertyValue(token);
-        const brightest = Math.max(
-          ...[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)),
-        );
-        expect(brightest, `${token} ${hex}`).toBeGreaterThan(0x90);
+      for (const token of ["spot", "eye"]) {
+        const hex = tokenOf(frame, token);
+        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
       }
     });
 
     it("FR-014: with the color prop, Blizzard still has no spots and no tail bands, unless secondaryColor asks for spots", () => {
       // FR-014: Blizzard still has no spots and no tail bands. secondaryColor replaces the spots
       // (the consumer asked for that color); the tail stays the body's
-      const blizzard = setup({ morph: "blizzard", color: "#123456" }).frame.style;
-      expect(blizzard.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
-      expect(blizzard.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
-      const asked = setup({ morph: "blizzard", color: "#123456", secondaryColor: "#654321" }).frame
-        .style;
-      expect(asked.getPropertyValue("--rs-spot")).toBe("#654321");
-      expect(asked.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
+      const blizzard = setup({ morph: "blizzard", color: "#123456" }).frame;
+      expect(tokenOf(blizzard, "spot")).toBe("var(--rs-body)");
+      expect(tokenOf(blizzard, "tail")).toBe("var(--rs-body)");
+      const asked = setup({ morph: "blizzard", color: "#123456", secondaryColor: "#654321" }).frame;
+      expect(tokenOf(asked, "spot")).toBe("#654321");
+      expect(tokenOf(asked, "tail")).toBe("var(--rs-body)");
     });
   });
 });
