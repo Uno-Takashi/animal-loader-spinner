@@ -1,0 +1,16 @@
+// Generated file. Do not edit by hand. After adding a species file (src/<group>/), regenerate it with `pnpm run registry`.
+
+// Every name of the fishes.
+export type { AnimalGroup } from "./core/groups.js";
+export type {
+  AnimalSpinnerProps,
+  BehaviorInfo,
+  MorphInfo,
+  SpeciesInfo,
+  SpinnerVariant,
+} from "./core/types.js";
+export { FISHES, FishSpinner } from "./registry/fishes.js";
+export type { FishId, FishSpinnerByNameProps } from "./registry/fishes.js";
+
+// The species, in spec number order.
+export * from "./fishes/garden-eel.js";

@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 34. For behaviors and morphs, the first one is the default.
+Species available: 35. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -216,6 +216,14 @@ Import path: `animal-loader-spinner/birds`, or `animal-loader-spinner/birds/<id>
 | Species                                                                                                                                     | Scientific name        | Component and id                                 | Behaviors (`behavior`)                              | Morphs (`morph`)                          |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------ | --------------------------------------------------- | ----------------------------------------- |
 | [Humboldt penguin](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/035-humboldt-penguin/spec.md)<br>フンボルトペンギン | _Spheniscus humboldti_ | `HumboldtPenguinSpinner`<br>`"humboldt-penguin"` | `waddle` (Waddle)<br>`bray` (Bray)<br>`jump` (Jump) | `normal` (Adult)<br>`juvenile` (Juvenile) |
+
+### Fishes
+
+Import path: `animal-loader-spinner/fishes`, or `animal-loader-spinner/fishes/<id>` for one species.
+
+| Species                                                                                                                         | Scientific name      | Component and id                     | Behaviors (`behavior`)                                                                             | Morphs (`morph`)                                   |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| [Spotted garden eel](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/036-garden-eel/spec.md)<br>チンアナゴ | _Heteroconger hassi_ | `GardenEelSpinner`<br>`"garden-eel"` | `retreat` (Down into the burrow)<br>`feed` (Sway and feed)<br>`brace` (Lean into a strong current) | `normal` (Normal (adult))<br>`juvenile` (Juvenile) |
 
 <!-- species:end -->
 

@@ -9,6 +9,7 @@
     "animation",
     "bird",
     "css-animation",
+    "fish",
     "gecko",
     "insect",
     "lizard",
@@ -91,6 +92,14 @@
     "./birds/*": {
       "types": "./dist/birds/*.d.ts",
       "default": "./dist/birds/*.js"
+    },
+    "./fishes": {
+      "types": "./dist/fishes.d.ts",
+      "default": "./dist/fishes.js"
+    },
+    "./fishes/*": {
+      "types": "./dist/fishes/*.d.ts",
+      "default": "./dist/fishes/*.js"
     },
     "./package.json": "./package.json"
   },

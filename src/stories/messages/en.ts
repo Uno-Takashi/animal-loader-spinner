@@ -7,6 +7,7 @@ export const en = {
     mammals: "Mammals",
     insects: "Insects",
     birds: "Birds",
+    fishes: "Fishes",
   } satisfies Record<AnimalGroup, string>,
   /** Pages and stories, by the name they have in the sidebar. */
   names: {
