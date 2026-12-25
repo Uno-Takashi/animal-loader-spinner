@@ -8,6 +8,11 @@ import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
 import { GENJI_FIREFLY_INFO, GenjiFireflySpinner } from "../insects/genji-firefly.js";
 import { RED_RUNNER_ROACH_INFO, RedRunnerRoachSpinner } from "../insects/red-runner-roach.js";
+import { HONEY_BEE_INFO, HoneyBeeSpinner } from "../insects/honey-bee.js";
+import {
+  SEVEN_SPOT_LADYBIRD_INFO,
+  SevenSpotLadybirdSpinner,
+} from "../insects/seven-spot-ladybird.js";
 
 /** The metadata of the insects, ordered by spec number. */
 export const INSECTS = [
@@ -16,6 +21,8 @@ export const INSECTS = [
   ASIAN_SWALLOWTAIL_INFO,
   GENJI_FIREFLY_INFO,
   RED_RUNNER_ROACH_INFO,
+  HONEY_BEE_INFO,
+  SEVEN_SPOT_LADYBIRD_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the insects. */
@@ -30,6 +37,8 @@ const SPINNERS: Record<InsectId, AnySpinner> = {
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,
   "genji-firefly": GenjiFireflySpinner as AnySpinner,
   "red-runner-roach": RedRunnerRoachSpinner as AnySpinner,
+  "honey-bee": HoneyBeeSpinner as AnySpinner,
+  "seven-spot-ladybird": SevenSpotLadybirdSpinner as AnySpinner,
 };
 
 /**

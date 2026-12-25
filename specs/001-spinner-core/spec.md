@@ -177,6 +177,10 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [058-bottlenose-dolphin](../058-bottlenose-dolphin/spec.md)               | Bottlenose dolphin (バンドウイルカ)                                    | _Tursiops truncatus_        | Leap, Swim, Spy-hop                                                   | 2      |
 | [059-clownfish](../059-clownfish/spec.md)                                 | Ocellaris clownfish (カクレクマノミ)                                   | _Amphiprion ocellaris_      | Nestle in the anemone, Fan the eggs                                   | 4      |
 | [061-common-octopus](../061-common-octopus/spec.md)                       | Common octopus (チチュウカイマダコ)                                    | _Octopus vulgaris_          | Jet, Camouflage                                                       | 3      |
+| [060-honey-bee](../060-honey-bee/spec.md)                                 | Western honey bee (セイヨウミツバチ)                                   | _Apis mellifera_            | Waggle dance, Flower visit                                            | 3      |
+| [062-giraffe](../062-giraffe/spec.md)                                     | Giraffe (キリン)                                                       | _Giraffa camelopardalis_    | Browse, Drink                                                         | 3      |
+| [063-american-flamingo](../063-american-flamingo/spec.md)                 | American flamingo (ベニイロフラミンゴ)                                 | _Phoenicopterus ruber_      | Filter feeding, Head flagging, One-leg stand                          | 2      |
+| [064-seven-spot-ladybird](../064-seven-spot-ladybird/spec.md)             | Seven-spot ladybird (ナナホシテントウ)                                 | _Coccinella septempunctata_ | Take off, Walk                                                        | 1      |
 
 ---
 
