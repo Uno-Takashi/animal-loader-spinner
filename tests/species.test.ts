@@ -25,6 +25,36 @@ describe("Species registry (generated files)", () => {
     // the PR registering it can be separate).
     execFileSync("node", ["scripts/gen-registry.mjs", "--check"], { stdio: "pipe" });
   });
+
+  it("the species table in the README says what the metadata says", () => {
+    // The generator reads the metadata from the text of the species files; here it is the real objects.
+    const readme = readFileSync("README.md", "utf8");
+    const table = readme.slice(
+      readme.indexOf("<!-- species:start -->"),
+      readme.indexOf("<!-- species:end -->"),
+    );
+    const rows = table
+      .split("\n")
+      .filter((line) => line.startsWith("| ["))
+      .map((line) =>
+        line
+          .split("|")
+          .slice(1, -1)
+          .map((cell) => cell.trim()),
+      );
+    const list = (items: readonly { id: string; nameEn: string }[]) =>
+      items.map((item) => `\`${item.id}\` (${item.nameEn})`).join("<br>");
+    const specs = "https://github.com/Uno-Takashi/reptiles-spinner/blob/main/specs";
+    expect(rows).toEqual(
+      SPECIES.map((s) => [
+        `[${s.nameEn}](${specs}/${s.spec}/spec.md)<br>${s.nameJa}`,
+        `_${s.scientificName}_`,
+        `\`${pascal(s.id)}Spinner\`<br>\`"${s.id}"\``,
+        list(s.behaviors),
+        list(s.morphs),
+      ]),
+    );
+  });
 });
 
 describe("How species files are written", () => {
@@ -63,6 +93,19 @@ describe("How species files are written", () => {
     });
     for (const prefix of prefixes) expect(prefix).toMatch(/^[a-z]+$/);
     expect([...new Set(prefixes)]).toEqual(prefixes);
+  });
+
+  it("every per-species spec in specs/ has a species file, and every species file its spec (FR-011)", () => {
+    // From the files and not from the registry: a species may be merged before the PR that registers it.
+    const written = files.map(
+      (file) => /\bspec: "([^"]+)"/.exec(readFileSync(`src/spinners/${file}`, "utf8"))?.[1],
+    );
+    const specs = readdirSync("specs").filter(
+      (dir) =>
+        /^\d{3}-/.test(dir) && dir !== "001-spinner-core" && existsSync(`specs/${dir}/spec.md`),
+    );
+    expect(specs.length).toBeGreaterThan(0);
+    expect(written.sort()).toEqual(specs.sort());
   });
 
   // Listed from the files and not from the registry, so that a species that is not registered yet
@@ -152,15 +195,6 @@ describe("SPECIES", () => {
       expect(existsSync(`specs/${species.spec}/spec.md`)).toBe(true);
     },
   );
-
-  it("every per-species spec in specs/ is registered (FR-011)", () => {
-    const specs = readdirSync("specs").filter(
-      (dir) =>
-        /^\d{3}-/.test(dir) && dir !== "001-spinner-core" && existsSync(`specs/${dir}/spec.md`),
-    );
-    expect(specs.length).toBeGreaterThan(0);
-    expect(SPECIES.map((s) => s.spec).sort()).toEqual(specs.sort());
-  });
 
   it("the order follows the spec numbers", () => {
     const specs = SPECIES.map((s) => s.spec);
