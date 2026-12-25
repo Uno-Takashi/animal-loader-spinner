@@ -54,7 +54,7 @@ export const africanElephant: SpeciesTranslations<typeof AFRICAN_ELEPHANT_INFO> 
           "Agita sus grandes orejas cuando hace calor. La sangre que pasa por ellas se enfría y saca el calor del cuerpo.",
       },
       walk: {
-        name: "Marcha",
+        name: "Caminar",
         description:
           "Camina sobre patas como columnas que oscilan como péndulos. A cada pata trasera le sigue la delantera del mismo lado.",
       },
@@ -75,7 +75,7 @@ export const africanElephant: SpeciesTranslations<typeof AFRICAN_ELEPHANT_INFO> 
           "Bat de ses grandes oreilles quand il fait chaud. Le sang qui y circule refroidit et évacue la chaleur du corps.",
       },
       walk: {
-        name: "Marche",
+        name: "Marcher",
         description:
           "Marche sur des pattes en forme de piliers qui oscillent comme des pendules. Chaque patte arrière est suivie de la patte avant du même côté.",
       },
@@ -117,7 +117,7 @@ export const africanElephant: SpeciesTranslations<typeof AFRICAN_ELEPHANT_INFO> 
           "Abana as grandes orelhas quando está quente. O sangue que passa por elas esfria e leva o calor para fora do corpo.",
       },
       walk: {
-        name: "Caminhada",
+        name: "Andar",
         description:
           "Caminha sobre pernas como pilares que balançam como pêndulos. A cada pata traseira segue-se a dianteira do mesmo lado.",
       },

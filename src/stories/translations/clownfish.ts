@@ -16,7 +16,7 @@ export const clownfish: SpeciesTranslations<typeof CLOWNFISH_INFO> = {
       },
     },
     morphs: {
-      normal: "普通",
+      normal: "原色",
       black: "黑色（达尔文）",
       snowflake: "雪花",
       naked: "无纹（Naked）",

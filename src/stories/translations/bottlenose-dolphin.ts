@@ -49,7 +49,7 @@ export const bottlenoseDolphin: SpeciesTranslations<typeof BOTTLENOSE_DOLPHIN_IN
           "Sale del agua con todo el cuerpo, vuela en arco y vuelve a entrar de cabeza. A menudo salta varias veces seguidas.",
       },
       swim: {
-        name: "Nado",
+        name: "Nadar",
         description:
           "Avanza moviendo la aleta caudal arriba y abajo. Las aletas pectorales le sirven sobre todo para dirigirse.",
       },
@@ -69,7 +69,7 @@ export const bottlenoseDolphin: SpeciesTranslations<typeof BOTTLENOSE_DOLPHIN_IN
           "Jaillit entièrement hors de l’eau, décrit un arc et y replonge la tête la première. Il saute souvent plusieurs fois de suite.",
       },
       swim: {
-        name: "Nage",
+        name: "Nager",
         description:
           "Avance en battant de la nageoire caudale de haut en bas. Les nageoires pectorales servent surtout à se diriger.",
       },
@@ -110,7 +110,7 @@ export const bottlenoseDolphin: SpeciesTranslations<typeof BOTTLENOSE_DOLPHIN_IN
           "Sai da água com o corpo inteiro, voa em arco e volta a entrar de cabeça. Muitas vezes salta várias vezes seguidas.",
       },
       swim: {
-        name: "Nado",
+        name: "Nadar",
         description:
           "Avança movendo a nadadeira caudal para cima e para baixo. As nadadeiras peitorais servem principalmente para dar a direção.",
       },

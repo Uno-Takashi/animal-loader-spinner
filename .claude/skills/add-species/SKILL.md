@@ -8,8 +8,8 @@ description: Use when adding a new animal spinner to animal-loader-spinner ("add
 With only the name of an animal, start with the skill `add-animal`: it finds out what is known, chooses the behaviors
 and the view, and comes back here to build.
 
-1 species = 1 spec = 1 component = 1 PR. The models to follow are `specs/002-leopard-gecko/` and
-`src/reptiles/leopard-gecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
+1 species = 1 spec = 1 component = 1 PR. The models to follow are `specs/059-clownfish/` (without the sections §1 leaves
+out) and `src/reptiles/leopard-gecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
 `specs/001-spinner-core/` and `src/core/`. It is not repeated here.
 
 | §   | Stage                  | Output                                                                                                 |
@@ -33,9 +33,7 @@ is named after it (`bearded-dragon.tsx`); the component is PascalCase (`BeardedD
 
 `<group>` is the group of the animal, a folder under `src/` listed in `src/core/groups.ts` (`reptiles`). The first
 species of a new group adds the group and its singular there, and its entry and pattern to `exports` in `package.json`
-(`tests/package.test.ts` compares the two). The PR that opens a group
-is not one of several in parallel: it runs `pnpm run registry` and commits the result, because the build and the
-tests need `src/<group>.ts` of every group in the list.
+(AGENTS.md, "Adding a species"). The PR that opens a group is not one of several in parallel.
 
 ## 0. Workspace
 
@@ -69,8 +67,7 @@ devcontainer exec --workspace-folder <repository root> bash -lc \
 
 ## 1. Spec (what and why)
 
-Write `specs/<NNN>-<id>/spec.md` with the same structure as an existing per-species spec
-(`specs/002-leopard-gecko/spec.md`, for example).
+Write `specs/<NNN>-<id>/spec.md` with the structure of `specs/059-clownfish/spec.md`.
 
 - **Species profile**: Japanese name / English name, scientific name, classification, distribution, why it
   was chosen.
@@ -86,7 +83,8 @@ Write `specs/<NNN>-<id>/spec.md` with the same structure as an existing per-spec
 - **Sources**: give every statement about behavior and morphology a URL that opens or a DOI. Actually open
   each URL to check it (`curl -s -o /dev/null -w '%{http_code}'`). For papers, cross-check the title, journal
   and authors against Crossref (`https://api.crossref.org/works/<DOI>`). **State explicitly which statements
-  could not be verified.** Do not invent sources.
+  could not be verified.** Do not invent sources. Of a clip, write what it really shows (how many animals, from which
+  side, which part of the motion), not what it was looked up for.
 
 Constitution II (biological accuracy) comes first. If research cannot confirm in this species the behavior
 you meant to make the signature, change it to a behavior that can be confirmed. Put expressions whose
@@ -97,12 +95,21 @@ the opposite meaning) under what must not be drawn.
 user story, and none that only repeats a requirement; a requirement is one or two sentences; "What could not be
 confirmed" has one line per statement. Long specs were written before this rule: do not copy their length.
 
+The templates of Spec Kit ask for more than a species needs. Leave out of the files:
+
+- Spec: **"Why this priority" and "Independent Test"** in every story. The title keeps `(Priority: P1)` and the story its
+  acceptance scenarios: `/speckit-tasks` and `/speckit-analyze` read those, and the scenarios are the test. Also "Key
+  Entities", and "Assumptions" when there are none. Requirements and Success Criteria stay.
+- Plan: of "Technical Context" only the link to the core's plan and what differs. **"Constitution Check" stays, in one line**
+  (the constitution asks for the check): "Principles I to VI: PASS", with the reason only where it is not
+  obvious. No table, and "Complexity Tracking" only for a violation. "Project Structure" is the four files of the species.
+
 Copy `checklists/requirements.md` from an existing species and change only the species name (check every
 item before marking it `[x]`).
 
 ## 2. Plan and tasks (how to build it)
 
-Write `plan.md` and `tasks.md` with the same structure as `specs/002-leopard-gecko/`. The plan includes
+Write `plan.md` and `tasks.md` with the structure of `specs/059-clownfish/`. The plan includes
 "Artwork design" (a table of part, position, how it is drawn) and "Motion design" (a table of motion,
 target, keyframes, period, content). If things change during implementation, update the plan too.
 
@@ -168,17 +175,12 @@ rest of the file, and stops when it refers to another constant.
 ### Rule for imports
 
 - **Every relative import under `src/` is written with the `.js` extension**, in the species file and in
-  its story alike: `from "../core/types.js"`, although the file is `types.ts` (or `.tsx`). `tsc` copies the
-  specifier into the shipped type definitions as written, and without the extension a consumer on
-  TypeScript's `moduleResolution` `node16` or `nodenext` gets an error per import, or, with `skipLibCheck`,
-  every export silently typed `any`. In the species file, `pnpm run build` (TS2835),
-  `tests/package.test.ts` and `pnpm run check:package` (arethetypeswrong) each fail on a missing
-  extension; in the story, which is not part of the declaration build, `tests/package.test.ts` is the one
-  that fails. Files under `tests/` are not shipped and keep importing `../../src/<group>/<id>` as
-  the model test does.
+  its story alike: `from "../core/types.js"`, although the file is `types.ts` (or `.tsx`). AGENTS.md says why;
+  `tests/package.test.ts` fails on a missing one. Files under `tests/` import `../../src/<group>/<id>` without it.
 
 ### Rules for behaviors (`behavior`)
 
+- **What stands under "What could not be confirmed" is not stated as fact** in `<SPECIES>_INFO` or in the translations.
 - Add **only behaviors observed in that species**, after writing them into the spec with sources. One or
   more behaviors, **ideally 2–3** (if only one behavior can be confirmed, one is fine. Do not force more).
   The first is the default; make it the one that best represents the species.
@@ -238,7 +240,8 @@ rest of the file, and stops when it refers to another constant.
   so that **the outline is visible on both white (`#ffffff`) and a dark background (`#0d1117`)** (do not use
   near-white or near-black colors for the parts that form the outline).
 - Mono assigns `ink` to the parts that form the outline and `paper` to the details (spots, eyes, seams).
-  To tell overlapping parts apart, put a thin `paper` edge between them.
+  To tell overlapping parts apart, put a thin `paper` edge between them. **At the peak of its motion the moving part
+  leaves the outline of the body or is parted from it by a `paper` line**; ink on ink does not move.
 - `primary` is the token for the main body color; `secondary` is the second token, such as the markings.
 - Use a shape that keeps its outline and the fact that it is moving even at 16–24 px (details may be lost).
 - The color tokens also include the colors of parts shown only in a behavior (a tongue, and so on).
@@ -255,14 +258,9 @@ also checks that no two species files have the same prefix, and looks for `${`. 
 string (a `.join("")` in a JSX prop, say) is seen only by `check:size`, after a build. "No flashing" is
 judged by eye.
 
-- **No template literal with an expression (`${…}`) anywhere in the species file, in the CSS or in the
-  artwork.** A path built as ``d={`M10 20${SHARED}`}`` looks harmless, but the consumer's bundler cannot
-  prove it has no side effects, so the whole artwork stays in every bundle (`check:size` and
-  `tests/species.test.ts` catch it). Write repeated path data out in full.
-- Write the CSS in a single template literal and **embed no expressions** (no `${…}`; an array's
-  `.join("")` is not allowed either). With an expression, the consumer's bundler treats it as possibly
-  having side effects and cannot drop the CSS of unused species from the bundle (`check:size` and
-  `tests/species.test.ts` check this).
+- **No string built by an expression (`${…}`, `.join("")`) anywhere in the species file**, in the CSS (one template
+  literal) or in the artwork (``d={`M10 20${SHARED}`}``). The consumer's bundler cannot prove that it has no side
+  effects, and the species stays in every bundle. Write repeated path data out in full.
 - Every class name and keyframes name starts with `rs-<abbreviation>-` (a `<style>` inside an SVG applies to
   the whole document).
 - A class without a rule may be used as a test hook. Name it after the part it marks (`rs-gi-crest`).
@@ -294,7 +292,9 @@ judged by eye.
 ### How to build motion (common shapes)
 
 - **A travelling wave (a tail, a body undulation)**: make the segments nested `<g>` elements and delay the
-  same keyframes more the further out the segment is (the tail in `leopard-gecko.tsx`).
+  same keyframes more the further out the segment is (the tail in `leopard-gecko.tsx`). Every joint of a chain gets a
+  **full circle** as wide as the part, centered on the pivot, or a bend opens a gap or a corner.
+- **Closing an eye**: hide the iris and show a line for the lid. `scaleY` alone leaves a squashed eye.
 - **Following a path (a snake)**: on a closed `path`, make a line as long as the body with
   `stroke-dasharray` and animate `stroke-dashoffset`. For the pattern, overlay fine dashes on the same path.
   The head travels along the same path with `offset-path` + `offset-rotate:auto`.
@@ -325,8 +325,12 @@ from), `showcaseStory` (the four panels) and `variationsStory` (the `Behaviors` 
   metadata (`nameJa`, `nameEn`, `descriptionJa`, `descriptionEn`). Write the other six in
   `src/stories/translations/<id>.ts`, copied from another species: `pnpm run registry` refuses to register a
   species without it, and its type fails on a behavior or a morph that is missing.
-  - Take the species' name from what field guides and keepers use in that language (the Wikipedia article in it,
-    iNaturalist's common names), not from a translation of the English name. Check that it means this species.
+  - Take the species' name from what field guides and keepers use in that language, not from a translation of the English
+    name, and **check it against the scientific name in each language** (the Wikipedia article in it, iNaturalist's
+    common names): it must not be the name of a relative or of the whole genus.
+  - A behavior or a morph that other species have too gets their wording. `SHARED_NAMES` in
+    `tests/catalog.test.tsx` holds the most common ones (walk, swim, normal, albino) and the test fails on another; look up the rest with
+    `grep` in `src/stories/translations/`. A walk that differs says so in `nameEn` too ("Belly walk").
   - Say what the English and the Japanese descriptions say: no fact more, none less.
   - Leave a morph's trade name in English where keepers who write in that language do (most in Spanish, French,
     German and Portuguese), and use the established word where there is one (most in Chinese and Korean).
@@ -382,13 +386,14 @@ write it as a comment.
 contract, or restates a number of the source. A species test is about 250 lines at most, and has no evaluator of
 transforms or keyframes of its own.
 
+- **Every trait in a MUST sentence that can be checked gets one assertion**: a sentence with three traits needs three.
 - Per behavior: that there are motion rules under that behavior's class, that the elements for the moving
   parts exist, the order and frequency (the allotment in %), and that other behaviors' motions are not mixed
   in.
-- Per morph: the values of the color tokens, whether there is a pattern, and the traits of the real morph
-  (for example, an albino has no black).
+- Per morph: whether there is a pattern, and the traits of the real morph (for example, an albino has no black).
 - What must not be drawn: that the element and the motion are absent.
-- Colors: the values of the color tokens. The mono `ink` / `paper` assignment is `paper` in the contract.
+- Colors: a **hue or a contrast** ("orange", "darker than the body"; `channels`, `lightness` and `contrast` in
+  `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment is `paper` in the contract.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
 automatically. Look at it with your own eyes in §6.
@@ -418,8 +423,8 @@ light and dark background). What to look at:
 - Mono: can the silhouette be made out? Do overlapping parts stay distinct?
 - Does it stay inside the frame (the 240 px square of each panel) at every time?
 - The seam of the cycle: are the two captures from `--at 0,<one cycle>` the same picture?
-- Small sizes: `pnpm run capture --story gallery--small …` shows the species only after registration.
-  Instead, look at the artwork from a distance and judge whether the outline survives.
+- Small and large: capture the story `--playground` with `--args "behavior:<behavior>;size:24"` (does the outline survive?)
+  and with `size:480` and `--viewport 520x520` (**joints of chained parts**, gaps, edges that show under a moving part).
 
 If something is off, fix it and capture again. **Do not stop after one pass.** Do not say "done" without
 having looked.
@@ -442,12 +447,13 @@ a PR of its own when it is about all of them.
 
 ```bash
 pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test
-pnpm run build && pnpm run check:size      # each species' component is 5 kB or less compressed
+pnpm run build && pnpm run check:size      # fails above 5 kB compressed
 ```
 
 `check:size` measures only the published (registered) components. When working in parallel too, run
-`pnpm run registry` locally before measuring, and restore the generated files before committing. If it
-exceeds 5 kB, simplify the artwork (fewer digits in coordinates, fewer parts, fewer behaviors).
+`pnpm run registry` locally before measuring, and restore the generated files before committing.
+**Stay at 4.85 kB or less, measured again after the fixes of the review**: above it, simplify the artwork (fewer digits in
+coordinates, fewer parts, fewer behaviors).
 
 ## 8. Registry and changelog
 
@@ -456,13 +462,12 @@ pnpm run registry        # regenerates src/index.ts, src/<group>.ts, src/registr
 pnpm run test            # the species list, generic component and story file tests must pass with the new species
 ```
 
-No test renders the Gallery. Look at the new species there at a small size: `gallery--small` (§6).
+Look at the new species in the Gallery at a small size too: `gallery--small`.
 
 The file of a species is in the package from the PR that adds it; its name is in the lists when it is registered.
-A release refuses to run in between (`pnpm run registry:check --all`). From the registration on, users can see it,
-and from then on users can see it. In the
-same PR, add a line to `CHANGELOG.md` under `## [Unreleased]` (create the group heading if it is not there
-yet), in words a user of the package understands:
+A release refuses to run in between (`pnpm run registry:check --all`). In the PR that registers
+it, add a line to `CHANGELOG.md` under `## [Unreleased]` (create the group heading if it is not there yet), in words a
+user of the package understands:
 
 - A new species goes under `### Added`: the English name, the component, its behaviors and its morphs, for
   example "Gila monster (`GilaMonsterSpinner`): behaviors `tongue-flick` and `dig`; morph `normal`."
