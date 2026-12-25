@@ -45,6 +45,7 @@ PR. Never commit directly to `main`.
   artifacts) and also paste it into the body. Even a PR that changes nothing on screen gets an image that
   shows what was verified (check results, a view of generated files, and so on).
 - Open PRs by following the skill `open-pull-request`.
+- Release a version by following the skill `release` ([Releasing](#releasing)).
 
 ## Dev Container
 
@@ -127,6 +128,25 @@ The last two say so when `dist/` is missing or older than `src/`.
 - What is published where, what npm requires and the steps only the owner can take are in
   `docs/publishing.md`. Versioning is in `specs/001-spinner-core/contracts/public-api.md`.
 
+## Releasing
+
+A version is released by following the skill `release` (`.claude/skills/release/SKILL.md`): a release pull
+request (`chore/release-v<V>`: the version in `package.json`, the version's section in `CHANGELOG.md`, the
+README), and then, after asking the owner, the tag `v<V>` on `main`. The tag starts `Package / Release`,
+which runs every check on the tagged commit, publishes the tarball it checked to npm and creates the GitHub
+release.
+
+- **Publishing cannot be taken back**: a version number is used once, and a pushed tag is never moved or
+  deleted. A broken version is fixed by the next one.
+- An agent never runs `npm login` or `npm publish`, never asks for or stores an npm token, and pushes a tag
+  only after the owner said so for that version. The first version is published by the owner by hand (npm
+  accepts a workflow only for a package that already exists); every later one by the workflow, after the
+  owner approves the deployment to the environment `npm`.
+- Versions are `X.Y.Z` and only go up: no pre-release versions, no patches to an older line. What counts as
+  a patch, a minor and a breaking change is in `specs/001-spinner-core/contracts/public-api.md`.
+- What is published where, what npm requires, the owner's one-time steps and how to verify a release:
+  `docs/publishing.md`. The workflow's rules and the repository settings it needs: `.github/AGENTS.md`.
+
 ## Checking the rendering, and images and videos for PRs
 
 The Dev Container has headless Chromium (the `playwright` devDependency and `playwright install` in
@@ -163,8 +183,8 @@ that disagree. Run it inside the Dev Container after changing a version by hand.
 ## CI
 
 Workflows live in `.github/workflows/`. `name` is `<Scope> / <Kind>` (`CI` is lint, types and tests; `Build`
-is whether the shipped artifact assembles and works), and the file name is `<scope>-<kind>.yml`. Details are
-in `.github/AGENTS.md`.
+is whether the shipped artifact assembles and works; `Deploy` publishes the catalog; `Release` publishes a
+version of the package), and the file name is `<scope>-<kind>.yml`. Details are in `.github/AGENTS.md`.
 
 Locally, `.claude/skills/open-pull-request/scripts/gates.sh` runs the same checks as CI and prints the
 results as a table.
