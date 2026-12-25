@@ -71,4 +71,4 @@ Nothing to add.
 - T005 → T011 (same file)
 - T012 → T013 → T014 (last)
 - T015 comes after the shared files (`src/reptiles/leopard-gecko.tsx` and the "CSS rules" in the add-species skill) have been fixed
-- Registering the species (`src/species.ts` and so on) is not included in these tasks. Whoever integrates the branches does it after the species branches are merged into `main`
+- Registering the species (`pnpm run registry`) is not included in these tasks. Whoever integrates the branches does it after the species branches are merged into `main`

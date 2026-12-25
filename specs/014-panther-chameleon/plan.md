@@ -103,7 +103,7 @@ src/reptiles/panther-chameleon.stories.tsx  # Playground, Mono, Showcase, Behavi
 tests/reptiles/panther-chameleon.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The registration (`src/species.ts`, `src/registry.ts`, `src/index.ts` and the species table in the
+The registration (`src/index.ts`, `src/<group>.ts`, `src/registry/` and the species table in the
 README) consists of generated files and does not go into the species branch (the integrator runs
 `pnpm run registry` after merging it).
 

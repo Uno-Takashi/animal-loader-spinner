@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Saltwater crocodile (Crocodylus porosus). Spec: specs/026-saltwater-crocodile/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const SALTWATER_CROCODILE_INFO = {
   id: "saltwater-crocodile",
+  group: "reptiles",
   nameJa: "イリエワニ",
   nameEn: "Saltwater crocodile",
   scientificName: "Crocodylus porosus",
@@ -293,7 +294,7 @@ const ART = (
  * chosen.
  */
 export function SaltwaterCrocodileSpinner(
-  props: ReptileSpinnerProps<SaltwaterCrocodileMorph, SaltwaterCrocodileBehavior>,
+  props: AnimalSpinnerProps<SaltwaterCrocodileMorph, SaltwaterCrocodileBehavior>,
 ) {
   return (
     <SpinnerFrame

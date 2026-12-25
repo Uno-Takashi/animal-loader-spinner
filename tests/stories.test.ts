@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROUPS } from "../src/core/groups";
-import { SPECIES } from "../src/species";
+import { SPECIES } from "../src/registry/all";
 
 // The catalog pages of the species (specs/001-spinner-core, FR-021 and SC-010).
 //

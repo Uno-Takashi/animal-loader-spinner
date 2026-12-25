@@ -220,7 +220,7 @@ archive that `pnpm pack` writes, which is the file a release publishes, and both
 and in `gates.sh`:
 
 - `check:pack` (`scripts/check-pack.mjs`) reads the archive itself and compares its file list with an
-  allow-list (`package.json`, `README.md`, `LICENSE`, `dist/index.js`, `dist/**/*.d.ts`), requires the entry
+  allow-list (`package.json`, `README.md`, `LICENSE`, `dist/**/*.js`, `dist/**/*.d.ts`), requires the entry
   files, names stories, fixtures, tests, sources, source maps and dotfiles when it finds them, prints every
   file with its size and the packed and unpacked totals, and checks that every link and picture in the packed
   README is an absolute URL (FR-032, FR-034).
@@ -240,7 +240,7 @@ reporting it.
 | `react-18` | 18.3.1 | 18.3.33        | 6.0.3      | The last React 18, with the last TypeScript 6         |
 | `floor`    | 18.0.0 | 18.2.6         | 5.0.2      | The oldest of each that the package supports (FR-038) |
 
-In each project: `renderToString` of every exported `*Spinner` and of `ReptileSpinner` for every species,
+In each project: `renderToString` of every exported `*Spinner` and of `AnimalSpinner` for every species,
 morph and behavior, in color and mono, with `console.error` counted; `tsc` under `bundler`, `node16` and
 `nodenext` (strict, `skipLibCheck: false`) on a file that uses every prop and holds `@ts-expect-error` lines
 for props that must be rejected, and on every `tsx` block of the packed README; `import()` and `require()`

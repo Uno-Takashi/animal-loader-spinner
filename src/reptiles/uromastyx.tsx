@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Spiny-tailed lizard (Uromastyx geyri, the Saharan spiny-tailed lizard).
 // Spec: specs/023-uromastyx/spec.md
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const UROMASTYX_INFO = {
   id: "uromastyx",
+  group: "reptiles",
   nameJa: "トゲオアガマ",
   nameEn: "Spiny-tailed lizard",
   scientificName: "Uromastyx geyri",
@@ -194,7 +195,7 @@ const ART = (
  * Spiny-tailed lizard spinner. You can pick a behavior (tail lash / basking) and a color form
  * (red / yellow / tan).
  */
-export function UromastyxSpinner(props: ReptileSpinnerProps<UromastyxMorph, UromastyxBehavior>) {
+export function UromastyxSpinner(props: AnimalSpinnerProps<UromastyxMorph, UromastyxBehavior>) {
   return (
     <SpinnerFrame
       {...props}

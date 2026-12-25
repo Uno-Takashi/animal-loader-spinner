@@ -2,10 +2,11 @@
 //
 //   node scripts/check-size.mjs
 //
-// For each component (`…Spinner`) exported by the built dist/index.js, bundles an entry that
-// imports only that component with esbuild (React is external), and verifies that the compressed
-// size is within the limit (SC-005) and that no other species gets mixed in (FR-019: tree-shaking).
-// The generic component that imports every species (ReptileSpinner) is only measured.
+// For each species in the built dist/, bundles an entry that imports only its component with esbuild
+// (React is external), once from the package, once from its group and once from its own path, and verifies
+// that the compressed size is within the limit (SC-005) and that no other species gets mixed in (FR-019:
+// tree-shaking). The components that pick a species by name import every species they know and are only
+// measured.
 //
 // It needs a fresh build (`pnpm run build`) and says so when dist/ is missing or older than src/.
 import { build } from "esbuild";
@@ -16,32 +17,41 @@ import { ROOT, staleDist } from "./pack.mjs";
 import { speciesPrefixes } from "./species-prefixes.mjs";
 
 const LIMIT_BYTES = 5 * 1024;
-const GENERIC = "ReptileSpinner";
 
 const stale = staleDist();
 if (stale) {
   console.error(stale);
   process.exit(1);
 }
-const dist = resolve(ROOT, "dist/index.js");
+const file = (path) => resolve(ROOT, "dist", path);
 
-const mod = await import(pathToFileURL(dist).href);
-const spinners = Object.keys(mod).filter((name) => name.endsWith("Spinner"));
+const mod = await import(pathToFileURL(file("index.js")).href);
+const pascal = (id) =>
+  id
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+const species = (mod.SPECIES ?? []).map(({ id, group }) => ({
+  name: `${pascal(id)}Spinner`,
+  from: ["index.js", `${group}.js`, `${group}/${id}.js`],
+}));
+const generic = Object.keys(mod).filter(
+  (name) => name.endsWith("Spinner") && !species.some((s) => s.name === name),
+);
 
-// One component per species, and the generic one. A build that lost exports would otherwise pass with
-// fewer rows, or none.
-const expected = (mod.SPECIES?.length ?? 0) + 1;
-if (expected === 1 || spinners.length !== expected) {
+// A build that lost exports would otherwise pass with fewer rows, or none.
+const lost = species.filter(({ name }) => typeof mod[name] !== "function").map(({ name }) => name);
+if (species.length === 0 || lost.length > 0) {
   console.error(
-    `dist/index.js exports ${spinners.length} components for ${expected - 1} species; expected one per species and ${GENERIC}.`,
+    `dist/index.js lists ${species.length} species in SPECIES and does not export ${lost.join(", ") || "any"}.`,
   );
   process.exit(1);
 }
 
-async function bundle(name) {
+async function bundle(name, from) {
   const result = await build({
     stdin: {
-      contents: `export { ${name} } from ${JSON.stringify(dist)};`,
+      contents: `export { ${name} } from ${JSON.stringify(file(from))};`,
       resolveDir: process.cwd(),
       loader: "js",
     },
@@ -58,25 +68,37 @@ async function bundle(name) {
 
 let failed = false;
 const rows = [];
-for (const name of spinners) {
-  const { code, gzip } = await bundle(name);
+for (const { name, from } of species) {
+  // The three depths at once; the largest is the one reported.
+  const bundles = await Promise.all(
+    from.map(async (path) => ({ path, ...(await bundle(name, path)) })),
+  );
+  const gzip = Math.max(...bundles.map((b) => b.gzip));
   const notes = [];
-  if (name !== GENERIC) {
-    if (gzip > LIMIT_BYTES) {
-      notes.push(`exceeds the limit of ${LIMIT_BYTES} B`);
-      failed = true;
-    }
-    // Two or more species prefixes mean another species' CSS or artwork is mixed into the bundle
-    // (tree-shaking is not working).
+  if (gzip > LIMIT_BYTES) {
+    notes.push(`exceeds the limit of ${LIMIT_BYTES} B`);
+    failed = true;
+  }
+  // Two or more species prefixes mean another species' CSS or artwork is mixed into the bundle
+  // (tree-shaking is not working).
+  for (const { path, code } of bundles) {
     const prefixes = speciesPrefixes(code);
     if (prefixes.length !== 1) {
-      notes.push(`${prefixes.length} species prefixes found (${prefixes.join(", ")}); expected 1`);
+      notes.push(
+        `${prefixes.length} species prefixes found from dist/${path} (${prefixes.join(", ")}); expected 1`,
+      );
       failed = true;
     }
-  } else {
-    notes.push("includes every species (not subject to the limit)");
   }
   rows.push({ name, gzip, notes: notes.join(" · ") });
+}
+for (const name of generic) {
+  const { code, gzip } = await bundle(name, "index.js");
+  rows.push({
+    name,
+    gzip,
+    notes: `includes ${speciesPrefixes(code).length} species (not subject to the limit)`,
+  });
 }
 
 const width = Math.max(...rows.map((r) => r.name.length));
@@ -86,7 +108,7 @@ for (const r of rows) {
   console.log(`${r.name.padEnd(width)}  ${size}    ${r.notes}`);
 }
 console.log(
-  `Limit: ${(LIMIT_BYTES / 1024).toFixed(2)} kB (one per-species component, excluding React · minify + gzip)`,
+  `Limit: ${(LIMIT_BYTES / 1024).toFixed(2)} kB (one per-species component from any of its three import paths, excluding React · minify + gzip)`,
 );
 
 process.exit(failed ? 1 : 0);

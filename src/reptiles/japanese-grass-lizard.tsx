@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Japanese grass lizard (Takydromus tachydromoides). Spec: specs/016-japanese-grass-lizard/spec.md
 //
@@ -15,6 +15,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const JAPANESE_GRASS_LIZARD_INFO = {
   id: "japanese-grass-lizard",
+  group: "reptiles",
   nameJa: "ニホンカナヘビ",
   nameEn: "Japanese grass lizard",
   scientificName: "Takydromus tachydromoides",
@@ -232,7 +233,7 @@ const ART = (
 
 /** Japanese grass lizard spinner. You can pick a behavior (bask / dash / tongue flick). */
 export function JapaneseGrassLizardSpinner(
-  props: ReptileSpinnerProps<JapaneseGrassLizardMorph, JapaneseGrassLizardBehavior>,
+  props: AnimalSpinnerProps<JapaneseGrassLizardMorph, JapaneseGrassLizardBehavior>,
 ) {
   return (
     <SpinnerFrame

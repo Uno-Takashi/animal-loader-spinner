@@ -1,5 +1,5 @@
 import type { ComponentType, CSSProperties } from "react";
-import type { ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 import { BORDER, DARK, FRAME_SIZE, LIGHT } from "./theme.js";
 
 // Lays out every available behavior and morph of one species. Used by the per-species stories
@@ -46,7 +46,7 @@ const HEADING: CSSProperties = { margin: 0, fontSize: 13, fontWeight: 600 };
 
 export interface VariationsProps<Morph extends string, Behavior extends string> {
   /** The spinner to lay out. */
-  Spinner: ComponentType<ReptileSpinnerProps<Morph, Behavior>>;
+  Spinner: ComponentType<AnimalSpinnerProps<Morph, Behavior>>;
   /** Species metadata (the lists of behaviors and morphs). */
   info: SpeciesInfo;
   /** Which of the two to lay out. */

@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps } from "../../core/types.js";
+import type { Palette, AnimalSpinnerProps } from "../../core/types.js";
 
 // Sample artwork (a reptile egg). Not published. Used to check and to show the common props
 // independently of any species (in the tests and in the catalog's "Common props" stories). Its
@@ -51,7 +51,7 @@ const ART = (
   </g>
 );
 
-export function EggSpinner(props: ReptileSpinnerProps<EggMorph, EggBehavior>) {
+export function EggSpinner(props: AnimalSpinnerProps<EggMorph, EggBehavior>) {
   return (
     <SpinnerFrame
       {...props}

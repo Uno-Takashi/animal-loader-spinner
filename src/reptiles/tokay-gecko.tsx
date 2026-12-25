@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Tokay gecko (Gekko gecko). Spec: specs/031-tokay-gecko/spec.md
 //
@@ -13,6 +13,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const TOKAY_GECKO_INFO = {
   id: "tokay-gecko",
+  group: "reptiles",
   nameJa: "トッケイヤモリ",
   nameEn: "Tokay gecko",
   scientificName: "Gekko gecko",
@@ -242,7 +243,7 @@ const ART = (
 );
 
 /** Tokay gecko spinner. You can pick a behavior (threat gape / wall walk / call) and a morph. */
-export function TokayGeckoSpinner(props: ReptileSpinnerProps<TokayGeckoMorph, TokayGeckoBehavior>) {
+export function TokayGeckoSpinner(props: AnimalSpinnerProps<TokayGeckoMorph, TokayGeckoBehavior>) {
   return (
     <SpinnerFrame
       {...props}

@@ -85,7 +85,7 @@ src/reptiles/corn-snake.stories.tsx  # Playground, Mono, Showcase, Behaviors, Mo
 tests/reptiles/corn-snake.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The registry (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in the README)
+The registry (`src/index.ts`, `src/<group>.ts`, `src/registry/`, the species table in the README)
 consists of generated files; whoever integrates the species branches regenerates them.
 
 ## Complexity Tracking

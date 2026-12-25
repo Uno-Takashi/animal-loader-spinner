@@ -80,13 +80,13 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Tests for User Story 1
 
-- [x] T013 [P] [US1] In `tests/frame.test.tsx`, write tests for `loading` (renders nothing when false), `size` (`ReptileSpinnerProps.size` in `data-model.md`), `speedMultiplier` (`ReptileSpinnerProps.speedMultiplier` in `data-model.md`) and the passthrough of `className` / `style` / `data-*`
+- [x] T013 [P] [US1] In `tests/frame.test.tsx`, write tests for `loading` (renders nothing when false), `size` (`AnimalSpinnerProps.size` in `data-model.md`), `speedMultiplier` (`AnimalSpinnerProps.speedMultiplier` in `data-model.md`) and the passthrough of `className` / `style` / `data-*`
 - [x] T014 [P] [US1] In `tests/ssr.test.tsx`, write tests that `renderToString` does not error and that `hydrateRoot` produces no mismatch warning
 
 ### Implementation for User Story 1
 
-- [x] T015 [P] [US1] Write `ReptileSpinnerProps` (the definition in `contracts/public-api.md`) in `src/core/types.ts`
-- [x] T016 [P] [US1] In `src/core/normalize.ts`, write `normalizeSize` (the handling of invalid values of `ReptileSpinnerProps.size` in `data-model.md`) and `normalizeSpeed` (the handling of invalid values of `ReptileSpinnerProps.speedMultiplier`)
+- [x] T015 [P] [US1] Write `AnimalSpinnerProps` (the definition in `contracts/public-api.md`) in `src/core/types.ts`
+- [x] T016 [P] [US1] In `src/core/normalize.ts`, write `normalizeSize` (the handling of invalid values of `AnimalSpinnerProps.size` in `data-model.md`) and `normalizeSpeed` (the handling of invalid values of `AnimalSpinnerProps.speedMultiplier`)
 - [x] T017 [US1] Write `src/core/SpinnerFrame.tsx` (`null` when `loading` is false. Passes the size and `--rs-speed` to `span.animal-loader-spinner`, and puts a `<style>` and the artwork inside `svg[viewBox="0 0 100 100"]`. Uses no hooks. `contracts/public-api.md`, "Rendered DOM")
 - [x] T018 [P] [US1] Write the sample artwork `src/stories/fixtures/EggSpinner.tsx` (not public; used by the tests and the "Common props" story)
 
@@ -121,7 +121,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Tests for User Story 5
 
-- [x] T022 [P] [US5] In `tests/frame.test.tsx`, write tests for `role="status"`, the label (the default `Loading…` and a specified one; `ReptileSpinnerProps.label` in `data-model.md`) and `aria-hidden` on the SVG
+- [x] T022 [P] [US5] In `tests/frame.test.tsx`, write tests for `role="status"`, the label (the default `Loading…` and a specified one; `AnimalSpinnerProps.label` in `data-model.md`) and `aria-hidden` on the SVG
 - [x] T023 [P] [US5] In `tests/baseCss.test.ts`, write a test that the common CSS stops the animations of each part of the artwork under `prefers-reduced-motion: reduce` and keeps only the change in brightness
 
 ### Implementation for User Story 5
@@ -133,7 +133,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Finishing PR C
 
-- [x] T026 Export the types (`ReptileSpinnerProps`, `SpinnerVariant`) from `src/index.ts`
+- [x] T026 Export the types (`AnimalSpinnerProps`, `SpinnerVariant`) from `src/index.ts`
 - [x] T027 [P] Add tests for invalid values to `tests/frame.test.tsx` (`size` negative or a unitless string, `speedMultiplier` 0 or less or `NaN`, an unknown `variant` arriving at runtime)
 - [x] T028 [P] Add a test to `tests/frame.test.tsx` that placing two of the same component side by side does not mix their props
 - [x] T029 Confirm that `pnpm run build`, `pnpm run check:size` and `pnpm run check:package` pass
@@ -170,18 +170,18 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 **Goal**: The list of species metadata and the generic component that selects a species by name (landed together with the PR of the first species, 002, with a row added each time a species is added)
 
-**Independent Test**: Every provided species appears in `SPECIES`, and `ReptileSpinner` draws that species for each species' `id`
+**Independent Test**: Every provided species appears in `SPECIES`, and `AnimalSpinner` draws that species for each species' `id`
 
 ### Tests for User Story 3
 
 - [x] T040 [P] [US3] In `tests/species.test.ts`, write tests that each row of `SPECIES` has every field of `SpeciesInfo` in `data-model.md` (`SpeciesInfo.id`, `SpeciesInfo.nameJa`, `SpeciesInfo.nameEn`, `SpeciesInfo.scientificName`, `SpeciesInfo.behaviorJa`, `SpeciesInfo.behaviorEn`, `SpeciesInfo.spec`), that the `spec` directory really exists under `specs/`, and that no `id` is duplicated
-- [x] T041 [P] [US3] In `tests/reptileSpinner.test.tsx`, write tests that `ReptileSpinner` can draw every `id` in `SPECIES` (`data-species`), that it renders nothing for an unknown `id`, and that the same props take effect in the same way as on the per-species components (FR-023)
+- [x] T041 [P] [US3] In `tests/animalSpinner.test.tsx`, write tests that `AnimalSpinner` can draw every `id` in `SPECIES` (`data-species`), that it renders nothing for an unknown `id`, and that the same props take effect in the same way as on the per-species components (FR-023)
 
 ### Implementation for User Story 3
 
-- [x] T042 [US3] Write `SpeciesInfo`, `SpeciesId` and `SPECIES` in `src/species.ts` (`SpeciesInfo` in `data-model.md`; rows are added by the tasks of the per-species specs)
-- [x] T043 [US3] In `src/ReptileSpinner.tsx`, write the generic component that selects the per-species component with `species`
-- [x] T044 [US3] Export `ReptileSpinner`, `SPECIES`, `SpeciesId` and `SpeciesInfo` from `src/index.ts`, and write `src/stories/Gallery.stories.tsx` (lays out every species in `SPECIES` in color and mono, with the species descriptions)
+- [x] T042 [US3] Write `SpeciesInfo`, `SpeciesId` and `SPECIES` in `src/registry/all.ts` (`SpeciesInfo` in `data-model.md`; rows are added by the tasks of the per-species specs)
+- [x] T043 [US3] In `src/registry/all.ts`, write the generic component that selects the per-species component with `species`
+- [x] T044 [US3] Export `AnimalSpinner`, `SPECIES`, `SpeciesId` and `SpeciesInfo` from `src/index.ts`, and write `src/stories/Gallery.stories.tsx` (lays out every species in `SPECIES` in color and mono, with the species descriptions)
 
 **Checkpoint**: Each time a species is added, the list, the generic component and the Gallery grow automatically
 
@@ -196,7 +196,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - [x] T047 [P] Add a test to `tests/species.test.ts` that every per-species spec in `specs/` has a species file, registered or not (FR-011)
 - [x] T048 [P] Gather the steps for adding a species (spec → plan → tasks → implementation → story → tests → captures → registry) into the `add-species` skill, and point to it from `AGENTS.md`
 
-- [x] T049 Generate the species registry (`src/species.ts`, `src/registry.ts`, `src/index.ts`) from the species files with `scripts/gen-registry.mjs`, and check in `tests/species.test.ts` that it is not stale (the species metadata is held by each species' file as `<SPECIES>_INFO`; the check passes even when there are species files that are not registered yet)
+- [x] T049 Generate the species registry (`src/index.ts`, `src/<group>.ts`, `src/registry/`) from the species files with `scripts/gen-registry.mjs`, and check in `tests/species.test.ts` that it is not stale (the species metadata is held by each species' file as `<SPECIES>_INFO`; the check passes even when there are species files that are not registered yet)
 
 ---
 
@@ -208,15 +208,15 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Tests for User Story 6
 
-- [x] T050 [P] [US6] In `tests/frame.test.tsx`, write tests for the default morph and behavior (`ReptileSpinnerProps.morph` and `ReptileSpinnerProps.behavior` in `data-model.md`), the SVG classes, the morph's palette diff (`Palette.morphs` in `data-model.md`), mono for a morph that removes the pattern, the precedence of `color`, and the handling of unknown names
-- [x] T051 [P] [US6] In `tests/species.test.ts`, write tests that each species has one or more behaviors and morphs with all their fields present (`SpeciesInfo.behaviors`, `SpeciesInfo.morphs` and `BehaviorInfo.cycleSeconds` in `data-model.md`), and in `tests/reptileSpinner.test.tsx`, write tests that they can be selected by name from the generic component
+- [x] T050 [P] [US6] In `tests/frame.test.tsx`, write tests for the default morph and behavior (`AnimalSpinnerProps.morph` and `AnimalSpinnerProps.behavior` in `data-model.md`), the SVG classes, the morph's palette diff (`Palette.morphs` in `data-model.md`), mono for a morph that removes the pattern, the precedence of `color`, and the handling of unknown names
+- [x] T051 [P] [US6] In `tests/species.test.ts`, write tests that each species has one or more behaviors and morphs with all their fields present (`SpeciesInfo.behaviors`, `SpeciesInfo.morphs` and `BehaviorInfo.cycleSeconds` in `data-model.md`), and in `tests/animalSpinner.test.tsx`, write tests that they can be selected by name from the generic component
 - [x] T052 [P] [US6] Change the checks common to every species in `tests/helpers.ts` so that they check against one cycle per behavior (`BehaviorInfo.cycleSeconds`)
 
 ### Implementation for User Story 6
 
 - [x] T053 [US6] In `src/core/types.ts`, add the `morph` and `behavior` props, `BehaviorInfo` and `MorphInfo`, and `Palette.morphs`, and replace the behavior description in `SpeciesInfo` with `behaviors` and `morphs`
 - [x] T054 [US6] Layer the morph's palette diff in `src/core/palette.ts`, and turn the morph and behavior into `data-morph`, `data-behavior` and SVG classes in `src/core/SpinnerFrame.tsx` (unknown names fall back to the default)
-- [x] T055 [US6] In `scripts/gen-registry.mjs`, export the per-species `<Species>Morph` and `<Species>Behavior` types, and make the generic component (`src/ReptileSpinner.tsx`) accept the names as strings
+- [x] T055 [US6] In `scripts/gen-registry.mjs`, export the per-species `<Species>Morph` and `<Species>Behavior` types, and make the generic component (`src/core/byName.ts`) accept the names as strings
 - [x] T056 [P] [US6] Write `src/stories/Variations.tsx` (lays out all the behaviors and morphs that can be chosen) and the controls and descriptions in `src/stories/speciesDocs.ts` (the list of behaviors and morphs)
 - [x] T057 [P] [US6] Add `--args` to `scripts/capture.mjs` (the story's args; captures with a different behavior and morph)
 - [x] T058 [US6] Write the rules for morphs and behaviors (only ones that really exist, the first is the default, one cycle per behavior) in the `add-species` skill and `AGENTS.md`
@@ -238,7 +238,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Implementation for User Story 1 (consumers)
 
-- [x] T061 [US1] Write every relative specifier under `src/` with its `.js` extension (components, core, stories, fixtures), make `scripts/gen-registry.mjs` emit them in the generated files (and read them back in `--check`), and regenerate `src/species.ts`, `src/registry.ts` and `src/index.ts`
+- [x] T061 [US1] Write every relative specifier under `src/` with its `.js` extension (components, core, stories, fixtures), make `scripts/gen-registry.mjs` emit them in the generated files (and read them back in `--check`), and regenerate them
 - [x] T062 [US1] Emit the type definitions with `module` and `moduleResolution` `nodenext` in `tsconfig.build.json`, so that the build fails on a relative specifier without its extension in anything that ships
 - [x] T063 [US1] Change `exports["."]` in `package.json` to `{ "types": "./dist/index.d.ts", "default": "./dist/index.js" }`
 - [x] T064 [P] [US1] Stop emitting the source map (`build.sourcemap: false` in `vite.config.ts`, with the reason in a comment)
@@ -262,13 +262,13 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - [x] T069 [P] [US2] In `tests/frame.test.tsx`, add tests that an empty `color` / `secondaryColor` is treated as not passed, in mono (`--rs-ink`, `--rs-paper`) and in color (the tokens keep the species' colors)
 - [x] T070 [P] [US5] In `tests/frame.test.tsx`, add a test that a `role` passed by the consumer replaces `status`, and that the class `animal-loader-spinner` and `data-species` / `data-variant` / `data-morph` / `data-behavior` cannot be overridden (`contracts/public-api.md`, "What may be relied on")
 - [x] T071 [P] [US1] In `tests/ssr.test.tsx`, hydrate a shipped species as well as the sample artwork (FR-017 on what is published)
-- [x] T072 [P] Remove the assertions that cannot fail for the reason they name: the speed test in `tests/frame.test.tsx` that reads a literal from the sample artwork (FR-005 is checked per species in `tests/helpers.ts`), the second assertion of the reduced-motion test in `tests/baseCss.test.ts`, and the assumption in `tests/reptileSpinner.test.tsx` that the first entry of `SPECIES` is the leopard gecko
+- [x] T072 [P] Remove the assertions that cannot fail for the reason they name: the speed test in `tests/frame.test.tsx` that reads a literal from the sample artwork (FR-005 is checked per species in `tests/helpers.ts`), the second assertion of the reduced-motion test in `tests/baseCss.test.ts`, and the assumption in `tests/animalSpinner.test.tsx` that the first entry of `SPECIES` is the leopard gecko
 
 ### Implementation for the props
 
 - [x] T073 [US1] In `src/core/normalize.ts`, make `normalizeSize` accept the CSS length units listed in `data-model.md`, "Size strings" (all of them except `lh`) and the functions in any letter case, keeping an explicit list of units so that a number with any other suffix still gives the default
 - [x] T074 [US2] In `src/core/palette.ts`, treat an empty `color` / `secondaryColor` as not passed in mono, as in color
-- [x] T075 [US1] In `src/core/types.ts`, leave `dangerouslySetInnerHTML` and `prefix` out of `ReptileSpinnerProps` (`contracts/public-api.md`, "Props"), and give `Palette` an optional second type parameter for the species' morph names so that a palette can have its `morphs` keys checked (type only; the species files adopt it later). Pin both with type tests in `tests/frame.test.tsx`
+- [x] T075 [US1] In `src/core/types.ts`, leave `dangerouslySetInnerHTML` and `prefix` out of `AnimalSpinnerProps` (`contracts/public-api.md`, "Props"), and give `Palette` an optional second type parameter for the species' morph names so that a palette can have its `morphs` keys checked (type only; the species files adopt it later). Pin both with type tests in `tests/frame.test.tsx`
 - [x] T076 Confirm that every check passes, that the server-rendered markup of all species × variant × morph × behavior combinations is unchanged, and how much `check:size` grew
 
 **Checkpoint**: What the contract says about `size`, the colors, `role` and the accepted attributes is what the frame does, and each is pinned by a test
@@ -354,14 +354,14 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 ### Files by group
 
 - [x] T101 [US8] Move each species' files so that the source path is the import path: `src/spinners/<Species>.tsx` → `src/<group>/<species>.tsx`, its stories next to it, and `tests/spinners/<species>.test.tsx` → `tests/<group>/<species>.test.tsx`. Artwork, motion and `dist/index.js`'s public names do not change
-- [ ] T102 [US8] Name the shared types and the generic component after animals instead of reptiles (`AnimalSpinnerProps`, `AnimalSpinner`, `AnimalSpinnerByNameProps`), and add `group` (`data-model.md`, `SpeciesInfo.group`) to every species' metadata
+- [x] T102 [US8] Name the shared types and the generic component after animals instead of reptiles (`AnimalSpinnerProps`, `AnimalSpinner`, `AnimalSpinnerByNameProps`), and add `group` (`data-model.md`, `SpeciesInfo.group`) to every species' metadata
 
 ### Entries
 
-- [ ] T103 [US8] In `scripts/gen-registry.mjs`, generate for each group its entry (`src/<group>/index.ts`: the species, the metadata list and the component that picks one of them by name), and the package's entry from the groups. Stop when a species' `group` is not its folder
-- [ ] T104 [US8] In `vite.config.ts`, keep one module per source file; in `package.json`, add the entry and the pattern of each group to `exports`; in `tests/package.test.ts`, hold `exports` to the groups that exist
-- [ ] T105 [US8] Extend the checks to every entry: `check:size` (each species at the three depths), `check:pack` (each module has its type definitions), `check:consumer` (the same component at each depth, types, `require`, and no other species' file loaded)
-- [ ] T106 [P] [US8] In the catalog, group the species' pages by group of animals, and in `README.md` generate one table per group and document the three depths
+- [x] T103 [US8] In `scripts/gen-registry.mjs`, generate for each group its entry (`src/<group>.ts`: the species, the metadata list and the component that picks one of them by name), and the package's entry from the groups. Stop when a species' `group` is not its folder
+- [x] T104 [US8] In `vite.config.ts`, keep one module per source file; in `package.json`, add the entry and the pattern of each group to `exports`; in `tests/package.test.ts`, hold `exports` to the groups that exist
+- [x] T105 [US8] Extend the checks to every entry: `check:size` (each species at the three depths), `check:pack` (each module has its type definitions), `check:consumer` (the same component at each depth, types, `require`, and no other species' file loaded)
+- [x] T106 [P] [US8] In the catalog, group the species' pages by group of animals, and in `README.md` generate one table per group and document the three depths
 
 ---
 
@@ -411,7 +411,7 @@ Task: "Write tests for loading, size, speedMultiplier and attribute passthrough 
 Task: "Write tests for renderToString and hydrateRoot in tests/ssr.test.tsx"
 
 # Write the types, the normalization and the sample artwork in parallel:
-Task: "Write ReptileSpinnerProps in src/core/types.ts"
+Task: "Write AnimalSpinnerProps in src/core/types.ts"
 Task: "Write normalizeSize and normalizeSpeed in src/core/normalize.ts"
 Task: "Write src/stories/fixtures/EggSpinner.tsx"
 ```

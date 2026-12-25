@@ -15,13 +15,16 @@
 // In each project:
 //   install              the tarball and the pinned versions; what was installed is compared
 //                        with the pins
-//   server render        every exported *Spinner, and ReptileSpinner for every species, morph
+//   server render        every exported *Spinner, and AnimalSpinner for every species, morph
 //                        and behavior, in color and mono (consumer/ssr.mjs); React must write
 //                        no warning
 //   types                tsc, strict, skipLibCheck false, under bundler, node16 and nodenext, on
 //                        consumer/typed.tsx (every prop, and @ts-expect-error lines for props that
 //                        must be rejected) and on every tsx block of the packed README
 //   import and require   both give the same names, the ones the server render saw
+//   import paths         a group's and a species' path give the same values as the package, by
+//                        import and by require; a species' file loads no other species; no other
+//                        path can be imported (consumer/paths.mjs)
 //   bundle one species   esbuild (this repository's) from inside the project: exactly one
 //                        species prefix in the output
 // and once: the packed README names the oldest supported versions, the ones `floor` installs.
@@ -204,6 +207,7 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     "server render",
     ...MODES.map((mode) => `types: ${mode.resolution}`),
     "import and require",
+    "import paths",
     "bundle one species",
   ];
   const rows = [];
@@ -286,7 +290,9 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     );
   }
   copyFileSync(join(ROOT, "scripts/consumer/typed.tsx"), join(dir, "src/typed.tsx"));
-  copyFileSync(join(ROOT, "scripts/consumer/ssr.mjs"), join(dir, "ssr.mjs"));
+  for (const script of ["ssr.mjs", "paths.mjs"]) {
+    copyFileSync(join(ROOT, "scripts/consumer", script), join(dir, script));
+  }
   examples.forEach((example, index) => {
     writeFileSync(join(dir, `src/readme-${index + 1}.${example.language}`), `${example.code}\n`);
   });
@@ -348,7 +354,7 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     pass(
       "server render",
       ssr.ms,
-      `${rendered.components} species components and ReptileSpinner, ${rendered.renders} renders in color and mono, no warning`,
+      `${rendered.components} species components and those that pick one by name, ${rendered.renders} renders in color and mono, no warning`,
     );
   }
 
@@ -459,6 +465,18 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     return pass(step, Date.now() - start, `${names.import.length} names each way`);
   })();
 
+  const paths = (async () => {
+    const step = "import paths";
+    const result = await run(process.execPath, ["paths.mjs"], { cwd: dir });
+    if (result.code !== 0) return fail(step, result.ms, { ...result, output: result.stderr });
+    const { groups, species } = JSON.parse(result.stdout);
+    return pass(
+      step,
+      result.ms,
+      `${groups} group${groups === 1 ? "" : "s"} and ${species} species, each by import and by require`,
+    );
+  })();
+
   const bundle = (async () => {
     const start = Date.now();
     const step = "bundle one species";
@@ -510,7 +528,7 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     }
   })();
 
-  await Promise.all([...types, load, bundle]);
+  await Promise.all([...types, load, paths, bundle]);
   // The order they are listed in, not the order they finished in.
   return rows.sort((a, b) => order.indexOf(a.step) - order.indexOf(b.step));
 }

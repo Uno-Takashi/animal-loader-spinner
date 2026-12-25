@@ -84,8 +84,7 @@ src/reptiles/leopard-gecko.tsx          # artwork, palette, CSS, component (Leop
 src/reptiles/leopard-gecko.stories.tsx  # Playground, Mono, Showcase
 tests/reptiles/leopard-gecko.test.tsx   # the spec requirements that can be checked structurally
 tests/helpers.ts              # checks for the conventions every species follows (added in this PR; later species use it)
-src/species.ts                         # one line of species metadata
-src/ReptileSpinner.tsx        # one line in the generic component's lookup table
+src/registry/                          # the species in the metadata list and in the lookup table (generated)
 src/index.ts                           # export
 ```
 

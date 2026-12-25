@@ -90,7 +90,7 @@ src/reptiles/saltwater-crocodile.stories.tsx  # Playground, Mono, Showcase, Beha
 tests/reptiles/saltwater-crocodile.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
+The generated files (`src/index.ts`, `src/<group>.ts`, `src/registry/`, the species table in
 `README.md`) are rebuilt by the integrator with `pnpm run registry` and are not part of this change.
 
 ## Complexity Tracking

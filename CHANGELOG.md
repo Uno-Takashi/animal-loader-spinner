@@ -14,7 +14,7 @@ What the first release, 0.1.0, will contain.
 
 ### Added
 
-- **30 reptile spinners for React.** Each is a component of its own (`LeopardGeckoSpinner`,
+- **30 animal spinners for React**, all reptiles so far. Each is a component of its own (`LeopardGeckoSpinner`,
   `BallPythonSpinner`, …), and its motion is a behavior observed in that species:
   - Geckos: leopard gecko, crested gecko, Schlegel's Japanese gecko, tokay gecko.
   - Lizards: central bearded dragon, blue-tongued skink, frilled lizard, green iguana, armadillo girdled
@@ -38,7 +38,10 @@ What the first release, 0.1.0, will contain.
   `data-*`, `aria-*`). `loading`, `color`, `size` and `speedMultiplier` mean what they mean in
   react-spinners, and `secondaryColor` what it means in react-loader-spinner. A morph or behavior name the
   species does not have gives the default.
-- **`ReptileSpinner`**, which takes the species as a string (`species="leopard-gecko"`), and **`SPECIES`**,
+- **Imports by group or by species**: `animal-loader-spinner/reptiles` has the reptiles only, and
+  `animal-loader-spinner/reptiles/leopard-gecko` one species, without loading any other. The package itself has
+  everything.
+- **`AnimalSpinner`**, which takes the species as a string (`species="leopard-gecko"`), and **`SPECIES`**,
   the metadata of every species: identifier, Japanese, English and scientific names, and the behaviors (with
   a description of each) and morphs that can be chosen.
 - **Accessibility**: a spinner is a `role="status"` element with a label for assistive technology
@@ -53,7 +56,7 @@ What the first release, 0.1.0, will contain.
 - **TypeScript types**, included in the package. `morph` and `behavior` accept only the names of that
   species. They work with TypeScript 5.0 or later under `moduleResolution` `bundler`, `node16` and
   `nodenext`, and with `@types/react` 18.2.6 or later.
-- **ES modules**, in one file. `import` works everywhere, and `require` works on runtimes that can require
+- **ES modules**. `import` works everywhere, and `require` works on runtimes that can require
   an ES module.
 - **The catalog** at <https://uno-takashi.github.io/animal-loader-spinner/>: every species in motion, in color
   and mono, with its behaviors and morphs side by side and controls for each prop.

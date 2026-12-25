@@ -29,12 +29,12 @@ pnpm run check:package  # publint (exports) and arethetypeswrong (the types, as 
 pnpm run check:pack     # The files in the packed tarball, and the packed README as the registry shows it
 ```
 
-Expected: `dist/index.js` and `dist/index.d.ts` are produced (no source map), `check:size` prints the size of
+Expected: `dist/` has one `.js` and one `.d.ts` file per source file (no source map), `check:size` prints the size of
 each species as a table and succeeds, publint prints "All good!", and arethetypeswrong prints its table
 with `node16 (from ESM)` and `bundler` green and exits with 0 (`node10` and `node16 (from CJS)` are shown as
 ignored: the package has no CommonJS build). `check:pack` lists `LICENSE`, `README.md`, `package.json`,
-`dist/index.js` and the `.d.ts` files with their sizes, prints the packed and unpacked totals (about 128 kB
-and 534 kB) and ends with "OK: the 43 files are the ones meant to ship, …".
+the `.js` and `.d.ts` files in `dist/` with their sizes, prints the packed and unpacked totals (about 148 kB
+and 622 kB) and ends with "OK: the 83 files are the ones meant to ship, …".
 
 The three checks read `dist/` and do not build. After a change under `src/`, `check:pack` stops with
 "dist/ is older than the sources: … Run pnpm run build first."
@@ -105,7 +105,7 @@ Expected: the versions on the first lines, then for each project `PASS` on every
 "OK: 23 checks in 3 projects" at the end:
 
 - `install`: the pinned versions, and what their own dependencies resolved to.
-- `server render`: 30 species components and `ReptileSpinner`, 482 renders in color and mono, no warning.
+- `server render`: 30 species components and those that pick one by name, 482 renders in color and mono, no warning.
 - `types: bundler`, `types: node16`, `types: nodenext` (FR-030): `scripts/consumer/typed.tsx` and the 3 `tsx`
   blocks of the packed README, strict, with `skipLibCheck: false`.
 - `import and require` (FR-031): 32 names each way.

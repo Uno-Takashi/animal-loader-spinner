@@ -86,7 +86,7 @@ src/reptiles/blue-tongued-skink.stories.tsx  # Playground, Mono, Showcase, Behav
 tests/reptiles/blue-tongued-skink.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The registration (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the table in the README) is
+The registration (`src/index.ts`, `src/<group>.ts`, `src/registry/`, the table in the README) is
 done by the integrator with `pnpm run registry`.
 
 ## Complexity Tracking

@@ -1,5 +1,5 @@
-// Generates the species registry (the list, the lookup table for the generic component, and the
-// public names) from the species files in the folders of the groups (src/<group>/, src/core/groups.ts).
+// Generates the species registry (the list, the lookup tables for the components that pick a
+// species by name, and the entries) from the species files in the folders of the groups (src/<group>/, src/core/groups.ts).
 //
 //   node scripts/gen-registry.mjs          generate and write
 //   node scripts/gen-registry.mjs --check  without writing, check that the output for the
@@ -13,8 +13,8 @@
 // even when species are added in parallel). It fails if a registered species has no file.
 //
 // A species file (src/<group>/<id>.tsx), named after its id, exports these two:
-//   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
-//   export function <Species>Spinner(props: ReptileSpinnerProps) { … }
+//   export const <SPECIES>_INFO = { id, group, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
+//   export function <Species>Spinner(props: AnimalSpinnerProps) { … }
 // The first is evaluated on its own, without the rest of the file, so it is a plain object literal: no
 // reference to another constant.
 //
@@ -23,13 +23,17 @@
 // node16 or nodenext cannot resolve them without it (specs/001-spinner-core/research.md §5).
 //
 // What it generates (do not edit by hand):
-//   src/species.ts            SPECIES, SpeciesId
-//   src/registry.ts           SPINNERS (species ID → component)
-//   src/index.ts              every public name
-//   README.md                 the "Species" table (between <!-- species:start --> and
+//   src/index.ts              the package's entry: every public name
+//   src/<group>.ts            the entry of a group: every public name of its species
+//   src/registry/all.ts       SPECIES, SpeciesId and AnimalSpinner (every species by name)
+//   src/registry/<group>.ts   the same for one group (REPTILES, ReptileId, ReptileSpinner)
+//   README.md                 the "Species" tables (between <!-- species:start --> and
 //                             <!-- species:end -->)
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+//
+// A species' own entry is its file: src/<group>/<id>.tsx is `animal-loader-spinner/<group>/<id>`. Each
+// entry re-exports everything the narrower ones export, so a name means the same at every depth.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { runInNewContext } from "node:vm";
 import { format } from "oxfmt";
@@ -62,7 +66,7 @@ const pascal = (id) =>
     .join("");
 
 /** What is wrong with the metadata of one species, as lines for the error message. */
-function infoProblems(data, stem) {
+function infoProblems(data, group, stem) {
   const problems = [];
   const idOk = isText(data.id) && KEBAB.test(data.id);
   if (!idOk) problems.push('missing `id: "<kebab-case>"`');
@@ -75,6 +79,9 @@ function infoProblems(data, stem) {
     problems.push('missing `spec: "<NNN-id>"`');
   } else if (idOk && data.spec.slice(4) !== data.id) {
     problems.push(`spec (${data.spec}) and id (${data.id}) do not match`);
+  }
+  if (data.group !== group) {
+    problems.push(`the group (${data.group}) and the folder (${group}) do not match`);
   }
   for (const key of ["nameJa", "nameEn", "scientificName"]) {
     if (!isText(data[key])) problems.push(`missing \`${key}\``);
@@ -100,7 +107,7 @@ const all = GROUPS.flatMap((group) =>
 )
   .map((path) => {
     const file = `src/${path}.tsx`;
-    const stem = path.slice(path.indexOf("/") + 1);
+    const [group, stem] = path.split("/");
     const name = pascal(stem);
     const source = readFileSync(file, "utf8");
     const component = `${name}Spinner`;
@@ -117,7 +124,7 @@ const all = GROUPS.flatMap((group) =>
     } else {
       try {
         data = runInNewContext(`(${literal})`);
-        problems.push(...infoProblems(data, stem));
+        problems.push(...infoProblems(data, group, stem));
       } catch (error) {
         problems.push(`\`${info}\` must be a plain object literal (${error.message})`);
       }
@@ -151,17 +158,17 @@ for (const [i, species] of all.entries()) {
 }
 
 // With --check, regenerate from only the species registered now (those imported by the committed
-// src/species.ts) and compare.
+// src/registry/all.ts) and compare.
 let unregistered = [];
 if (check) {
   let current = "";
   try {
-    current = readFileSync("src/species.ts", "utf8");
+    current = readFileSync("src/registry/all.ts", "utf8");
   } catch {
     // If it does not exist, treat it as nothing registered
   }
   const registered = new Set(
-    [...current.matchAll(/_INFO \} from "\.\/([^"]+)\.js"/g)].map((match) => match[1]),
+    [...current.matchAll(/from "\.\.\/(?!core\/)([^"]+)\.js"/g)].map((match) => match[1]),
   );
   const missing = [...registered].filter((path) => !all.some((s) => s.path === path));
   if (missing.length > 0) {
@@ -172,72 +179,116 @@ if (check) {
 }
 const species = check ? all.filter((s) => !unregistered.includes(s)) : all;
 
-const files = {
-  "src/species.ts": `${HEADER}
-import type { SpeciesInfo } from "./core/types.js";
-${species.map((s) => `import { ${s.info} } from "./${s.path}.js";`).join("\n")}
+/** The groups that have a registered species, in the order of GROUPS. */
+const groups = GROUPS.map((group) => ({
+  group,
+  species: species.filter((s) => s.group === group),
+})).filter((g) => g.species.length > 0);
 
-/** The available species, ordered by spec number. */
-export const SPECIES = [${species.map((s) => s.info).join(", ")}] as const satisfies readonly SpeciesInfo[];
-
-/** IDs of the available species. */
-export type SpeciesId = (typeof SPECIES)[number]["id"];
-`,
-  "src/registry.ts": `${HEADER}
-import type { ComponentType } from "react";
-import type { ReptileSpinnerProps } from "./core/types.js";
-import type { SpeciesId } from "./species.js";
-${species.map((s) => `import { ${s.component} } from "./${s.path}.js";`).join("\n")}
-
-// Each per-species component narrows the morph and behavior names to those of its species. The
-// generic component takes the names as strings, and the frame (SpinnerFrame) falls back to the
-// default for unknown names.
-type AnySpinner = ComponentType<ReptileSpinnerProps>;
-
-/** Species ID → component. Used by the generic component (ReptileSpinner). */
-export const SPINNERS: Record<SpeciesId, AnySpinner> = {
-${species.map((s) => `  ${JSON.stringify(s.id)}: ${s.component} as AnySpinner,`).join("\n")}
-};
-`,
-  "src/index.ts": `${HEADER}
-// Every name animal-loader-spinner exports.
+const CORE_TYPES = `export type { AnimalGroup } from "./core/groups.js";
 export type {
+  AnimalSpinnerProps,
   BehaviorInfo,
   MorphInfo,
-  ReptileSpinnerProps,
   SpeciesInfo,
   SpinnerVariant,
 } from "./core/types.js";
-export { SPECIES } from "./species.js";
-export type { SpeciesId } from "./species.js";
-export { ReptileSpinner } from "./ReptileSpinner.js";
-export type { ReptileSpinnerByNameProps } from "./ReptileSpinner.js";
+`;
 
-// Per-species components (in spec number order).
-${species.map((s) => `export { ${s.component} } from "./${s.path}.js";\nexport type { ${s.name}Behavior, ${s.name}Morph } from "./${s.path}.js";`).join("\n")}
+/** `reptiles` → the names of what its registry exports. */
+function namesOf(group) {
+  const one = pascal(group.replace(/s$/, ""));
+  return {
+    list: group.toUpperCase().replaceAll("-", "_"),
+    id: `${one}Id`,
+    component: `${one}Spinner`,
+  };
+}
+
+/** A list of species, their ids and the component that picks one of them by name. */
+function registryFile({ list, id, component }, members, what) {
+  return `${HEADER}
+import { spinnerByName } from "../core/byName.js";
+import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
+import type { SpeciesInfo } from "../core/types.js";
+${members.map((s) => `import { ${s.info}, ${s.component} } from "../${s.path}.js";`).join("\n")}
+
+/** The metadata of ${what}, ordered by spec number. */
+export const ${list} = [${members.map((s) => s.info).join(", ")}] as const satisfies readonly SpeciesInfo[];
+
+/** IDs of ${what}. */
+export type ${id} = (typeof ${list})[number]["id"];
+
+/** Props of \`${component}\`. */
+export type ${component}ByNameProps = SpinnerByNameProps<${id}>;
+
+const SPINNERS: Record<${id}, AnySpinner> = {
+${members.map((s) => `  ${JSON.stringify(s.id)}: ${s.component} as AnySpinner,`).join("\n")}
+};
+
+/**
+ * Picks one of ${what} by name.
+ *
+ * It imports all of them, so if you know which species you use, importing the per-species component
+ * (such as \`${members[0].component}\`) makes the bundle smaller.
+ */
+export function ${component}(props: ${component}ByNameProps) {
+  return spinnerByName(SPINNERS, props);
+}
+`;
+}
+
+/** The lines that re-export a registry. */
+const reexport = ({ list, id, component }, path) =>
+  `export { ${list}, ${component} } from "${path}";\nexport type { ${id}, ${component}ByNameProps } from "${path}";`;
+
+const ALL = { list: "SPECIES", id: "SpeciesId", component: "AnimalSpinner" };
+const files = {
+  "src/registry/all.ts": registryFile(ALL, species, "every species"),
+  "src/index.ts": `${HEADER}
+// Every name of the package.
+${CORE_TYPES}${reexport(ALL, "./registry/all.js")}
+${groups.map(({ group }) => `export * from "./${group}.js";`).join("\n")}
 `,
 };
+for (const { group, species: members } of groups) {
+  const names = namesOf(group);
+  files[`src/registry/${group}.ts`] = registryFile(names, members, `the ${group}`);
+  files[`src/${group}.ts`] = `${HEADER}
+// Every name of the ${group}.
+${CORE_TYPES}${reexport(names, `./registry/${group}.js`)}
+
+// The species, in spec number order.
+${members.map((s) => `export * from "./${s.path}.js";`).join("\n")}
+`;
+}
 
 // The "Species" table in the README. Only the part between the markers is replaced.
 // The README is also the package's page on the npm registry, where the repository's files are not
 // next to it, so the links to the per-species specs are absolute URLs (scripts/check-pack.mjs
 // fails on a relative one). The base comes from `repository.url` in package.json.
-const SPECS_URL = `${JSON.parse(readFileSync("package.json", "utf8"))
-  .repository.url.replace(/^git\+/, "")
-  .replace(/\.git$/, "")}/blob/main/specs`;
+const PACKAGE = JSON.parse(readFileSync("package.json", "utf8"));
+const SPECS_URL = `${PACKAGE.repository.url.replace(/^git\+/, "").replace(/\.git$/, "")}/blob/main/specs`;
 const README = "README.md";
 const START = "<!-- species:start -->";
 const END = "<!-- species:end -->";
 const list = (items) => items.map((item) => `\`${item.id}\` (${item.nameEn})`).join("<br>");
+const title = (group) => group.charAt(0).toUpperCase() + group.slice(1).replaceAll("-", " ");
 const table = [
   `Species available: ${species.length}. For behaviors and morphs, the first one is the default.`,
-  "",
-  "| Species | Scientific name | Component | Behaviors (`behavior`) | Morphs (`morph`) |",
-  "| --- | --- | --- | --- | --- |",
-  ...species.map(
-    (s) =>
-      `| [${s.nameEn}](${SPECS_URL}/${s.spec}/spec.md)<br>${s.nameJa} | *${s.scientificName}* | \`${s.component}\`<br>\`"${s.id}"\` | ${list(s.behaviors)} | ${list(s.morphs)} |`,
-  ),
+  ...groups.flatMap(({ group, species: members }) => [
+    "",
+    `### ${title(group)}`,
+    "",
+    `Import path: \`${PACKAGE.name}/${group}\`, or \`${PACKAGE.name}/${group}/<id>\` for one species.`,
+    "",
+    "| Species | Scientific name | Component and id | Behaviors (`behavior`) | Morphs (`morph`) |",
+    "| --- | --- | --- | --- | --- |",
+    ...members.map(
+      (s) =>
+        `| [${s.nameEn}](${SPECS_URL}/${s.spec}/spec.md)<br>${s.nameJa} | *${s.scientificName}* | \`${s.component}\`<br>\`"${s.id}"\` | ${list(s.behaviors)} | ${list(s.morphs)} |`,
+    ),
+  ]),
 ].join("\n");
 let readme = "";
 try {
@@ -286,6 +337,7 @@ for (const [path, raw] of Object.entries(files)) {
       stale = true;
     }
   } else {
+    mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, content);
   }
 }

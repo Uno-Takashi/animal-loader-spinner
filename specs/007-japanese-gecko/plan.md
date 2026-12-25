@@ -106,8 +106,8 @@ src/reptiles/japanese-gecko.stories.tsx  # Playground, Mono, Showcase, Behaviors
 tests/reptiles/japanese-gecko.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The species list, the generic component and the public exports (`src/species.ts`, `src/registry.ts`,
-`src/index.ts`) are generated files and are regenerated in the registry PR. They are not committed on this
+The species list, the generic component and the public exports (`src/index.ts`, `src/<group>.ts`,
+`src/registry/`) are generated files and are regenerated in the registry PR. They are not committed on this
 branch.
 
 ## Complexity Tracking

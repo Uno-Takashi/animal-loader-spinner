@@ -6,7 +6,7 @@ import { createElement, version } from "react";
 import { renderToString } from "react-dom/server";
 import * as library from "animal-loader-spinner";
 
-const { ReptileSpinner, SPECIES } = library;
+const { AnimalSpinner, SPECIES } = library;
 const VARIANTS = ["color", "mono"];
 const failures = [];
 
@@ -41,10 +41,13 @@ function render(what, component, props) {
 const attribute = (markup, name) => new RegExp(`\\b${name}="([^"]*)"`).exec(markup)?.[1];
 
 const names = Object.keys(library).sort();
-const components = names.filter((name) => name.endsWith("Spinner") && name !== "ReptileSpinner");
+const spinners = names.filter((name) => name.endsWith("Spinner"));
+// The components that pick a species by name (AnimalSpinner, and one per group) draw nothing without one.
+const byName = spinners.filter((name) => renderToString(createElement(library[name])) === "");
+const components = spinners.filter((name) => !byName.includes(name));
 if (!Array.isArray(SPECIES) || SPECIES.length === 0)
   failures.push("SPECIES is not a list of species");
-if (typeof ReptileSpinner !== "function") failures.push("ReptileSpinner is not exported");
+if (typeof AnimalSpinner !== "function") failures.push("AnimalSpinner is not exported");
 
 // Every per-species component, in color and mono, with no other prop.
 const componentOf = new Map();
@@ -68,14 +71,21 @@ if (components.length !== ids.length) {
   );
 }
 
+const groups = new Set((SPECIES ?? []).map((species) => species.group));
+if (byName.length !== groups.size + 1) {
+  failures.push(
+    `${byName.length} components draw nothing without a species (${byName.join(", ")}); expected AnimalSpinner and one per group (${groups.size})`,
+  );
+}
+
 // The generic component, for every species, in color and mono, with every morph and behavior.
 for (const species of SPECIES ?? []) {
   for (const variant of VARIANTS) {
     for (const morph of species.morphs) {
       for (const behavior of species.behaviors) {
         const props = { species: species.id, variant, morph: morph.id, behavior: behavior.id };
-        const what = `<ReptileSpinner species="${species.id}" variant="${variant}" morph="${morph.id}" behavior="${behavior.id}">`;
-        const markup = render(what, ReptileSpinner, props);
+        const what = `<AnimalSpinner species="${species.id}" variant="${variant}" morph="${morph.id}" behavior="${behavior.id}">`;
+        const markup = render(what, AnimalSpinner, props);
         renders++;
         for (const [name, value] of [
           ["data-species", species.id],
@@ -97,11 +107,11 @@ if (components.length > 0) {
   if (hidden !== "")
     failures.push(`<${components[0]} loading={false}> rendered ${hidden.length} characters`);
 }
-if (typeof ReptileSpinner === "function") {
-  const unknown = renderToString(createElement(ReptileSpinner, { species: "no-such-species" }));
+if (typeof AnimalSpinner === "function") {
+  const unknown = renderToString(createElement(AnimalSpinner, { species: "no-such-species" }));
   if (unknown !== "")
     failures.push(
-      `<ReptileSpinner species="no-such-species"> rendered ${unknown.length} characters`,
+      `<AnimalSpinner species="no-such-species"> rendered ${unknown.length} characters`,
     );
 }
 

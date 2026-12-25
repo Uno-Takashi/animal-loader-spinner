@@ -2,7 +2,7 @@ import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import type { ReptileSpinnerProps, SpeciesInfo } from "../src/core/types";
+import type { AnimalSpinnerProps, SpeciesInfo } from "../src/core/types";
 import { expectSpinnerConventions, speciesCss, spinnerSetup } from "./helpers";
 
 /**
@@ -67,13 +67,13 @@ function artwork(frame: HTMLElement): string {
  * it once, inside its own `describe`; tests/species.test.ts fails for a species file whose test does
  * not, registered or not.
  */
-export function describeSpinnerContract<P extends ReptileSpinnerProps>(
+export function describeSpinnerContract<P extends AnimalSpinnerProps>(
   Component: (props: P) => ReactNode,
   info: SpeciesInfo,
   pin: SpeciesPin,
 ): void {
   // The names here are plain strings: the contract also passes ones the species does not have
-  const Spinner = Component as unknown as (props: ReptileSpinnerProps) => ReactNode;
+  const Spinner = Component as unknown as (props: AnimalSpinnerProps) => ReactNode;
   const setup = spinnerSetup(Spinner);
   const id = pin.spec.replace(/^\d{3}-/, "");
   const behaviors = Object.keys(pin.behaviors);
@@ -81,7 +81,7 @@ export function describeSpinnerContract<P extends ReptileSpinnerProps>(
   const [defaultMorph] = pin.morphs;
 
   /** The spinner shows this behavior and this morph, in its attributes and in the svg's classes. */
-  function expectShown(props: ReptileSpinnerProps, behavior?: string, morph?: string): void {
+  function expectShown(props: AnimalSpinnerProps, behavior?: string, morph?: string): void {
     const { frame, svg } = setup(props);
     expect(frame.getAttribute("data-behavior")).toBe(behavior);
     expect(frame.getAttribute("data-morph")).toBe(morph);

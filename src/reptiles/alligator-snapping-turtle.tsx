@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Alligator snapping turtle (Macrochelys temminckii). Spec: specs/029-alligator-snapping-turtle/spec.md
 //
@@ -15,6 +15,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const ALLIGATOR_SNAPPING_TURTLE_INFO = {
   id: "alligator-snapping-turtle",
+  group: "reptiles",
   nameJa: "ワニガメ",
   nameEn: "Alligator snapping turtle",
   scientificName: "Macrochelys temminckii",
@@ -251,7 +252,7 @@ const ART = (
  * only the wild-type morph.
  */
 export function AlligatorSnappingTurtleSpinner(
-  props: ReptileSpinnerProps<AlligatorSnappingTurtleMorph, AlligatorSnappingTurtleBehavior>,
+  props: AnimalSpinnerProps<AlligatorSnappingTurtleMorph, AlligatorSnappingTurtleBehavior>,
 ) {
   return (
     <SpinnerFrame

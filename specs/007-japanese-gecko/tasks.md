@@ -70,7 +70,7 @@ Uses the spinner core's (001) frame, catalog and capture script, and the authori
 - [x] T023 [P] In `tests/reptiles/japanese-gecko.test.tsx`, test the limb structure and the pairs (FR-005), that the planted phase cancels the lap and that the feet turn about the center of the circle (FR-018), 8 strides per lap (SC-001), and that nothing moves the feet in the pounce (FR-019)
 - [x] T024 Freeze Showcase every 0.05 s through one stride and through the pounce, measure where each foot is in the frame, and look at the stills (SC-007: every planted foot stays at the same coordinates to 0.1 of the 100-unit frame; the seam `--at 0,4` matches in all three behaviors). Checks pass; 3.88 kB after compression
 - [ ] T018 With two species registered, `pnpm run check:size` fails because there are two kinds of species CSS (lg, jg) (the distributable is a single file, and the CSS template literals of the species that are not used remain in the bundle; this cannot be fixed in this species' file). Fix it on the spinner core side
-- [ ] T017 Registering the species (`pnpm run registry`; `src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in the README) is done in the registry PR after the species branches are merged into `main`
+- [ ] T017 Registering the species (`pnpm run registry`; `src/index.ts`, `src/<group>.ts`, `src/registry/`, the species table in the README) is done in the registry PR after the species branches are merged into `main`
 
 ## Dependencies & Execution Order
 

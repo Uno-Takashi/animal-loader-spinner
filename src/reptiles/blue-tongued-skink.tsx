@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Blue-tongued skink (Tiliqua scincoides). Spec: specs/011-blue-tongued-skink/spec.md
 //
@@ -15,6 +15,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const BLUE_TONGUED_SKINK_INFO = {
   id: "blue-tongued-skink",
+  group: "reptiles",
   nameJa: "アオジタトカゲ",
   nameEn: "Blue-tongued skink",
   scientificName: "Tiliqua scincoides",
@@ -243,7 +244,7 @@ const ART = (
  * morph can be chosen.
  */
 export function BlueTonguedSkinkSpinner(
-  props: ReptileSpinnerProps<BlueTonguedSkinkMorph, BlueTonguedSkinkBehavior>,
+  props: AnimalSpinnerProps<BlueTonguedSkinkMorph, BlueTonguedSkinkBehavior>,
 ) {
   return (
     <SpinnerFrame

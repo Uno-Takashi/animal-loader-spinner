@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Chinese softshell turtle (Pelodiscus sinensis). Spec: specs/020-chinese-softshell-turtle/spec.md
 //
@@ -18,6 +18,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const CHINESE_SOFTSHELL_TURTLE_INFO = {
   id: "chinese-softshell-turtle",
+  group: "reptiles",
   nameJa: "ニホンスッポン",
   nameEn: "Chinese softshell turtle",
   scientificName: "Pelodiscus sinensis",
@@ -207,7 +208,7 @@ const ART = (
  * albino) can be chosen.
  */
 export function ChineseSoftshellTurtleSpinner(
-  props: ReptileSpinnerProps<ChineseSoftshellTurtleMorph, ChineseSoftshellTurtleBehavior>,
+  props: AnimalSpinnerProps<ChineseSoftshellTurtleMorph, ChineseSoftshellTurtleBehavior>,
 ) {
   return (
     <SpinnerFrame

@@ -80,8 +80,8 @@ check the differences in motion and colors
 
 ## Phase 5: Polish
 
-- [x] T008 Add the species metadata to `src/species.ts`, the lookup table entry to
-      `src/ReptileSpinner.tsx` and the export to `src/index.ts` (together with T042–T044 of the spinner
+- [x] T008 Add the species metadata and the lookup table entry to
+      `src/registry/` and the export to `src/index.ts` (together with T042–T044 of the spinner
       core 001)
 - [x] T009 Confirm with `pnpm run build && pnpm run check:size` that it is 5 kB or less after compression
       (spinner core SC-005)

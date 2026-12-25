@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import type { AnimalGroup } from "./groups.js";
 
 /**
  * Display variant: color (the species' natural body colors) or mono (a one-color silhouette with
@@ -19,7 +20,7 @@ export type SpinnerVariant = "color" | "mono";
  * `Morph` and `Behavior` are set per species (each per-species component narrows them to that
  * species' morph and behavior names).
  */
-export interface ReptileSpinnerProps<
+export interface AnimalSpinnerProps<
   Morph extends string = string,
   Behavior extends string = string,
 > extends Omit<
@@ -126,8 +127,10 @@ export interface MorphInfo {
 
 /** Metadata of a species. Each species file holds it as `<SPECIES>_INFO`. */
 export interface SpeciesInfo {
-  /** ID (kebab-case). Used for `data-species` and for the `species` of `ReptileSpinner`. */
+  /** ID (kebab-case). Used for `data-species` and for the `species` of `AnimalSpinner`. */
   id: string;
+  /** Group of animals: a step of the import path (`animal-loader-spinner/<group>/<id>`). */
+  group: AnimalGroup;
   /** Japanese name. */
   nameJa: string;
   /** English name. */

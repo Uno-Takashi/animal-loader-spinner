@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Loggerhead sea turtle (Caretta caretta). Spec: specs/021-loggerhead-sea-turtle/spec.md
 //
@@ -15,6 +15,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const LOGGERHEAD_SEA_TURTLE_INFO = {
   id: "loggerhead-sea-turtle",
+  group: "reptiles",
   nameJa: "アカウミガメ",
   nameEn: "Loggerhead sea turtle",
   scientificName: "Caretta caretta",
@@ -228,7 +229,7 @@ const ART = (
  * only the wild-type morph.
  */
 export function LoggerheadSeaTurtleSpinner(
-  props: ReptileSpinnerProps<LoggerheadSeaTurtleMorph, LoggerheadSeaTurtleBehavior>,
+  props: AnimalSpinnerProps<LoggerheadSeaTurtleMorph, LoggerheadSeaTurtleBehavior>,
 ) {
   return (
     <SpinnerFrame

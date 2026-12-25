@@ -138,5 +138,5 @@ panels are the same as before
 - T005 → T012 (same file)
 - T013 → T014 → T015 (last)
 - T016 → T017 → T018 → T019 → T020 → T021 (the fix, after everything else)
-- Registering the species (`src/species.ts` and so on) is not included in these tasks. Whoever integrates the
+- Registering the species (`pnpm run registry`) is not included in these tasks. Whoever integrates the
   branches does it after the species branches are merged into `main`

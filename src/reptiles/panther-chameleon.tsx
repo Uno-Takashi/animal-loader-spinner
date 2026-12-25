@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Panther chameleon (Furcifer pardalis). Spec: specs/014-panther-chameleon/spec.md
 //
@@ -18,6 +18,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const PANTHER_CHAMELEON_INFO = {
   id: "panther-chameleon",
+  group: "reptiles",
   nameJa: "パンサーカメレオン",
   nameEn: "Panther chameleon",
   scientificName: "Furcifer pardalis",
@@ -217,7 +218,7 @@ const ART = (
  * scan) and a morph (a locale).
  */
 export function PantherChameleonSpinner(
-  props: ReptileSpinnerProps<PantherChameleonMorph, PantherChameleonBehavior>,
+  props: AnimalSpinnerProps<PantherChameleonMorph, PantherChameleonBehavior>,
 ) {
   return (
     <SpinnerFrame

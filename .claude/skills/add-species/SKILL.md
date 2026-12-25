@@ -29,7 +29,8 @@ is named after it (`bearded-dragon.tsx`); the component is PascalCase (`BeardedD
 `grep -rhoE "rs-[a-z]+-" src | sort -u`).
 
 `<group>` is the group of the animal, a folder under `src/` listed in `src/core/groups.ts` (`reptiles`). The first
-species of a new group adds the group there.
+species of a new group adds the group there, and its entry and pattern to `exports` in `package.json`
+(`tests/package.test.ts` compares the two).
 
 ## 0. Workspace
 
@@ -55,8 +56,8 @@ devcontainer exec --workspace-folder <repository root> bash -lc \
   not work inside the container (run the scripts in §7 individually).
 - Put captured images in the worktree's `.captures/` (git ignores it; they can be read directly from the
   host).
-- **When working in parallel, do not touch shared files**: `src/species.ts`, `src/registry.ts`,
-  `src/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`, `CHANGELOG.md`.
+- **When working in parallel, do not touch shared files**: `src/index.ts`, `src/<group>.ts`,
+  `src/registry/` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`, `CHANGELOG.md`.
   Touch only the
   four places that belong to your species (`specs/<NNN>-<id>/`, `src/<group>/<id>.tsx`,
   `<id>.stories.tsx`, `tests/<group>/<id>.test.tsx`).
@@ -102,7 +103,7 @@ What the file exports (`scripts/gen-registry.mjs` reads this shape):
 
 ```tsx
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { AnimalSpinnerProps, Palette, SpeciesInfo } from "../core/types.js";
 
 // Central bearded dragon (Pogona vitticeps). Spec: specs/003-bearded-dragon/spec.md
 //
@@ -110,6 +111,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 
 export const BEARDED_DRAGON_INFO = {
   id: "bearded-dragon",
+  group: "reptiles", // the folder of the file
   nameJa: "…", nameEn: "…", scientificName: "Genus species",
   // Selectable behaviors. One or more. The first is the default.
   behaviors: [
@@ -141,7 +143,7 @@ const CSS = `
 const ART = (<>…</>);
 
 export function BeardedDragonSpinner(
-  props: ReptileSpinnerProps<BeardedDragonMorph, BeardedDragonBehavior>,
+  props: AnimalSpinnerProps<BeardedDragonMorph, BeardedDragonBehavior>,
 ) {
   return (
     <SpinnerFrame {...props} species="bearded-dragon" prefix="bd" morphs={MORPHS} behaviors={BEHAVIORS} palette={PALETTE} css={CSS}>
@@ -420,7 +422,7 @@ exceeds 5 kB, simplify the artwork (fewer digits in coordinates, fewer parts, fe
 ## 8. Registry and changelog
 
 ```bash
-pnpm run registry        # regenerates src/species.ts, src/registry.ts, src/index.ts and the species table in README.md
+pnpm run registry        # regenerates src/index.ts, src/<group>.ts, src/registry/ and the species tables in README.md
 pnpm run test            # the species list, generic component and story file tests must pass with the new species
 ```
 
@@ -445,7 +447,7 @@ the PR template.
 When working in parallel, do not commit the registration or the changelog line (the generated files and
 `CHANGELOG.md` would conflict; the integrator writes the lines for the species being registered). Running
 `pnpm run registry` locally to check is fine, but restore the files with
-`git checkout -- src/species.ts src/registry.ts src/index.ts README.md` before committing. The
+`git checkout -- 'src/*.ts' src/registry README.md` before committing. The
 integrator opens the registry PR after the species branches have been merged into `main`. `registry:check`
 (and the tests) pass even when there are species files that are not registered yet.
 

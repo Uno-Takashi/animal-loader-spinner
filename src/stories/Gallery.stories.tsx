@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
-import { SPECIES } from "../species.js";
-import { ReptileSpinner } from "../ReptileSpinner.js";
+import { AnimalSpinner, SPECIES } from "../registry/all.js";
 import { BORDER, DARK, LIGHT } from "./theme.js";
 
 // Lays out every available species in color and mono. It is built from the species metadata
@@ -34,10 +33,10 @@ function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: num
         <section key={species.id} style={CARD}>
           <div style={PAIR}>
             <div style={{ ...CELL, background: LIGHT.background }}>
-              <ReptileSpinner species={species.id} size={size} speedMultiplier={speedMultiplier} />
+              <AnimalSpinner species={species.id} size={size} speedMultiplier={speedMultiplier} />
             </div>
             <div style={{ ...CELL, ...DARK }}>
-              <ReptileSpinner
+              <AnimalSpinner
                 species={species.id}
                 variant="mono"
                 secondaryColor={DARK.background}

@@ -111,7 +111,7 @@ src/reptiles/alligator-snapping-turtle.stories.tsx  # Playground, Mono, Showcase
 tests/reptiles/alligator-snapping-turtle.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-Registering the species (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
+Registering the species (`src/index.ts`, `src/<group>.ts`, `src/registry/`, the species table in
 the README) is not part of this PR (because the work runs in parallel, whoever integrates the branches runs
 `pnpm run registry` later).
 

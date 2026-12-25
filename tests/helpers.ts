@@ -3,14 +3,14 @@ import { createElement } from "react";
 import type { ReactNode } from "react";
 import { expect } from "vitest";
 import { BASE_CSS } from "../src/core/baseCss";
-import type { ReptileSpinnerProps, SpeciesInfo } from "../src/core/types";
+import type { AnimalSpinnerProps, SpeciesInfo } from "../src/core/types";
 
 /**
  * The `setup` of a species test: renders the spinner and returns its outer element, the svg and the
  * species CSS. What was rendered before is taken away first, so a test can call it several times;
  * an element from an earlier call can still be read.
  */
-export function spinnerSetup<P extends ReptileSpinnerProps>(Spinner: (props: P) => ReactNode) {
+export function spinnerSetup<P extends AnimalSpinnerProps>(Spinner: (props: P) => ReactNode) {
   return (props: P = {} as P) => {
     cleanup();
     const frame = render(createElement(Spinner, props)).getByRole("status");

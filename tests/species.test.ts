@@ -4,10 +4,10 @@ import { render } from "@testing-library/react";
 import { createElement } from "react";
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
-import type { ReptileSpinnerProps, SpeciesInfo } from "../src/core/types";
+import type { AnimalSpinnerProps, SpeciesInfo } from "../src/core/types";
 import * as api from "../src/index";
 import { GROUPS } from "../src/core/groups";
-import { SPECIES } from "../src/species";
+import { SPECIES } from "../src/registry/all";
 import { expectDelaysApply, speciesCss, styleSelectors } from "./helpers";
 
 // Species metadata (SpeciesInfo in specs/001-spinner-core/data-model.md).
@@ -19,7 +19,7 @@ const pascal = (id: string) =>
     .join("");
 
 describe("Species registry (generated files)", () => {
-  it("src/species.ts, src/registry.ts and src/index.ts match what is regenerated from the registered species files", () => {
+  it("the entries (src/index.ts, src/<group>.ts) and src/registry/ match what is regenerated from the registered species files", () => {
     // If they are stale, the script exits non-zero and this throws (regenerate with
     // pnpm run registry).
     // Files of species that are not registered yet are fine (so that the PR adding a species and
@@ -139,9 +139,11 @@ describe("How species files are written", () => {
           .filter(([key]) => key.endsWith(suffix))
           .map(([, value]) => value);
       const [info, ...otherInfos] = named("_INFO") as SpeciesInfo[];
-      const [Spinner, ...otherSpinners] = named("Spinner") as ComponentType<ReptileSpinnerProps>[];
+      const [Spinner, ...otherSpinners] = named("Spinner") as ComponentType<AnimalSpinnerProps>[];
       expect(info && Spinner, "exports <SPECIES>_INFO and <Species>Spinner").toBeTruthy();
       expect([...otherInfos, ...otherSpinners]).toEqual([]);
+      // The file is the species' own entry, so whatever it exports is public (FR-043)
+      expect(Object.keys(exports)).toHaveLength(2);
       if (!info || !Spinner) return;
 
       let unmatched: string[] | undefined;
@@ -220,8 +222,29 @@ describe("SPECIES", () => {
     expect([...specs].sort()).toEqual(specs);
   });
 
-  it.each(SPECIES.map((s) => [s.id] as const))("the component for %s is exported", (id) => {
-    const name = `${pascal(id)}Spinner`;
-    expect(typeof (api as Record<string, unknown>)[name], name).toBe("function");
-  });
+  it.each(SPECIES.map((s) => [s.id, s] as const))(
+    "%s is the same component and metadata from the package, from its group and from its own file (FR-043)",
+    async (id, species) => {
+      const own = (await import(`../src/${species.group}/${id}.tsx`)) as Record<string, unknown>;
+      const group = (await import(`../src/${species.group}.ts`)) as Record<string, unknown>;
+      expect(typeof own[`${pascal(id)}Spinner`]).toBe("function");
+      for (const [name, value] of Object.entries(own)) {
+        expect(group[name], name).toBe(value);
+        expect((api as Record<string, unknown>)[name], name).toBe(value);
+      }
+    },
+  );
+
+  it.each(GROUPS)(
+    "the entry of the %s holds the species of that group only (FR-044)",
+    async (group) => {
+      const entry = (await import(`../src/${group}.ts`)) as Record<string, unknown>;
+      const members = SPECIES.filter((s) => s.group === group);
+      expect(members.length).toBeGreaterThan(0);
+      expect(entry[group.toUpperCase()]).toEqual(members);
+      // One component per species, and the one that picks a species by name
+      const components = Object.keys(entry).filter((name) => name.endsWith("Spinner"));
+      expect(components).toHaveLength(members.length + 1);
+    },
+  );
 });

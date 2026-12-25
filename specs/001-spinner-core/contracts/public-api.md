@@ -11,8 +11,19 @@ import { LeopardGeckoSpinner } from "animal-loader-spinner";
 <LeopardGeckoSpinner />;
 ```
 
-- The package name is `animal-loader-spinner` (on the npm registry; public, unscoped). The only entry point is
-  `.`. ESM. Type definitions are bundled.
+- The package name is `animal-loader-spinner` (on the npm registry; public, unscoped). ESM. Type definitions
+  are bundled.
+- It can be imported at three depths (FR-043). A name is the same component, value or type at each of them,
+  and a wider path has every name of the narrower ones:
+
+  | Path                                 | Example                                        | What it gives                                                                                                     |
+  | ------------------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+  | `animal-loader-spinner`              | `animal-loader-spinner`                        | Every group, `SPECIES`, `AnimalSpinner`                                                                           |
+  | `animal-loader-spinner/<group>`      | `animal-loader-spinner/reptiles`               | The species of the group, their metadata as a list, a component that picks one of them by name                    |
+  | `animal-loader-spinner/<group>/<id>` | `animal-loader-spinner/reptiles/leopard-gecko` | One species: the component, its metadata, its morph and behavior types. No other species' file is loaded (FR-045) |
+
+  `<group>` is the `group` and `<id>` the `id` of the species' metadata. Groups today: `reptiles`.
+
 - No CSS import, Provider or initialization is needed.
 - `peerDependencies`: `react >=18`. There are no other runtime dependencies.
 
@@ -41,14 +52,22 @@ minor version and is listed in the changelog under "Changed" (see "Versioning pr
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./reptiles": {
+      "types": "./dist/reptiles.d.ts",
+      "default": "./dist/reptiles.js"
+    },
+    "./reptiles/*": {
+      "types": "./dist/reptiles/*.d.ts",
+      "default": "./dist/reptiles/*.js"
+    },
     "./package.json": "./package.json"
   }
 }
 ```
 
-- One module format: ES modules. `dist/index.js` is the only JavaScript file, and there is no CommonJS
-  build.
-- The entry has two conditions, `types` first and then `default`. `default` (not `import`) is what lets
+- One module format: ES modules, one per source file. There is no CommonJS build.
+- Each group has an entry and a pattern for its species. A group is added to `exports` with its first species.
+- An entry has two conditions, `types` first and then `default`. `default` (not `import`) is what lets
   both ways of loading reach the same file:
   - `import { … } from "animal-loader-spinner"` and `await import("animal-loader-spinner")`.
   - `require("animal-loader-spinner")` on a runtime that can require ES modules (in Node.js, one where
@@ -59,10 +78,11 @@ minor version and is listed in the changelog under "Changed" (see "Versioning pr
     `module` `node16` the compiler rejects that (TS1471, TS1479) and only `await import()` is accepted.
     ES module files are not affected.
 - The type definitions resolve under TypeScript's `moduleResolution` `bundler`, `node16` and `nodenext`,
-  also with `skipLibCheck: false` (FR-030). They are separate `.d.ts` files next to `dist/index.js`, and
+  also with `skipLibCheck: false` (FR-030). They are separate `.d.ts` files next to the modules, and
   every relative specifier inside them carries its `.js` extension.
 - No source map is shipped. The JavaScript is not minified, so it can be read and stepped through as it is.
-- Deep imports (`animal-loader-spinner/dist/…`) are not part of the contract; `exports` does not expose them.
+- Any other path (`animal-loader-spinner/dist/…`, `…/core/…`, `…/registry/…`) is not part of the contract, and
+  `exports` does not expose it (FR-046).
 
 ## What the package contains (FR-032)
 
@@ -70,8 +90,8 @@ minor version and is listed in the changelog under "Changed" (see "Versioning pr
 package.json
 README.md
 LICENSE
-dist/index.js          the only JavaScript file (ES modules, not minified)
-dist/**/*.d.ts         the type definitions (index.d.ts and one file per source file)
+dist/**/*.js           the ES modules, one per source file, not minified
+dist/**/*.d.ts         their type definitions
 ```
 
 Nothing else: no stories, sample artwork, tests, sources, source maps, specs, changelog or dotfiles.
@@ -85,25 +105,32 @@ first version is published that way; see `docs/publishing.md`).
 
 ## Public names
 
-| Name                                                                                             | Kind      | Description                                                                                                                                                              |
-| ------------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `<Species>Spinner`                                                                               | Component | The spinner of each species, one per per-species spec (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, …). The full list is the species table in the README and `SPECIES` |
-| `ReptileSpinner`                                                                                 | Component | The generic component that selects a species with `species`. It imports every species, so tree-shaking does not apply                                                    |
-| `SPECIES`                                                                                        | Constant  | The array of species metadata ([data-model.md](../data-model.md))                                                                                                        |
-| `ReptileSpinnerProps`, `SpeciesId`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type      |                                                                                                                                                                          |
-| `ReptileSpinnerByNameProps`                                                                      | Type      | The props of `ReptileSpinner`                                                                                                                                            |
-| `<Species>Morph`, `<Species>Behavior`                                                            | Type      | The names of the morphs and behaviors that can be chosen for that species (e.g. `LeopardGeckoMorph`)                                                                     |
+| Name                                                                                              | Kind      | From           | Description                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------- | --------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Species>Spinner`                                                                                | Component | Every depth    | The spinner of each species, one per per-species spec (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, …). The full list is in the README and in `SPECIES` |
+| `<SPECIES>_INFO`                                                                                  | Constant  | Every depth    | The metadata of that species (`LEOPARD_GECKO_INFO`; [data-model.md](../data-model.md))                                                                    |
+| `<Species>Morph`, `<Species>Behavior`                                                             | Type      | Every depth    | The names of the morphs and behaviors of that species (`LeopardGeckoMorph`)                                                                               |
+| `REPTILES`                                                                                        | Constant  | Group, package | The metadata of the group's species, in spec number order                                                                                                 |
+| `ReptileSpinner`                                                                                  | Component | Group, package | Picks a species of the group with `species`. It imports every species of the group                                                                        |
+| `ReptileId`, `ReptileSpinnerByNameProps`                                                          | Type      | Group, package | The identifiers of the group's species, and the props of `ReptileSpinner`                                                                                 |
+| `SPECIES`                                                                                         | Constant  | Package        | The metadata of every species, in spec number order                                                                                                       |
+| `AnimalSpinner`                                                                                   | Component | Package        | Picks any species with `species`. It imports every species, so tree-shaking does not apply                                                                |
+| `SpeciesId`, `AnimalSpinnerByNameProps`                                                           | Type      | Package        | The identifiers of every species, and the props of `AnimalSpinner`                                                                                        |
+| `AnimalSpinnerProps`, `AnimalGroup`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type      | Group, package | The common types                                                                                                                                          |
+
+The names of a group follow from its folder: `amphibians` would give `AMPHIBIANS`, `AmphibianSpinner` and
+`AmphibianId`.
 
 ## Props
 
 Every `<Species>Spinner` takes the same props. Only the types of `morph` and `behavior` differ per species
-(`LeopardGeckoSpinner` is `ReptileSpinnerProps<LeopardGeckoMorph, LeopardGeckoBehavior>`).
-`ReptileSpinner` adds `species: SpeciesId` to these and accepts `morph` and `behavior` as strings
+(`LeopardGeckoSpinner` is `AnimalSpinnerProps<LeopardGeckoMorph, LeopardGeckoBehavior>`).
+`AnimalSpinner` adds `species: SpeciesId` to these (`ReptileSpinner` adds `species: ReptileId`) and accepts `morph` and `behavior` as strings
 (a name the species does not have falls back to the default). The types prevent an unknown `species`; if one
 arrives at runtime, nothing is rendered.
 
 ```ts
-interface ReptileSpinnerProps<
+interface AnimalSpinnerProps<
   Morph extends string = string,
   Behavior extends string = string,
 > extends Omit<
@@ -207,11 +234,11 @@ Besides `color` and `secondaryColor`, the default mono cut-out color can be chan
 
 Semantic Versioning. What counts as which kind of change:
 
-| Change                                                                                                                                   | While `0.x` | From `1.0.0` |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
-| A fix to artwork, motion, accessibility or types; an update a consumer cannot see                                                        | patch       | patch        |
-| A new species, morph, behavior or prop; a visible change to a species' artwork or motion                                                 | minor       | minor        |
-| Breaking: a removed or renamed public name, prop, species id, morph id or behavior id; a higher minimum React; a changed `exports` shape | minor       | major        |
+| Change                                                                                                                                                       | While `0.x` | From `1.0.0` |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------ |
+| A fix to artwork, motion, accessibility or types; an update a consumer cannot see                                                                            | patch       | patch        |
+| A new species, morph, behavior or prop; a visible change to a species' artwork or motion                                                                     | minor       | minor        |
+| Breaking: a removed or renamed public name, prop, import path, group, species id, morph id or behavior id; a higher minimum React; a changed `exports` shape | minor       | major        |
 
 - While the version is `0.x`, the promises written here may still change, in a minor version. When they
   change, the spec and this document are fixed in the same PR, and the change is listed in `CHANGELOG.md`

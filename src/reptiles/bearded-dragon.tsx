@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Central bearded dragon (Pogona vitticeps). Spec: specs/003-bearded-dragon/spec.md
 //
@@ -17,6 +17,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const BEARDED_DRAGON_INFO = {
   id: "bearded-dragon",
+  group: "reptiles",
   nameJa: "フトアゴヒゲトカゲ",
   nameEn: "Central bearded dragon",
   scientificName: "Pogona vitticeps",
@@ -275,7 +276,7 @@ const ART = (
  * regulate body temperature) and a morph.
  */
 export function BeardedDragonSpinner(
-  props: ReptileSpinnerProps<BeardedDragonMorph, BeardedDragonBehavior>,
+  props: AnimalSpinnerProps<BeardedDragonMorph, BeardedDragonBehavior>,
 ) {
   return (
     <SpinnerFrame

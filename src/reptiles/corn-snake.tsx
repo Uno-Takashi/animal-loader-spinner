@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Corn snake (Pantherophis guttatus). Spec: specs/005-corn-snake/spec.md
 //
@@ -15,6 +15,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const CORN_SNAKE_INFO = {
   id: "corn-snake",
+  group: "reptiles",
   nameJa: "コーンスネーク",
   nameEn: "Corn snake",
   scientificName: "Pantherophis guttatus",
@@ -230,7 +231,7 @@ const ART = (
 );
 
 /** Corn snake spinner. You can pick a behavior (slither / tail rattle) and a morph. */
-export function CornSnakeSpinner(props: ReptileSpinnerProps<CornSnakeMorph, CornSnakeBehavior>) {
+export function CornSnakeSpinner(props: AnimalSpinnerProps<CornSnakeMorph, CornSnakeBehavior>) {
   return (
     <SpinnerFrame
       {...props}

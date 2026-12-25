@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Japanese rat snake (Elaphe climacophora). Spec: specs/018-japanese-rat-snake/spec.md
 //
@@ -17,6 +17,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const JAPANESE_RAT_SNAKE_INFO = {
   id: "japanese-rat-snake",
+  group: "reptiles",
   nameJa: "アオダイショウ",
   nameEn: "Japanese rat snake",
   scientificName: "Elaphe climacophora",
@@ -234,7 +235,7 @@ const ART = (
  * Japanese rat snake spinner. You can pick a behavior (climb a tree trunk / slither) and a morph.
  */
 export function JapaneseRatSnakeSpinner(
-  props: ReptileSpinnerProps<JapaneseRatSnakeMorph, JapaneseRatSnakeBehavior>,
+  props: AnimalSpinnerProps<JapaneseRatSnakeMorph, JapaneseRatSnakeBehavior>,
 ) {
   return (
     <SpinnerFrame
