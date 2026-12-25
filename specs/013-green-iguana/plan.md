@@ -77,12 +77,12 @@ differences in `Palette.morphs`; the branch never changes. There is no morph-spe
 ## Project Structure
 
 ```text
-src/spinners/GreenIguana.tsx          # artwork, palette, CSS, component (GreenIguanaSpinner)
-src/spinners/GreenIguana.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/greenIguana.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/green-iguana.tsx          # artwork, palette, CSS, component (GreenIguanaSpinner)
+src/reptiles/green-iguana.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/green-iguana.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated files (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+The generated files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 `README.md`) are rebuilt by the integrator with `pnpm run registry` and are not part of this change.
 
 ## Complexity Tracking

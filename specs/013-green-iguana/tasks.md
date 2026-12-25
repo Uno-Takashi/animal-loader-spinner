@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the frame, the catalog, the capture script and the shared convention checks
-(`tests/spinners/helpers.ts`) of the spinner core (001). No additional setup.
+(`tests/helpers.ts`) of the spinner core (001). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -31,7 +31,7 @@ raised and lowered head and the seam of the cycle
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/greenIguana.test.tsx`, write tests that the crest has three parts with
+- [x] T001 [P] [US1] In `tests/reptiles/green-iguana.test.tsx`, write tests that the crest has three parts with
       the longest spines on the neck (FR-002), that there is one dewlap inside the head group which hangs small at
       rest (FR-003), that there is one round cheek scale larger than the eye (FR-004), that the tail is 5 nested
       tapering segments with bands (FR-005), that the dewlap is spread before the first bob and that one large bob
@@ -39,11 +39,11 @@ raised and lowered head and the seam of the cycle
 
 ### Implementation for User Story 1
 
-- [x] T002 [US1] In `src/spinners/GreenIguana.tsx`, draw the artwork seen from directly side-on (branch,
+- [x] T002 [US1] In `src/reptiles/green-iguana.tsx`, draw the artwork seen from directly side-on (branch,
       limbs, torso, neck and head, cheek scale, dewlap, crest, 5-segment tail) (FR-001 to FR-005, FR-011)
-- [x] T003 [US1] In `src/spinners/GreenIguana.tsx`, write the CSS for the dewlap fan (`rs-gi-fan`), the head
+- [x] T003 [US1] In `src/reptiles/green-iguana.tsx`, write the CSS for the dewlap fan (`rs-gi-fan`), the head
       bob (`rs-gi-bob`) and the breathing (`rs-gi-breathe`) (FR-006, FR-007, FR-014)
-- [x] T004 [P] [US1] In `src/spinners/GreenIguana.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T004 [P] [US1] In `src/reptiles/green-iguana.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds
@@ -56,11 +56,11 @@ cheek scale and the tail bands cut out of a single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
 visible
 
-- [x] T005 [P] [US2] In `tests/spinners/greenIguana.test.tsx`, write tests for the color palette and the mono
+- [x] T005 [P] [US2] In `tests/reptiles/green-iguana.test.tsx`, write tests for the color palette and the mono
       assignment (the body, the dewlap and the branch are ink; the eye, the cheek scale and the bands are paper)
       (FR-012, FR-013)
 - [x] T006 [US2] Decide the palette (body, dewlap, band, shield, eye, branch) in
-      `src/spinners/GreenIguana.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
+      `src/reptiles/green-iguana.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
       dark background. Draw the cheek scale as a disc with a rim so that in mono it is a ring and is not mistaken
       for the eye
 
@@ -71,18 +71,18 @@ visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T007 [P] [US3] In `tests/spinners/greenIguana.test.tsx`, write tests for the motion of each behavior
+- [x] T007 [P] [US3] In `tests/reptiles/green-iguana.test.tsx`, write tests for the motion of each behavior
       (two tail lashes with more rest than motion, the delay toward the tip, the dewlap held and the torso raised
       with no head bob: FR-008, FR-009; the slow dewlap and the slow, deep breathing with no head or tail motion:
       FR-010), for what must not be drawn (FR-011), for the palette of each morph (FR-015, FR-016, FR-017) and for
       the handling of unknown names
-- [x] T008 [US3] Write the behaviors and the morphs into the metadata in `src/spinners/GreenIguana.tsx`, and
+- [x] T008 [US3] Write the behaviors and the morphs into the metadata in `src/reptiles/green-iguana.tsx`, and
       put the motion rules under the behavior classes (`rs-gi-b-<behavior>`)
-- [x] T009 [US3] In `src/spinners/GreenIguana.tsx`, add the motion of the "tail whip" behavior (`rs-gi-lash`,
+- [x] T009 [US3] In `src/reptiles/green-iguana.tsx`, add the motion of the "tail whip" behavior (`rs-gi-lash`,
       `rs-gi-flick`, `rs-gi-hold`, `rs-gi-tall`) and of the "basking" behavior (`rs-gi-warm`, `rs-gi-deep`)
 - [x] T010 [US3] Add the morph differences (Red, Blue, Albino) to the palette in
-      `src/spinners/GreenIguana.tsx`
-- [x] T011 [P] [US3] In `src/spinners/GreenIguana.stories.tsx`, add the behavior and morph controls and the
+      `src/reptiles/green-iguana.tsx`
+- [x] T011 [P] [US3] In `src/reptiles/green-iguana.stories.tsx`, add the behavior and morph controls and the
       `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
@@ -98,5 +98,5 @@ check the differences in motion and colors
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T009 → T010 (same file)
-- T001, T005, T007 use the shared checks in `tests/spinners/helpers.ts`
+- T001, T005, T007 use the shared checks in `tests/helpers.ts`
 - T012 comes after T009 and T011. T013 and T014 come last

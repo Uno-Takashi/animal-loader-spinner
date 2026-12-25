@@ -12,7 +12,7 @@ description: "Task list for 005-corn-snake"
 
 ## Phase 1: Setup
 
-Uses the spinner core's (001) frame, catalog, capture script and the authoring-rule checks that every species must pass (`tests/spinners/helpers.ts`). No additional setup.
+Uses the spinner core's (001) frame, catalog, capture script and the authoring-rule checks that every species must pass (`tests/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -26,13 +26,13 @@ None.
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/cornSnake.test.tsx`, write tests that the body, blotches, head and tail tip share a single track (FR-004); that the body and blotches advance at the same speed with the same keyframes (FR-003, FR-005); that the tongue is forked and comes out only twice per cycle (FR-006); that there are no eyelids and no blinking (FR-007); and that the body does not close the loop (FR-008)
+- [x] T001 [P] [US1] In `tests/reptiles/corn-snake.test.tsx`, write tests that the body, blotches, head and tail tip share a single track (FR-004); that the body and blotches advance at the same speed with the same keyframes (FR-003, FR-005); that the tongue is forked and comes out only twice per cycle (FR-006); that there are no eyelids and no blinking (FR-007); and that the body does not close the loop (FR-008)
 
 ### Implementation for User Story 1
 
-- [x] T002 [US1] In `src/spinners/CornSnake.tsx`, draw the track (`TRACK`) and, on it, the body (lines of different widths are stacked to narrow the tail), blotches, head, eyes, head mark and tail tip (FR-001, FR-002, FR-008, FR-014, FR-015)
-- [x] T003 [US1] In `src/spinners/CornSnake.tsx`, write the CSS for the body and blotches advancing (`rs-cs-go`), the head and tail tip advancing (`rs-cs-lead`) and the tongue flick (`rs-cs-flick`) (FR-003–FR-006, FR-011)
-- [x] T004 [P] [US1] In `src/spinners/CornSnake.stories.tsx`, write the Playground, Mono and Showcase stories
+- [x] T002 [US1] In `src/reptiles/corn-snake.tsx`, draw the track (`TRACK`) and, on it, the body (lines of different widths are stacked to narrow the tail), blotches, head, eyes, head mark and tail tip (FR-001, FR-002, FR-008, FR-014, FR-015)
+- [x] T003 [US1] In `src/reptiles/corn-snake.tsx`, write the CSS for the body and blotches advancing (`rs-cs-go`), the head and tail tip advancing (`rs-cs-lead`) and the tongue flick (`rs-cs-flick`) (FR-003–FR-006, FR-011)
+- [x] T004 [P] [US1] In `src/reptiles/corn-snake.stories.tsx`, write the Playground, Mono and Showcase stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds
 
@@ -42,8 +42,8 @@ None.
 
 **Independent Test**: In Showcase (color and mono × light and dark backgrounds), the outline and the motion are visible
 
-- [x] T005 [P] [US2] In `tests/spinners/cornSnake.test.tsx`, write tests for the color palette and the mono assignment (the body and the border are ink, the blotches and the eyes are paper) (FR-009, FR-010)
-- [x] T006 [US2] Decide the palette in `src/spinners/CornSnake.tsx` (body, blotch, blotch border, eye, tongue) and confirm in Showcase that it is distinguishable on both a white and a dark background
+- [x] T005 [P] [US2] In `tests/reptiles/corn-snake.test.tsx`, write tests for the color palette and the mono assignment (the body and the border are ink, the blotches and the eyes are paper) (FR-009, FR-010)
+- [x] T006 [US2] Decide the palette in `src/reptiles/corn-snake.tsx` (body, blotch, blotch border, eye, tongue) and confirm in Showcase that it is distinguishable on both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose the behavior and the morph (Priority: P3)
 
@@ -51,11 +51,11 @@ None.
 
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which line up everything that can be chosen), check the differences in motion and colors
 
-- [x] T007 [P] [US3] In `tests/spinners/cornSnake.test.tsx`, write tests for the motion of each behavior (tail vibration, head strike; FR-012, FR-013); that there is no rattle at the tail tip (FR-014); the palette of each morph; the Amelanistic colors (FR-016); the Anerythristic colors (FR-017); and the handling of unknown names
-- [x] T008 [US3] Write the behaviors and morphs into the metadata in `src/spinners/CornSnake.tsx`, and put the motion rules under the behavior classes (`rs-cs-b-<behavior>`)
-- [x] T009 [US3] In `src/spinners/CornSnake.tsx`, add the vibrating tail (hidden by default), the part of the neck that extends, and the motion of the behavior "Tail rattle" (`rs-cs-rattle`, `rs-cs-strike`, `rs-cs-reach`)
-- [x] T010 [US3] Add the morph overrides (Amelanistic, Anerythristic, Caramel, Lavender) to the palette in `src/spinners/CornSnake.tsx`
-- [x] T011 [P] [US3] In `src/spinners/CornSnake.stories.tsx`, add the behavior and morph controls and the `Behaviors` and `Morphs` stories
+- [x] T007 [P] [US3] In `tests/reptiles/corn-snake.test.tsx`, write tests for the motion of each behavior (tail vibration, head strike; FR-012, FR-013); that there is no rattle at the tail tip (FR-014); the palette of each morph; the Amelanistic colors (FR-016); the Anerythristic colors (FR-017); and the handling of unknown names
+- [x] T008 [US3] Write the behaviors and morphs into the metadata in `src/reptiles/corn-snake.tsx`, and put the motion rules under the behavior classes (`rs-cs-b-<behavior>`)
+- [x] T009 [US3] In `src/reptiles/corn-snake.tsx`, add the vibrating tail (hidden by default), the part of the neck that extends, and the motion of the behavior "Tail rattle" (`rs-cs-rattle`, `rs-cs-strike`, `rs-cs-reach`)
+- [x] T010 [US3] Add the morph overrides (Amelanistic, Anerythristic, Caramel, Lavender) to the palette in `src/reptiles/corn-snake.tsx`
+- [x] T011 [P] [US3] In `src/reptiles/corn-snake.stories.tsx`, add the behavior and morph controls and the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 

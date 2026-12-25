@@ -80,12 +80,12 @@ again, so the tail bands and the spots of `blizzard` stay hidden when the `color
 ## Project Structure
 
 ```text
-src/spinners/LeopardGecko.tsx          # artwork, palette, CSS, component (LeopardGeckoSpinner)
-src/spinners/LeopardGecko.stories.tsx  # Playground, Mono, Showcase
-tests/spinners/leopardGecko.test.tsx   # the spec requirements that can be checked structurally
-tests/spinners/helpers.ts              # checks for the conventions every species follows (added in this PR; later species use it)
+src/reptiles/leopard-gecko.tsx          # artwork, palette, CSS, component (LeopardGeckoSpinner)
+src/reptiles/leopard-gecko.stories.tsx  # Playground, Mono, Showcase
+tests/reptiles/leopard-gecko.test.tsx   # the spec requirements that can be checked structurally
+tests/helpers.ts              # checks for the conventions every species follows (added in this PR; later species use it)
 src/species.ts                         # one line of species metadata
-src/spinners/ReptileSpinner.tsx        # one line in the generic component's lookup table
+src/ReptileSpinner.tsx        # one line in the generic component's lookup table
 src/index.ts                           # export
 ```
 

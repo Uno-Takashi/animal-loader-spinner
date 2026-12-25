@@ -97,17 +97,18 @@ specs/001-spinner-core/
 src/
 ├── index.ts                  # Every public name. Generated file
 ├── core/
+│   ├── groups.ts             # The groups of animals (GROUPS, AnimalGroup)
 │   ├── types.ts              # ReptileSpinnerProps, SpinnerVariant, SpeciesInfo, Palette
 │   ├── normalize.ts          # Normalization of size and speedMultiplier
 │   ├── palette.ts            # The palette and the color props as CSS custom properties
 │   ├── baseCss.ts            # CSS common to every species (reduced motion, brightness change)
 │   └── SpinnerFrame.tsx      # The frame (span[role=status] > svg > style + artwork). Turns the morph and behavior into SVG classes
 ├── species.ts                # The species list (SPECIES, SpeciesId). Generated file
-├── spinners/
-│   ├── <Species>.tsx         # Artwork and motion of each species (added by the per-species specs)
-│   ├── <Species>.stories.tsx # Story of each species (added by the per-species specs)
-│   ├── registry.ts           # Species identifier → component. Generated file
-│   └── ReptileSpinner.tsx    # The generic component that selects a species by name
+├── registry.ts               # Species identifier → component. Generated file
+├── ReptileSpinner.tsx        # The generic component that selects a species by name
+├── <group>/                  # One folder per group of animals (`reptiles`), listed in core/groups.ts
+│   ├── <species>.tsx         # Artwork and motion of each species (added by the per-species specs)
+│   └── <species>.stories.tsx # Story of each species (added by the per-species specs)
 └── stories/
     ├── Gallery.stories.tsx   # The list of every species
     ├── Core.stories.tsx      # The common props, tried with the sample artwork
@@ -129,33 +130,10 @@ tests/
 ├── stories.test.ts           # The title and the stories of each species' story file
 ├── package.test.ts           # package.json (dependencies, exports, metadata), the `.js` on relative specifiers in src/, CHANGELOG.md
 ├── setup.ts                  # Vitest setup
-└── spinners/
-    ├── helpers.ts            # The conventions every species follows, as assertions
+├── contract.ts               # The contract every species' test runs
+├── helpers.ts                # The conventions every species follows, as assertions
+└── <group>/
     └── <species>.test.tsx    # Tests of each species (added by the per-species specs)
-
-scripts/
-├── gen-registry.mjs          # Generates the species list, the mapping and the public names from the species files
-├── capture.mjs               # Records and captures Storybook stories (attached to PRs)
-├── check-size.mjs            # Measures the compressed size when only one species is imported (SC-005, tree-shaking)
-├── species-prefixes.mjs      # Shared by check-size and check-consumer: which species a bundle contains
-├── pack.mjs                  # Shared by the two checks below: packs dist/ (refusing a missing or stale one) and reads a tarball
-├── check-pack.mjs            # The packed file list against an allow-list, and the packed README's links (FR-032, FR-034)
-├── check-consumer.mjs        # Installs the packed package into throwaway projects and uses it as an app would (FR-037, FR-038)
-└── consumer/                 # The files check-consumer copies into those projects (ssr.mjs, typed.tsx)
-
-CHANGELOG.md                  # What changed for users, per version (Keep a Changelog; not shipped)
-docs/
-├── publishing.md             # What is published where, what npm requires, the owner's one-time steps
-└── images/gallery.png        # The README's picture (captured from the catalog; referenced by an absolute URL)
-
-.storybook/                   # Storybook configuration
-.github/workflows/
-├── package-ci.yml            # Package / CI (format, lint, typecheck, test)
-├── package-build.yml         # Package / Build (build, size, package check, pack check, consumer check, Storybook)
-├── package-release.yml       # Package / Release (on a v* tag: every check, pack, publish to npm, GitHub release)
-├── repo-ci.yml               # Repo / CI (the workflows, shell scripts and YAML, secrets, CodeQL)
-└── storybook-deploy.yml      # Storybook / Deploy (GitHub Pages)
-.claude/skills/release/       # The steps of a release (version, release PR, tag, verification, failures)
 ```
 
 **Build output** (`dist/`, the only directory that ships besides `package.json`, `README.md` and
@@ -166,7 +144,7 @@ publint and arethetypeswrong, `check:pack` checks the file list of the packed ar
 uses the archive from outside the workspace.
 
 **Structure Decision**: A single package. The common foundation goes in `src/core/`, and the per-species
-implementations go in `src/spinners/` as one file per species, corresponding one-to-one with the per-species
+implementations go in `src/<group>/` as one file per species, named after its identifier, corresponding one-to-one with the per-species
 specs (`specs/00N-<species>/`). Stories sit next to the implementation.
 
 ## Complexity Tracking

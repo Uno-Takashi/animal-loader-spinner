@@ -8,7 +8,7 @@ const preview: Preview = {
       matchers: { color: /color$/i },
     },
     options: {
-      storySort: { order: ["Gallery", "Spinners", "Core"] },
+      storySort: { order: ["Gallery", "Reptiles", "Core"] },
     },
   },
 };

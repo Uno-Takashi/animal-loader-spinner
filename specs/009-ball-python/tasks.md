@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the frame, the catalog and the capture script of the spinner core (001), and the checks for the
-conventions every species follows (`tests/spinners/helpers.ts`). No additional setup.
+conventions every species follows (`tests/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -32,7 +32,7 @@ are the same picture)
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/ballPython.test.tsx`, write tests that the body is one continuous
+- [x] T001 [P] [US1] In `tests/reptiles/ball-python.test.tsx`, write tests that the body is one continuous
       spiral winding outward from the center (FR-001), that the body is thick and the tail is short and pointed
       (FR-002), that the head is wider than the neck, narrower than the body and has two round eyes (FR-003),
       that the pale blotches lie on either side of a dark stripe along the back (FR-004), that "curl into a ball"
@@ -43,12 +43,12 @@ are the same picture)
 
 ### Implementation for User Story 1
 
-- [x] T002 [US1] In `src/spinners/BallPython.tsx`, draw the artwork seen from directly above (the spiral
+- [x] T002 [US1] In `src/reptiles/ball-python.tsx`, draw the artwork seen from directly above (the spiral
       body with its pattern lines, the tail, the line between the turns, and the neck, head and eyes drawn before
       the coil in coordinates centered on the coil) (FR-001 to FR-004, FR-010)
-- [x] T003 [US1] In `src/spinners/BallPython.tsx`, write the CSS for the head being drawn in and out
+- [x] T003 [US1] In `src/reptiles/ball-python.tsx`, write the CSS for the head being drawn in and out
       (`rs-bp-tuck`) and the coil tightening (`rs-bp-ball`) (FR-005 to FR-008, FR-013)
-- [x] T004 [P] [US1] In `src/spinners/BallPython.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T004 [P] [US1] In `src/reptiles/ball-python.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 5 seconds
@@ -61,10 +61,10 @@ line between the turns and the eyes cut out of a single-color body
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and whether the
 head is out or hidden are visible
 
-- [x] T005 [P] [US2] In `tests/spinners/ballPython.test.tsx`, write tests for the color palette and the mono
+- [x] T005 [P] [US2] In `tests/reptiles/ball-python.test.tsx`, write tests for the color palette and the mono
       assignment (the edge, the dark ground and the tongue are ink; the blotches, the line between the turns and
       the eyes are paper) (FR-011, FR-012)
-- [x] T006 [US2] Decide the palette (body, back, blotch, eye, tongue, pied) in `src/spinners/BallPython.tsx`,
+- [x] T006 [US2] Decide the palette (body, back, blotch, eye, tongue, pied) in `src/reptiles/ball-python.tsx`,
       and confirm in Showcase that it is distinguishable on both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -74,19 +74,19 @@ head is out or hidden are visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T007 [P] [US3] In `tests/spinners/ballPython.test.tsx`, write tests for the motion of "tongue flick"
+- [x] T007 [P] [US3] In `tests/reptiles/ball-python.test.tsx`, write tests for the motion of "tongue flick"
       (two brief flicks of a forked tongue, the head staying out, the coil only breathing; FR-009), that the two
       behaviors share no motion, the palette of each morph, the Albino colors (FR-014), the Piebald stretches
       (FR-015), the Banana and Pastel colors (FR-016), the Mojave colors (FR-017), that a morph changes neither
       the artwork nor the motion (FR-018) and the handling of unknown names
-- [x] T008 [US3] Write the behaviors and the morphs into the metadata in `src/spinners/BallPython.tsx`, and
+- [x] T008 [US3] Write the behaviors and the morphs into the metadata in `src/reptiles/ball-python.tsx`, and
       put the motion rules under the behavior classes (`rs-bp-b-<behavior>`)
-- [x] T009 [US3] In `src/spinners/BallPython.tsx`, add the tongue (hidden by default) and the motion of
+- [x] T009 [US3] In `src/reptiles/ball-python.tsx`, add the tongue (hidden by default) and the motion of
       "tongue flick" (`rs-bp-flick`, `rs-bp-scan`, `rs-bp-breathe`)
 - [x] T010 [US3] Add the morph differences (Albino, Pastel, Banana, Mojave) to the palette in
-      `src/spinners/BallPython.tsx`, and the milk-white stretches of Piebald (hidden by default, shown under
+      `src/reptiles/ball-python.tsx`, and the milk-white stretches of Piebald (hidden by default, shown under
       `rs-bp-m-piebald`)
-- [x] T011 [P] [US3] In `src/spinners/BallPython.stories.tsx`, add the behavior and morph controls and the
+- [x] T011 [P] [US3] In `src/reptiles/ball-python.stories.tsx`, add the behavior and morph controls and the
       `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish

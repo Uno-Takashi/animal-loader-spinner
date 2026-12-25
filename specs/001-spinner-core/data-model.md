@@ -68,7 +68,7 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
 - `SpeciesId` is the union type of the identifiers of the provided species, derived from `SPECIES`. It grows each time a species is
   added.
 - `SPECIES` is a read-only array of `SpeciesInfo`, ordered by spec number. `scripts/gen-registry.mjs`
-  generates it from the `<SPECIES>_INFO` held by each species' file (`src/spinners/<Species>.tsx`).
+  generates it from the `<SPECIES>_INFO` held by each species' file (`src/<group>/<id>.tsx`).
 - Relationship: one species has one spinner component (`<species name in PascalCase>Spinner`) and one
   palette.
 

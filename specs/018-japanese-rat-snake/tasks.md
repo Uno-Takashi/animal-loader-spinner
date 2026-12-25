@@ -14,7 +14,7 @@ videos and stills attached to the PR.
 
 ## Phase 1: Setup
 
-Uses the frame, the catalog, the capture script and the shared test checks (`tests/spinners/helpers.ts`) of
+Uses the frame, the catalog, the capture script and the shared test checks (`tests/helpers.ts`) of
 the spinner core (001). No additional setup.
 
 ## Phase 2: Foundational
@@ -34,7 +34,7 @@ captures at 0 and 4 seconds are the same picture
 
 ### Tests for User Story 1
 
-- [x] T002 [P] [US1] In `tests/spinners/japaneseRatSnake.test.tsx`, write tests that the body, the pattern
+- [x] T002 [P] [US1] In `tests/reptiles/japanese-rat-snake.test.tsx`, write tests that the body, the pattern
       and the head share one open track of equal bend pairs (FR-005), that the body thins toward the tail in
       small steps and the head is wider than the neck (FR-002), that the lines advance one bend pair per cycle
       while the track scrolls back by its height and the bark marks move by the same amount (FR-003), that the
@@ -43,13 +43,13 @@ captures at 0 and 4 seconds are the same picture
 
 ### Implementation for User Story 1
 
-- [x] T003 [US1] In `src/spinners/JapaneseRatSnake.tsx`, write the metadata, the track, and the artwork (the
+- [x] T003 [US1] In `src/reptiles/japanese-rat-snake.tsx`, write the metadata, the track, and the artwork (the
       trunk with its edges and bark marks, the 16 body lines, the head with eyes and the streak behind them)
       (FR-001, FR-002, FR-004 to FR-008)
-- [x] T004 [US1] In `src/spinners/JapaneseRatSnake.tsx`, write the CSS for the climb: the advance along the
+- [x] T004 [US1] In `src/reptiles/japanese-rat-snake.tsx`, write the CSS for the climb: the advance along the
       track (`rs-jr-go`), the head (`rs-jr-lead`), the scroll of the track (`rs-jr-scroll`) and the bark
       (`rs-jr-bark`) (FR-003, FR-011)
-- [x] T005 [P] [US1] In `src/spinners/JapaneseRatSnake.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T005 [P] [US1] In `src/reptiles/japanese-rat-snake.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds and the artwork stays inside the frame
@@ -62,11 +62,11 @@ distinct from a trunk drawn by its edges and marks
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline of the snake, the
 trunk and the motion are visible
 
-- [x] T006 [P] [US2] In `tests/spinners/japaneseRatSnake.test.tsx`, write tests for the color palette (olive
+- [x] T006 [P] [US2] In `tests/reptiles/japanese-rat-snake.test.tsx`, write tests for the color palette (olive
       body, four stripe layers, brown trunk with darker edges) and the mono assignment (the snake, the trunk
       edges and the marks are ink; the stripes, the eyes and the trunk face are paper) (FR-009, FR-010)
 - [x] T007 [US2] Decide the palette (body, stripe, eye, tongue, bark, rim) and add the four stripes in
-      `src/spinners/JapaneseRatSnake.tsx`, and confirm in Showcase that the snake is distinguishable from the
+      `src/reptiles/japanese-rat-snake.tsx`, and confirm in Showcase that the snake is distinguishable from the
       trunk and from both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -76,16 +76,16 @@ trunk and the motion are visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion, scene and colors
 
-- [x] T008 [P] [US3] In `tests/spinners/japaneseRatSnake.test.tsx`, write tests for "Slither" (no tree, the
+- [x] T008 [P] [US3] In `tests/reptiles/japanese-rat-snake.test.tsx`, write tests for "Slither" (no tree, the
       quarter turn, the same motions at twice the speed, the tongue twice per cycle; FR-012, FR-013), for the
       tongue staying in during the climb (FR-013), for the Albino colors and missing pattern (FR-014), for the
       Juvenile crossbars (FR-015), that morphs have no rules for shape or motion (FR-016), and for the handling
       of unknown names
-- [x] T009 [US3] In `src/spinners/JapaneseRatSnake.tsx`, add the "Slither" behavior: the quarter turn, the
+- [x] T009 [US3] In `src/reptiles/japanese-rat-snake.tsx`, add the "Slither" behavior: the quarter turn, the
       hidden trunk, the faster lap, and the forked tongue (hidden by default) with `rs-jr-flick`
-- [x] T010 [US3] In `src/spinners/JapaneseRatSnake.tsx`, add the Albino and Juvenile palette differences and
+- [x] T010 [US3] In `src/reptiles/japanese-rat-snake.tsx`, add the Albino and Juvenile palette differences and
       the crossbar lines shown only under `rs-jr-m-juvenile`
-- [x] T011 [P] [US3] In `src/spinners/JapaneseRatSnake.stories.tsx`, add the `Behaviors` and `Morphs` stories
+- [x] T011 [P] [US3] In `src/reptiles/japanese-rat-snake.stories.tsx`, add the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 

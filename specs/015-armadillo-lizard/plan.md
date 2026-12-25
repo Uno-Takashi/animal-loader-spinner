@@ -81,12 +81,12 @@ The palette tokens are `body`, `belly`, `scale` and `eye`. There is only the wil
 ## Project Structure
 
 ```text
-src/spinners/ArmadilloLizard.tsx          # artwork, palette, CSS, component (ArmadilloLizardSpinner)
-src/spinners/ArmadilloLizard.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: one morph)
-tests/spinners/armadilloLizard.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/armadillo-lizard.tsx          # artwork, palette, CSS, component (ArmadilloLizardSpinner)
+src/reptiles/armadillo-lizard.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: one morph)
+tests/reptiles/armadillo-lizard.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated files (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+The generated files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 `README.md`) are not part of this branch; the integrator regenerates them after the species branches are
 merged.
 

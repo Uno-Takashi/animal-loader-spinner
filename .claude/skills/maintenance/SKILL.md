@@ -83,7 +83,7 @@ Never, whatever the reason (there is nothing to ask; report what was needed inst
   `npm unpublish` or `npm login`, read `~/.npmrc`, ask for or store an npm token. A release is done by the
   skill `release`, after the ask of §6.
 - Push to `main`.
-- Edit generated files by hand: `src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species
+- Edit generated files by hand: `src/species.ts`, `src/registry.ts`, `src/index.ts` and the species
   table in `README.md` (regenerate with `pnpm run registry`); `.specify/` except the constitution, and
   `.claude/skills/speckit-*` (regenerate with the Spec Kit CLI, [toolchain.md](toolchain.md)).
 
@@ -215,7 +215,7 @@ and what is unreleased.
 
   ```bash
   # container, after gates.sh (it builds storybook-static/)
-  pnpm run capture --story spinners-leopardgecko--showcase --out .maintenance/control/capture --no-video --at 0,1,2,3
+  pnpm run capture --story reptiles-leopardgecko--showcase --out .maintenance/control/capture --no-video --at 0,1,2,3
   (cd .maintenance/control/capture && sha256sum ./*-t*.png) > .maintenance/control/capture.sha256
   ```
 

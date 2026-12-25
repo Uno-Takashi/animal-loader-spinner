@@ -15,7 +15,7 @@ stills captured at fixed times (and with the videos and stills attached to the P
 ## Phase 1: Setup
 
 Uses the frame, the catalog and the capture script of the spinner core (001), and the convention checks in
-`tests/spinners/helpers.ts`. No additional setup.
+`tests/helpers.ts`. No additional setup.
 
 ## Phase 2: User Story 1 - Recognizable as a Japanese skink by the blue tail that is shed and keeps thrashing (Priority: P1) 🎯 MVP
 
@@ -27,7 +27,7 @@ and the shed tail, the bent shed tail, the regrown tail, and that the pictures a
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/japaneseSkink.test.tsx`, write tests that the tail is a stump plus a
+- [x] T001 [P] [US1] In `tests/reptiles/japanese-skink.test.tsx`, write tests that the tail is a stump plus a
       shed group of 3 nested segments (FR-007), that the body and the shed tail move by the same distance in
       opposite directions at the same time (FR-007), that the segments thrash only after the separation, with a
       delay growing toward the tip, and die down (FR-008), that the regrown tail is hidden by default, grows only
@@ -36,13 +36,13 @@ and the shed tail, the bent shed tail, the regrown tail, and that the pictures a
 
 ### Implementation for User Story 1
 
-- [x] T002 [US1] In `src/spinners/JapaneseSkink.tsx`, draw the artwork seen from directly above (head, eyes,
+- [x] T002 [US1] In `src/reptiles/japanese-skink.tsx`, draw the artwork seen from directly above (head, eyes,
       trunk, 5 lines, limbs with thin toes, tail stump, 3 shed segments, hidden regrown tail, gloss) (FR-001 to
       FR-006, FR-014)
-- [x] T003 [US1] In `src/spinners/JapaneseSkink.tsx`, write the CSS for the tail autotomy (`rs-js-flee`,
+- [x] T003 [US1] In `src/reptiles/japanese-skink.tsx`, write the CSS for the tail autotomy (`rs-js-flee`,
       `rs-js-shed`, `rs-js-thrash`, `rs-js-regrow`) and the breathing (`rs-js-breathe`) (FR-007 to FR-010, FR-013,
       FR-017)
-- [x] T004 [P] [US1] In `src/spinners/JapaneseSkink.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T004 [P] [US1] In `src/reptiles/japanese-skink.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 6 seconds
@@ -55,11 +55,11 @@ single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the separation
 of the tail are visible
 
-- [x] T005 [P] [US2] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the color palette and the
+- [x] T005 [P] [US2] In `tests/reptiles/japanese-skink.test.tsx`, write tests for the color palette and the
       mono assignment (the body, the tail and the flank band are ink; the lines, the eyes and the gloss are paper)
       (FR-015, FR-016)
 - [x] T006 [US2] Decide the palette (body, lines, tail, flank band, eyes, gloss) in
-      `src/spinners/JapaneseSkink.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
+      `src/reptiles/japanese-skink.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
       dark background
 
 ## Phase 4: User Story 3 - Choose a behavior and a life stage (Priority: P3)
@@ -69,15 +69,15 @@ of the tail are visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T007 [P] [US3] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the motion of each behavior
+- [x] T007 [P] [US3] In `tests/reptiles/japanese-skink.test.tsx`, write tests for the motion of each behavior
       (bask: head turn and slow curl, nothing shed, FR-011; dart: winding, diagonal limb pairs, a freeze, nothing
       shed, FR-012), the palette of each morph (FR-018, FR-019), what must not be drawn (FR-014) and the handling
       of unknown names
-- [x] T008 [US3] In `src/spinners/JapaneseSkink.tsx`, add the motion of the "bask" behavior (`rs-js-look`,
+- [x] T008 [US3] In `src/reptiles/japanese-skink.tsx`, add the motion of the "bask" behavior (`rs-js-look`,
       `rs-js-curl`) and the "dart for cover" behavior (`rs-js-wig`) under the behavior classes
 - [x] T009 [US3] Add the morph differences (adult female, adult male) to the palette in
-      `src/spinners/JapaneseSkink.tsx`
-- [x] T010 [P] [US3] In `src/spinners/JapaneseSkink.stories.tsx`, add the `Behaviors` and `Morphs` stories
+      `src/reptiles/japanese-skink.tsx`
+- [x] T010 [P] [US3] In `src/reptiles/japanese-skink.stories.tsx`, add the `Behaviors` and `Morphs` stories
 
 ## Phase 5: Polish
 
@@ -111,13 +111,13 @@ blank
       at 5.55 seconds and the frame is blank at 5.7 seconds)
 - [x] T015 Update `spec.md` (behavior table and default, user stories 1 and 3, edge cases, FR-007 to FR-012,
       FR-014, FR-021, SC-001, SC-007, assumptions) and `plan.md` (artwork and motion tables) for the new staging
-- [x] T016 [P] In `tests/spinners/japaneseSkink.test.tsx`, write tests for the new default and order of the
+- [x] T016 [P] In `tests/reptiles/japanese-skink.test.tsx`, write tests for the new default and order of the
       behaviors, the lap (`rs-js-lap`: one full turn, linear, no pause), the winding and its delays, the pass
       (`rs-js-pass`: stand, dart out, a step below the frame, run in), the shed tail staying where it was
       (72 × 0.75 = 54), the thrash with its last twitch, that only `rs-js-shed` changes opacity (FR-021), that the
       shed tail is put back only while invisible and below the frame (FR-010), and that no regrown tail exists
       (FR-009, FR-014)
-- [x] T017 In `src/spinners/JapaneseSkink.tsx`, make "dart" the first behavior and rewrite it as a lap
+- [x] T017 In `src/reptiles/japanese-skink.tsx`, make "dart" the first behavior and rewrite it as a lap
       (`rs-js-lap`, `rs-js-wig`, `rs-js-sway`); add the body group `rs-js-bod` inside `rs-js-all`; restage "tail
       autotomy" (`rs-js-pass`, `rs-js-scurry`, `rs-js-shed`, `rs-js-thrash`); remove the regrown tail and
       `rs-js-flee` / `rs-js-regrow`; update the behavior descriptions
@@ -130,7 +130,7 @@ blank
       are all but blank (a faded tail, then only the tip of a snout), and in "dart" the lizard covers 37.7 per
       stride with feet that sweep 5, so it glides. Update `spec.md` (FR-010, FR-012, SC-007, user stories 1
       and 3, edge cases, assumptions) and `plan.md` (motion table)
-- [x] T021 In `src/spinners/JapaneseSkink.tsx`: "dart" laps in 3 s with a 0.2 s stride and limbs of ±26°
+- [x] T021 In `src/reptiles/japanese-skink.tsx`: "dart" laps in 3 s with a 0.2 s stride and limbs of ±26°
       (breathing 3 s); "tail autotomy" stands for 1.26 s, steps every 0.06 s while it travels, and the next pass
       enters at 81 % while the shed tail fades at 78–84 % on its own group (`rs-js-fade`), the shed tail holding
       its place on screen while the figure comes up (−125.33 → −94). Update the tests to match, with new tests
@@ -142,6 +142,6 @@ blank
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T008 → T009 (same file)
-- T001, T005, T007 use `tests/spinners/helpers.ts` (already present)
+- T001, T005, T007 use `tests/helpers.ts` (already present)
 - T011 comes after T002–T010. T012 comes last. T013 is outside this branch
 - T014 → T015 → T016 and T017 → T018 → T019 → T020 → T021 → T022 (Phase 6, after everything above)

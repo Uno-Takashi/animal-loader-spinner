@@ -19,7 +19,7 @@ additional setup.
 
 ## Phase 2: Foundational
 
-Nothing to add: `tests/spinners/helpers.ts` already checks the conventions every species follows.
+Nothing to add: `tests/helpers.ts` already checks the conventions every species follows.
 
 ## Phase 3: User Story 1 - Recognizable as a mamushi by its coil, its head and its vibrating tail (Priority: P1) 🎯 MVP
 
@@ -31,7 +31,7 @@ burst, the reared head, and the seam of the cycle
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/japaneseMamushi.test.tsx`, write tests that the body is one folded
+- [x] T001 [P] [US1] In `tests/reptiles/japanese-mamushi.test.tsx`, write tests that the body is one folded
       line with the neck under it and the head over it (FR-001), that the body is stout and the tail short, thin
       and pointed (FR-002), that the head is a wedge deeper than the neck (FR-003), that the pupil is a vertical
       slit in an eye nothing covers (FR-004), that there is one pit and a stripe behind the eye (FR-005), that the
@@ -40,12 +40,12 @@ burst, the reared head, and the seam of the cycle
 
 ### Implementation for User Story 1
 
-- [x] T002 [US1] In `src/spinners/JapaneseMamushi.tsx`, write the metadata (`JAPANESE_MAMUSHI_INFO`) and draw
+- [x] T002 [US1] In `src/reptiles/japanese-mamushi.tsx`, write the metadata (`JAPANESE_MAMUSHI_INFO`) and draw
       the artwork seen from the side (tail, neck, coil with blotches, head with eye, pupil, pit and stripe)
       (FR-001 to FR-006, FR-011)
-- [x] T003 [US1] In `src/spinners/JapaneseMamushi.tsx`, write the CSS for the tail vibration (`rs-jm-buzz`)
+- [x] T003 [US1] In `src/reptiles/japanese-mamushi.tsx`, write the CSS for the tail vibration (`rs-jm-buzz`)
       and the rearing of the head and neck (`rs-jm-rear`) (FR-007, FR-008, FR-017)
-- [x] T004 [P] [US1] In `src/spinners/JapaneseMamushi.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T004 [P] [US1] In `src/reptiles/japanese-mamushi.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds
@@ -58,10 +58,10 @@ a single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline, the blotches and
 the motion are visible
 
-- [x] T005 [P] [US2] In `tests/spinners/japaneseMamushi.test.tsx`, write tests for the color palette and the
+- [x] T005 [P] [US2] In `tests/reptiles/japanese-mamushi.test.tsx`, write tests for the color palette and the
       mono assignment (FR-012, FR-013)
 - [x] T006 [US2] Decide the palette (body, blotch, core, eye, tongue, leaf) in
-      `src/spinners/JapaneseMamushi.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
+      `src/reptiles/japanese-mamushi.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
       dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a color variation (Priority: P3)
@@ -72,17 +72,17 @@ can be chosen
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T007 [P] [US3] In `tests/spinners/japaneseMamushi.test.tsx`, write tests for the motion of each
+- [x] T007 [P] [US3] In `tests/reptiles/japanese-mamushi.test.tsx`, write tests for the motion of each
       behavior (tongue in and out and head tilt, FR-009; low head, leaves and breathing, FR-010), that the
       behaviors share no motion, the palette of each morph (FR-014, FR-015), that a morph changes only colors
       (FR-016) and the handling of unknown names
-- [x] T008 [US3] In `src/spinners/JapaneseMamushi.tsx`, add the tongue (hidden by default) and the motion of
+- [x] T008 [US3] In `src/reptiles/japanese-mamushi.tsx`, add the tongue (hidden by default) and the motion of
       the "tongue flick" behavior (`rs-jm-flick`, `rs-jm-nod`)
-- [x] T009 [US3] In `src/spinners/JapaneseMamushi.tsx`, add the leaves and the line under the jaw (hidden by
+- [x] T009 [US3] In `src/reptiles/japanese-mamushi.tsx`, add the leaves and the line under the jaw (hidden by
       default) and the "ambush" behavior (static low head, `rs-jm-breathe`, `rs-jm-fall`)
 - [x] T010 [US3] Add the color differences (Red, Melanistic) to the palette in
-      `src/spinners/JapaneseMamushi.tsx`
-- [x] T011 [P] [US3] In `src/spinners/JapaneseMamushi.stories.tsx`, add the `Behaviors` and `Morphs` stories
+      `src/reptiles/japanese-mamushi.tsx`
+- [x] T011 [P] [US3] In `src/reptiles/japanese-mamushi.stories.tsx`, add the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 

@@ -98,12 +98,12 @@ every locale: stripe `#eef0e4`, pupil and mouth `#2a1f1c`, branch `#8a623e`, ton
 ## Project Structure
 
 ```text
-src/spinners/PantherChameleon.tsx          # metadata, palette, CSS, artwork, component (PantherChameleonSpinner)
-src/spinners/PantherChameleon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/pantherChameleon.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/panther-chameleon.tsx          # metadata, palette, CSS, artwork, component (PantherChameleonSpinner)
+src/reptiles/panther-chameleon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/panther-chameleon.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The registration (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species table in the
+The registration (`src/species.ts`, `src/registry.ts`, `src/index.ts` and the species table in the
 README) consists of generated files and does not go into the species branch (the integrator runs
 `pnpm run registry` after merging it).
 

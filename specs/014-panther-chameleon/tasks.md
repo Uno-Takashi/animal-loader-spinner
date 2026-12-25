@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the frame, the catalog and the capture script of the spinner core (001), and the checks shared by every
-species (`tests/spinners/helpers.ts`). No additional setup.
+species (`tests/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -34,7 +34,7 @@ seconds and 4 seconds are the same picture
 
 ### Tests for User Story 1
 
-- [x] T002 [P] [US1] In `tests/spinners/pantherChameleon.test.tsx`, write tests for the low crest and the
+- [x] T002 [P] [US1] In `tests/reptiles/panther-chameleon.test.tsx`, write tests for the low crest and the
       snout ridge (FR-002), the bars and the side stripe (FR-003), the feet in 2 bundles outside the rocking group
       (FR-004), the connected, tapering tail (FR-005), the structure of the eye (FR-006), the pupil searching and
       then staying forward (FR-007), the lean and the speed and count of the tongue (FR-008), and that no color
@@ -42,12 +42,12 @@ seconds and 4 seconds are the same picture
 
 ### Implementation for User Story 1
 
-- [x] T003 [US1] In `src/spinners/PantherChameleon.tsx`, draw the artwork seen directly from the side (branch,
+- [x] T003 [US1] In `src/reptiles/panther-chameleon.tsx`, draw the artwork seen directly from the side (branch,
       feet, limbs, torso with bars, head with a low casque and a snout ridge, side stripe, eye, mouth, tail,
       hidden tongue) (FR-001 to FR-006)
-- [x] T004 [US1] In `src/spinners/PantherChameleon.tsx`, write the CSS for the "tongue strike" behavior
+- [x] T004 [US1] In `src/reptiles/panther-chameleon.tsx`, write the CSS for the "tongue strike" behavior
       (`rs-pc-seek`, `rs-pc-lean`, `rs-pc-shoot`, `rs-pc-tip`) (FR-007 to FR-009, FR-016)
-- [x] T005 [P] [US1] In `src/spinners/PantherChameleon.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T005 [P] [US1] In `src/reptiles/panther-chameleon.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds
@@ -60,10 +60,10 @@ single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
 visible
 
-- [x] T006 [P] [US2] In `tests/spinners/pantherChameleon.test.tsx`, write tests for the default palette
+- [x] T006 [P] [US2] In `tests/reptiles/panther-chameleon.test.tsx`, write tests for the default palette
       (FR-014), the mono assignment (FR-015), and that the background color is not used on the body (FR-013)
 - [x] T007 [US2] Decide the palette (body, bars, stripe, excited body and bar colors, pupil, branch, tongue) in
-      `src/spinners/PantherChameleon.tsx`, and confirm in Showcase that it is distinguishable on both a white and
+      `src/reptiles/panther-chameleon.tsx`, and confirm in Showcase that it is distinguishable on both a white and
       a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -73,19 +73,19 @@ visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T008 [P] [US3] In `tests/spinners/pantherChameleon.test.tsx`, write tests for the color change (only
+- [x] T008 [P] [US3] In `tests/reptiles/panther-chameleon.test.tsx`, write tests for the color change (only
       toward lighter colors, FR-010, FR-014), the inflation and the absence of other motion (FR-011), the rocking
       and the scanning pupil (FR-012), the palettes of the locales and that morphs change nothing else (FR-017),
       and the handling of unknown names
-- [x] T009 [US3] Write the behaviors and the morphs into the metadata in `src/spinners/PantherChameleon.tsx`,
+- [x] T009 [US3] Write the behaviors and the morphs into the metadata in `src/reptiles/panther-chameleon.tsx`,
       and put the motion rules under the behavior classes (`rs-pc-b-<behavior>`)
-- [x] T010 [US3] In `src/spinners/PantherChameleon.tsx`, add the motion of the "excited colours" behavior
+- [x] T010 [US3] In `src/reptiles/panther-chameleon.tsx`, add the motion of the "excited colours" behavior
       (`rs-pc-fill`, `rs-pc-line`, `rs-pc-pale`, `rs-pc-puff`)
-- [x] T011 [US3] In `src/spinners/PantherChameleon.tsx`, add the motion of the "sway and scan" behavior
+- [x] T011 [US3] In `src/reptiles/panther-chameleon.tsx`, add the motion of the "sway and scan" behavior
       (`rs-pc-rock`, `rs-pc-scan`)
-- [x] T012 [US3] In `src/spinners/PantherChameleon.tsx`, add the palette differences of the locales (Nosy Be,
+- [x] T012 [US3] In `src/reptiles/panther-chameleon.tsx`, add the palette differences of the locales (Nosy Be,
       Ambanja, Sambava, Tamatave)
-- [x] T013 [P] [US3] In `src/spinners/PantherChameleon.stories.tsx`, add the behavior and morph controls and
+- [x] T013 [P] [US3] In `src/reptiles/panther-chameleon.stories.tsx`, add the behavior and morph controls and
       the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish

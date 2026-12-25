@@ -90,12 +90,12 @@ again, so `albino` stays without blotches when the `color` prop replaces the she
 ## Project Structure
 
 ```text
-src/spinners/ChineseSoftshellTurtle.tsx          # metadata, palette, CSS, artwork, component (ChineseSoftshellTurtleSpinner)
-src/spinners/ChineseSoftshellTurtle.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/chineseSoftshellTurtle.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/chinese-softshell-turtle.tsx          # metadata, palette, CSS, artwork, component (ChineseSoftshellTurtleSpinner)
+src/reptiles/chinese-softshell-turtle.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/chinese-softshell-turtle.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-Registering the species (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+Registering the species (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 the README) is not part of this PR (because the work runs in parallel, whoever integrates the branches runs
 `pnpm run registry` later).
 

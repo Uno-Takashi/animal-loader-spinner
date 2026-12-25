@@ -106,12 +106,12 @@ mouth of "snap" and "walk" is the same wedge squeezed to a line, so it is now a 
 ## Project Structure
 
 ```text
-src/spinners/AlligatorSnappingTurtle.tsx          # metadata, palette, CSS, artwork, component (AlligatorSnappingTurtleSpinner)
-src/spinners/AlligatorSnappingTurtle.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
-tests/spinners/alligatorSnappingTurtle.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/alligator-snapping-turtle.tsx          # metadata, palette, CSS, artwork, component (AlligatorSnappingTurtleSpinner)
+src/reptiles/alligator-snapping-turtle.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
+tests/reptiles/alligator-snapping-turtle.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-Registering the species (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+Registering the species (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 the README) is not part of this PR (because the work runs in parallel, whoever integrates the branches runs
 `pnpm run registry` later).
 

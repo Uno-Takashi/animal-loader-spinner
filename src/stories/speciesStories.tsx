@@ -5,11 +5,11 @@ import { Showcase as ShowcaseGrid } from "./Showcase.js";
 import { speciesArgTypes, speciesDocs } from "./speciesDocs.js";
 import { Variations } from "./Variations.js";
 
-// What every species' story file (src/spinners/<Species>.stories.tsx) has in common.
+// What every species' story file (src/<group>/<id>.stories.tsx) has in common.
 //
 // `title`, `component`, `tags` and the named exports stay written out in each story file: Storybook
 // reads them from the source without running it, and the story ids that scripts/capture.mjs and
-// the documents use (`spinners-<species>--showcase`, `--behaviors`, `--morphs`, …) come from them.
+// the documents use (`reptiles-<species>--showcase`, `--behaviors`, `--morphs`, …) come from them.
 
 type Spinner<Morph extends string, Behavior extends string> = ComponentType<
   ReptileSpinnerProps<Morph, Behavior>

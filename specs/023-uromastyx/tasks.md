@@ -14,7 +14,7 @@ videos and stills attached to the PR.
 
 ## Phase 1: Setup
 
-Uses the frame, the catalog, the capture script and the shared test checks (`tests/spinners/helpers.ts`) of
+Uses the frame, the catalog, the capture script and the shared test checks (`tests/helpers.ts`) of
 the spinner core (001). No additional setup.
 
 ## Phase 2: Foundational
@@ -31,7 +31,7 @@ whip-like delay, the straight tail in the pauses and that the tail stays inside 
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/uromastyx.test.tsx`, write tests that the tail is ten six-cornered
+- [x] T001 [P] [US1] In `tests/reptiles/uromastyx.test.tsx`, write tests that the tail is ten six-cornered
       whorls with spines on both sides plus a tip (FR-002), that the four tail segments are nested and are delayed
       more toward the tip, that the lash keyframes hold two bursts to both sides and two pauses (FR-005), that
       there are two eyes (FR-003), that the limbs are stout lines and the toes thin lines (FR-004), and that
@@ -39,12 +39,12 @@ whip-like delay, the straight tail in the pauses and that the tail stays inside 
 
 ### Implementation for User Story 1
 
-- [x] T002 [US1] In `src/spinners/Uromastyx.tsx`, draw the artwork seen from directly above (head, eyes,
+- [x] T002 [US1] In `src/reptiles/uromastyx.tsx`, draw the artwork seen from directly above (head, eyes,
       torso, spots, limbs, ten-whorl tail in four nested segments, tail seams, joint circles) (FR-001 to FR-004,
       FR-011)
-- [x] T003 [US1] In `src/spinners/Uromastyx.tsx`, write the CSS for the tail lash (`rs-um-lash`, with the
+- [x] T003 [US1] In `src/reptiles/uromastyx.tsx`, write the CSS for the tail lash (`rs-um-lash`, with the
       per-segment angles and delays) and the breathing (`rs-um-breathe`) (FR-005, FR-010, FR-016)
-- [x] T004 [P] [US1] In `src/spinners/Uromastyx.stories.tsx`, write the Playground, Mono and Showcase stories
+- [x] T004 [P] [US1] In `src/reptiles/uromastyx.stories.tsx`, write the Playground, Mono and Showcase stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds and the tail stays inside the frame
 
@@ -56,11 +56,11 @@ single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
 visible
 
-- [x] T005 [P] [US2] In `tests/spinners/uromastyx.test.tsx`, write tests for the color palette (the spots
+- [x] T005 [P] [US2] In `tests/reptiles/uromastyx.test.tsx`, write tests for the color palette (the spots
       lighter and the seams darker than the body) and the mono assignment (the body and the dull shade are ink;
       the spots, the seams and the eyes are paper) (FR-012, FR-013)
 - [x] T006 [US2] Decide the palette (body, spots, tail seams, eyes, dull shade) in
-      `src/spinners/Uromastyx.tsx`, and confirm in Showcase that it is distinguishable on both a white and a dark
+      `src/reptiles/uromastyx.tsx`, and confirm in Showcase that it is distinguishable on both a white and a dark
       background
 
 ## Phase 5: User Story 3 - Choose a behavior and a color form (Priority: P3)
@@ -70,16 +70,16 @@ visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T007 [P] [US3] In `tests/spinners/uromastyx.test.tsx`, write tests for the basking keyframes (dull →
+- [x] T007 [P] [US3] In `tests/reptiles/uromastyx.test.tsx`, write tests for the basking keyframes (dull →
       bright → dull; the spots and the seams fading in; the tail not moving; FR-007 to FR-009), that the tail lash
       does not change colors (FR-006), the palette of each morph (FR-014, FR-015) and the handling of unknown
       names
 - [x] T008 [US3] Write the behaviors and the morphs into the metadata (`UROMASTYX_INFO`) in
-      `src/spinners/Uromastyx.tsx`, with Japanese and English names and descriptions
-- [x] T009 [US3] In `src/spinners/Uromastyx.tsx`, add the motion of the "basking" behavior (`rs-um-warm`,
+      `src/reptiles/uromastyx.tsx`, with Japanese and English names and descriptions
+- [x] T009 [US3] In `src/reptiles/uromastyx.tsx`, add the motion of the "basking" behavior (`rs-um-warm`,
       `rs-um-warm-line`, `rs-um-vivid`) and the `cool` token
-- [x] T010 [US3] Add the morph differences (Yellow, Tan) to the palette in `src/spinners/Uromastyx.tsx`
-- [x] T011 [P] [US3] In `src/spinners/Uromastyx.stories.tsx`, add the `Behaviors` and `Morphs` stories
+- [x] T010 [US3] Add the morph differences (Yellow, Tan) to the palette in `src/reptiles/uromastyx.tsx`
+- [x] T011 [P] [US3] In `src/reptiles/uromastyx.stories.tsx`, add the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 
@@ -95,5 +95,5 @@ check the differences in motion and colors
 ## Dependencies & Execution Order
 
 - T002 → T003 → T006 → T009 → T010 (same file)
-- T001, T005 and T007 use `tests/spinners/helpers.ts` of the spinner core
+- T001, T005 and T007 use `tests/helpers.ts` of the spinner core
 - T012 comes after T003 and T009. T013 comes last; T014 is the integrator's

@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the frame, the catalog and the capture script of the spinner core (001), and the checks for the
-conventions every species follows (`tests/spinners/helpers.ts`). No additional setup.
+conventions every species follows (`tests/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -33,7 +33,7 @@ the eye and the retracted tongue; `--at 0,4` gives the same picture
 
 ### Tests for User Story 1
 
-- [x] T002 [P] [US1] In `tests/spinners/crestedGecko.test.tsx`, write tests that the outlines of the head
+- [x] T002 [P] [US1] In `tests/reptiles/crested-gecko.test.tsx`, write tests that the outlines of the head
       and the torso carry the crest and the tail does not (FR-002), that there is no eyelid element and no blink
       (FR-003), that the toes are wide spread lines (FR-004), that the tail is one tapering chain whose tip ends
       under the branch (FR-005), that the tongue comes out twice per cycle for less than half of it, reaches the
@@ -42,12 +42,12 @@ the eye and the retracted tongue; `--at 0,4` gives the same picture
 
 ### Implementation for User Story 1
 
-- [x] T003 [US1] In `src/spinners/CrestedGecko.tsx`, draw the artwork seen from the side (branch, 3-segment
+- [x] T003 [US1] In `src/reptiles/crested-gecko.tsx`, draw the artwork seen from the side (branch, 3-segment
       tail, torso and head with the crest, 2 limbs with spread toes, eye, mouth, hidden tongue) (FR-001 to
       FR-005, FR-011)
-- [x] T004 [US1] In `src/spinners/CrestedGecko.tsx`, write the CSS for the eye lick (`rs-cg-lick`,
+- [x] T004 [US1] In `src/reptiles/crested-gecko.tsx`, write the CSS for the eye lick (`rs-cg-lick`,
       `rs-cg-tilt`) and the breathing (`rs-cg-breathe`) (FR-006, FR-007, FR-014)
-- [x] T005 [P] [US1] In `src/spinners/CrestedGecko.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T005 [P] [US1] In `src/reptiles/crested-gecko.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds
@@ -59,9 +59,9 @@ the eye and the retracted tongue; `--at 0,4` gives the same picture
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion of
 the tongue are visible
 
-- [x] T006 [P] [US2] In `tests/spinners/crestedGecko.test.tsx`, write tests for the color palette and the
+- [x] T006 [P] [US2] In `tests/reptiles/crested-gecko.test.tsx`, write tests for the color palette and the
       mono assignment (the body, the branch and the tongue are ink; the eye is paper) (FR-012, FR-013)
-- [x] T007 [US2] Decide the palette (body, pattern, eye, tongue, branch) in `src/spinners/CrestedGecko.tsx`,
+- [x] T007 [US2] Decide the palette (body, pattern, eye, tongue, branch) in `src/reptiles/crested-gecko.tsx`,
       and confirm in Showcase that it is distinguishable on both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -71,18 +71,18 @@ the tongue are visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be
 chosen), check the differences in motion and colors
 
-- [x] T008 [P] [US3] In `tests/spinners/crestedGecko.test.tsx`, write tests for the order of the leap
+- [x] T008 [P] [US3] In `tests/reptiles/crested-gecko.test.tsx`, write tests for the order of the leap
       (crouch, tail let go, in the air, landing, tail hooked; FR-008), the branches changing places and the body
       never moving backward (FR-009), the tongue staying in during the leap (FR-010), the palette and the
       pattern of each morph (FR-015 to FR-019), a morph changing no shape (FR-020) and the handling of unknown
       names
-- [x] T009 [US3] In `src/spinners/CrestedGecko.tsx`, add the second branch and the motion of the "leap"
+- [x] T009 [US3] In `src/reptiles/crested-gecko.tsx`, add the second branch and the motion of the "leap"
       behavior (`rs-cg-jump`, `rs-cg-kick`, `rs-cg-free`, `rs-cg-go`, `rs-cg-come`), and keep it inside the frame
       at every moment
-- [x] T010 [US3] In `src/spinners/CrestedGecko.tsx`, add the pattern elements (`rs-cg-dor`, `rs-cg-pin`,
+- [x] T010 [US3] In `src/reptiles/crested-gecko.tsx`, add the pattern elements (`rs-cg-dor`, `rs-cg-pin`,
       `rs-cg-har`, `rs-cg-dot`, `rs-cg-tig`), the rule that shows them per morph, and the morph differences in
       the palette (Tiger, Flame, Harlequin, Pinstripe, Dalmatian)
-- [x] T011 [P] [US3] In `src/spinners/CrestedGecko.stories.tsx`, add the behavior and morph controls and the
+- [x] T011 [P] [US3] In `src/reptiles/crested-gecko.stories.tsx`, add the behavior and morph controls and the
       `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish

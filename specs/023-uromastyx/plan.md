@@ -78,12 +78,12 @@ The palette tokens are `body`, `spot`, `ring`, `eye` and `cool`. Morphs are expr
 ## Project Structure
 
 ```text
-src/spinners/Uromastyx.tsx          # artwork, palette, CSS, component (UromastyxSpinner), metadata (UROMASTYX_INFO)
-src/spinners/Uromastyx.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/uromastyx.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/uromastyx.tsx          # artwork, palette, CSS, component (UromastyxSpinner), metadata (UROMASTYX_INFO)
+src/reptiles/uromastyx.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/uromastyx.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated files (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+The generated files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 `README.md`) are not part of this branch; the integrator regenerates them after the merge.
 
 ## Complexity Tracking

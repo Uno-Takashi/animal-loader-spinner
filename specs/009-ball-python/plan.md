@@ -88,12 +88,12 @@ are paper. A milk-white stretch is therefore solid ink with no blotches cut out.
 ## Project Structure
 
 ```text
-src/spinners/BallPython.tsx          # artwork, palette, CSS, component (BallPythonSpinner), BALL_PYTHON_INFO
-src/spinners/BallPython.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/ballPython.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/ball-python.tsx          # artwork, palette, CSS, component (BallPythonSpinner), BALL_PYTHON_INFO
+src/reptiles/ball-python.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/ball-python.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated registry files (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table
+The generated registry files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table
 in `README.md`) are not part of this branch; the integrator regenerates them after the merge.
 
 ## Complexity Tracking

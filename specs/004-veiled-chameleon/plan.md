@@ -88,12 +88,12 @@ Other colors: pupil and mouth `#22301a`, branch `#8a623e`.
 ## Project Structure
 
 ```text
-src/spinners/VeiledChameleon.tsx          # metadata, palette, CSS, artwork, component (VeiledChameleonSpinner)
-src/spinners/VeiledChameleon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/veiledChameleon.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/veiled-chameleon.tsx          # metadata, palette, CSS, artwork, component (VeiledChameleonSpinner)
+src/reptiles/veiled-chameleon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/veiled-chameleon.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The registration (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species table in the
+The registration (`src/species.ts`, `src/registry.ts`, `src/index.ts` and the species table in the
 README) consists of generated files and does not go into the species branch (the integrator runs
 `pnpm run registry` after merging it).
 

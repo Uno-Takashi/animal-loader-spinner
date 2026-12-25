@@ -85,12 +85,12 @@ CSS.
 ## Project Structure
 
 ```text
-src/spinners/SaltwaterCrocodile.tsx          # artwork, palette, CSS, component (SaltwaterCrocodileSpinner)
-src/spinners/SaltwaterCrocodile.stories.tsx  # Playground, Mono, Showcase, Behaviors
-tests/spinners/saltwaterCrocodile.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/saltwater-crocodile.tsx          # artwork, palette, CSS, component (SaltwaterCrocodileSpinner)
+src/reptiles/saltwater-crocodile.stories.tsx  # Playground, Mono, Showcase, Behaviors
+tests/reptiles/saltwater-crocodile.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated files (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+The generated files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 `README.md`) are rebuilt by the integrator with `pnpm run registry` and are not part of this change.
 
 ## Complexity Tracking

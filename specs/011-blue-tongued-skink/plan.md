@@ -81,12 +81,12 @@ line), `eye`, `mouth` and `tongue`. Morphs are expressed as differences in `Pale
 ## Project Structure
 
 ```text
-src/spinners/BlueTonguedSkink.tsx          # artwork, palette, CSS, component (BlueTonguedSkinkSpinner)
-src/spinners/BlueTonguedSkink.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/blueTonguedSkink.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/blue-tongued-skink.tsx          # artwork, palette, CSS, component (BlueTonguedSkinkSpinner)
+src/reptiles/blue-tongued-skink.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/blue-tongued-skink.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The registration (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the table in the README) is
+The registration (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the table in the README) is
 done by the integrator with `pnpm run registry`.
 
 ## Complexity Tracking

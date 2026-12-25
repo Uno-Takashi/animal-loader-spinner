@@ -85,12 +85,12 @@ so there are no overrides. `primary` is `shell` and `secondary` is `skin`.
 ## Project Structure
 
 ```text
-src/spinners/LoggerheadSeaTurtle.tsx          # metadata, palette, CSS, artwork, component (LoggerheadSeaTurtleSpinner)
-src/spinners/LoggerheadSeaTurtle.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
-tests/spinners/loggerheadSeaTurtle.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/loggerhead-sea-turtle.tsx          # metadata, palette, CSS, artwork, component (LoggerheadSeaTurtleSpinner)
+src/reptiles/loggerhead-sea-turtle.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
+tests/reptiles/loggerhead-sea-turtle.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-Registering the species (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+Registering the species (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 the README) is not part of this PR (because the work runs in parallel, whoever integrates the branches runs
 `pnpm run registry` later).
 

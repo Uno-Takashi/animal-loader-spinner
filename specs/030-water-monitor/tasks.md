@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the frame, the catalog, the capture script and the shared convention checks
-(`tests/spinners/helpers.ts`) of the spinner core (001). No additional setup.
+(`tests/helpers.ts`) of the spinner core (001). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -30,7 +30,7 @@ limbs and the seam of the cycle
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/waterMonitor.test.tsx`, write tests that the whole artwork is turned
+- [x] T001 [P] [US1] In `tests/reptiles/water-monitor.test.tsx`, write tests that the whole artwork is turned
       45° by one group (FR-001), that the tail is 6 nested, tapering segments that take up at least half of the
       length (FR-002), that the toes are thin lines only and nothing else is filled but the trunk, the head and
       the eyes (FR-004), that the tail segments are delayed more toward the tip (FR-005), that the tucked limbs
@@ -39,12 +39,12 @@ limbs and the seam of the cycle
 
 ### Implementation for User Story 1
 
-- [x] T002 [US1] In `src/spinners/WaterMonitor.tsx`, draw the artwork seen from directly above and turned onto
+- [x] T002 [US1] In `src/reptiles/water-monitor.tsx`, draw the artwork seen from directly above and turned onto
       the diagonal (head, eyes, neck and trunk, ocelli, 6-segment tail with bands, the tucked limbs) (FR-001 to
       FR-004)
-- [x] T003 [US1] In `src/spinners/WaterMonitor.tsx`, write the CSS for the tail wave (`rs-wm-wag`), the slight
+- [x] T003 [US1] In `src/reptiles/water-monitor.tsx`, write the CSS for the tail wave (`rs-wm-wag`), the slight
       sway of the head and trunk (`rs-wm-bend`) and the static swap of the limb sets (FR-005 to FR-007, FR-015)
-- [x] T004 [P] [US1] In `src/spinners/WaterMonitor.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T004 [P] [US1] In `src/reptiles/water-monitor.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 2 seconds and stays inside the frame
@@ -57,10 +57,10 @@ a single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
 visible
 
-- [x] T005 [P] [US2] In `tests/spinners/waterMonitor.test.tsx`, write tests for the color palette, the rows of
+- [x] T005 [P] [US2] In `tests/reptiles/water-monitor.test.tsx`, write tests for the color palette, the rows of
       ocelli and the tail bands (FR-012), and the mono assignment (the body and the tongue are ink; the spots and
       the eyes are paper) (FR-013)
-- [x] T006 [US2] Decide the palette (body, spots, eyes, tongue) in `src/spinners/WaterMonitor.tsx`, and
+- [x] T006 [US2] Decide the palette (body, spots, eyes, tongue) in `src/reptiles/water-monitor.tsx`, and
       confirm in Showcase that it is distinguishable on both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -70,18 +70,18 @@ visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T007 [P] [US3] In `tests/spinners/waterMonitor.test.tsx`, write tests for the stepping in diagonal pairs
+- [x] T007 [P] [US3] In `tests/reptiles/water-monitor.test.tsx`, write tests for the stepping in diagonal pairs
       and the gentle tail sway (FR-008), the forked tongue and its two flicks (FR-009), the draw, the quick strike
       and the return of the tail lash with planted limbs and no tongue (FR-010, FR-011), the Black Dragon palette
       (FR-014), that morphs add no CSS rules (FR-016) and the handling of unknown names
-- [x] T008 [US3] Write the behaviors and the morphs into the metadata in `src/spinners/WaterMonitor.tsx`, with
+- [x] T008 [US3] Write the behaviors and the morphs into the metadata in `src/reptiles/water-monitor.tsx`, with
       Japanese and English names and descriptions
-- [x] T009 [US3] In `src/spinners/WaterMonitor.tsx`, add the spread limbs, the forked tongue (hidden by
+- [x] T009 [US3] In `src/reptiles/water-monitor.tsx`, add the spread limbs, the forked tongue (hidden by
       default) and the motion of the "tongue-flicking walk" behavior (`rs-wm-step`, `rs-wm-sway`, `rs-wm-flick`)
-- [x] T010 [US3] In `src/spinners/WaterMonitor.tsx`, add the motion of the "tail lash" behavior
+- [x] T010 [US3] In `src/reptiles/water-monitor.tsx`, add the motion of the "tail lash" behavior
       (`rs-wm-lash`, `rs-wm-brace`), with angles that keep the tail inside the frame (FR-017)
-- [x] T011 [US3] Add the Black Dragon palette difference in `src/spinners/WaterMonitor.tsx`
-- [x] T012 [P] [US3] In `src/spinners/WaterMonitor.stories.tsx`, add the `Behaviors` and `Morphs` stories
+- [x] T011 [US3] Add the Black Dragon palette difference in `src/reptiles/water-monitor.tsx`
+- [x] T012 [P] [US3] In `src/reptiles/water-monitor.stories.tsx`, add the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 
