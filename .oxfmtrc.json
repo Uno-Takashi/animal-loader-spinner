@@ -1,4 +1,4 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": [".specify/", ".claude/", ".github/", "*.md"]
+  "ignorePatterns": [".specify/", ".claude/skills/speckit-*/"]
 }
