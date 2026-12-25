@@ -13,3 +13,4 @@ export { SPECIES, AnimalSpinner } from "./registry/all.js";
 export type { SpeciesId, AnimalSpinnerByNameProps } from "./registry/all.js";
 export * from "./reptiles.js";
 export * from "./amphibians.js";
+export * from "./mammals.js";

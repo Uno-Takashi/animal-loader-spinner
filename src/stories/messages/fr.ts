@@ -1,7 +1,7 @@
 import type { Messages } from "./en.js";
 
 export const fr: Messages = {
-  groups: { reptiles: "Reptiles", amphibians: "Amphibiens" },
+  groups: { reptiles: "Reptiles", amphibians: "Amphibiens", mammals: "Mammifères" },
   names: {
     Gallery: "Galerie",
     "All Species": "Toutes les espèces",

@@ -14,6 +14,7 @@
     "loading",
     "loading-indicator",
     "loading-spinner",
+    "mammal",
     "react",
     "react-component",
     "reptile",
@@ -64,6 +65,14 @@
     "./amphibians/*": {
       "types": "./dist/amphibians/*.d.ts",
       "default": "./dist/amphibians/*.js"
+    },
+    "./mammals": {
+      "types": "./dist/mammals.d.ts",
+      "default": "./dist/mammals.js"
+    },
+    "./mammals/*": {
+      "types": "./dist/mammals/*.d.ts",
+      "default": "./dist/mammals/*.js"
     },
     "./package.json": "./package.json"
   },
