@@ -98,12 +98,14 @@ function animatedRules(css: string, prefix: string): AnimatedRule[] {
         const [, name = "", seconds = ""] = MOTION.exec(value) ?? [];
         found.push({ selector, name, seconds: Number(seconds), behaviors });
       } else if (property === "animation-delay") {
-        // Negative, so that the motion is already under way at the start
+        // Negative, so that the motion is already under way at the start (`-0s` is no delay)
         expect(value, `animation-delay of ${selector}`).toMatch(DELAY);
+        expect(Number(DELAY.exec(value)?.[1]), `animation-delay of ${selector}`).toBeGreaterThan(0);
       } else {
         // Any other longhand could undo what the shorthand is checked for (the iteration count,
-        // the direction, the duration)
-        expect(property.startsWith("animation"), `${property} of ${selector}`).toBe(false);
+        // the direction, the duration). A property name counts in any case and with a vendor
+        // prefix (`ANIMATION-ITERATION-COUNT`, `-webkit-animation-direction`).
+        expect(property, `${property} of ${selector}`).not.toMatch(/animation/i);
       }
     }
   }
@@ -130,8 +132,9 @@ const KEYFRAME_PROPERTIES = [
  *   infinite` and nothing else, and `animation-delay` is the only `animation-*` longhand in a rule.
  * - The duration and delay of motion are divided by the speed multiplier, and a delay is negative.
  * - Every keyframes name an `animation` uses is defined, once, and every keyframes defined is used.
- * - Keyframes set only `transform`, `opacity`, `stroke-dashoffset`, `offset-distance`, `fill` and
- *   `stroke` (and `animation-timing-function`, the easing of that keyframe).
+ * - Keyframes hold at least one keyframe; each keyframe is at percentages (or `from` / `to`) and
+ *   sets something, and only `transform`, `opacity`, `stroke-dashoffset`, `offset-distance`, `fill`
+ *   and `stroke` (and `animation-timing-function`, the easing of that keyframe).
  * - `transform-origin` is two lengths in px (viewBox coordinates).
  * - Behavior classes (`rs-<abbreviation>-b-<behavior>`) and morph classes
  *   (`rs-<abbreviation>-m-<morph>`) use only names that are in the metadata.
@@ -158,8 +161,17 @@ export function expectSpinnerConventions(css: string, prefix: string, info: Spec
   const defined = [...css.matchAll(KEYFRAMES)];
   expect(defined.map((m) => m[1])).toEqual(names);
   for (const [, name = "", body = ""] of defined) {
-    for (const [, , keyframe = ""] of body.matchAll(BLOCK)) {
-      for (const [property] of declarations(keyframe)) {
+    // Keyframes that hold no keyframe, or only ones the browser drops (`0{…}` for `0%{…}`) or
+    // that set nothing, animate nothing although the name is defined
+    const frames = [...body.matchAll(BLOCK)];
+    expect(frames.length, `keyframes in @keyframes ${name}`).toBeGreaterThan(0);
+    for (const [, at = "", keyframe = ""] of frames) {
+      expect(at, `a keyframe of @keyframes ${name}`).toMatch(
+        /^(?:[\d.]+%|from|to)(?:,(?:[\d.]+%|from|to))*$/,
+      );
+      const set = declarations(keyframe);
+      expect(set.length, `${at} of @keyframes ${name}`).toBeGreaterThan(0);
+      for (const [property] of set) {
         expect(KEYFRAME_PROPERTIES, `${property} in @keyframes ${name}`).toContain(property);
       }
     }
