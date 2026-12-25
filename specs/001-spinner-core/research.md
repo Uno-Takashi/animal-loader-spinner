@@ -167,11 +167,16 @@ same composition.
 
 ## 9. Lint and formatting
 
-**Decision**: ESLint 10 (flat config) + typescript-eslint + eslint-plugin-react-hooks +
-eslint-plugin-storybook, with Prettier 3 for formatting.
+**Decision**: oxlint for linting and oxfmt for formatting, both with their default settings. The only additions
+are oxlint's React plugin, a non-zero exit on warnings, and the files to leave out.
 
-**Rationale**: The most widely used combination, and it lines up with the same author's other repository
-(d-party).
+**Rationale**: One small dependency each, and neither loads the `typescript` package, so the TypeScript
+version is not held back by the linter. The defaults of oxfmt give the same output for the code as the
+Prettier settings used before.
+
+**Alternatives considered**: ESLint 10 + typescript-eslint + Prettier 3, used until December 2026.
+typescript-eslint did not run on TypeScript 7. Keeping its `strict` and `stylistic` rule sets, or
+`eslint-plugin-storybook` through oxlint's JavaScript plugins, was left out in favor of the defaults.
 
 ## 10. CI
 
