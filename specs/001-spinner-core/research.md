@@ -305,3 +305,65 @@ about 200 kB, replaced only when the first species of the catalog change.
   published.
 - Hosting the picture on GitHub Pages with the catalog — the same committed file, plus a deploy that has to
   succeed before the URL works.
+
+## 13. Releasing a version
+
+**Decision**: The tag `v<version>` on `main` starts `Package / Release`
+(`.github/workflows/package-release.yml`): the job `build` refuses a tag that must not be released, runs every
+check on the tagged commit and packs once; the job `publish`, after the approval of the environment `npm`,
+publishes that very tarball through npm trusted publishing and creates the GitHub release. The steps around it
+(is a release needed, the version, the release pull request, what to ask the owner, verification, failures)
+are the skill `release`.
+
+**Rationale**:
+
+- *Two jobs*: `pnpm install`, Vite, Vitest and Storybook run code from the dependencies. A job that may ask
+  for the OIDC token must not run them, so the token exists only in a job that installs nothing. The tarball
+  goes between the jobs as an artifact, and its SHA-256 as a job output, so that what is published is what
+  was checked.
+- *No dependency cache*: another run could have written what it holds. It costs a full install per release.
+- *The npm that comes with Node.js*: trusted publishing needs 11.5.1, Node.js 26 brings 11.21.3, and
+  `npm install -g npm` would run a package that no lockfile names (zizmor reports it).
+- *Asking npm before publishing*: a version can exist already, published by hand or by an earlier attempt.
+  "npm has no such version" (`E404`) is told apart from "npm did not answer", which stops the run: read as
+  "not published" it could publish on a guess, read as "published" it would skip the version silently.
+- *No pre-release versions, and nothing lower than npm's latest*: `npm publish` moves the tag `latest` to
+  whatever it publishes unless told otherwise. Refusing both is simpler than choosing another dist-tag, and
+  nobody has asked for a pre-release.
+- *The commit must be on `main`*: a tag can be pushed on any commit, and the checks of a pull request are what
+  a commit on `main` has been through.
+- *An approval for each release*: the tag is pushed with the owner's credentials, by an agent or by a script
+  as easily as by the owner. The environment's reviewer is the one step that a pushed tag does not take.
+
+**What was run without publishing** (63 checks; each `run:` script taken from the workflow file and run the way
+Actions runs it, in a clone that holds the changes of the 0.1.0 release pull request; npm was asked for real,
+and `npm publish` was given `--dry-run`):
+
+| Step | Passes | Stops, saying why |
+| --- | --- | --- |
+| The tag | `v0.1.0` at 0.1.0 on `main`; 0.10.0, 1.0.0, 12.34.56 | Another version, no `v`, another package name, 0.0.0, `-rc.1`, `-0`, `+build.1`, `1.2`, `01.2.3`, `1.2.3.4`, a commit that is not on `main`, `origin/main` not fetched |
+| The checks and the pack | All of them, in order, at 0.1.0 | The packed file does not have the tag's version |
+| npm's version | 11.5.1, 11.21.3, 12.2.3 | 11.5.0, 11.4.2, 10.9.4, 9.9.9 |
+| The tarball received | One file, the name and checksum of `build` | Another checksum, no checksum, another version, two files, none, a file in a subdirectory |
+| The release notes | The only version, one between two others, the oldest | No section, a prefix of a version, a section with a heading and no entry |
+| npm | A version it does not have (published, dry run); one it has, with the same or another file (skipped, and said) | A version lower than its latest; a registry that does not answer. `npm publish` was not called in either |
+| The GitHub release | None yet (created, by a stand-in for `gh`); one that exists (left alone) | A leftover draft |
+
+**What only a release can show**: that npm accepts the trusted publisher as configured, that the environment
+asks for the approval, the attestation, the GitHub release with its attachment, and whether the tarball packed
+on the runner is byte for byte the one packed in the Dev Container (two clones there gave the same bytes). The
+same arrangement (a `v*` tag, the environment `npm`, no token) published version 0.2.0 of the owner's package
+`mirabox-streamdock-plugin-skills` with provenance on 2026-12-25; npm took about three minutes to show it.
+
+**Alternatives considered**:
+
+- Calling `Package / CI` and `Package / Build` from the release workflow (`workflow_call`) — both cancel a run
+  of the same group, use a cache, and would build a second time apart from the tarball that is published.
+- One job — simpler, and the dependencies' code would run next to the OIDC token.
+- A workflow started by hand that computes the version, commits and tags — it pushes to `main`, which the
+  constitution does not allow.
+- `npm stage publish` with the approval on npm — npm's default; it needs 2FA for each release and leaves the
+  GitHub release waiting for an approval the workflow cannot see. It stays available
+  (`docs/publishing.md`).
+- An npm token — it would have to be stored, renewed every 90 days, and npm is removing publishing with
+  tokens.

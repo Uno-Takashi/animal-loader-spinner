@@ -122,3 +122,25 @@ met, the rows `types: node16` and `types: nodenext` showed error TS2834 from
 To try something by hand in one of the projects, keep them (`--keep`), `cd` into the directory that is
 printed, and run for example `node node_modules/typescript/bin/tsc -p tsconfig.nodenext.json` or
 `node ssr.mjs`.
+
+## 7. A release (US7, FR-039 to FR-041, SC-016, SC-017)
+
+A release is made by following the skill `release` (`.claude/skills/release/SKILL.md`); the owner's part and
+the commands that verify a published version are in `docs/publishing.md`. What can be checked without
+publishing:
+
+```bash
+actionlint && uvx yamllint .                     # the workflow
+.claude/skills/open-pull-request/scripts/gates.sh  # the same checks its build job runs, and zizmor
+pnpm pack --pack-destination .captures/pack      # the tarball a release would publish
+pnpm run check:pack --tarball .captures/pack/reptiles-spinner-0.0.0.tgz
+pnpm run check:consumer --tarball .captures/pack/reptiles-spinner-0.0.0.tgz
+npm publish .captures/pack/reptiles-spinner-0.0.0.tgz --access public --dry-run   # never without --dry-run
+```
+
+Expected: no finding, the two checks end with `OK`, and `npm publish --dry-run` lists the 43 files and says
+"(dry-run)". Each `run:` script of `.github/workflows/package-release.yml` takes its input from environment
+variables, so it can be copied into a file and run with
+`GITHUB_REF_NAME=v0.1.0 PACKAGE=reptiles-spinner RUNNER_TEMP=<dir> bash -eo pipefail <file>`. For example, the
+tag check on this repository before the first release stops with "the tag v0.1.0 is not v + the version in
+package.json (0.0.0): expected v0.0.0". The cases that were run this way are in `research.md` §13.
