@@ -94,8 +94,9 @@ seeing it move.
 - The language is TypeScript (strict). Type definitions are bundled.
 - Supported React is 18 or later.
 - Development happens inside the Dev Container. Do not assume tools are installed on the host.
-- The README, code comments, documentation, specs and Storybook text are written in English, and so are
-  commit message summaries. Species metadata keeps `nameJa` / `descriptionJa` as data.
+- The README, code comments, documentation and specs are written in English, and so are commit message
+  summaries. The catalog (Storybook) is in English and Japanese, English first, and shows one language at a
+  time. Species metadata keeps `nameJa` / `descriptionJa` as data.
 - Storybook is published on GitHub Pages so that every spinner's color and mono renderings and the species
   descriptions can be seen.
 - A CI workflow's `name` is `<Scope> / <Kind>`, and its file name is `<scope>-<kind>.yml`. `uses:` is pinned
@@ -123,4 +124,4 @@ seeing it move.
 - Every PR is checked for compliance with this constitution (the check in the PR template).
 - Day-to-day procedures are written in `AGENTS.md` and `.claude/skills/`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-25
+**Version**: 1.4.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-25

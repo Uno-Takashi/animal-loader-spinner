@@ -7,11 +7,11 @@
  */
 export const FRAME_SIZE = 640;
 
-/** The light background and its text color. */
-export const LIGHT = { background: "#ffffff", color: "#1f2328" } as const;
+/** The light background, its text color and the line around a card on it. */
+export const LIGHT = { background: "#ffffff", color: "#1f2328", line: "#d1d9e0" } as const;
 
-/** The dark background and its text color. Every outline has to hold on both. */
-export const DARK = { background: "#0d1117", color: "#e6edf3" } as const;
+/** The dark background, its text color and the line. Every outline has to hold on both. */
+export const DARK = { background: "#0d1117", color: "#e6edf3", line: "#3d444d" } as const;
 
-/** The line around a card and between its parts, on the light background. */
-export const BORDER = "1px solid #d1d9e0";
+/** What a panel with these colors is painted with. */
+export const paint = ({ background, color }: typeof LIGHT | typeof DARK) => ({ background, color });

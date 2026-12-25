@@ -38,8 +38,9 @@ PR. Never commit directly to `main`.
 
 - Commits follow Conventional Commits (`feat(spinner): …`, `ci: …`, `docs(spec): …`). Write the summary in
   English.
-- Write the README, code comments, documentation, specs and Storybook text in English. Species metadata keeps
-  `nameJa` / `descriptionJa` as data.
+- Write the README, code comments, documentation and specs in English. Species metadata keeps `nameJa` /
+  `descriptionJa` as data. The catalog (Storybook) is in English and Japanese: write every text of it in both
+  languages, in `src/stories/messages.ts`, and never put both on the page at once.
 - Keep PRs small. One PR does one thing (add one species, add one workflow, and so on).
 - **Every PR must have an image or a video attached.** Upload it to the PR's artifacts (pull request
   artifacts) and also paste it into the body. Even a PR that changes nothing on screen gets an image that
@@ -166,6 +167,7 @@ pnpm run build-storybook
 pnpm run capture --story reptiles-leopardgecko--showcase --out "$W"          # webm and png
 pnpm run capture --story reptiles-leopardgecko--showcase --out "$W" --no-video --at 0,1,2,3   # the pose at fixed times
 pnpm run capture --story reptiles-leopardgecko--showcase --out "$W" --name reduced --reduced-motion
+pnpm run capture --story gallery--all-species --out "$W" --globals "locale:ja;scheme:dark"   # the toolbar of the catalog
 ```
 
 - Each species' stories include `Showcase` (color and mono × light and dark background). Attach the video

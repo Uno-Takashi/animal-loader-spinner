@@ -404,3 +404,29 @@ pattern for the species of each group (`./reptiles/*`). The build keeps one Java
 - **A single pattern for everything** (`./*`): it would make the internal files importable (FR-046).
 - **The plain class of an animal as the group for every species** (Arachnida, Malacostraca): correct, but not what
   a developer types. The metadata carries the scientific name.
+
+## 15. Languages and appearance of the catalog
+
+**Decision**: Two Storybook globals, `locale` and `scheme`, with a menu each in the toolbar. The texts are typed
+objects in `src/stories/messages.ts`; what describes a species is in its metadata already. The Docs page is our own
+component, and the manager file sets the theme and the names in the sidebar.
+
+**Rationale**:
+
+- Globals are part of the URL, so a link carries the language and the appearance, and `scripts/capture.mjs` can
+  set them.
+- Storybook's own Docs page takes its texts from parameters and from comments in the source, which hold one
+  language and are read once. A page of our own reads the globals and is drawn again when they change.
+- The frame around the stories is another document, with a React of its own. `src/stories/scheme.ts` and
+  `messages.ts` therefore do not import React, and both sides use them.
+- `@storybook/addon-a11y` shows what axe finds for a story. It is Storybook's own and is released with it.
+
+**Alternatives considered**:
+
+- **`storybook-dark-mode`**: its peer range ends at Storybook 10. The fork for Storybook 11
+  (`@storybook-community/storybook-dark-mode`) switches the frame, but the canvas and the Docs container still have
+  to be connected by hand, which is most of the code here.
+- **`@storybook/addon-themes`**: switches a class or an attribute in the canvas, not the frame or the Docs pages.
+- **`storybook-i18n` and `storybook-react-i18next`**: the first adds only the menu, which `globalTypes` gives
+  without it; the second brings i18next, for about 60 strings without plurals.
+- **One story file per language**: the story ids would double, and the sidebar with them.

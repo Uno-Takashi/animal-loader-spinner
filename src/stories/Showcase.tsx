@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { AnimalSpinnerProps, SpinnerVariant } from "../core/types.js";
+import { useCatalog } from "./catalog.js";
 import { DARK, FRAME_SIZE, LIGHT } from "./theme.js";
 
 // Lays out one spinner in color and mono on light and dark backgrounds.
@@ -11,12 +12,11 @@ const CELLS: {
   scheme: "light" | "dark";
   background: string;
   color: string;
-  caption: string;
 }[] = [
-  { variant: "color", scheme: "light", ...LIGHT, caption: "color" },
-  { variant: "color", scheme: "dark", ...DARK, caption: "color" },
-  { variant: "mono", scheme: "light", ...LIGHT, caption: "mono" },
-  { variant: "mono", scheme: "dark", ...DARK, caption: "mono" },
+  { variant: "color", scheme: "light", ...LIGHT },
+  { variant: "color", scheme: "dark", ...DARK },
+  { variant: "mono", scheme: "light", ...LIGHT },
+  { variant: "mono", scheme: "dark", ...DARK },
 ];
 
 /** Size of each spinner (px): the square a species has to stay inside in each panel. */
@@ -34,8 +34,8 @@ const CAPTION: CSSProperties = {
   position: "absolute",
   left: 12,
   bottom: 10,
-  font: "12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-  opacity: 0.6,
+  font: "12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, sans-serif",
+  opacity: 0.75,
 };
 
 export interface ShowcaseProps<Morph extends string, Behavior extends string> {
@@ -55,6 +55,7 @@ export function Showcase<Morph extends string, Behavior extends string>({
   morph,
   behavior,
 }: ShowcaseProps<Morph, Behavior>) {
+  const { t } = useCatalog();
   return (
     <div style={GRID}>
       {CELLS.map((cell) => (
@@ -81,7 +82,7 @@ export function Showcase<Morph extends string, Behavior extends string>({
             secondaryColor={cell.variant === "mono" ? cell.background : undefined}
           />
           <span style={CAPTION}>
-            {cell.caption} · {cell.scheme}
+            {t[cell.variant]} · {t[cell.scheme]}
           </span>
         </div>
       ))}

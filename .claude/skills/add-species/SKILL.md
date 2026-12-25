@@ -306,19 +306,19 @@ registered, `tests/stories.test.ts` checks the title and these stories. The stor
 `<group>-<lowercase species name>--showcase` (`BeardedDragon` → `reptiles-beardeddragon--showcase`).
 
 Everything the species have in common comes from `src/stories/speciesStories.tsx`, built from
-`<SPECIES>_INFO`: `speciesMeta` (the controls, the default args and the description at the top of the Docs
-page), `showcaseStory` (the four panels, and a description that names `behavior` and `morph` only when the
-species has more than one) and `variationsStory` (the `Behaviors` and `Morphs` layouts). Do not write a
+`<SPECIES>_INFO`: `speciesMeta` (the controls, the default args and the metadata the Docs page is written
+from), `showcaseStory` (the four panels) and `variationsStory` (the `Behaviors` and `Morphs` layouts). Do not write a
 `render` in the story file.
 
 - Keep `title`, `component` and `tags` written out in the meta, after the `...speciesMeta(…)` spread (the
   lint rule `storybook/static-csf-properties` checks the order), and keep each story as its own
   `export const` line. Storybook reads these from the source without running it, and the story ids come
   from them.
-- The doc comment (`/** … */`) above `Playground`, `Mono`, `Behaviors` and `Morphs` is that story's
-  description on the Docs page. Reword the one above `Morphs` when the species' morphs are not breeds (as
-  in `japanese-skink.stories.tsx`: life stages). The Showcase's description is written by `showcaseStory`, so
-  it has no doc comment.
+- The catalog is in English and Japanese. The name and the behaviors come from the metadata (`nameJa`, `nameEn`,
+  `descriptionJa`, `descriptionEn`); the descriptions of the stories are in `src/stories/messages.ts`, so do not
+  write doc comments (`/** … */`) above the stories. When the species' morphs are not breeds, pass the text that
+  says what they are to `variationsStory` (`"LifeStages"` in `japanese-skink.stories.tsx`), and add it to
+  `messages.ts` in both languages if there is none that fits.
 
 ## 5. Tests (`tests/<group>/<id>.test.tsx`)
 

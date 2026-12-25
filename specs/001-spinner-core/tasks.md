@@ -365,6 +365,19 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ---
 
+## Phase 16: User Story 4 - The catalog in two languages, light and dark (Priority: P4)
+
+**Goal**: The catalog is read in English or in Japanese and in a light or a dark appearance, both switched in the toolbar (FR-047, FR-048). The design is in `research.md` §15
+
+**Independent Test**: Open a species' Docs page, the Gallery and a story in each language and appearance, and confirm that the texts are in one language and that frame, page and canvas change together (SC-019)
+
+- [x] T107 [US4] Gather the catalog's texts per language in `src/stories/messages.ts`, typed so that a missing one is an error, and make `src/stories/speciesDocs.ts`, `Gallery.stories.tsx`, `Variations.tsx` and `Showcase.tsx` write in the picked language
+- [x] T108 [US4] Add the toolbar's two switches and the appearance of the canvas in `.storybook/preview.tsx`, the Docs page in `.storybook/DocsPage.tsx`, and the frame (theme, sidebar, Controls panel) in `.storybook/manager.tsx`
+- [x] T109 [P] [US4] Add `@storybook/addon-a11y` to `.storybook/main.ts`, and `--globals` to `scripts/capture.mjs`
+- [x] T110 [P] [US4] Test the texts and the switches in `tests/catalog.test.tsx`
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -380,6 +393,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - **Distribution (Phase 13)**: After Consumers (Phase 10): the consumer check would fail without it. Before the first version is published
 - **Release (Phase 14)**: After Distribution (Phase 13): the workflow runs its two checks on the tarball it publishes, and the tests it runs read the changelog
 - **Groups (Phase 15)**: After every reptile is registered. Before the first species of another group, and before the first version is published: the paths are part of the public contract
+- **Catalog languages (Phase 16)**: After Groups (Phase 15). Changes nothing that ships
 
 ### User Story Dependencies
 
