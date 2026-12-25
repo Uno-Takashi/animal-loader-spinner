@@ -6,6 +6,9 @@ ignore: |
   .pnpm-store/
   dist/
   storybook-static/
+  coverage/
+  # Captures and scratch files (untracked).
+  .captures/
   # Claude Code worktrees (untracked).
   .claude/worktrees/
   # The working directory of a maintenance run (untracked; holds unpacked npm tarballs).
