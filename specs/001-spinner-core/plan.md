@@ -15,11 +15,11 @@ of each species are handled in the plans of the per-species specs (`specs/002-â€
 
 ## Technical Context
 
-**Language/Version**: TypeScript 6 (strict; the version typescript-eslint supports), React 18 or later
+**Language/Version**: TypeScript 6 (strict), React 18 or later
 (development and verification use React 19)
 
 **Primary Dependencies**: At runtime, React only (`peerDependencies`). For development, Vite 8 (library
-mode), Storybook 11 (`@storybook/react-vite`), ESLint 10 + typescript-eslint, Prettier 3
+mode), Storybook 11 (`@storybook/react-vite`), oxlint 1, oxfmt
 
 **Storage**: N/A
 
