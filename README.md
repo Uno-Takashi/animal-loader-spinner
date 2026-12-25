@@ -4,8 +4,8 @@
 [![Package / CI](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-ci.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-ci.yml)
 [![Package / Build](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-build.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-build.yml)
 
-Reptile-themed spinners (loading indicators) for React. The species are ones that are popular in Japan, and
-each spinner takes **a behavior characteristic of that species** as its motion. There are two variants, color
+Animal-themed spinners (loading indicators) for React. It starts with 30 reptiles; amphibians, mammals, insects
+and other animals follow. The species are ones that are popular or familiar in Japan, and each spinner takes **a behavior characteristic of that species** as its motion. There are two variants, color
 and mono, and for each species you can pick a morph (a color and pattern variety) and a behavior (the kind of
 motion).
 

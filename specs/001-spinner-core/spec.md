@@ -19,11 +19,15 @@ existing standard repositories so that it can be imported as a spinner, and impl
 Storybook. Build a PoC version. About 30 species if possible. Species such as the leopard gecko have morphs,
 so make the morph selectable. It would be good to have several animation options for the same species.)
 
+**Later input** (2026-12-25): "ちょっとリポジトリ名とスタンスを変更します。… 爬虫類だけではなくて、両生類、哺乳類、昆虫類などの動物のローダーを作っていきます。 … import だけを類と種で分ける形でお願いします。"
+(Change the repository name and the stance: from now on, build loaders of amphibians, mammals, insects and other
+animals, not only reptiles. Split the import by group and by species, in one package.)
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Place a spinner in one line (Priority: P1)
 
-An app developer wants to put a reptile spinner on a loading screen. Installing the package, importing one
+An app developer wants to put an animal spinner on a loading screen. Installing the package, importing one
 spinner and placing it on the screen is enough to show a moving spinner. When loading finishes, a single flag
 makes it disappear. The size and speed can be set.
 
@@ -80,11 +84,11 @@ made out on both a light background and a dark background.
 
 ### User Story 3 - Choose a species (Priority: P3)
 
-A developer picks a favorite reptile. The species popular in Japan are all there, and every species takes the
+A developer picks a favorite animal. The species popular in Japan are there, and every species takes the
 same options (loading, size, display variant, color, speed, label). A species can also be chosen by passing
 its name as a string, and the list of species with their descriptions can be looked up.
 
-**Why this priority**: Being reptile-like is what gives this library its character. But it works with a
+**Why this priority**: Being true to the animal is what gives this library its character. But it works with a
 single species, so this can come after US1 and US2.
 
 **Independent Test**: Show each provided species with the same options, and confirm that they all behave the
@@ -145,6 +149,34 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [029-alligator-snapping-turtle](../029-alligator-snapping-turtle/spec.md) | Alligator snapping turtle (ワニガメ)        | _Macrochelys temminckii_    | Lure, Snap, Walk on the bottom                                        | 1      |
 | [030-water-monitor](../030-water-monitor/spec.md)                         | Asian water monitor (ミズオオトカゲ)        | _Varanus salvator_          | Swimming, Tongue-flicking walk, Tail lash                             | 2      |
 | [031-tokay-gecko](../031-tokay-gecko/spec.md)                             | Tokay gecko (トッケイヤモリ)                | _Gekko gecko_               | Threat gape, Wall walk, Call                                          | 4      |
+
+---
+
+### User Story 8 - Import by group or by species (Priority: P2)
+
+The library holds many animals of many groups. A developer who wants an amphibian looks only among the
+amphibians: the import path names the group, and the editor offers the names of that group only. A developer who
+knows the species imports it by its own path, and nothing else is loaded, not even by a development server that
+does not drop unused code. There is still one package to install and one version to update.
+
+**Why this priority**: The names of every species in one list stop being readable as the groups grow, and the
+paths are part of the public contract, so they are fixed before the first version is published.
+
+**Independent Test**: Install the packed package into a project, import the same species from the package, from
+its group and from its own path, and confirm that all three give the same component, that each is type-checked,
+and that an app importing from the species' path loads no other species.
+
+**Acceptance Scenarios**:
+
+1. **Given** the installed package, **When** a species is imported from `animal-loader-spinner`, from
+   `animal-loader-spinner/<group>` and from `animal-loader-spinner/<group>/<species>`, **Then** each gives the
+   same component.
+2. **Given** a group's path, **When** its names are listed, **Then** they are the species of that group, its
+   metadata list and a component that picks one of its species by name, and no species of another group.
+3. **Given** a species' own path, **When** it is loaded without a bundler, **Then** no file of another species is
+   loaded.
+4. **Given** a path that does not exist (an unknown group, an unknown species, or an internal file), **When** it
+   is imported, **Then** the import fails; internal files cannot be reached.
 
 ---
 
@@ -257,7 +289,7 @@ compare them with what is meant to ship.
    option is type-checked, **Then** it passes, and an option the species does not have is reported as an
    error.
 3. **Given** the packed package, **When** its files are listed, **Then** they are the manifest, the README,
-   the license, one JavaScript file and the type definitions, and nothing else.
+   the license, the JavaScript modules and their type definitions, and nothing else.
 4. **Given** the package's page on the registry, where the repository's other files are not next to the
    README, **When** the README is read, **Then** it gives the install command for npm, pnpm and yarn, the
    requirements, at least one picture of the spinners, and every link and picture opens.
@@ -388,9 +420,9 @@ compare them with what is meant to ship.
   checking off, gets no type checking of the options at all.
 - **FR-031**: The package MUST be loadable with `import`, and with `require` on a runtime that supports
   requiring ES modules. It MUST ship in a single module format (ES modules), so that both ways of loading
-  give the same public names from the same file.
+  give the same public names from the same files.
 - **FR-032**: The published package MUST contain only the manifest (`package.json`), `README.md`, `LICENSE`,
-  the one JavaScript file and the type definitions. It MUST NOT contain stories, sample artwork (fixtures),
+  the JavaScript modules and their type definitions. It MUST NOT contain stories, sample artwork (fixtures),
   tests, source files, source maps, specs, the changelog, or files whose name starts with a dot. A file
   outside that list MUST fail a check before the change lands.
 - **FR-033**: The package's manifest MUST say where the catalog is (`homepage`), where to report a problem
@@ -444,6 +476,17 @@ compare them with what is meant to ship.
   section as its notes and the published archive attached. A tag that has been pushed MUST NOT be moved or
   deleted.
 
+- **FR-042**: Every species MUST belong to exactly one group (the constitution, "Scope"), and its metadata MUST
+  name it. A group is opened together with its first species.
+- **FR-043**: The package MUST be importable at three depths: the whole package, one group
+  (`<package>/<group>`) and one species (`<package>/<group>/<species identifier>`). The same name MUST give the
+  same component at each depth, and FR-022, FR-030 and FR-031 MUST hold for each. Each wider path MUST give every
+  name the narrower ones give.
+- **FR-044**: A group's path MUST give a component that shows a species of that group by name, and the list of
+  the metadata of that group's species. Neither may bring in a species of another group.
+- **FR-045**: Loading a species' own path MUST NOT load the file of another species, with or without a bundler.
+- **FR-046**: Files that are not one of those paths MUST NOT be importable.
+
 ### Key Entities
 
 - **Spinner**: A component that draws one species. It takes options (loading, size, display variant, morph,
@@ -451,6 +494,9 @@ compare them with what is meant to ship.
 - **Species**: The subject of a spinner. It has an identifier, Japanese name, English name, scientific name,
   the behaviors that can be chosen, the morphs that can be chosen, and the reason it was selected. One-to-one
   with a spinner.
+- **Group**: The familiar class of animals a species is looked up under (`reptiles`, `amphibians`, `mammals`,
+  `insects`, …), and a step of its import path. Groups follow what a developer would look for, not a strict
+  taxonomic rank.
 - **Behavior**: A behavior observed in the species, turned into one cycle of motion. It has an identifier,
   name, description and the length of one cycle. One or more per species.
 - **Morph**: A variety fixed in captivity (a color and pattern mutation). It has an identifier and a name.
@@ -459,7 +505,7 @@ compare them with what is meant to ship.
   on).
 - **Catalog**: The published page that carries the spinners of every species and the species descriptions.
 - **Package**: What a developer installs: the archive on the npm registry under the name `animal-loader-spinner`.
-  It has a version, a manifest, the README, the license, one JavaScript file and the type definitions.
+  It has a version, a manifest, the README, the license, the JavaScript modules and their type definitions.
 - **Changelog**: The list, per version, of what changed for users of the package. It lives in the
   repository.
 
@@ -489,8 +535,8 @@ compare them with what is meant to ship.
   zero errors under each of `bundler`, `node16` and `nodenext` with library checking on, an option the
   species does not have is reported as an error under each of them, and both `import` and `require` of the
   package give every public name.
-- **SC-012**: The packed package holds `package.json`, `README.md`, `LICENSE`, one JavaScript file and type
-  definition files, and no other file.
+- **SC-012**: The packed package holds `package.json`, `README.md`, `LICENSE`, and JavaScript modules
+  each with its type definition file, and no other file.
 - **SC-013**: In a project with React 19, in one with the last React 18, and in one with the oldest
   supported React, React type definitions and TypeScript, every exported spinner renders on the server in
   color and in mono with no error and no warning, and the checks of SC-011 pass.
@@ -505,6 +551,10 @@ compare them with what is meant to ship.
 - **SC-017**: A tag for a version that must not be released (FR-039) ends with nothing published: the
   registry has no new version and GitHub has no new release.
 
+- **SC-018**: In a project that installed the packed package, every species imported from the package, from its
+  group and from its own path is the same component; the three type-check under `bundler`, `node16` and
+  `nodenext`; and loading one species' path in Node.js loads the file of no other species.
+
 ## Assumptions
 
 - The target users are developers who build apps with React. Anything other than React (Vue, Web Components
@@ -514,7 +564,8 @@ compare them with what is meant to ship.
   based on statistics. Species whose keeping is regulated (such as designated dangerous animals and those
   covered by the Invasive Alien Species Act) may also be drawn as well-known species. There is no intention
   to recommend keeping them.
-- The PoC covers 30 species (the "Per-species specs" table).
+- The PoC covers 30 species, all reptiles (the "Per-species specs" table). Species of other groups are added one
+  at a time, each with its own spec.
 - The artwork is a simplified design, not a realistic depiction. Morphs are drawn as differences in palette
   and pattern; differences in shape (build, scale mutations and so on) are not handled.
 - A few morphs that are widely known by their trade names are chosen. Covering combination morphs (combos)

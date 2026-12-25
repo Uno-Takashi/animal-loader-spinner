@@ -1,6 +1,6 @@
 ---
 name: add-species
-description: Use when adding a new reptile spinner to animal-loader-spinner ("add a species", "make a spinner for X", "種を足す", "〇〇のスピナーを作って"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/spinners/helpers.ts, the registry, and working in parallel in a git worktree.
+description: Use when adding a new animal spinner to animal-loader-spinner ("add a species", "make a spinner for X", "種を足す", "〇〇のスピナーを作って"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/spinners/helpers.ts, the registry, and working in parallel in a git worktree.
 ---
 
 # Add a species (animal-loader-spinner)

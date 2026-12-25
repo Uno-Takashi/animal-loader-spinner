@@ -1,8 +1,8 @@
 # AGENTS.md — animal-loader-spinner
 
-A library of reptile-themed spinners (loading indicators) for React. It picks species that are popular in
-Japan and builds each one's characteristic biology into the motion, accurately. Every spinner renders in
-two ways: color and mono.
+A library of animal-themed spinners (loading indicators) for React: reptiles today, and amphibians, mammals,
+insects and other groups to come. It picks species that are popular or familiar in Japan and builds each one's
+characteristic biology into the motion, accurately. Every spinner renders in two ways: color and mono.
 
 ## Development
 

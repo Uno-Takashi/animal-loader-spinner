@@ -1,4 +1,14 @@
-# reptiles-spinner Constitution
+# animal-loader-spinner Constitution
+
+## Scope
+
+A library of loading spinners for React whose motif is animals: reptiles first, then amphibians, mammals,
+insects and any other group. The species are ones that are popular or familiar in Japan.
+
+- Every species belongs to exactly one **group**, the familiar class of animals it is looked up under
+  (`reptiles`, `amphibians`, `mammals`, `insects`, …). The group is also the folder it lives in and a step of
+  its import path (MUST).
+- A group is opened together with its first species. There is no empty group (MUST NOT).
 
 ## Core Principles
 
@@ -26,18 +36,18 @@ A spinner's motion and look are based on behavior and morphology actually observ
 - The behaviors and morphology that were built in are written in the species metadata (Japanese name,
   scientific name, behavior descriptions) and in the spec, and their basis can be shown (MUST).
 - Do not draw traits the species does not have (MUST NOT). Example: do not draw adhesive toe pads (lamellae)
-  on a leopard gecko. Do not make a gecko without eyelids blink.
+  on a leopard gecko. Do not make a gecko without eyelids blink. Do not give an insect legs on its abdomen.
 - Omission and simplification are allowed. However, the result of a simplification must not be the opposite
   of the facts.
 
-Rationale: the value of this library lies in being true to reptiles. Motion that borrows only the look feels
+Rationale: the value of this library lies in being true to the animals. Motion that borrows only the look feels
 wrong, and the more someone knows, the more wrong it feels.
 
 ### III. A Standard Spinner (Drop-in)
 
 It is as easy to use as the widely used spinner libraries.
 
-- It works with a named import alone (MUST). It requires no CSS import, Provider or configuration.
+- It works with a named import alone, from the package, from a group or from a single species (MUST). It requires no CSS import, Provider or configuration.
 - The only runtime dependency is React (MUST). No other package goes in `dependencies`.
 - The common props (toggling display, size, color, speed) match the names and meanings of existing standard
   libraries (MUST).
@@ -113,4 +123,4 @@ seeing it move.
 - Every PR is checked for compliance with this constitution (the check in the PR template).
 - Day-to-day procedures are written in `AGENTS.md` and `.claude/skills/`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-20
+**Version**: 1.3.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-25

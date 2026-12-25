@@ -1,8 +1,10 @@
 {
   "name": "animal-loader-spinner",
   "version": "0.0.0",
-  "description": "Reptile-themed loading spinners for React. Each spinner moves the way the species really behaves.",
+  "description": "Animal-themed loading spinners for React. Each spinner moves the way the species really behaves.",
   "keywords": [
+    "animal",
+    "animals",
     "animation",
     "css-animation",
     "gecko",

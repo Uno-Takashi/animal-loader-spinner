@@ -372,3 +372,32 @@ same arrangement (a `v*` tag, the environment `npm`, no token) published version
   (`docs/publishing.md`).
 - An npm token — it would have to be stored, renewed every 90 days, and npm is removing publishing with
   tokens.
+
+## 14. Import paths by group and species
+
+**Decision**: One package whose `exports` has the whole package (`.`), one entry per group (`./reptiles`) and a
+pattern for the species of each group (`./reptiles/*`). The build keeps one JavaScript module per source file
+(Vite library mode with `preserveModules`), and the source path is the import path: `src/reptiles/leopard-gecko.tsx`
+→ `dist/reptiles/leopard-gecko.js` and `.d.ts` → `animal-loader-spinner/reptiles/leopard-gecko`.
+
+**Rationale**:
+
+- The bundle of an app does not get smaller: tree-shaking already keeps one species per import (FR-019). What the
+  paths give is a short list of names per group, and less to load where nothing is tree-shaken (a development
+  server, `require`, a server).
+- A pattern keeps `package.json` the same when a species is added. It works only when the JavaScript, the type
+  definitions and the import path have the same name, so the source files take the species identifier as their
+  name (`leopard-gecko.tsx`, not `LeopardGecko.tsx`).
+- The species path names the species, not the family: there are four geckos, and more can come.
+- One file per module also means that the shared frame is loaded once, whichever paths an app mixes.
+
+**Alternatives considered**:
+
+- **A package per group** (`@…/reptiles`). It would save disk space only (the JavaScript of 30 species is about
+  330 kB unpacked) and cost an npm organization, a first publish by hand and a trusted publisher for every group,
+  and versions of the shared frame that have to match. The paths here can later re-export such packages, so the
+  decision can be taken when size becomes a problem.
+- **Listing every species in `exports`**: two more lines per species for nothing the pattern lacks.
+- **A single pattern for everything** (`./*`): it would make the internal files importable (FR-046).
+- **The plain class of an animal as the group for every species** (Arachnida, Malacostraca): correct, but not what
+  a developer types. The metadata carries the scientific name.

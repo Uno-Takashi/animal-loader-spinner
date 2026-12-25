@@ -36,9 +36,10 @@ does not break under server rendering (Node)
 species is used is 5 kB or less after compression (SC-005)
 
 **Constraints**: Zero runtime dependencies (other than React), no CSS import, no hooks (so that no mismatch
-with server rendering occurs), tree-shakeable (`sideEffects: false`). One module format (ESM) behind one
-entry whose conditions are `types` and `default`, so that `import` and `require` reach the same file
-(FR-031). Relative specifiers in `src/` carry the `.js` extension, because `tsc` copies them into the type
+with server rendering occurs), tree-shakeable (`sideEffects: false`). One module format (ESM) behind entries
+whose conditions are `types` and `default`, so that `import` and `require` reach the same file (FR-031): one
+entry for the package, one per group of animals, and a pattern for the species of each group (FR-042 to
+FR-046; `research.md` §14). Relative specifiers in `src/` carry the `.js` extension, because `tsc` copies them into the type
 definitions as written and Node-style resolution rejects them without it (FR-030; `research.md` §5)
 
 **Scale/Scope**: PoC. About 30 spinner species × 2 display variants. The public names are one
