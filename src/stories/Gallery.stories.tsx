@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { AnimalSpinner, SPECIES } from "../registry/all.js";
 import { useCatalog } from "./catalog.js";
-import { descriptionIn, nameIn } from "./messages.js";
+import { speciesTexts } from "./speciesTexts.js";
 import { DARK, LIGHT, paint } from "./theme.js";
 
 // Lays out every available species in color and mono. It is built from the species metadata
@@ -30,42 +30,44 @@ function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: num
   const line = `1px solid ${page.line}`;
   return (
     <div style={{ ...GRID, ...paint(page), minHeight: "100vh", boxSizing: "border-box" }}>
-      {SPECIES.map((species) => (
-        <section key={species.id} style={{ ...CARD, border: line }}>
-          <div style={PAIR}>
-            <div style={{ ...CELL, ...paint(LIGHT) }}>
-              <AnimalSpinner species={species.id} size={size} speedMultiplier={speedMultiplier} />
+      {SPECIES.map((species) => ({ species, texts: speciesTexts(locale, species) })).map(
+        ({ species, texts }) => (
+          <section key={species.id} style={{ ...CARD, border: line }}>
+            <div style={PAIR}>
+              <div style={{ ...CELL, ...paint(LIGHT) }}>
+                <AnimalSpinner species={species.id} size={size} speedMultiplier={speedMultiplier} />
+              </div>
+              <div style={{ ...CELL, ...paint(DARK) }}>
+                <AnimalSpinner
+                  species={species.id}
+                  variant="mono"
+                  secondaryColor={DARK.background}
+                  size={size}
+                  speedMultiplier={speedMultiplier}
+                />
+              </div>
             </div>
-            <div style={{ ...CELL, ...paint(DARK) }}>
-              <AnimalSpinner
-                species={species.id}
-                variant="mono"
-                secondaryColor={DARK.background}
-                size={size}
-                speedMultiplier={speedMultiplier}
-              />
+            <div style={{ padding: "12px 16px 16px", borderTop: line }}>
+              <h2 style={{ margin: 0, fontSize: 16 }}>{texts.name}</h2>
+              <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.8 }}>
+                <i lang="la">{species.scientificName}</i>
+              </p>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>
+                {texts.behaviors[0]?.description}
+              </p>
+              <p style={{ margin: "8px 0 0", fontSize: 12, opacity: 0.8, lineHeight: 1.6 }}>
+                {t.behaviors} {species.behaviors.length}
+                {t.colon}
+                {texts.behaviors.map((b) => b.name).join(" / ")}
+                <br />
+                {t.morphs} {species.morphs.length}
+                {t.colon}
+                {texts.morphs.map((m) => m.name).join(" / ")}
+              </p>
             </div>
-          </div>
-          <div style={{ padding: "12px 16px 16px", borderTop: line }}>
-            <h2 style={{ margin: 0, fontSize: 16 }}>{nameIn(locale, species)}</h2>
-            <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.8 }}>
-              <i lang="la">{species.scientificName}</i>
-            </p>
-            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>
-              {descriptionIn(locale, species.behaviors[0])}
-            </p>
-            <p style={{ margin: "8px 0 0", fontSize: 12, opacity: 0.8, lineHeight: 1.6 }}>
-              {t.behaviors} {species.behaviors.length}
-              {t.colon}
-              {species.behaviors.map((b) => nameIn(locale, b)).join(" / ")}
-              <br />
-              {t.morphs} {species.morphs.length}
-              {t.colon}
-              {species.morphs.map((m) => nameIn(locale, m)).join(" / ")}
-            </p>
-          </div>
-        </section>
-      ))}
+          </section>
+        ),
+      )}
     </div>
   );
 }

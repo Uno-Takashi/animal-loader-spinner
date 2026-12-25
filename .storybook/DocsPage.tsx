@@ -13,10 +13,11 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { GLOBALS_UPDATED } from "storybook/internal/core-events";
 import { themes } from "storybook/theming";
-import { MESSAGES, nameIn, propDescription, toLocale } from "../src/stories/messages";
+import { MESSAGES, propDescription, toLocale } from "../src/stories/messages";
 import type { Messages } from "../src/stories/messages";
 import type { SpeciesInfo } from "../src/core/types";
 import { speciesDocs } from "../src/stories/speciesDocs";
+import { speciesTexts } from "../src/stories/speciesTexts";
 import { useScheme } from "../src/stories/catalog";
 
 type Context = ComponentProps<typeof DocsContainer>["context"];
@@ -74,7 +75,7 @@ export function LocalizedPage() {
 
   return (
     <div lang={locale}>
-      <Title>{species ? nameIn(locale, species) : t.names["Common props"]}</Title>
+      <Title>{species ? speciesTexts(locale, species).name : t.names["Common props"]}</Title>
       <Markdown>{species ? speciesDocs(species, locale) : t.core}</Markdown>
       <Primary />
       <DocsContext.Provider value={translated}>

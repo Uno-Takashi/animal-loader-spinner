@@ -1,0 +1,62 @@
+import type { Messages } from "./en.js";
+
+export const ja: Messages = {
+  groups: { reptiles: "爬虫類" },
+  names: {
+    Gallery: "ギャラリー",
+    "All Species": "すべての種",
+    Small: "小さいサイズ",
+    Core: "共通",
+    "Common props": "共通の props",
+    Docs: "解説",
+    Playground: "プレイグラウンド",
+    Mono: "モノクロ",
+    Fast: "2倍速",
+    Showcase: "ショーケース",
+    Behaviors: "動きの一覧",
+    Morphs: "モルフの一覧",
+  },
+  stories: {
+    Playground: "コントロールで props を試せます。",
+    Mono: "周囲の文字色で描き、切り抜きは背景色（`Canvas`）になります。",
+    Fast: "2倍の速さです。",
+    Showcase: "カラーとモノクロを、明るい背景と暗い背景に並べています。",
+    Behaviors: "選べる動きを、カラーとモノクロですべて並べています。",
+    Morphs: "選べるモルフをすべて並べています。",
+    LifeStages:
+      "選べる成長段階をすべて並べています。この種の「モルフ」は、品種ではなく成長段階です。",
+    Locales:
+      "選べる産地をすべて並べています。この種の「モルフ」は、品種ではなく地域ごとの色彩です。",
+  },
+  props: {
+    loading: "false のときは何も描画しません。",
+    size: "正方形の一辺です。数値は px、文字列は CSS の長さです（`%` か `lh` 以外の長さの単位が付いた正の数、または `calc()`、`min()`、`max()`、`clamp()`、`var()` の式）。それ以外は既定値になります。",
+    variant: "color（その種の自然な体色）か mono（切り抜きのある単色のシルエット）です。",
+    color: "mono では描く色（既定は文字色）、color では体の主な色を置き換えます。",
+    secondaryColor:
+      "mono では切り抜きの色（既定は Canvas）、color では2番目の色（模様など）を置き換えます。",
+    speedMultiplier: "動きの速さの倍率です。",
+    label: "支援技術が読み上げるラベルです。",
+    behavior: "動きの種類です。選べる名前は種ごとに異なります。",
+    morph: "モルフ（色と模様の品種）です。選べる名前は種ごとに異なります。",
+  },
+  core: [
+    "どのスピナーも同じ props を受け取ります。ここでは、特定の種によらない見本の絵（卵。パッケージには含まれません）で試せます。",
+    "",
+    "`loading`、`color`、`size`、`speedMultiplier` は react-spinners と、`secondaryColor` は react-loader-spinner と同じ名前と意味です。",
+    "それ以外の属性（`className`、`style`、`data-*`、`aria-*`）は、外側の `span[role=status]` に渡します。",
+    "",
+    "`behavior` と `morph` で選べる名前は種ごとに決まっています。卵の名前は、仕組みを見せるための架空のものです。",
+  ].join("\n"),
+  behaviors: "動き",
+  morphs: "モルフ",
+  byDefault: "既定",
+  scientificName: "学名",
+  importHeading: "インポート",
+  spec: "仕様書（見た目、動き、描いてはいけないもの、出典。英語）",
+  color: "カラー",
+  mono: "モノクロ",
+  light: "明るい背景",
+  dark: "暗い背景",
+  colon: "：",
+};

@@ -30,12 +30,15 @@
 //   src/<group>.ts            the entry of a group: every public name of its species
 //   src/registry/all.ts       SPECIES, SpeciesId and AnimalSpinner (every species by name)
 //   src/registry/<group>.ts   the same for one group (REPTILES, ReptileId, ReptileSpinner)
+//   src/stories/translations/index.ts
+//                             the texts of the species in the languages of the catalog that are not in
+//                             their metadata (it does not ship)
 //   README.md                 the "Species" tables (between <!-- species:start --> and
 //                             <!-- species:end -->)
 //
 // A species' own entry is its file: src/<group>/<id>.tsx is `animal-loader-spinner/<group>/<id>`. Each
 // entry re-exports everything the narrower ones export, so a name means the same at every depth.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { runInNewContext } from "node:vm";
@@ -273,6 +276,29 @@ ${CORE_TYPES}${reexport(names, `./registry/${group}.js`)}
 
 // The species, in spec number order.
 ${members.map((s) => `export * from "./${s.path}.js";`).join("\n")}
+`;
+}
+
+// The catalog's translations, one file per species. The catalog is not in every copy of the sources that
+// this script runs on (tests/registry.test.ts), so without its folder there is nothing to list.
+const TRANSLATIONS = "src/stories/translations";
+if (existsSync(TRANSLATIONS)) {
+  const untranslated = species.filter((s) => !existsSync(`${TRANSLATIONS}/${s.id}.ts`));
+  if (untranslated.length > 0) {
+    console.error(
+      `Species without the catalog's translations: ${untranslated.map((s) => `${TRANSLATIONS}/${s.id}.ts`).join(", ")}`,
+    );
+    process.exit(1);
+  }
+  const constant = (id) => id.replace(/-(.)/g, (_, letter) => letter.toUpperCase());
+  files[`${TRANSLATIONS}/index.ts`] = `${HEADER}
+import type { SpeciesTranslations } from "../speciesTexts.js";
+${species.map((s) => `import { ${constant(s.id)} } from "./${s.id}.js";`).join("\n")}
+
+/** The translations of every registered species, by its id. */
+export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<string, SpeciesTranslations>([
+${species.map((s) => `  [${JSON.stringify(s.id)}, ${constant(s.id)}],`).join("\n")}
+]);
 `;
 }
 

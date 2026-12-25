@@ -184,8 +184,7 @@ and that an app importing from the species' path loads no other species.
 
 Someone considering adoption compares the spinners of every species in the published catalog (a web page).
 They can switch between color and mono and change the size and speed on the spot, and read the description
-of each species (its name, scientific name, the behavior built in) in English or in Japanese, on a light or a
-dark page.
+of each species (its name, scientific name, the behavior built in) in a language they read, on a light or a dark page.
 
 **Why this priority**: A visual component cannot be chosen without seeing it move. But this can come after
 the library itself works.
@@ -203,7 +202,7 @@ mono, and that the species descriptions are there.
    name of the species, the scientific name and the behavior built in, in the language that is picked.
 4. **Given** a change has landed on `main`, **When** a little time passes, **Then** the published catalog
    shows the new content.
-5. **Given** any page of the catalog, **When** the other language is picked in the toolbar, **Then** the names
+5. **Given** any page of the catalog, **When** another language is picked in the toolbar, **Then** the names
    and descriptions change to that language, no text of the first language is left among them, and the
    scientific name stays.
 6. **Given** a system set to dark, **When** the catalog is opened, **Then** its frame, its Docs pages and the
@@ -492,10 +491,11 @@ compare them with what is meant to ship.
   the metadata of that group's species. Neither may bring in a species of another group.
 - **FR-045**: Loading a species' own path MUST NOT load the file of another species, with or without a bundler.
 - **FR-046**: Files that are not one of those paths MUST NOT be importable.
-- **FR-047**: The catalog MUST be readable in English and in Japanese, switched in its toolbar, and MUST start in
-  English. The names and the descriptions of species, behaviors, morphs, props and stories MUST be in the
-  picked language only; the scientific name and the identifiers used in code are the same in both. The texts of
-  the catalog tool's own interface are not covered.
+- **FR-047**: The catalog MUST be readable in English, Japanese, Simplified Chinese, Korean, Spanish, French, German
+  and Brazilian Portuguese, switched in its toolbar, where each language stands under its own name, and MUST start
+  in English. The names and the descriptions of species, behaviors, morphs, props and stories MUST be in the
+  picked language only; the scientific name and the identifiers used in code are the same in all of them. A morph may keep its
+  English trade name where keepers who write in that language use it. The texts of the catalog tool's own interface are not covered.
 - **FR-048**: The catalog MUST have a light and a dark appearance for its frame, its Docs pages and the canvas,
   switched in its toolbar, and MUST start with the one the visitor's system asks for. The panels that compare a
   spinner on a light and on a dark background keep their backgrounds in both.
@@ -567,9 +567,9 @@ compare them with what is meant to ship.
 - **SC-018**: In a project that installed the packed package, every species imported from the package, from its
   group and from its own path is the same component; the three type-check under `bundler`, `node16` and
   `nodenext`; and loading one species' path in Node.js loads the file of no other species.
-- **SC-019**: With English picked, no Japanese character is in the catalog's own texts; with Japanese picked,
-  every species, behavior and morph has its Japanese name and description. A link copied from the catalog opens
-  in the language and the appearance its sender saw.
+- **SC-019**: With each language picked, every species, behavior and morph has its name and every behavior its
+  description in that language, and the catalog's own texts have no character of another language's script. A link
+  copied from the catalog opens in the language and the appearance its sender saw.
 
 ## Assumptions
 

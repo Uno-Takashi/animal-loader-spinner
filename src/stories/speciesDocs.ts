@@ -1,8 +1,9 @@
 import type { ArgTypes } from "@storybook/react-vite";
 import type { SpeciesInfo } from "../core/types.js";
 import { spinnerArgTypes } from "./argTypes.js";
-import { descriptionIn, MESSAGES, nameIn } from "./messages.js";
+import { MESSAGES } from "./messages.js";
 import type { Locale } from "./messages.js";
+import { speciesTexts } from "./speciesTexts.js";
 
 const SPEC_URL = "https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs";
 
@@ -12,6 +13,7 @@ const SPEC_URL = "https://github.com/Uno-Takashi/animal-loader-spinner/blob/main
  */
 export function speciesDocs(species: SpeciesInfo, locale: Locale): string {
   const t = MESSAGES[locale];
+  const { behaviors, morphs } = speciesTexts(locale, species);
   const byDefault = (i: number) => (i === 0 ? ` (${t.byDefault})` : "");
   const component = `${species.id
     .split("-")
@@ -28,14 +30,13 @@ export function speciesDocs(species: SpeciesInfo, locale: Locale): string {
     "",
     `### ${t.behaviors} (\`behavior\`)`,
     "",
-    ...species.behaviors.map(
-      (b, i) =>
-        `- \`${b.id}\`${byDefault(i)} — **${nameIn(locale, b)}**${t.colon}${descriptionIn(locale, b)}`,
+    ...behaviors.map(
+      (b, i) => `- \`${b.id}\`${byDefault(i)} — **${b.name}**${t.colon}${b.description}`,
     ),
     "",
     `### ${t.morphs} (\`morph\`)`,
     "",
-    ...species.morphs.map((m, i) => `- \`${m.id}\`${byDefault(i)} — ${nameIn(locale, m)}`),
+    ...morphs.map((m, i) => `- \`${m.id}\`${byDefault(i)} — ${m.name}`),
     "",
     `${t.spec}${t.colon}[specs/${species.spec}/spec.md](${SPEC_URL}/${species.spec}/spec.md)`,
   ].join("\n");
