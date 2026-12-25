@@ -20,4 +20,9 @@ export const Showcase: Story = showcaseStory(GoshawkSpinner);
 
 export const Behaviors: Story = variationsStory(GoshawkSpinner, GOSHAWK_INFO, "behaviors");
 
-export const Morphs: Story = variationsStory(GoshawkSpinner, GOSHAWK_INFO, "morphs");
+export const Morphs: Story = variationsStory(
+  GoshawkSpinner,
+  GOSHAWK_INFO,
+  "morphs",
+  "NaturalForms",
+);

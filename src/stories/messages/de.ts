@@ -35,6 +35,8 @@ export const de: Messages = {
       "Alle verfügbaren Lebensstadien. Die „Morphen“ dieser Art sind Lebensstadien, keine Zuchtformen.",
     Locales:
       "Alle verfügbaren Lokalformen. Die „Morphen“ dieser Art sind regionale Formen, keine Zuchtformen.",
+    NaturalForms:
+      "Alle verfügbaren Formen. Die „Morphen“ dieser Art kommen in der Natur vor (Geschlechter, Altersstufen, Jahreszeiten oder Färbungen) und sind keine Zuchtformen.",
   },
   props: {
     loading: "Bei false wird nichts gerendert.",

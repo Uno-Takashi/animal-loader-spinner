@@ -27,9 +27,11 @@ What the first release, 0.1.0, will contain.
     sea turtle, Aldabra giant tortoise, alligator snapping turtle.
   - Crocodilians: saltwater crocodile.
   - Amphibians: axolotl.
-  - Mammals: cat.
-  - Insects: Japanese rhinoceros beetle.
-  - Birds: Humboldt penguin.
+  - Mammals: cat, dog (Shiba Inu), rabbit, golden hamster, four-toed hedgehog, Ezo flying squirrel, sea
+    otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara.
+  - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
+    cockroach.
+  - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl.
   - Fishes: spotted garden eel.
   - Arachnids: earth tiger tarantula (cobalt blue).
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the
@@ -57,7 +59,7 @@ What the first release, 0.1.0, will contain.
   dependency, and there is no other runtime dependency.
 - **Server rendering**: the components use no hooks, so they render on the server without an error or a
   hydration mismatch, and can be used from React Server Components.
-- **Small bundles**: a bundler keeps only the species that are imported. One species adds 2.5 to 4 kB
+- **Small bundles**: a bundler keeps only the species that are imported. One species adds 2.5 to 5 kB
   (minified and gzipped; the limit checked for each is 5 kB).
 - **TypeScript types**, included in the package. `morph` and `behavior` accept only the names of that
   species. They work with TypeScript 5.0 or later under `moduleResolution` `bundler`, `node16` and

@@ -36,6 +36,8 @@ export const en = {
     LifeStages:
       'Every available life stage. The "morphs" of this species are life stages, not breeds.',
     Locales: 'Every available locale. The "morphs" of this species are regional forms, not breeds.',
+    NaturalForms:
+      'Every available form. The "morphs" of this species occur in nature (sexes, ages, seasons or colorings), and are not breeds.',
   },
   /** The description of a prop in the table of controls. */
   props: {

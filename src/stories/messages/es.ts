@@ -35,6 +35,8 @@ export const es: Messages = {
       "Todas las etapas de vida disponibles. Los «morfos» de esta especie son etapas de vida, no variedades de cría.",
     Locales:
       "Todas las localidades disponibles. Los «morfos» de esta especie son formas regionales, no variedades de cría.",
+    NaturalForms:
+      "Todas las formas disponibles. Los «morfos» de esta especie se dan en la naturaleza (sexos, edades, estaciones o coloraciones) y no son variedades de cría.",
   },
   props: {
     loading: "Si es false, no se muestra nada.",

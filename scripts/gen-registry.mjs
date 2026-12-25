@@ -158,7 +158,7 @@ const all = GROUPS.flatMap((group) =>
     }
     return { ...data, path, name, info, component };
   })
-  // Ordered by spec number.
+  // Ordered by spec number: two species with the same number are next to each other.
   .sort((a, b) => a.spec.localeCompare(b.spec));
 
 // Species are added in parallel, and two branches can pick the same spec number.
@@ -172,6 +172,9 @@ for (const [i, species] of all.entries()) {
     process.exit(1);
   }
 }
+
+// The order of everything that is generated: by group, and by spec number within a group (the sort is stable).
+all.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));
 
 // With --check, regenerate from only the species registered now (those imported by the committed
 // src/registry/all.ts) and compare.
@@ -222,14 +225,14 @@ function namesOf(group) {
 }
 
 /** A list of species, their ids and the component that picks one of them by name. */
-function registryFile({ list, id, component }, members, what) {
+function registryFile({ list, id, component }, members, what, order) {
   return `${HEADER}
 import { spinnerByName } from "../core/byName.js";
 import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 ${members.map((s) => `import { ${s.info}, ${s.component} } from "../${s.path}.js";`).join("\n")}
 
-/** The metadata of ${what}, ordered by spec number. */
+/** The metadata of ${what}, ordered by ${order}. */
 export const ${list} = [${members.map((s) => s.info).join(", ")}] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of ${what}. */
@@ -260,7 +263,7 @@ const reexport = ({ list, id, component }, path) =>
 
 const ALL = { list: "SPECIES", id: "SpeciesId", component: "AnimalSpinner" };
 const files = {
-  "src/registry/all.ts": registryFile(ALL, species, "every species"),
+  "src/registry/all.ts": registryFile(ALL, species, "every species", "group, then by spec number"),
   "src/index.ts": `${HEADER}
 // Every name of the package.
 ${CORE_TYPES}${reexport(ALL, "./registry/all.js")}
@@ -269,7 +272,7 @@ ${groups.map(({ group }) => `export * from "./${group}.js";`).join("\n")}
 };
 for (const { group, species: members } of groups) {
   const names = namesOf(group);
-  files[`src/registry/${group}.ts`] = registryFile(names, members, `the ${group}`);
+  files[`src/registry/${group}.ts`] = registryFile(names, members, `the ${group}`, "spec number");
   files[`src/${group}.ts`] = `${HEADER}
 // Every name of the ${group}.
 ${CORE_TYPES}${reexport(names, `./registry/${group}.js`)}

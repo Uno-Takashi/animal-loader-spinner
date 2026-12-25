@@ -85,13 +85,13 @@ describe("scripts/gen-registry.mjs", () => {
     expect(reptiles).not.toMatch(/amphibian|axolotl/i);
   });
 
-  it("the package's entry has every group, and SPECIES follows the spec numbers across groups", () => {
+  it("the package's entry has every group, and SPECIES goes group by group, by spec number within each", () => {
     generate();
     expect(read("src/index.ts")).toMatch(
       /export \* from "\.\/reptiles\.js";\nexport \* from "\.\/amphibians\.js";/,
     );
     const all = read("src/registry/all.ts").replaceAll(/\s+/g, " ");
-    expect(all).toMatch(/SPECIES = \[ ?TOKAY_GECKO_INFO, AXOLOTL_INFO, CORN_SNAKE_INFO,? ?\]/);
+    expect(all).toMatch(/SPECIES = \[ ?TOKAY_GECKO_INFO, CORN_SNAKE_INFO, AXOLOTL_INFO,? ?\]/);
   });
 
   it("the README gets one table per group", () => {

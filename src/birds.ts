@@ -14,3 +14,6 @@ export type { BirdId, BirdSpinnerByNameProps } from "./registry/birds.js";
 
 // The species, in spec number order.
 export * from "./birds/humboldt-penguin.js";
+export * from "./birds/griffon-vulture.js";
+export * from "./birds/goshawk.js";
+export * from "./birds/eagle-owl.js";

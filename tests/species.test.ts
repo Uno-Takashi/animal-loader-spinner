@@ -217,9 +217,9 @@ describe("SPECIES", () => {
     },
   );
 
-  it("the order follows the spec numbers", () => {
-    const specs = SPECIES.map((s) => s.spec);
-    expect([...specs].sort()).toEqual(specs);
+  it("the order goes group by group, and follows the spec numbers within each", () => {
+    const order = SPECIES.map((s) => `${GROUPS.indexOf(s.group)} ${s.spec}`);
+    expect([...order].sort()).toEqual(order);
   });
 
   it.each(SPECIES.map((s) => [s.id, s] as const))(

@@ -14,3 +14,14 @@ export type { MammalId, MammalSpinnerByNameProps } from "./registry/mammals.js";
 
 // The species, in spec number order.
 export * from "./mammals/cat.js";
+export * from "./mammals/shiba-inu.js";
+export * from "./mammals/rabbit.js";
+export * from "./mammals/golden-hamster.js";
+export * from "./mammals/hedgehog.js";
+export * from "./mammals/ezo-flying-squirrel.js";
+export * from "./mammals/sea-otter.js";
+export * from "./mammals/red-panda.js";
+export * from "./mammals/giant-panda.js";
+export * from "./mammals/gorilla.js";
+export * from "./mammals/red-kangaroo.js";
+export * from "./mammals/capybara.js";
