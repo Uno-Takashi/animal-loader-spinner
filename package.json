@@ -9,6 +9,7 @@
     "animation",
     "css-animation",
     "gecko",
+    "insect",
     "lizard",
     "loader",
     "loading",
@@ -73,6 +74,14 @@
     "./mammals/*": {
       "types": "./dist/mammals/*.d.ts",
       "default": "./dist/mammals/*.js"
+    },
+    "./insects": {
+      "types": "./dist/insects.d.ts",
+      "default": "./dist/insects.js"
+    },
+    "./insects/*": {
+      "types": "./dist/insects/*.d.ts",
+      "default": "./dist/insects/*.js"
     },
     "./package.json": "./package.json"
   },
