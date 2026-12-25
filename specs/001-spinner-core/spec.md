@@ -172,6 +172,10 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [053-griffon-vulture](../053-griffon-vulture/spec.md)                     | Griffon vulture (シロエリハゲワシ)                                     | _Gyps fulvus_               | Spread wings, Tuck in the head                                        | 1      |
 | [054-goshawk](../054-goshawk/spec.md)                                     | Eurasian goshawk (オオタカ)                                            | _Astur gentilis_            | Flap and glide, Soar, Sky dance                                       | 3      |
 | [055-eagle-owl](../055-eagle-owl/spec.md)                                 | Eurasian eagle-owl (ワシミミズク)                                      | _Bubo bubo_                 | Hoot, Head turn, Blink                                                | 2      |
+| [056-lion](../056-lion/spec.md)                                           | Lion (ライオン)                                                        | _Panthera leo_              | Roar, Walk, Yawn                                                      | 4      |
+| [057-african-elephant](../057-african-elephant/spec.md)                   | African elephant (アフリカゾウ)                                        | _Loxodonta africana_        | Dust bath, Ear flap, Walk                                             | 3      |
+| [058-bottlenose-dolphin](../058-bottlenose-dolphin/spec.md)               | Bottlenose dolphin (バンドウイルカ)                                    | _Tursiops truncatus_        | Leap, Swim, Spy-hop                                                   | 2      |
+| [059-clownfish](../059-clownfish/spec.md)                                 | Ocellaris clownfish (カクレクマノミ)                                   | _Amphiprion ocellaris_      | Nestle in the anemone, Fan the eggs                                   | 4      |
 
 ---
 

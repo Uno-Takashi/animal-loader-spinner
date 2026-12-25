@@ -44,6 +44,9 @@ import { giantPanda } from "./giant-panda.js";
 import { gorilla } from "./gorilla.js";
 import { redKangaroo } from "./red-kangaroo.js";
 import { capybara } from "./capybara.js";
+import { lion } from "./lion.js";
+import { africanElephant } from "./african-elephant.js";
+import { bottlenoseDolphin } from "./bottlenose-dolphin.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
@@ -54,6 +57,7 @@ import { griffonVulture } from "./griffon-vulture.js";
 import { goshawk } from "./goshawk.js";
 import { eagleOwl } from "./eagle-owl.js";
 import { gardenEel } from "./garden-eel.js";
+import { clownfish } from "./clownfish.js";
 import { earthTiger } from "./earth-tiger.js";
 
 /** The translations of every registered species, by its id. */
@@ -104,6 +108,9 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["gorilla", gorilla],
   ["red-kangaroo", redKangaroo],
   ["capybara", capybara],
+  ["lion", lion],
+  ["african-elephant", africanElephant],
+  ["bottlenose-dolphin", bottlenoseDolphin],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],
@@ -114,5 +121,6 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["goshawk", goshawk],
   ["eagle-owl", eagleOwl],
   ["garden-eel", gardenEel],
+  ["clownfish", clownfish],
   ["earth-tiger", earthTiger],
 ]);
