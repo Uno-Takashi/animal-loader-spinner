@@ -691,10 +691,16 @@ export function poseOf(frame: HTMLElement): Pose {
     return motions.get(element);
   };
 
+  const stills = new Map<Element, Map<string, string | undefined>>();
   /** The value without motion; an attribute counts where no rule sets the property. */
   const still = (element: Element, property: string): string | undefined => {
-    const value = declared(element, property) ?? element.getAttribute(property) ?? undefined;
-    return value === undefined ? undefined : fill(element, value);
+    const known = stills.get(element) ?? new Map<string, string | undefined>();
+    stills.set(element, known);
+    if (!known.has(property)) {
+      const value = declared(element, property) ?? element.getAttribute(property) ?? undefined;
+      known.set(property, value === undefined ? undefined : fill(element, value));
+    }
+    return known.get(property);
   };
 
   interface Step {
@@ -805,7 +811,7 @@ export function poseOf(frame: HTMLElement): Pose {
   };
 
   /** From an element's own coordinates to those of the element around it. */
-  const own = (element: Element, time: Time): Matrix => {
+  const placed = (element: Element, time: Time): Matrix => {
     const { origin, attribute, ruled, port } = place(element);
     const moving = time === "rest" ? undefined : track(element, "transform");
     let moved = ruled;
@@ -822,6 +828,14 @@ export function poseOf(frame: HTMLElement): Pose {
     return times(times(times(move(...origin), moved), move(-origin[0], -origin[1])), port);
   };
 
+  const latest = new Map<Element, { time: Time; m: Matrix }>();
+  /** `placed`, kept for as long as the same time is asked for: many shapes share their groups. */
+  const own = (element: Element, time: Time): Matrix => {
+    let found = latest.get(element);
+    if (found?.time !== time) latest.set(element, (found = { time, m: placed(element, time) }));
+    return found.m;
+  };
+
   const matrixTo = (element: Element, time: Time, end: Element | null): Matrix => {
     check(time);
     let m = IDENTITY;
@@ -834,10 +848,17 @@ export function poseOf(frame: HTMLElement): Pose {
   const matrix = (target: Target, time: Time, within?: Target) =>
     matrixTo(one(target), time, within === undefined ? root.parentElement : one(within));
 
+  const outlines = new Map<Element, Point[][]>();
+  const outline = (shape: Element): Point[][] => {
+    const found = outlines.get(shape) ?? shapeStrokes(shape);
+    outlines.set(shape, found);
+    return found;
+  };
+
   /** The strokes of everything an element draws; `m` takes them from its own coordinates to the frame. */
   const draw = (element: Element, m: Matrix, time: Time, depth = 0): Point[][] => {
     if (SHAPES.includes(element.tagName))
-      return shapeStrokes(element).map((stroke) => stroke.map((p) => apply(m, p)));
+      return outline(element).map((stroke) => stroke.map((p) => apply(m, p)));
     if (!GROUPS.includes(element.tagName) || depth > 50)
       throw new Error(`an outline of <${element.tagName}>`);
     let [children, inner] = [[...element.children], m];
