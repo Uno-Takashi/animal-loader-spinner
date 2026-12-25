@@ -34,6 +34,7 @@ import { tokayGecko } from "./tokay-gecko.js";
 import { axolotl } from "./axolotl.js";
 import { cat } from "./cat.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
+import { humboldtPenguin } from "./humboldt-penguin.js";
 
 /** The translations of every registered species, by its id. */
 export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
@@ -73,4 +74,5 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["axolotl", axolotl],
   ["cat", cat],
   ["rhinoceros-beetle", rhinocerosBeetle],
+  ["humboldt-penguin", humboldtPenguin],
 ]);

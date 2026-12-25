@@ -6,6 +6,7 @@ export const fr: Messages = {
     amphibians: "Amphibiens",
     mammals: "Mammifères",
     insects: "Insectes",
+    birds: "Oiseaux",
   },
   names: {
     Gallery: "Galerie",

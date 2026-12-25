@@ -66,6 +66,7 @@ import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../reptiles/tokay-gecko.js"
 import { AXOLOTL_INFO, AxolotlSpinner } from "../amphibians/axolotl.js";
 import { CAT_INFO, CatSpinner } from "../mammals/cat.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
+import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../birds/humboldt-penguin.js";
 
 /** The metadata of every species, ordered by spec number. */
 export const SPECIES = [
@@ -102,6 +103,7 @@ export const SPECIES = [
   AXOLOTL_INFO,
   CAT_INFO,
   RHINOCEROS_BEETLE_INFO,
+  HUMBOLDT_PENGUIN_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of every species. */
@@ -144,6 +146,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   axolotl: AxolotlSpinner as AnySpinner,
   cat: CatSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
+  "humboldt-penguin": HumboldtPenguinSpinner as AnySpinner,
 };
 
 /**

@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 33. For behaviors and morphs, the first one is the default.
+Species available: 34. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -208,6 +208,14 @@ Import path: `animal-loader-spinner/insects`, or `animal-loader-spinner/insects/
 | Species                                                                                                                                        | Scientific name         | Component and id                                   | Behaviors (`behavior`)                                                           | Morphs (`morph`)                                        |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | [Japanese rhinoceros beetle](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/034-rhinoceros-beetle/spec.md)<br>カブトムシ | _Trypoxylus dichotomus_ | `RhinocerosBeetleSpinner`<br>`"rhinoceros-beetle"` | `horn-pry` (Horn pry)<br>`sap-feed` (Sap feeding)<br>`wing-spread` (Wing spread) | `normal` (Dark brown)<br>`red` (Red)<br>`black` (Black) |
+
+### Birds
+
+Import path: `animal-loader-spinner/birds`, or `animal-loader-spinner/birds/<id>` for one species.
+
+| Species                                                                                                                                     | Scientific name        | Component and id                                 | Behaviors (`behavior`)                              | Morphs (`morph`)                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------ | --------------------------------------------------- | ----------------------------------------- |
+| [Humboldt penguin](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/035-humboldt-penguin/spec.md)<br>フンボルトペンギン | _Spheniscus humboldti_ | `HumboldtPenguinSpinner`<br>`"humboldt-penguin"` | `waddle` (Waddle)<br>`bray` (Bray)<br>`jump` (Jump) | `normal` (Adult)<br>`juvenile` (Juvenile) |
 
 <!-- species:end -->
 
