@@ -28,11 +28,12 @@ What the first release, 0.1.0, will contain.
   - Crocodilians: saltwater crocodile.
   - Amphibians: axolotl.
   - Mammals: cat, dog (Shiba Inu), rabbit, golden hamster, four-toed hedgehog, Ezo flying squirrel, sea
-    otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara.
+    otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara, lion, African
+    elephant, bottlenose dolphin.
   - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
     cockroach.
   - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl.
-  - Fishes: spotted garden eel.
+  - Fishes: spotted garden eel, ocellaris clownfish.
   - Arachnids: earth tiger tarantula (cobalt blue).
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the
   leopard gecko's tail wave and tongue flick. The first is the default.

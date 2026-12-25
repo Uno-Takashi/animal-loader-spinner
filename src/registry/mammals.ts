@@ -18,6 +18,12 @@ import { GIANT_PANDA_INFO, GiantPandaSpinner } from "../mammals/giant-panda.js";
 import { GORILLA_INFO, GorillaSpinner } from "../mammals/gorilla.js";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../mammals/red-kangaroo.js";
 import { CAPYBARA_INFO, CapybaraSpinner } from "../mammals/capybara.js";
+import { LION_INFO, LionSpinner } from "../mammals/lion.js";
+import { AFRICAN_ELEPHANT_INFO, AfricanElephantSpinner } from "../mammals/african-elephant.js";
+import {
+  BOTTLENOSE_DOLPHIN_INFO,
+  BottlenoseDolphinSpinner,
+} from "../mammals/bottlenose-dolphin.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -33,6 +39,9 @@ export const MAMMALS = [
   GORILLA_INFO,
   RED_KANGAROO_INFO,
   CAPYBARA_INFO,
+  LION_INFO,
+  AFRICAN_ELEPHANT_INFO,
+  BOTTLENOSE_DOLPHIN_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -54,6 +63,9 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   gorilla: GorillaSpinner as AnySpinner,
   "red-kangaroo": RedKangarooSpinner as AnySpinner,
   capybara: CapybaraSpinner as AnySpinner,
+  lion: LionSpinner as AnySpinner,
+  "african-elephant": AfricanElephantSpinner as AnySpinner,
+  "bottlenose-dolphin": BottlenoseDolphinSpinner as AnySpinner,
 };
 
 /**

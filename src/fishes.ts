@@ -14,3 +14,4 @@ export type { FishId, FishSpinnerByNameProps } from "./registry/fishes.js";
 
 // The species, in spec number order.
 export * from "./fishes/garden-eel.js";
+export * from "./fishes/clownfish.js";

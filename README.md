@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 54. For behaviors and morphs, the first one is the default.
+Species available: 58. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -211,6 +211,9 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Western lowland gorilla](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/046-gorilla/spec.md)<br>ニシローランドゴリラ | _Gorilla gorilla_           | `GorillaSpinner`<br>`"gorilla"`                       | `chest-beat` (Chest beating)<br>`knuckle-walk` (Knuckle-walking)                        | `silverback` (Silverback (adult male))<br>`female` (Adult female)<br>`albino` (Albino (Snowflake))                                                      |
 | [Red kangaroo](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/047-red-kangaroo/spec.md)<br>アカカンガルー             | _Osphranter rufus_          | `RedKangarooSpinner`<br>`"red-kangaroo"`              | `hop` (Hop)<br>`tail-walk` (Tail walk)<br>`forearm-lick` (Forearm lick)                 | `red` (Red)<br>`blue-grey` (Blue-grey)                                                                                                                  |
 | [Capybara](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/048-capybara/spec.md)<br>カピバラ                           | _Hydrochoerus hydrochaeris_ | `CapybaraSpinner`<br>`"capybara"`                     | `soak` (Hot-spring soak)<br>`swim` (Swimming)<br>`peek` (Peeking out)                   | `normal` (Normal (wild type))                                                                                                                           |
+| [Lion](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/056-lion/spec.md)<br>ライオン                                   | _Panthera leo_              | `LionSpinner`<br>`"lion"`                             | `roar` (Roar)<br>`walk` (Walk)<br>`yawn` (Yawn)                                         | `male` (Male)<br>`dark-mane` (Dark-maned male)<br>`female` (Female)<br>`white` (White lion (male))                                                      |
+| [African elephant](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/057-african-elephant/spec.md)<br>アフリカゾウ       | _Loxodonta africana_        | `AfricanElephantSpinner`<br>`"african-elephant"`      | `dust-bath` (Dust bath)<br>`ear-flap` (Ear flap)<br>`walk` (Walk)                       | `gray` (Gray)<br>`tsavo-red` (Tsavo red)<br>`etosha-white` (Etosha white)                                                                               |
+| [Bottlenose dolphin](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/058-bottlenose-dolphin/spec.md)<br>バンドウイルカ | _Tursiops truncatus_        | `BottlenoseDolphinSpinner`<br>`"bottlenose-dolphin"`  | `leap` (Leap)<br>`swim` (Swim)<br>`spy-hop` (Spy-hop)                                   | `normal` (Normal)<br>`albino` (Albino)                                                                                                                  |
 
 ### Insects
 
@@ -239,9 +242,10 @@ Import path: `animal-loader-spinner/birds`, or `animal-loader-spinner/birds/<id>
 
 Import path: `animal-loader-spinner/fishes`, or `animal-loader-spinner/fishes/<id>` for one species.
 
-| Species                                                                                                                         | Scientific name      | Component and id                     | Behaviors (`behavior`)                                                                             | Morphs (`morph`)                                   |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [Spotted garden eel](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/036-garden-eel/spec.md)<br>チンアナゴ | _Heteroconger hassi_ | `GardenEelSpinner`<br>`"garden-eel"` | `retreat` (Down into the burrow)<br>`feed` (Sway and feed)<br>`brace` (Lean into a strong current) | `normal` (Normal (adult))<br>`juvenile` (Juvenile) |
+| Species                                                                                                                             | Scientific name        | Component and id                     | Behaviors (`behavior`)                                                                             | Morphs (`morph`)                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [Spotted garden eel](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/036-garden-eel/spec.md)<br>チンアナゴ     | _Heteroconger hassi_   | `GardenEelSpinner`<br>`"garden-eel"` | `retreat` (Down into the burrow)<br>`feed` (Sway and feed)<br>`brace` (Lean into a strong current) | `normal` (Normal (adult))<br>`juvenile` (Juvenile)                                          |
+| [Ocellaris clownfish](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/059-clownfish/spec.md)<br>カクレクマノミ | _Amphiprion ocellaris_ | `ClownfishSpinner`<br>`"clownfish"`  | `nestle` (Nestle in the anemone)<br>`fan` (Fan the eggs)                                           | `normal` (Normal)<br>`black` (Black (Darwin))<br>`snowflake` (Snowflake)<br>`naked` (Naked) |
 
 ### Arachnids
 

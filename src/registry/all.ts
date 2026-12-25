@@ -79,6 +79,12 @@ import { GIANT_PANDA_INFO, GiantPandaSpinner } from "../mammals/giant-panda.js";
 import { GORILLA_INFO, GorillaSpinner } from "../mammals/gorilla.js";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../mammals/red-kangaroo.js";
 import { CAPYBARA_INFO, CapybaraSpinner } from "../mammals/capybara.js";
+import { LION_INFO, LionSpinner } from "../mammals/lion.js";
+import { AFRICAN_ELEPHANT_INFO, AfricanElephantSpinner } from "../mammals/african-elephant.js";
+import {
+  BOTTLENOSE_DOLPHIN_INFO,
+  BottlenoseDolphinSpinner,
+} from "../mammals/bottlenose-dolphin.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
@@ -89,6 +95,7 @@ import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vu
 import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
 import { EAGLE_OWL_INFO, EagleOwlSpinner } from "../birds/eagle-owl.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
+import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
 
 /** The metadata of every species, ordered by group, then by spec number. */
@@ -136,6 +143,9 @@ export const SPECIES = [
   GORILLA_INFO,
   RED_KANGAROO_INFO,
   CAPYBARA_INFO,
+  LION_INFO,
+  AFRICAN_ELEPHANT_INFO,
+  BOTTLENOSE_DOLPHIN_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
   ASIAN_SWALLOWTAIL_INFO,
@@ -146,6 +156,7 @@ export const SPECIES = [
   GOSHAWK_INFO,
   EAGLE_OWL_INFO,
   GARDEN_EEL_INFO,
+  CLOWNFISH_INFO,
   EARTH_TIGER_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
@@ -199,6 +210,9 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   gorilla: GorillaSpinner as AnySpinner,
   "red-kangaroo": RedKangarooSpinner as AnySpinner,
   capybara: CapybaraSpinner as AnySpinner,
+  lion: LionSpinner as AnySpinner,
+  "african-elephant": AfricanElephantSpinner as AnySpinner,
+  "bottlenose-dolphin": BottlenoseDolphinSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,
@@ -209,6 +223,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   goshawk: GoshawkSpinner as AnySpinner,
   "eagle-owl": EagleOwlSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
+  clownfish: ClownfishSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
 };
 

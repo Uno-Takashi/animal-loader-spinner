@@ -25,3 +25,6 @@ export * from "./mammals/giant-panda.js";
 export * from "./mammals/gorilla.js";
 export * from "./mammals/red-kangaroo.js";
 export * from "./mammals/capybara.js";
+export * from "./mammals/lion.js";
+export * from "./mammals/african-elephant.js";
+export * from "./mammals/bottlenose-dolphin.js";

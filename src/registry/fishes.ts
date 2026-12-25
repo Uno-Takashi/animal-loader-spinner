@@ -4,9 +4,10 @@ import { spinnerByName } from "../core/byName.js";
 import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
+import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 
 /** The metadata of the fishes, ordered by spec number. */
-export const FISHES = [GARDEN_EEL_INFO] as const satisfies readonly SpeciesInfo[];
+export const FISHES = [GARDEN_EEL_INFO, CLOWNFISH_INFO] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the fishes. */
 export type FishId = (typeof FISHES)[number]["id"];
@@ -16,6 +17,7 @@ export type FishSpinnerByNameProps = SpinnerByNameProps<FishId>;
 
 const SPINNERS: Record<FishId, AnySpinner> = {
   "garden-eel": GardenEelSpinner as AnySpinner,
+  clownfish: ClownfishSpinner as AnySpinner,
 };
 
 /**
