@@ -48,6 +48,7 @@ import { lion } from "./lion.js";
 import { africanElephant } from "./african-elephant.js";
 import { bottlenoseDolphin } from "./bottlenose-dolphin.js";
 import { giraffe } from "./giraffe.js";
+import { tiger } from "./tiger.js";
 import { koala } from "./koala.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
@@ -121,6 +122,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["african-elephant", africanElephant],
   ["bottlenose-dolphin", bottlenoseDolphin],
   ["giraffe", giraffe],
+  ["tiger", tiger],
   ["koala", koala],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],

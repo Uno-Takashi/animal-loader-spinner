@@ -86,6 +86,7 @@ import {
   BottlenoseDolphinSpinner,
 } from "../mammals/bottlenose-dolphin.js";
 import { GIRAFFE_INFO, GiraffeSpinner } from "../mammals/giraffe.js";
+import { TIGER_INFO, TigerSpinner } from "../mammals/tiger.js";
 import { KOALA_INFO, KoalaSpinner } from "../mammals/koala.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
@@ -162,6 +163,7 @@ export const SPECIES = [
   AFRICAN_ELEPHANT_INFO,
   BOTTLENOSE_DOLPHIN_INFO,
   GIRAFFE_INFO,
+  TIGER_INFO,
   KOALA_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
@@ -238,6 +240,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "african-elephant": AfricanElephantSpinner as AnySpinner,
   "bottlenose-dolphin": BottlenoseDolphinSpinner as AnySpinner,
   giraffe: GiraffeSpinner as AnySpinner,
+  tiger: TigerSpinner as AnySpinner,
   koala: KoalaSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
