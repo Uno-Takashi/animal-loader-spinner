@@ -14,6 +14,7 @@ import {
   apply,
   boxOf,
   distance,
+  expectInFrame,
   expectSeamless,
   isInside,
   isOver,
@@ -247,6 +248,10 @@ describe("Japanese rhinoceros beetle", () => {
       expect(bottom).toBeLessThan(bark.bottom);
       if (size(before) > 0) expect(x - box(before).x, `${t}`).toBeLessThan(0.1);
     }
+  });
+
+  it.each(BEHAVIORS)("$id: nothing leaves the frame", ({ id, cycleSeconds }) => {
+    expectInFrame(posed(id), cycleSeconds);
   });
 
   it("FR-008: the cases rise first, the wings unfold; the cases close first, the wings are tucked in slowly", () => {
