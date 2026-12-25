@@ -181,6 +181,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [062-giraffe](../062-giraffe/spec.md)                                     | Giraffe (キリン)                                                       | _Giraffa camelopardalis_    | Browse, Drink                                                         | 3      |
 | [063-american-flamingo](../063-american-flamingo/spec.md)                 | American flamingo (ベニイロフラミンゴ)                                 | _Phoenicopterus ruber_      | Filter feeding, Head flagging, One-leg stand                          | 2      |
 | [064-seven-spot-ladybird](../064-seven-spot-ladybird/spec.md)             | Seven-spot ladybird (ナナホシテントウ)                                 | _Coccinella septempunctata_ | Take off, Walk                                                        | 1      |
+| [066-moon-jellyfish](../066-moon-jellyfish/spec.md)                       | Moon jellyfish (ミズクラゲ)                                            | _Aurelia aurita_            | Pulse, Turn                                                           | 4      |
 
 ---
 
