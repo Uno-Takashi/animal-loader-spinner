@@ -8,6 +8,7 @@ export const de: Messages = {
     insects: "Insekten",
     birds: "Vögel",
     fishes: "Fische",
+    arachnids: "Spinnentiere",
   },
   names: {
     Gallery: "Galerie",
