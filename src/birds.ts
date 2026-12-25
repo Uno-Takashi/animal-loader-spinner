@@ -18,3 +18,4 @@ export * from "./birds/griffon-vulture.js";
 export * from "./birds/goshawk.js";
 export * from "./birds/eagle-owl.js";
 export * from "./birds/american-flamingo.js";
+export * from "./birds/ruby-throated-hummingbird.js";

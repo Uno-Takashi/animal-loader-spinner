@@ -61,8 +61,10 @@ import { griffonVulture } from "./griffon-vulture.js";
 import { goshawk } from "./goshawk.js";
 import { eagleOwl } from "./eagle-owl.js";
 import { americanFlamingo } from "./american-flamingo.js";
+import { rubyThroatedHummingbird } from "./ruby-throated-hummingbird.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
+import { seahorse } from "./seahorse.js";
 import { earthTiger } from "./earth-tiger.js";
 import { commonOctopus } from "./common-octopus.js";
 import { moonJellyfish } from "./moon-jellyfish.js";
@@ -132,8 +134,10 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["goshawk", goshawk],
   ["eagle-owl", eagleOwl],
   ["american-flamingo", americanFlamingo],
+  ["ruby-throated-hummingbird", rubyThroatedHummingbird],
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
+  ["seahorse", seahorse],
   ["earth-tiger", earthTiger],
   ["common-octopus", commonOctopus],
   ["moon-jellyfish", moonJellyfish],

@@ -8,6 +8,10 @@ import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vu
 import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
 import { EAGLE_OWL_INFO, EagleOwlSpinner } from "../birds/eagle-owl.js";
 import { AMERICAN_FLAMINGO_INFO, AmericanFlamingoSpinner } from "../birds/american-flamingo.js";
+import {
+  RUBY_THROATED_HUMMINGBIRD_INFO,
+  RubyThroatedHummingbirdSpinner,
+} from "../birds/ruby-throated-hummingbird.js";
 
 /** The metadata of the birds, ordered by spec number. */
 export const BIRDS = [
@@ -16,6 +20,7 @@ export const BIRDS = [
   GOSHAWK_INFO,
   EAGLE_OWL_INFO,
   AMERICAN_FLAMINGO_INFO,
+  RUBY_THROATED_HUMMINGBIRD_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the birds. */
@@ -30,6 +35,7 @@ const SPINNERS: Record<BirdId, AnySpinner> = {
   goshawk: GoshawkSpinner as AnySpinner,
   "eagle-owl": EagleOwlSpinner as AnySpinner,
   "american-flamingo": AmericanFlamingoSpinner as AnySpinner,
+  "ruby-throated-hummingbird": RubyThroatedHummingbirdSpinner as AnySpinner,
 };
 
 /**

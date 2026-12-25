@@ -102,8 +102,13 @@ import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vu
 import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
 import { EAGLE_OWL_INFO, EagleOwlSpinner } from "../birds/eagle-owl.js";
 import { AMERICAN_FLAMINGO_INFO, AmericanFlamingoSpinner } from "../birds/american-flamingo.js";
+import {
+  RUBY_THROATED_HUMMINGBIRD_INFO,
+  RubyThroatedHummingbirdSpinner,
+} from "../birds/ruby-throated-hummingbird.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
+import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 import { MOON_JELLYFISH_INFO, MoonJellyfishSpinner } from "../jellyfishes/moon-jellyfish.js";
@@ -170,8 +175,10 @@ export const SPECIES = [
   GOSHAWK_INFO,
   EAGLE_OWL_INFO,
   AMERICAN_FLAMINGO_INFO,
+  RUBY_THROATED_HUMMINGBIRD_INFO,
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
+  SEAHORSE_INFO,
   EARTH_TIGER_INFO,
   COMMON_OCTOPUS_INFO,
   MOON_JELLYFISH_INFO,
@@ -244,8 +251,10 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   goshawk: GoshawkSpinner as AnySpinner,
   "eagle-owl": EagleOwlSpinner as AnySpinner,
   "american-flamingo": AmericanFlamingoSpinner as AnySpinner,
+  "ruby-throated-hummingbird": RubyThroatedHummingbirdSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
+  seahorse: SeahorseSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
   "common-octopus": CommonOctopusSpinner as AnySpinner,
   "moon-jellyfish": MoonJellyfishSpinner as AnySpinner,
