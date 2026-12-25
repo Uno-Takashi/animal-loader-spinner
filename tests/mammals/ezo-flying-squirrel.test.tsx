@@ -130,9 +130,7 @@ describe("Ezo flying squirrel", () => {
 
   it("SC-002: nothing jumps at the seam of the cycle", () => {
     expectSeamless(squirrel("glide").pose);
-    // FIXME: rs-ef-bite has no keyframe at 100 %, so the catkin rises to the mouth once more after the
-    // pause and jumps down by 2.4 at the seam
-    expectSeamless(squirrel("nibble").pose, ".rs-ef-bite");
+    expectSeamless(squirrel("nibble").pose);
     expectSeamless(squirrel("peek").pose);
   });
 

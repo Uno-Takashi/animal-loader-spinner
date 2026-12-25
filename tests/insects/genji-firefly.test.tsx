@@ -478,8 +478,7 @@ describe("Genji firefly", () => {
           const { left, right, top, bottom } = pose.box(part, t);
           const where = `${id} at ${t}: ${part.getAttribute("class")}`;
           expect(Math.min(left, top), where).toBeGreaterThan(0);
-          // The wing tip of one of the small males goes 1 over the edge
-          expect(Math.max(right, bottom), where).toBeLessThan(101.1);
+          expect(Math.max(right, bottom), where).toBeLessThan(100);
         }
       }
     }
