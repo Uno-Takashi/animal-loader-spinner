@@ -13,6 +13,7 @@
     "fish",
     "gecko",
     "insect",
+    "jellyfish",
     "lizard",
     "loader",
     "loading",
@@ -118,6 +119,14 @@
     "./mollusks/*": {
       "types": "./dist/mollusks/*.d.ts",
       "default": "./dist/mollusks/*.js"
+    },
+    "./jellyfishes": {
+      "types": "./dist/jellyfishes.d.ts",
+      "default": "./dist/jellyfishes.js"
+    },
+    "./jellyfishes/*": {
+      "types": "./dist/jellyfishes/*.d.ts",
+      "default": "./dist/jellyfishes/*.js"
     },
     "./package.json": "./package.json"
   },

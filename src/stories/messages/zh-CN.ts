@@ -10,6 +10,7 @@ export const zhCN: Messages = {
     fishes: "鱼类",
     arachnids: "蛛形动物",
     mollusks: "软体动物",
+    jellyfishes: "水母",
   },
   names: {
     Gallery: "图库",

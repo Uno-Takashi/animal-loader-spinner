@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 63. For behaviors and morphs, the first one is the default.
+Species available: 64. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -266,6 +266,14 @@ Import path: `animal-loader-spinner/mollusks`, or `animal-loader-spinner/mollusk
 | Species                                                                                                                                 | Scientific name    | Component and id                             | Behaviors (`behavior`)                   | Morphs (`morph`)                                    |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
 | [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ | _Octopus vulgaris_ | `CommonOctopusSpinner`<br>`"common-octopus"` | `jet` (Jet)<br>`camouflage` (Camouflage) | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark) |
+
+### Jellyfishes
+
+Import path: `animal-loader-spinner/jellyfishes`, or `animal-loader-spinner/jellyfishes/<id>` for one species.
+
+| Species                                                                                                                         | Scientific name  | Component and id                             | Behaviors (`behavior`)           | Morphs (`morph`)                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------- |
+| [Moon jellyfish](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/066-moon-jellyfish/spec.md)<br>ミズクラゲ | _Aurelia aurita_ | `MoonJellyfishSpinner`<br>`"moon-jellyfish"` | `pulse` (Pulse)<br>`turn` (Turn) | `normal` (Normal)<br>`colorless` (Colorless)<br>`red` (Red)<br>`blue` (Blue) |
 
 <!-- species:end -->
 
