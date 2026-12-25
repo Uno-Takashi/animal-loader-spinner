@@ -28,4 +28,5 @@ export const Morphs: Story = variationsStory(
   RedRunnerRoachSpinner,
   RED_RUNNER_ROACH_INFO,
   "morphs",
+  "NaturalForms",
 );

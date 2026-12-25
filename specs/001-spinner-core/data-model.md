@@ -68,7 +68,7 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
 
 - `SpeciesId` is the union type of the identifiers of the provided species, derived from `SPECIES`. It grows each time a species is
   added.
-- `SPECIES` is a read-only array of `SpeciesInfo`, ordered by spec number. `scripts/gen-registry.mjs`
+- `SPECIES` is a read-only array of `SpeciesInfo`, ordered by group (as in `src/core/groups.ts`), and by spec number within a group. `scripts/gen-registry.mjs`
   generates it from the `<SPECIES>_INFO` held by each species' file (`src/<group>/<id>.tsx`).
 - `REPTILES` is the same list for one group, and `ReptileId` the union of its identifiers. Every other group gets
   its own. `AnimalGroup` is the union of the groups (`src/core/groups.ts`).

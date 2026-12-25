@@ -20,4 +20,9 @@ export const Showcase: Story = showcaseStory(SeaOtterSpinner);
 
 export const Behaviors: Story = variationsStory(SeaOtterSpinner, SEA_OTTER_INFO, "behaviors");
 
-export const Morphs: Story = variationsStory(SeaOtterSpinner, SEA_OTTER_INFO, "morphs");
+export const Morphs: Story = variationsStory(
+  SeaOtterSpinner,
+  SEA_OTTER_INFO,
+  "morphs",
+  "NaturalForms",
+);

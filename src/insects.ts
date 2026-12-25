@@ -14,3 +14,7 @@ export type { InsectId, InsectSpinnerByNameProps } from "./registry/insects.js";
 
 // The species, in spec number order.
 export * from "./insects/rhinoceros-beetle.js";
+export * from "./insects/hercules-beetle.js";
+export * from "./insects/asian-swallowtail.js";
+export * from "./insects/genji-firefly.js";
+export * from "./insects/red-runner-roach.js";

@@ -28,4 +28,5 @@ export const Morphs: Story = variationsStory(
   EzoFlyingSquirrelSpinner,
   EZO_FLYING_SQUIRREL_INFO,
   "morphs",
+  "NaturalForms",
 );

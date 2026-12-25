@@ -4,9 +4,17 @@ import { spinnerByName } from "../core/byName.js";
 import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../birds/humboldt-penguin.js";
+import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vulture.js";
+import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
+import { EAGLE_OWL_INFO, EagleOwlSpinner } from "../birds/eagle-owl.js";
 
 /** The metadata of the birds, ordered by spec number. */
-export const BIRDS = [HUMBOLDT_PENGUIN_INFO] as const satisfies readonly SpeciesInfo[];
+export const BIRDS = [
+  HUMBOLDT_PENGUIN_INFO,
+  GRIFFON_VULTURE_INFO,
+  GOSHAWK_INFO,
+  EAGLE_OWL_INFO,
+] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the birds. */
 export type BirdId = (typeof BIRDS)[number]["id"];
@@ -16,6 +24,9 @@ export type BirdSpinnerByNameProps = SpinnerByNameProps<BirdId>;
 
 const SPINNERS: Record<BirdId, AnySpinner> = {
   "humboldt-penguin": HumboldtPenguinSpinner as AnySpinner,
+  "griffon-vulture": GriffonVultureSpinner as AnySpinner,
+  goshawk: GoshawkSpinner as AnySpinner,
+  "eagle-owl": EagleOwlSpinner as AnySpinner,
 };
 
 /**

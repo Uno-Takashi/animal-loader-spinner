@@ -33,8 +33,26 @@ import { waterMonitor } from "./water-monitor.js";
 import { tokayGecko } from "./tokay-gecko.js";
 import { axolotl } from "./axolotl.js";
 import { cat } from "./cat.js";
+import { shibaInu } from "./shiba-inu.js";
+import { rabbit } from "./rabbit.js";
+import { goldenHamster } from "./golden-hamster.js";
+import { hedgehog } from "./hedgehog.js";
+import { ezoFlyingSquirrel } from "./ezo-flying-squirrel.js";
+import { seaOtter } from "./sea-otter.js";
+import { redPanda } from "./red-panda.js";
+import { giantPanda } from "./giant-panda.js";
+import { gorilla } from "./gorilla.js";
+import { redKangaroo } from "./red-kangaroo.js";
+import { capybara } from "./capybara.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
+import { herculesBeetle } from "./hercules-beetle.js";
+import { asianSwallowtail } from "./asian-swallowtail.js";
+import { genjiFirefly } from "./genji-firefly.js";
+import { redRunnerRoach } from "./red-runner-roach.js";
 import { humboldtPenguin } from "./humboldt-penguin.js";
+import { griffonVulture } from "./griffon-vulture.js";
+import { goshawk } from "./goshawk.js";
+import { eagleOwl } from "./eagle-owl.js";
 import { gardenEel } from "./garden-eel.js";
 import { earthTiger } from "./earth-tiger.js";
 
@@ -75,8 +93,26 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["tokay-gecko", tokayGecko],
   ["axolotl", axolotl],
   ["cat", cat],
+  ["shiba-inu", shibaInu],
+  ["rabbit", rabbit],
+  ["golden-hamster", goldenHamster],
+  ["hedgehog", hedgehog],
+  ["ezo-flying-squirrel", ezoFlyingSquirrel],
+  ["sea-otter", seaOtter],
+  ["red-panda", redPanda],
+  ["giant-panda", giantPanda],
+  ["gorilla", gorilla],
+  ["red-kangaroo", redKangaroo],
+  ["capybara", capybara],
   ["rhinoceros-beetle", rhinocerosBeetle],
+  ["hercules-beetle", herculesBeetle],
+  ["asian-swallowtail", asianSwallowtail],
+  ["genji-firefly", genjiFirefly],
+  ["red-runner-roach", redRunnerRoach],
   ["humboldt-penguin", humboldtPenguin],
+  ["griffon-vulture", griffonVulture],
+  ["goshawk", goshawk],
+  ["eagle-owl", eagleOwl],
   ["garden-eel", gardenEel],
   ["earth-tiger", earthTiger],
 ]);

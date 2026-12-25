@@ -20,4 +20,9 @@ export const Showcase: Story = showcaseStory(RedKangarooSpinner);
 
 export const Behaviors: Story = variationsStory(RedKangarooSpinner, RED_KANGAROO_INFO, "behaviors");
 
-export const Morphs: Story = variationsStory(RedKangarooSpinner, RED_KANGAROO_INFO, "morphs");
+export const Morphs: Story = variationsStory(
+  RedKangarooSpinner,
+  RED_KANGAROO_INFO,
+  "morphs",
+  "NaturalForms",
+);

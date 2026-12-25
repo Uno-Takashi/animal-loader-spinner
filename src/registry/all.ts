@@ -65,12 +65,33 @@ import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../reptiles/water-monit
 import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../reptiles/tokay-gecko.js";
 import { AXOLOTL_INFO, AxolotlSpinner } from "../amphibians/axolotl.js";
 import { CAT_INFO, CatSpinner } from "../mammals/cat.js";
+import { SHIBA_INU_INFO, ShibaInuSpinner } from "../mammals/shiba-inu.js";
+import { RABBIT_INFO, RabbitSpinner } from "../mammals/rabbit.js";
+import { GOLDEN_HAMSTER_INFO, GoldenHamsterSpinner } from "../mammals/golden-hamster.js";
+import { HEDGEHOG_INFO, HedgehogSpinner } from "../mammals/hedgehog.js";
+import {
+  EZO_FLYING_SQUIRREL_INFO,
+  EzoFlyingSquirrelSpinner,
+} from "../mammals/ezo-flying-squirrel.js";
+import { SEA_OTTER_INFO, SeaOtterSpinner } from "../mammals/sea-otter.js";
+import { RED_PANDA_INFO, RedPandaSpinner } from "../mammals/red-panda.js";
+import { GIANT_PANDA_INFO, GiantPandaSpinner } from "../mammals/giant-panda.js";
+import { GORILLA_INFO, GorillaSpinner } from "../mammals/gorilla.js";
+import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../mammals/red-kangaroo.js";
+import { CAPYBARA_INFO, CapybaraSpinner } from "../mammals/capybara.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
+import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
+import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
+import { GENJI_FIREFLY_INFO, GenjiFireflySpinner } from "../insects/genji-firefly.js";
+import { RED_RUNNER_ROACH_INFO, RedRunnerRoachSpinner } from "../insects/red-runner-roach.js";
 import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../birds/humboldt-penguin.js";
+import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vulture.js";
+import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
+import { EAGLE_OWL_INFO, EagleOwlSpinner } from "../birds/eagle-owl.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
 
-/** The metadata of every species, ordered by spec number. */
+/** The metadata of every species, ordered by group, then by spec number. */
 export const SPECIES = [
   LEOPARD_GECKO_INFO,
   BEARDED_DRAGON_INFO,
@@ -104,8 +125,26 @@ export const SPECIES = [
   TOKAY_GECKO_INFO,
   AXOLOTL_INFO,
   CAT_INFO,
+  SHIBA_INU_INFO,
+  RABBIT_INFO,
+  GOLDEN_HAMSTER_INFO,
+  HEDGEHOG_INFO,
+  EZO_FLYING_SQUIRREL_INFO,
+  SEA_OTTER_INFO,
+  RED_PANDA_INFO,
+  GIANT_PANDA_INFO,
+  GORILLA_INFO,
+  RED_KANGAROO_INFO,
+  CAPYBARA_INFO,
   RHINOCEROS_BEETLE_INFO,
+  HERCULES_BEETLE_INFO,
+  ASIAN_SWALLOWTAIL_INFO,
+  GENJI_FIREFLY_INFO,
+  RED_RUNNER_ROACH_INFO,
   HUMBOLDT_PENGUIN_INFO,
+  GRIFFON_VULTURE_INFO,
+  GOSHAWK_INFO,
+  EAGLE_OWL_INFO,
   GARDEN_EEL_INFO,
   EARTH_TIGER_INFO,
 ] as const satisfies readonly SpeciesInfo[];
@@ -149,8 +188,26 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "tokay-gecko": TokayGeckoSpinner as AnySpinner,
   axolotl: AxolotlSpinner as AnySpinner,
   cat: CatSpinner as AnySpinner,
+  "shiba-inu": ShibaInuSpinner as AnySpinner,
+  rabbit: RabbitSpinner as AnySpinner,
+  "golden-hamster": GoldenHamsterSpinner as AnySpinner,
+  hedgehog: HedgehogSpinner as AnySpinner,
+  "ezo-flying-squirrel": EzoFlyingSquirrelSpinner as AnySpinner,
+  "sea-otter": SeaOtterSpinner as AnySpinner,
+  "red-panda": RedPandaSpinner as AnySpinner,
+  "giant-panda": GiantPandaSpinner as AnySpinner,
+  gorilla: GorillaSpinner as AnySpinner,
+  "red-kangaroo": RedKangarooSpinner as AnySpinner,
+  capybara: CapybaraSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
+  "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
+  "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,
+  "genji-firefly": GenjiFireflySpinner as AnySpinner,
+  "red-runner-roach": RedRunnerRoachSpinner as AnySpinner,
   "humboldt-penguin": HumboldtPenguinSpinner as AnySpinner,
+  "griffon-vulture": GriffonVultureSpinner as AnySpinner,
+  goshawk: GoshawkSpinner as AnySpinner,
+  "eagle-owl": EagleOwlSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
 };

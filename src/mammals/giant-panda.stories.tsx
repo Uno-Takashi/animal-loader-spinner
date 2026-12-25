@@ -20,4 +20,9 @@ export const Showcase: Story = showcaseStory(GiantPandaSpinner);
 
 export const Behaviors: Story = variationsStory(GiantPandaSpinner, GIANT_PANDA_INFO, "behaviors");
 
-export const Morphs: Story = variationsStory(GiantPandaSpinner, GIANT_PANDA_INFO, "morphs");
+export const Morphs: Story = variationsStory(
+  GiantPandaSpinner,
+  GIANT_PANDA_INFO,
+  "morphs",
+  "NaturalForms",
+);

@@ -24,4 +24,9 @@ export const Behaviors: Story = variationsStory(
   "behaviors",
 );
 
-export const Morphs: Story = variationsStory(HerculesBeetleSpinner, HERCULES_BEETLE_INFO, "morphs");
+export const Morphs: Story = variationsStory(
+  HerculesBeetleSpinner,
+  HERCULES_BEETLE_INFO,
+  "morphs",
+  "NaturalForms",
+);

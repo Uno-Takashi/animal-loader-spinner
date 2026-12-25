@@ -4,9 +4,36 @@ import { spinnerByName } from "../core/byName.js";
 import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 import { CAT_INFO, CatSpinner } from "../mammals/cat.js";
+import { SHIBA_INU_INFO, ShibaInuSpinner } from "../mammals/shiba-inu.js";
+import { RABBIT_INFO, RabbitSpinner } from "../mammals/rabbit.js";
+import { GOLDEN_HAMSTER_INFO, GoldenHamsterSpinner } from "../mammals/golden-hamster.js";
+import { HEDGEHOG_INFO, HedgehogSpinner } from "../mammals/hedgehog.js";
+import {
+  EZO_FLYING_SQUIRREL_INFO,
+  EzoFlyingSquirrelSpinner,
+} from "../mammals/ezo-flying-squirrel.js";
+import { SEA_OTTER_INFO, SeaOtterSpinner } from "../mammals/sea-otter.js";
+import { RED_PANDA_INFO, RedPandaSpinner } from "../mammals/red-panda.js";
+import { GIANT_PANDA_INFO, GiantPandaSpinner } from "../mammals/giant-panda.js";
+import { GORILLA_INFO, GorillaSpinner } from "../mammals/gorilla.js";
+import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../mammals/red-kangaroo.js";
+import { CAPYBARA_INFO, CapybaraSpinner } from "../mammals/capybara.js";
 
 /** The metadata of the mammals, ordered by spec number. */
-export const MAMMALS = [CAT_INFO] as const satisfies readonly SpeciesInfo[];
+export const MAMMALS = [
+  CAT_INFO,
+  SHIBA_INU_INFO,
+  RABBIT_INFO,
+  GOLDEN_HAMSTER_INFO,
+  HEDGEHOG_INFO,
+  EZO_FLYING_SQUIRREL_INFO,
+  SEA_OTTER_INFO,
+  RED_PANDA_INFO,
+  GIANT_PANDA_INFO,
+  GORILLA_INFO,
+  RED_KANGAROO_INFO,
+  CAPYBARA_INFO,
+] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
 export type MammalId = (typeof MAMMALS)[number]["id"];
@@ -16,6 +43,17 @@ export type MammalSpinnerByNameProps = SpinnerByNameProps<MammalId>;
 
 const SPINNERS: Record<MammalId, AnySpinner> = {
   cat: CatSpinner as AnySpinner,
+  "shiba-inu": ShibaInuSpinner as AnySpinner,
+  rabbit: RabbitSpinner as AnySpinner,
+  "golden-hamster": GoldenHamsterSpinner as AnySpinner,
+  hedgehog: HedgehogSpinner as AnySpinner,
+  "ezo-flying-squirrel": EzoFlyingSquirrelSpinner as AnySpinner,
+  "sea-otter": SeaOtterSpinner as AnySpinner,
+  "red-panda": RedPandaSpinner as AnySpinner,
+  "giant-panda": GiantPandaSpinner as AnySpinner,
+  gorilla: GorillaSpinner as AnySpinner,
+  "red-kangaroo": RedKangarooSpinner as AnySpinner,
+  capybara: CapybaraSpinner as AnySpinner,
 };
 
 /**

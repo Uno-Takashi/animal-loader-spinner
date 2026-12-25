@@ -28,4 +28,5 @@ export const Morphs: Story = variationsStory(
   AsianSwallowtailSpinner,
   ASIAN_SWALLOWTAIL_INFO,
   "morphs",
+  "NaturalForms",
 );

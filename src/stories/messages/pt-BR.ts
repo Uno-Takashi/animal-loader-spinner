@@ -35,6 +35,8 @@ export const ptBR: Messages = {
       "Todas as fases da vida disponíveis. Os “morfos” desta espécie são fases da vida, não variedades de criação.",
     Locales:
       "Todas as localidades disponíveis. Os “morfos” desta espécie são formas regionais, não variedades de criação.",
+    NaturalForms:
+      "Todas as formas disponíveis. Os “morfos” desta espécie ocorrem na natureza (sexos, idades, estações ou colorações) e não são variedades de criação.",
   },
   props: {
     loading: "Quando é false, nada é renderizado.",

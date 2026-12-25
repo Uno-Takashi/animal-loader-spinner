@@ -35,6 +35,8 @@ export const fr: Messages = {
       "Tous les stades de vie disponibles. Les « morphs » de cette espèce sont des stades de vie, et non des variétés d’élevage.",
     Locales:
       "Toutes les localités disponibles. Les « morphs » de cette espèce sont des formes régionales, et non des variétés d’élevage.",
+    NaturalForms:
+      "Toutes les formes disponibles. Les « morphs » de cette espèce existent dans la nature (sexes, âges, saisons ou colorations) et ne sont pas des variétés d’élevage.",
   },
   props: {
     loading: "N’affiche rien si la valeur est false.",
