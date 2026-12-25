@@ -32,8 +32,9 @@ What the first release, 0.1.0, will contain.
     elephant, bottlenose dolphin, giraffe, koala.
   - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
     cockroach, western honey bee, seven-spot ladybird.
-  - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo.
-  - Fishes: spotted garden eel, ocellaris clownfish.
+  - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo,
+    ruby-throated hummingbird.
+  - Fishes: spotted garden eel, ocellaris clownfish, common seahorse.
   - Arachnids: earth tiger tarantula (cobalt blue).
   - Jellyfishes: moon jellyfish.
   - Mollusks: common octopus.
