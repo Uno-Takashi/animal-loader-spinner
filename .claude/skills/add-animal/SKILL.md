@@ -26,12 +26,12 @@ Keep the notes of §1–§6 in a working directory outside the repository. What 
 
 ## 0. Intake
 
-- **Add only an animal the owner named or picked.** Asked for ideas instead, research several with §1–§5, show them
+- **Add only an animal the owner named or picked, or one Claude picked because the owner left the choice to it.** Asked for ideas instead, research several with §1–§5, show them
   with moving sketches, and wait for the choice.
 - Look for it in `src/core/groups.ts`, `src/<group>/` and the tables in `README.md`. A relative that is there already
   is not a reason to stop, but §5 has to tell the two apart.
 - A name can mean several species ("horned frog", "axolotl" as a pet and in the wild, "clownfish"). Take the one
-  people in Japan mean, and say so in the report. If two are equally likely, ask.
+  most people mean, and say so in the report. If two are equally likely, ask.
 
 ## 1. Identity
 
@@ -45,7 +45,7 @@ names (ウーパールーパー for the axolotl): add by hand what people in Jap
 
 - Search under **every** synonym: much of the literature is under the former name (_Rhacodactylus_ → _Correlophus_,
   _Hyla_ → _Dryophytes_). "None listed" does not mean that there are none: look at the synonyms in the Wikipedia article.
-- Check that the papers are about the species that lives in Japan or is kept there. Two names can be split only
+- Check that the papers are about the species that was chosen. Two names can be split only
   recently (moon jelly _Aurelia coerulea_ / _A. aurita_, octopus _Octopus sinensis_ / _O. vulgaris_); a study under the
   other name is evidence for a relative, not for this species.
 - The group is the class people look it up under (woodlice are not insects). A new group is opened in this PR

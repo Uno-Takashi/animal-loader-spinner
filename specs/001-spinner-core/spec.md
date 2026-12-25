@@ -84,7 +84,7 @@ made out on both a light background and a dark background.
 
 ### User Story 3 - Choose a species (Priority: P3)
 
-A developer picks a favorite animal. The species popular in Japan are there, and every species takes the
+A developer picks a favorite animal. Species popular around the world are there, and every species takes the
 same options (loading, size, display variant, color, speed, label). A species can also be chosen by passing
 its name as a string, and the list of species with their descriptions can be looked up.
 
@@ -108,9 +108,8 @@ checked in the per-species specs.
 
 #### Per-species specs
 
-Species are chosen from those popular with keepers in Japan (regularly sold in specialist shops and standard
-in care guides), those familiar in Japan, and those well known in Japan, picking ones with distinctive
-behavior that is easy to tell apart as motion. The PoC provides 30 species. The look, motion, palette
+Species are chosen from those that are popular, familiar or well known around the world, picking ones with distinctive
+behavior that is easy to tell apart as motion. The PoC provided 30 species, chosen by what is popular in Japan. The look, motion, palette
 and what must not be drawn are written in the per-species specs.
 
 Every species in the table has its own spec, written before the implementation. While writing each one the
@@ -599,9 +598,8 @@ compare them with what is meant to ship.
 
 - The target users are developers who build apps with React. Anything other than React (Vue, Web Components
   and so on) is out of scope for the PoC.
-- "Popular in Japan" is a qualitative judgment based on what is sold in specialist shops in Japan, how the
-  species is covered in care guides, and how well known it is from zoos and the like; it is not a ranking
-  based on statistics. Species whose keeping is regulated (such as designated dangerous animals and those
+- "Popular" is a judgment, supported where possible by numbers (page views of Wikipedia in several languages), surveys, and
+  what zoos, aquariums and pet shops show; it is not a ranking. Species whose keeping is regulated (such as designated dangerous animals and those
   covered by the Invasive Alien Species Act) may also be drawn as well-known species. There is no intention
   to recommend keeping them.
 - The PoC covered 30 species, all reptiles (002 to 031 in the "Per-species specs" table). Species of other groups are added one
