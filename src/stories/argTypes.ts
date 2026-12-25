@@ -10,7 +10,8 @@ export const spinnerArgTypes = {
   },
   size: {
     control: { type: "range", min: 16, max: 256, step: 4 },
-    description: "Side of the square. Numbers are px; strings are CSS lengths.",
+    description:
+      "Side of the square. Numbers are px; strings are CSS lengths (a positive number with `%` or a CSS length unit other than `lh`, or a `calc()`, `min()`, `max()`, `clamp()` or `var()` expression). Anything else gives the default.",
     table: { defaultValue: { summary: "64" } },
   },
   variant: {

@@ -91,24 +91,26 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 [react-spinners](https://github.com/davidhu2000/react-spinners), and `secondaryColor` as in
 [react-loader-spinner](https://github.com/mhnpd/react-loader-spinner).
 
-| Prop              | Type                | Default                     | Meaning                                                                                                  |
-| ----------------- | ------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `loading`         | `boolean`           | `true`                      | Renders nothing when false                                                                               |
-| `size`            | `number \| string`  | `64`                        | Side of the square. Numbers are px; strings are CSS lengths                                              |
-| `variant`         | `"color" \| "mono"` | `"color"`                   | Color (the species' natural body colors) or mono (a one-color silhouette with cut-outs)                  |
-| `morph`           | Per-species names   | The species' first morph    | Morph (a color and pattern variety). A name the species does not have gives the default                  |
-| `behavior`        | Per-species names   | The species' first behavior | Behavior (the kind of motion). A name the species does not have gives the default                        |
-| `color`           | `string`            | —                           | Mono: the drawing color (defaults to the text color). Color: replaces the main body color                |
-| `secondaryColor`  | `string`            | —                           | Mono: the cut-out color (defaults to `Canvas`). Color: replaces the second color (markings and the like) |
-| `speedMultiplier` | `number`            | `1`                         | Speed multiplier for the motion                                                                          |
-| `label`           | `string`            | `"Loading…"`                | Label read by assistive technology                                                                       |
-| Others            | `span` attributes   | —                           | `className`, `style`, `data-*`, `aria-*` and so on are passed to the outer `span`                        |
+| Prop              | Type                | Default                     | Meaning                                                                                                                                                                                                                          |
+| ----------------- | ------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `loading`         | `boolean`           | `true`                      | Renders nothing when false                                                                                                                                                                                                       |
+| `size`            | `number \| string`  | `64`                        | Side of the square. Numbers are px; strings are CSS lengths (a positive number with `%` or a CSS length unit other than `lh`, or a `calc()`, `min()`, `max()`, `clamp()` or `var()` expression). Anything else gives the default |
+| `variant`         | `"color" \| "mono"` | `"color"`                   | Color (the species' natural body colors) or mono (a one-color silhouette with cut-outs)                                                                                                                                          |
+| `morph`           | Per-species names   | The species' first morph    | Morph (a color and pattern variety). A name the species does not have gives the default                                                                                                                                          |
+| `behavior`        | Per-species names   | The species' first behavior | Behavior (the kind of motion). A name the species does not have gives the default                                                                                                                                                |
+| `color`           | `string`            | —                           | Mono: the drawing color (defaults to the text color). Color: replaces the main body color                                                                                                                                        |
+| `secondaryColor`  | `string`            | —                           | Mono: the cut-out color (defaults to `Canvas`). Color: replaces the second color (markings and the like)                                                                                                                         |
+| `speedMultiplier` | `number`            | `1`                         | Speed multiplier for the motion                                                                                                                                                                                                  |
+| `label`           | `string`            | `"Loading…"`                | Label read by assistive technology                                                                                                                                                                                               |
+| Others            | `span` attributes   | —                           | `className`, `style`, `data-*`, `aria-*`, `role` and so on are passed to the outer `span`                                                                                                                                        |
 
 - **Mono** draws, by default, in a single color: the surrounding text color. Spots and eyes are drawn in the
   "cut-out color", which defaults to `Canvas` (the background color that follows the page's `color-scheme`).
   If you paint the background in a color of your own, pass that color as `secondaryColor` or set
   `--reptiles-spinner-paper` in CSS.
-- **Accessibility**: the outer element is `role="status"` and holds the label as visually hidden text. Under
+- **Accessibility**: the outer element is `role="status"` and holds the label as visually hidden text. A
+  `role` you pass replaces `status` (for example `role="presentation"` inside a live region of your own);
+  announcing that something is loading is then up to you. Under
   `prefers-reduced-motion: reduce`, the motion of each body part stops and only a gentle pulse in brightness
   remains.
 - The species metadata (Japanese name, English name, scientific name, and the available behaviors and morphs)
