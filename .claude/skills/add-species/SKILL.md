@@ -101,6 +101,10 @@ What the file exports (`scripts/gen-registry.mjs` reads this shape):
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+// Central bearded dragon (Pogona vitticeps). Spec: specs/003-bearded-dragon/spec.md
+//
+// The viewpoint, what is drawn, then the behaviors and the morphs, in a few lines.
+
 export const BEARDED_DRAGON_INFO = {
   id: "bearded-dragon",
   nameJa: "…", nameEn: "…", scientificName: "Genus species",
@@ -144,6 +148,9 @@ export function BeardedDragonSpinner(
 }
 ```
 
+Keep `id`, `nameJa`, `nameEn` in that order, next to each other, in every behavior and morph entry:
+`scripts/gen-registry.mjs` reads them as text and stops when `nameEn` does not come right after `nameJa`.
+
 ### Rule for imports
 
 - **Every relative import under `src/` is written with the `.js` extension**, in the species file and in
@@ -167,18 +174,23 @@ export function BeardedDragonSpinner(
   motion rules under it: `.rs-bd-b-arm-wave .rs-bd-arm{animation:…}`. Rules without a behavior class apply
   in every behavior (blinking, breathing, and so on).
 - **There is one artwork (`ART`), whatever the behavior.** Parts shown only in a certain behavior (a tongue,
-  a spread frill, and so on) are hidden by default (`transform:scale(0)`, `opacity:0`) and brought out by
-  that behavior's keyframes.
-- Draw it so that **the artwork without animation is the "rest pose" in every behavior** (under reduced
-  motion, every animation is switched off).
+  a spread frill, and so on) are hidden by default (`transform:scale(0)`, `opacity:0`) and brought out in
+  one of two ways. They differ under reduced motion, where every animation is switched off:
+  - **By that behavior's keyframes**, when the part or the pose belongs to the motion. Under reduced motion
+    it goes back to the common rest pose (the plumed basilisk's `water-run` stops sitting on its branch).
+  - **By a static rule** under `rs-<abbreviation>-b-<behavior>`, when the part, the pose or the placement
+    has to hold under reduced motion too (the mamushi's `ambush` keeps its head low, with the fallen leaves
+    on the ground).
+- **The artwork without animation, together with the static rules of the behavior, is the "rest pose" of
+  that behavior.** Write it in the spec's Edge Cases, per behavior where it differs. Do not turn one way into the other in an existing species without checking its spec.
 - One cycle (`cycleSeconds`) may be set per behavior (2–6 seconds). Make the period of every motion that
   applies in that behavior a divisor of it. Make the period of rules without a behavior class
   **a divisor of one cycle of every behavior**.
 
 ### Rules for morphs (`morph`)
 
-- Add **only morphs that really exist**, after writing them into the spec with sources. 3–6 single morphs
-  that are widely known by their trade names (do not cover combination morphs exhaustively). For a wild
+- Add **only morphs that really exist**, after writing them into the spec with sources. Up to 6 single
+  morphs that are widely known by their trade names (do not cover combination morphs exhaustively). For a wild
   species, or a species with no morphs in the trade, **just one** (`normal`, the wild type) is fine. If a
   regional population or a natural color variation is well known (for example, the albino Japanese rat
   snake = the white snakes of Iwakuni), it may be added.
@@ -186,6 +198,11 @@ export function BeardedDragonSpinner(
   kebab-case (`mack-snow`).
 - **A morph changes only colors and pattern.** It does not change shape or motion. In `Palette.morphs`,
   write the diff from the default (only the tokens that change).
+- Exception (core FR-027): when the options are sexes or life stages of the wild type rather than breeds, and
+  the per-species spec says so, an option may also change the outline where the animal's really differs, with
+  static rules under `rs-<abbreviation>-m-<morph>` (the plumed basilisk's `female` has a smaller head
+  crest and no sails). It still does not change the motion, and no behavior may animate a part whose shape a morph rule sets: the
+  animation would override the rule.
 - For a morph that removes the pattern, point the spot token at the body token (`spot: "var(--rs-body)"`),
   and make the mono assignment `mono: { spot: "ink" }` as well. Do not repeat the body's hex in the spot
   token: the `color` prop replaces only the body token, and the pattern would come back in the morph's own
@@ -199,9 +216,11 @@ export function BeardedDragonSpinner(
 
 - Coordinates are `viewBox="0 0 100 100"`. The artwork uses 80–90 % of the frame and
   **never goes outside the frame at any moment of the motion** (whatever goes outside is clipped).
-- **A flat design with fills only.** No outlines, gradients, shadows or filters. Simple rounded shapes;
-  details are circles, ellipses and short lines.
-- 3–6 color tokens (`body`, `spot`, `eye`, and so on). Color uses the species' natural body colors, chosen
+- **A flat design: solid fills and solid strokes** (thick lines for limbs, tails and snake bodies; a thin edge
+  only where it separates overlapping parts). No gradients, shadows or filters. Simple rounded shapes; details
+  are circles, ellipses and short lines.
+- 3–6 color tokens (`body`, `spot`, `eye`, and so on); more only when a part or a behavior needs a color of
+  its own, with the reason in the plan. Color uses the species' natural body colors, chosen
   so that **the outline is visible on both white (`#ffffff`) and a dark background (`#0d1117`)** (do not use
   near-white or near-black colors for the parts that form the outline).
 - Mono assigns `ink` to the parts that form the outline and `paper` to the details (spots, eyes, seams).
@@ -231,6 +250,7 @@ judged by eye.
   `tests/species.test.ts` check this).
 - Every class name and keyframes name starts with `rs-<abbreviation>-` (a `<style>` inside an SVG applies to
   the whole document).
+- A class without a rule may be used as a test hook. Name it after the part it marks (`rs-gi-crest`).
 - Do not write `<`, `>` or `&` (they land where they are parsed as HTML. The child combinator `>` cannot be
   used; the descendant combinator can).
 - A motion always has the form `animation:<name> calc(<seconds>s / var(--rs-speed)) <easing> infinite`, with
@@ -368,8 +388,10 @@ exceeds 5 kB, simplify the artwork (fewer digits in coordinates, fewer parts, fe
 
 ```bash
 pnpm run registry        # regenerates src/species.ts, src/spinners/registry.ts, src/index.ts and the species table in README.md
-pnpm run test            # the species list, generic component and Gallery tests must pass with the new species
+pnpm run test            # the species list, generic component and story file tests must pass with the new species
 ```
+
+No test renders the Gallery. Look at the new species there at a small size: `gallery--small` (§6).
 
 A species becomes part of the package when it is registered, and from then on users can see it. In the
 same PR, add a line to `CHANGELOG.md` under `## [Unreleased]` (create the group heading if it is not there
