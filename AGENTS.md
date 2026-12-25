@@ -70,6 +70,9 @@ devcontainer exec --workspace-folder . <command>           # run inside
 in the skill `add-species` (spec and sources → plan and tasks → implementation → story → tests → visual
 check → checks → registry → PR). The rules for artwork and CSS are there too.
 
+When there is only the name of an animal, start with the skill `add-animal`: it investigates the species, decides
+whether and how it can become a spinner, and hands over to `add-species` for the build.
+
 - Species metadata (Japanese name, English name, scientific name, selectable behaviors, selectable morphs)
   is held by the species file as `<SPECIES>_INFO`.
 - Every species has one or more behaviors (`behavior`) and one or more morphs (`morph`). Add **only morphs

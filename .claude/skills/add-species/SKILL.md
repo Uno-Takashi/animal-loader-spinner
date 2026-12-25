@@ -5,6 +5,9 @@ description: Use when adding a new animal spinner to animal-loader-spinner ("add
 
 # Add a species (animal-loader-spinner)
 
+With only the name of an animal, start with the skill `add-animal`: it finds out what is known, chooses the behaviors
+and the view, and comes back here to build.
+
 1 species = 1 spec = 1 component = 1 PR. The models to follow are `specs/002-leopard-gecko/` and
 `src/reptiles/leopard-gecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
 `specs/001-spinner-core/` and `src/core/`. It is not repeated here.
@@ -59,10 +62,10 @@ devcontainer exec --workspace-folder <repository root> bash -lc \
 - Put captured images in the worktree's `.captures/` (git ignores it; they can be read directly from the
   host).
 - **When working in parallel, do not touch shared files**: `src/index.ts`, `src/<group>.ts`,
-  `src/registry/` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`, `CHANGELOG.md`.
+  `src/registry/`, `src/stories/translations/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`, `CHANGELOG.md`.
   Touch only the
-  four places that belong to your species (`specs/<NNN>-<id>/`, `src/<group>/<id>.tsx`,
-  `<id>.stories.tsx`, `tests/<group>/<id>.test.tsx`).
+  places that belong to your species (`specs/<NNN>-<id>/`, `src/<group>/<id>.tsx`, `<id>.stories.tsx`,
+  `src/stories/translations/<id>.ts`, `tests/<group>/<id>.test.tsx`).
 
 ## 1. Spec (what and why)
 
@@ -459,7 +462,7 @@ the PR template.
 When working in parallel, do not commit the registration or the changelog line (the generated files and
 `CHANGELOG.md` would conflict; the integrator writes the lines for the species being registered). Running
 `pnpm run registry` locally to check is fine, but restore the files with
-`git checkout -- 'src/*.ts' src/registry README.md` before committing. The
+`git checkout -- 'src/*.ts' src/registry src/stories/translations/index.ts README.md` before committing. The
 integrator opens the registry PR after the species branches have been merged into `main`. `registry:check`
 (and the tests) pass even when there are species files that are not registered yet.
 
