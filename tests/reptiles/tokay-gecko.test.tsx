@@ -39,6 +39,8 @@ describe("Tokay gecko", () => {
     morphs: ["normal", "powder-blue", "granite", "leucistic"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "eye", "mouth"],
+    paperOf: { "powder-blue": ["eye", "mouth"], leucistic: ["eye", "mouth"] },
   });
 
   describe("Behavior: Threat gape", () => {
@@ -237,25 +239,12 @@ describe("Tokay gecko", () => {
       expect(frame.style.getPropertyValue("--rs-mouth")).toBe("#e0647a");
     });
 
-    it("FR-013: in mono, the body is ink, the spots, eye and mouth are paper, and the pupil is ink", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-wall")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-pupil")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-mouth")).toBe("var(--rs-paper)");
-    });
-
     it.each([["powder-blue"], ["leucistic"]] as const)(
-      "FR-015: %s has no spots (they take the body color; in mono they are not cut out)",
+      "FR-015: %s has no spots (they take the body color)",
       (morph) => {
         const color = setup({ morph }).frame;
         // The spots point at the body token, so they are the body's color whatever it is
         expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
-        const mono = setup({ morph, variant: "mono" }).frame;
-        expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
-        expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
       },
     );
 

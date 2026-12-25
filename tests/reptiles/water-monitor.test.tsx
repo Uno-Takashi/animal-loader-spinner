@@ -23,6 +23,8 @@ describe("Asian water monitor", () => {
     morphs: ["normal", "black-dragon"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "eye"],
+    paperOf: { "black-dragon": ["eye"] },
   });
 
   describe("Shape", () => {
@@ -214,15 +216,7 @@ describe("Asian water monitor", () => {
       expect(frame.querySelectorAll(".rs-wm-seg > .rs-wm-band").length).toBe(6);
     });
 
-    it("FR-013: in mono, the body is ink, and the ocelli, tail bands and eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
-    });
-
-    it("FR-014: Black Dragon has no yellow markings (not cut out in mono either) and is charcoal, not pure black", () => {
+    it("FR-014: Black Dragon has no yellow markings and is charcoal, not pure black", () => {
       const color = setup({ morph: "black-dragon" }).frame;
       const body = color.style.getPropertyValue("--rs-body");
       // The markings point at the body token, so they are the body's color whatever it is
@@ -231,9 +225,6 @@ describe("Asian water monitor", () => {
       // Dark, but far enough from black to show on a dark background
       expect(Math.max(...channels)).toBeLessThan(0x60);
       expect(Math.min(...channels)).toBeGreaterThan(0x30);
-      const mono = setup({ morph: "black-dragon", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
-      expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-016: a morph changes nothing but the palette (no morph rules in the CSS)", () => {

@@ -6,7 +6,9 @@ import {
   type Point,
   type Time,
   boxOf,
+  dashesOf,
   distance,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   isInside,
@@ -71,6 +73,8 @@ describe("Humboldt penguin", () => {
     morphs: ["normal", "juvenile"],
     primary: "body",
     secondary: "belly",
+    paper: ["belly", "throat", "pale", "skin", "stripe", "path", "fence"],
+    paperOf: { juvenile: ["belly", "band", "pale", "skin", "stripe", "path", "fence"] },
   });
 
   it("FR-001, FR-002, FR-004: trunk and tail in one piece, one band down the flank, spots, stiff flippers", () => {
@@ -216,12 +220,11 @@ describe("Humboldt penguin", () => {
   });
 
   it.each(TRAVELLING)("SC-002: in %s the marks and the fence close without a jump", (behavior) => {
-    const { pose, ground } = scene(behavior);
+    const { pose } = scene(behavior);
     const end = PERIODS[behavior] - 1e-6;
     for (const line of [".rs-hp-mark", ".rs-hp-picket"]) {
-      const dashes = (pose.value(line, "stroke-dasharray", 0) ?? "").split(" ").map(Number);
-      const length = dashes.reduce((a, b) => a + b) * pose.matrix(line, 0)[0];
-      const count = (ground(0) - ground(end)) / length;
+      const { at, repeat } = dashesOf(pose, line);
+      const count = (at(0) - at(end)) / repeat;
       expect(Math.round(count)).toBeGreaterThan(0);
       expect(count).toBeCloseTo(Math.round(count), 3);
       expect(pose.box(line, 0).left).toBeLessThan(-4);
@@ -232,11 +235,10 @@ describe("Humboldt penguin", () => {
   it.each(BEHAVIORS)("SC-002: in %s the bird stays in the frame and never jumps", (behavior) => {
     const { pose, times, bird } = scene(behavior);
     expectSeamless(pose, ".rs-hp-g");
+    expectInFrame(pose, PERIODS[behavior], { parts: ".rs-hp-h", overshoot: -1 });
     let before = bird(0);
     for (const t of times) {
       const now = bird(t);
-      const { left, right, top, bottom } = boxOf(now);
-      expect(Math.min(left, top, 100 - right, 100 - bottom), `at ${t}`).toBeGreaterThan(1);
       const step = Math.max(...now.map((p, i) => distance(p, before[i] as Point)));
       expect(step, `at ${t}`).toBeLessThan(5);
       before = now;
@@ -318,16 +320,10 @@ describe("Humboldt penguin", () => {
   });
 
   it.each([
-    ["normal", "body", "belly"],
-    ["juvenile", "belly", "body"],
-  ] as const)("FR-003, FR-010 to FR-012: the colors of %s", (morph, band, throat) => {
-    const mono = (name: string) => token({ morph, variant: "mono" }, name);
+    ["normal", "body"],
+    ["juvenile", "belly"],
+  ] as const)("FR-003, FR-011, FR-012: the colors of %s", (morph, band) => {
     expect(token({ morph }, "band")).toBe(`var(--rs-${band})`);
-    expect([mono("band"), mono("throat")]).toEqual([mono(band), mono(throat)]);
-    expect(mono("body")).not.toBe(mono("belly"));
-    for (const name of ["rim", "foot", "far", "eye", "post", "mark"])
-      expect(mono(name), name).toBe(mono("body"));
-    for (const name of ["pale", "skin", "stripe"]) expect(mono(name), name).toBe(mono("belly"));
     // Dark feet, not orange ones, and pink skin
     expect(Math.max(...channels(token({ morph }, "foot")))).toBeLessThan(0x80);
     const [red, green, blue] = channels(token({ morph }, "skin"));

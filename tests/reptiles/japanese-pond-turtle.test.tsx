@@ -49,6 +49,7 @@ describe("Japanese pond turtle", () => {
     morphs: ["normal"],
     primary: "shell",
     secondary: "skin",
+    paper: ["seam", "eye"],
   });
 
   describe("Behavior: Bask", () => {
@@ -423,15 +424,8 @@ describe("Japanese pond turtle", () => {
       expect(frame.querySelectorAll(".rs-jp-web .rs-jp-skin").length).toBe(4);
     });
 
-    it("FR-015: in mono, the shell, head, limbs and tail are ink, and the seams, keel and eyes are paper", () => {
-      const { frame, css } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-head")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-seam")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      // The keel is drawn with the seam token
-      expect(css).toMatch(/\.rs-jp-keel\{[^}]*stroke:var\(--rs-seam\)/);
+    it("FR-015: the keel has the color of the seams", () => {
+      expect(setup().css).toMatch(/\.rs-jp-keel\{[^}]*stroke:var\(--rs-seam\)/);
     });
 
     it("FR-017: there is only one morph, the wild type", () => {

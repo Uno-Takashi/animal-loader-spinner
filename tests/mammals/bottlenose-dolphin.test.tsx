@@ -8,7 +8,9 @@ import { channels, contrast, lightness, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
+  dashesOf,
   distance,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   moments,
@@ -45,11 +47,7 @@ function dolphin(behavior: Behavior) {
     /** How far the tail is bent against the chest; negative is an arched back. */
     bend: (t: Time) => turnOf(pose.matrix(NEAR_FLUKE, t, ".rs-dl-r")),
     /** How far the lines of the water have moved, to the right. */
-    water: (t: number) =>
-      -Number.parseFloat(
-        pose.value(behavior === "swim" ? ".rs-dl-deep" : ".rs-dl-rip", "stroke-dashoffset", t) ??
-          "",
-      ),
+    water: dashesOf(pose, behavior === "swim" ? ".rs-dl-deep" : ".rs-dl-rip").at,
     surface: (surface.top + surface.bottom) / 2,
   };
 }
@@ -64,6 +62,7 @@ describe("Bottlenose dolphin", () => {
     morphs: ["normal", "albino"],
     primary: "body",
     secondary: "belly",
+    paper: ["edge", "eye", "line"],
   });
 
   it("FR-001: it faces right, and the water with its surface passes to the left while it travels", () => {
@@ -267,12 +266,8 @@ describe("Bottlenose dolphin", () => {
 
   it("SC-002: the dolphin stays in the frame and nothing jumps at the seam", () => {
     for (const behavior of BEHAVIORS) {
-      const { pose, times, body } = dolphin(behavior);
-      for (const t of times) {
-        const { left, right, top, bottom } = body(t);
-        expect(Math.min(left, top), `${behavior} at ${t}`).toBeGreaterThan(1);
-        expect(Math.max(right, bottom), `${behavior} at ${t}`).toBeLessThan(99);
-      }
+      const { pose } = dolphin(behavior);
+      expectInFrame(pose, SECONDS[behavior], { overshoot: -1 });
       // FR-001 looks at the seam of the surface
       expectSeamless(pose, ".rs-dl-top");
     }

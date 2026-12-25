@@ -53,6 +53,7 @@ describe("Savannah monitor", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "eye"],
   });
 
   describe("Behavior: Tongue-flicking walk", () => {
@@ -315,15 +316,6 @@ describe("Savannah monitor", () => {
       const { frame } = setup();
       expect(frame.querySelectorAll("circle.rs-sm-spot").length).toBeGreaterThanOrEqual(12);
       expect(frame.querySelectorAll(".rs-sm-seg ellipse.rs-sm-spot").length).toBe(TAIL.length);
-    });
-
-    it("FR-013: in mono, the body, tongue and soil are ink, and the spots and eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-soil")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-015: the only morph is Normal (wild type)", () => {

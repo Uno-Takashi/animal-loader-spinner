@@ -73,6 +73,7 @@ describe("Western lowland gorilla", () => {
     morphs: ["silverback", "female", "albino"],
     primary: "body",
     secondary: "silver",
+    paper: ["eye", "line", "hem"],
   });
 
   it("FR-001, FR-002, FR-010: two arms, two legs, one face with two eyes, and nothing else", () => {
@@ -360,7 +361,7 @@ describe("Western lowland gorilla", () => {
     expect(albino.strokes(".rs-gr-a", 0)).toEqual(male.strokes(".rs-gr-a", 0));
   });
 
-  it("FR-011, FR-012: the colors of the three, and what mono cuts out", () => {
+  it("FR-011: the colors of the three", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
       setup(props).frame.style.getPropertyValue(`--rs-${name}`);
     const silverback = { morph: "silverback" } as const;
@@ -375,12 +376,5 @@ describe("Western lowland gorilla", () => {
     expect(red).toBeGreaterThan(Math.max(green, blue) + 40);
     const [r, , b] = channels(token(albino, "eye"));
     expect(b).toBeGreaterThan(r + 40);
-    const mono = { variant: "mono" } as const;
-    const [ink, paper] = [token(mono, "body"), token(mono, "eye")];
-    expect(ink).not.toBe(paper);
-    for (const name of ["far", "crown", "silver", "chest", "skin", "farskin", "ground"]) {
-      expect(token(mono, name)).toBe(ink);
-    }
-    for (const name of ["line", "hem"]) expect(token(mono, name)).toBe(paper);
   });
 });

@@ -65,6 +65,7 @@ describe("Japanese rhinoceros beetle", () => {
     morphs: ["normal", "red", "black"],
     primary: "body",
     secondary: "horn",
+    paper: ["line", "sap"],
   });
 
   it("FR-002: the horn of the head forks twice into four tips and is what reaches farthest", () => {
@@ -422,14 +423,9 @@ describe("Japanese rhinoceros beetle", () => {
     }
   });
 
-  it("FR-010, FR-011: mono cuts out the seam, the eye and the sap; the morphs differ in lightness", () => {
+  it("FR-011: the morphs differ in lightness", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
       setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    const ink = token({ variant: "mono" }, "body");
-    for (const name of ["horn", "edge", "bark", "wing", "brush", "shine"]) {
-      expect(token({ variant: "mono" }, name)).toBe(ink);
-    }
-    for (const name of ["line", "sap"]) expect(token({ variant: "mono" }, name)).not.toBe(ink);
     for (const morph of ["normal", "red", "black"] as const) {
       // Dark, but none so dark that it is lost on the dark background (#0d1117)
       expect(lightness(token({ morph }, "horn"))).toBeGreaterThan(lightness("#0d1117") + 90);

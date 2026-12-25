@@ -6,6 +6,8 @@ import {
   type Point,
   type Time,
   boxOf,
+  dashesOf,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   isInside,
@@ -76,6 +78,7 @@ describe("Lion", () => {
     morphs: ["male", "dark-mane", "female", "white"],
     primary: "body",
     secondary: "mane",
+    paper: ["edge", "eye", "line", "lock", "mouth", "tongue", "tooth"],
   });
 
   it.each(BEHAVIORS)("SC-002: %s goes on without a jump", (behavior) => {
@@ -84,13 +87,7 @@ describe("Lion", () => {
 
   it.each(BEHAVIORS)("SC-004: %s stays inside the frame", (behavior) => {
     const { pose, seconds } = body(behavior);
-    for (const part of [".rs-li-o", ".rs-li-d", ".rs-li-t0"]) {
-      for (const t of moments(seconds, 0.1)) {
-        const { left, right, top, bottom } = pose.box(part, t);
-        expect(Math.min(left, top), `${part} at ${t}`).toBeGreaterThan(0.5);
-        expect(Math.max(right, bottom), `${part} at ${t}`).toBeLessThan(99.5);
-      }
-    }
+    expectInFrame(pose, seconds, { except: ".rs-li-gr", overshoot: -0.5 });
   });
 
   it("FR-001: the head is to the right of the tail, and the mouth in front of the mane", () => {
@@ -142,10 +139,7 @@ describe("Lion", () => {
 
   describe("walk", () => {
     const { pose, leg, rise, seconds } = body("walk");
-    const ground = (t: number) => {
-      const offset = Number.parseFloat(pose.value(".rs-li-gr", "stroke-dashoffset", t) ?? "");
-      return -offset * pose.matrix(".rs-li-gr", t)[0];
-    };
+    const ground = dashesOf(pose, ".rs-li-gr");
 
     // The ball of a foot, in the coordinates it is drawn in
     it.each([
@@ -157,13 +151,11 @@ describe("Lion", () => {
       "FR-005: the %s %s foot lands at %d s, carries weight for 1.3 s without sliding, and is lifted",
       (side, _, landing, part, ball) => {
         const place = (t: number) => pose.point(leg(side, part), ball, t);
-        // A dash moves by whole patterns at the seam
-        const repeat = 38 * pose.matrix(".rs-li-gr", 0)[0];
-        expectPlanted(place, ground, {
+        expectPlanted(place, ground.at, {
           from: landing + 0.02,
           to: landing + 1.3,
           slack: 0.3,
-          repeat,
+          repeat: ground.repeat,
         });
         expect(place(landing + 1.66)[1]).toBeLessThan(place(landing + 0.5)[1] - 2);
       },
@@ -263,16 +255,5 @@ describe("Lion", () => {
       .flatMap((line) => pose.strokes(line, "rest").flat())
       .filter((point) => !outlines.some((outline) => isInside(point, outline, 0.3)));
     expect(outside).toEqual([]);
-  });
-
-  it("FR-010: in mono the outline is ink, and the lines, the eye and the open mouth are paper", () => {
-    const { style } = setup({ variant: "mono" }).frame;
-    const tokens = (value: string) =>
-      [...style].filter((name) => style.getPropertyValue(name) === `var(--rs-${value})`).sort();
-    const paper = ["edge", "eye", "line", "lock", "mouth", "tongue", "tooth"];
-    expect(tokens("paper")).toEqual(paper.map((token) => `--rs-${token}`));
-    expect(tokens("ink")).toEqual(
-      expect.arrayContaining(["--rs-body", "--rs-mane", "--rs-ruff", "--rs-far", "--rs-dark"]),
-    );
   });
 });

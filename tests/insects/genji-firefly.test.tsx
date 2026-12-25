@@ -9,6 +9,7 @@ import {
   type Time,
   boxOf,
   distance,
+  expectInFrame,
   expectSeamless,
   isInside,
   isOver,
@@ -71,6 +72,7 @@ describe("Genji firefly", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "glow",
+    paper: ["lit", "lantern", "pink", "shine", "rib"],
   });
 
   it("FR-001, FR-002: heads right; hangs steeply in flight, sits nearly level on the leaf", () => {
@@ -433,17 +435,6 @@ describe("Genji firefly", () => {
     }
   });
 
-  it("FR-011: in mono the shapes are ink and the lines, the thorax and the lantern paper", () => {
-    const { frame } = setup({ variant: "mono" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    for (const name of ["body", "glow", "edge", "eye", "wing", "leaf"]) {
-      expect(token(name), name).toBe("var(--rs-ink)");
-    }
-    for (const name of ["lit", "lantern", "pink", "shine", "rib"]) {
-      expect(token(name), name).toBe("var(--rs-paper)");
-    }
-  });
-
   it("FR-012: without motion the light is on, strongest inside", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const { frame } = setup({ behavior: id });
@@ -472,15 +463,7 @@ describe("Genji firefly", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const pose = posed(id);
       expectSeamless(pose);
-      const parts = seen(pose, "path,circle,ellipse");
-      for (const t of ["rest" as const, ...moments(cycleSeconds, 0.07)]) {
-        for (const part of parts) {
-          const { left, right, top, bottom } = pose.box(part, t);
-          const where = `${id} at ${t}: ${part.getAttribute("class")}`;
-          expect(Math.min(left, top), where).toBeGreaterThan(0);
-          expect(Math.max(right, bottom), where).toBeLessThan(100);
-        }
-      }
+      expectInFrame(pose, cycleSeconds);
     }
   });
 });

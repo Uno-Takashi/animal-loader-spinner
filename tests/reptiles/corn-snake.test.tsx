@@ -31,6 +31,7 @@ describe("Corn snake", () => {
     morphs: ["normal", "amelanistic", "anerythristic", "caramel", "lavender"],
     primary: "body",
     secondary: "blotch",
+    paper: ["blotch", "eye"],
   });
 
   describe("Shape", () => {
@@ -228,15 +229,6 @@ describe("Corn snake", () => {
       expect(frame.style.getPropertyValue("--rs-edge")).toBe("#3a1c14");
     });
 
-    it("FR-010: in mono, the body and the blotch edges are ink, and the blotches and eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-edge")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-blotch")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-    });
-
     it("each morph has a different blotch color", () => {
       const colors = CORN_SNAKE_INFO.morphs.map((m) =>
         setup({ morph: m.id }).frame.style.getPropertyValue("--rs-blotch"),
@@ -268,12 +260,8 @@ describe("Corn snake", () => {
     });
 
     it("FR-018: morphs change only the colors (no per-morph rules for shape or motion)", () => {
-      const { css } = setup({ morph: "lavender" });
+      const { css } = setup();
       expect(css).not.toMatch(/\.rs-cs-m-/);
-      // In mono, every morph gets the same assignment
-      const mono = setup({ morph: "lavender", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(mono.style.getPropertyValue("--rs-blotch")).toBe("var(--rs-paper)");
     });
   });
 });

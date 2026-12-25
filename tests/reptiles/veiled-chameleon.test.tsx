@@ -26,6 +26,7 @@ describe("Veiled chameleon", () => {
     primary: "body",
     secondary: "band",
     sameColorAs: { translucent: "normal" },
+    paper: ["band", "glow", "eye"],
   });
 
   describe("Shape", () => {
@@ -193,16 +194,6 @@ describe("Veiled chameleon", () => {
       expect(frame.style.getPropertyValue("--rs-body")).toBe("#58a83c");
       expect(frame.style.getPropertyValue("--rs-band")).toBe("#d9b534");
       expect(frame.style.getPropertyValue("--rs-glow")).toBe("#5ff2e0");
-    });
-
-    it("FR-010: in mono, the body, branch and tongue are ink, and the bands, bright bands and pupil are paper (the band color does not change)", () => {
-      const { frame } = setup({ variant: "mono" });
-      for (const token of ["body", "branch", "flesh"]) {
-        expect(frame.style.getPropertyValue(`--rs-${token}`), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["band", "glow", "eye"]) {
-        expect(frame.style.getPropertyValue(`--rs-${token}`), token).toBe("var(--rs-paper)");
-      }
     });
 
     it("FR-017: the depigmented patches (toes up to the lower legs, casque, jaw) take the pigment-free color only in Translucent", () => {

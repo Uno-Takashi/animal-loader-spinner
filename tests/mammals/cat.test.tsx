@@ -67,6 +67,11 @@ describe("Cat", () => {
     morphs: [...MORPHS],
     primary: "body",
     secondary: "mark",
+    paper: ["iris", "line", "pink", "hem"],
+    paperOf: {
+      "brown-tabby": ["iris", "line", "pink", "hem", "mark"],
+      "red-tabby": ["iris", "line", "pink", "hem", "mark"],
+    },
   });
 
   it("SC-002: nothing jumps at the seam of the cycle", () => {
@@ -408,20 +413,10 @@ describe("Cat", () => {
       );
   });
 
-  it("FR-010: mono keeps the silhouette in ink and cuts out the face and the stripes", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
+  it("FR-010: only the tabbies have stripes", () => {
     for (const morph of MORPHS) {
-      const mono = { morph, variant: "mono" } as const;
-      for (const name of ["body", "far", "edge", "patcha", "patchb", "light", "pupil", "cushion"]) {
-        expect(token(mono, name), name).toBe("var(--rs-ink)");
-      }
-      for (const name of ["iris", "line", "pink", "hem"]) {
-        expect(token(mono, name), name).toBe("var(--rs-paper)");
-      }
-      const tabby = morph.endsWith("tabby");
-      expect(token(mono, "mark")).toBe(tabby ? "var(--rs-paper)" : "var(--rs-ink)");
-      expect(token({ morph }, "mark") === "transparent").toBe(!tabby);
+      const mark = setup({ morph }).frame.style.getPropertyValue("--rs-mark");
+      expect(mark === "transparent", morph).toBe(!morph.endsWith("tabby"));
     }
   });
 

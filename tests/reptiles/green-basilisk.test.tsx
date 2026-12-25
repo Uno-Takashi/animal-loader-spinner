@@ -29,6 +29,7 @@ describe("Plumed basilisk", () => {
     primary: "body",
     secondary: "spot",
     sameColorAs: { female: "normal" },
+    paper: ["line", "spot", "eye"],
   });
 
   describe("Morphology", () => {
@@ -253,16 +254,6 @@ describe("Plumed basilisk", () => {
       expect(frame.querySelectorAll(".rs-gb-eye").length).toBe(1);
       expect(frame.querySelectorAll(".rs-gb-pupil").length).toBe(1);
       expect(frame.querySelectorAll(".rs-gb-spot").length).toBeGreaterThanOrEqual(3);
-    });
-
-    it("FR-014: in mono, the body, branch and water are ink, and the lines, spots and eye are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      for (const token of ["--rs-body", "--rs-branch", "--rs-water"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["--rs-line", "--rs-spot", "--rs-eye"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
-      }
     });
 
     it("FR-016: the female hides both sails and shrinks the head crest, with the same colors and motion", () => {

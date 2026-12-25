@@ -10,6 +10,7 @@ import {
   apply,
   boxOf,
   distance,
+  expectInFrame,
   expectSeamless,
   isInside,
   moments,
@@ -82,6 +83,7 @@ describe("Red runner cockroach", () => {
     morphs: ["male", "female", "nymph"],
     primary: "body",
     secondary: "shield",
+    paper: ["eye", "line", "stripe"],
   });
 
   it("FR-001: from above: a flat oval body, and the right side is the left one mirrored", () => {
@@ -192,28 +194,11 @@ describe("Red runner cockroach", () => {
   });
 
   it("FR-005: no part leaves the frame at any moment of either behavior", () => {
-    for (const { id, cycleSeconds } of BEHAVIORS) {
-      const pose = posed(id);
-      const [a, b] = pose.matrix(GO, 0);
-      const scale = Math.hypot(a, b);
-      // The parts of every morph, the hidden ones included. The spines are short of the claws.
-      const parts = pose
-        .all("path:not(.rs-rr-line,.rs-rr-seam,.rs-rr-stripe,.rs-rr-rim,.rs-rr-shine)")
-        .map((part) => ({
-          part,
-          points: outline(part),
-          half: (strokeWidth(pose, part) / 2) * scale,
-        }));
-      expect(parts.length).toBeGreaterThan(30);
-      for (const t of moments(cycleSeconds, cycleSeconds / 180)) {
-        for (const { part, points, half } of parts) {
-          const m = pose.matrix(part, t);
-          const reach = points.flatMap((p) => apply(m, p)).map((v) => Math.abs(v - 50));
-          const where = `${id}: ${part.getAttribute("class")} at ${t}`;
-          expect(Math.max(...reach) + half, where).toBeLessThanOrEqual(49.5);
-        }
+    for (const { id, cycleSeconds } of BEHAVIORS)
+      for (const { id: morph } of RED_RUNNER_ROACH_INFO.morphs) {
+        const pose = poseOf(setup({ behavior: id, morph }).frame);
+        expectInFrame(pose, cycleSeconds, { step: cycleSeconds / 180, overshoot: -0.5 });
       }
-    }
   });
 
   it("FR-006, FR-007: a foot stays on its spot of the ground for more than half of a step", () => {
@@ -410,18 +395,6 @@ describe("Red runner cockroach", () => {
     expect(channels(color("nymph", "shield"))[0]).toBeGreaterThan(
       channels(color("nymph", "body"))[0] * 1.8,
     );
-  });
-
-  it("FR-012: in mono the animal is ink, and the eyes, stripes and lines are cut out", () => {
-    for (const morph of ["male", "female", "nymph"] as const) {
-      const { style } = setup({ variant: "mono", morph }).frame;
-      const value = (token: string) => style.getPropertyValue(`--rs-${token}`);
-      const ink = value("body");
-      const paper = value("eye");
-      expect(paper).not.toBe(ink);
-      for (const token of ["shield", "leg", "edge", "shine"]) expect(value(token)).toBe(ink);
-      for (const token of ["line", "stripe"]) expect(value(token)).toBe(paper);
-    }
   });
 
   it("FR-012: every line and stripe ends inside the part it is drawn on", () => {

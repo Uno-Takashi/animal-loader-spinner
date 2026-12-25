@@ -65,6 +65,7 @@ describe("Ezo flying squirrel", () => {
     morphs: ["winter", "summer"],
     primary: "body",
     secondary: "belly",
+    paper: ["eye", "glint", "dark", "mouth", "line", "fold", "groove", "hole", "chest", "gap"],
   });
 
   it("FR-001: each behavior shows its own picture and no other, without motion too", () => {
@@ -475,16 +476,7 @@ describe("Ezo flying squirrel", () => {
     expect(warmth.summer).toBeGreaterThan(60);
   });
 
-  it("FR-011: mono is one ink silhouette with the details cut out", () => {
-    const token = (name: string) =>
-      setup({ variant: "mono" }).frame.style.getPropertyValue(`--rs-${name}`);
-    const [ink, paper] = [token("body"), token("eye")];
-    expect(ink).not.toBe(paper);
-    for (const name of ["belly", "web", "pink", "whisker", "bark", "food"])
-      expect(token(name)).toBe(ink);
-    for (const name of ["dark", "mouth", "line", "fold", "groove", "hole", "chest", "gap"]) {
-      expect(token(name)).toBe(paper);
-    }
+  it("FR-011: the edge of the hands is for mono alone", () => {
     expect(setup().frame.style.getPropertyValue("--rs-gap")).toBe("transparent");
   });
 });

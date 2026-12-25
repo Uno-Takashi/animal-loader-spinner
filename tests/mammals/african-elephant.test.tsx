@@ -6,7 +6,9 @@ import {
   type Point,
   type Time,
   boxOf,
+  dashesOf,
   distance,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   moments,
@@ -72,6 +74,7 @@ describe("African elephant", () => {
     morphs: ["gray", "tsavo-red", "etosha-white"],
     primary: "body",
     secondary: "ear",
+    paper: ["edge", "eye", "line", "nail", "rim"],
   });
 
   it("FR-001: the back is lower in the middle than at the rump and the withers", () => {
@@ -206,9 +209,7 @@ describe("African elephant", () => {
 
   it("FR-008: each foot stands on the passing ground for more than half of the stride", () => {
     const { legs, pose } = body("walk");
-    const scale = pose.matrix(".rs-ae-gr", 0)[0];
-    const ground = (t: number) =>
-      -scale * Number.parseFloat(pose.value(".rs-ae-gr", "stroke-dashoffset", t) ?? "");
+    const { at: ground, repeat } = dashesOf(pose, ".rs-ae-gr");
     const lands = legs.map(({ name, toe }) => {
       const low = Math.max(...moments(3.2, 0.02).map((t) => y(toe(t))));
       const down = (t: number) => y(toe(((t % 3.2) + 3.2) % 3.2)) > low - 0.05;
@@ -216,7 +217,7 @@ describe("African elephant", () => {
       const length = range(0, 3.2, 0.02).findIndex((d) => !down(start + d)) * 0.02;
       expect(Math.abs(length / 3.2 - 0.7), name).toBeLessThan(0.1);
       const to = start + length - 0.04;
-      expectPlanted(toe, ground, { from: start, to, slack: 0.35, repeat: 26.1 * scale });
+      expectPlanted(toe, ground, { from: start, to, slack: 0.35, repeat });
       return start;
     });
     // Hind foot, then the forefoot of the same side, then the other side half a stride later
@@ -245,15 +246,10 @@ describe("African elephant", () => {
     for (const behavior of BEHAVIORS) {
       const { pose, tip, legs } = body(behavior);
       expectSeamless(pose);
+      expectInFrame(pose, CYCLES[behavior], { except: ".rs-ae-gr" });
       for (const t of moments(CYCLES[behavior], 0.04)) {
         for (const point of [tip, ...legs.map(({ toe }) => toe)])
           expect(distance(point(t), point(t + 0.02)), `${behavior} at ${t}`).toBeLessThan(5);
-        for (const part of pose.all(".rs-ae-t0,.rs-ae-tk,.rs-ae-t,.rs-ae-d,.rs-ae-l,.rs-ae-w")) {
-          const { left, right, top, bottom } = pose.box(part, t);
-          const where = `${behavior}: ${part.getAttribute("class")} at ${t}`;
-          expect(Math.min(left, top), where).toBeGreaterThanOrEqual(0);
-          expect(Math.max(right, bottom), where).toBeLessThanOrEqual(100);
-        }
       }
     }
   });
@@ -276,11 +272,5 @@ describe("African elephant", () => {
     }
     expect(lightness(etosha[0] ?? "")).toBeGreaterThan(lightness(gray[0] ?? "") + 10);
     for (const i of [1, 2, 3]) expect(warmth(etosha[i])).toBeLessThan(warmth(gray[i]) / 2);
-  });
-
-  it("FR-010: mono cuts out lines, the edges of ear and tusk, nails and eye", () => {
-    const { style } = setup({ variant: "mono" }).frame;
-    const paper = [...style].filter((name) => style.getPropertyValue(name) === "var(--rs-paper)");
-    expect(paper.sort()).toEqual(["--rs-edge", "--rs-eye", "--rs-line", "--rs-nail", "--rs-rim"]);
   });
 });

@@ -33,6 +33,7 @@ describe("Aldabra giant tortoise", () => {
     morphs: ["normal"],
     primary: "shell",
     secondary: "skin",
+    paper: ["seam", "eye", "gap"],
   });
 
   describe("Behavior: Walk with the shell held high", () => {
@@ -381,16 +382,6 @@ describe("Aldabra giant tortoise", () => {
       const recolored = setup({ secondaryColor: "#654321" }).frame;
       expect(recolored.style.getPropertyValue("--rs-skin")).toBe("#654321");
       expect(recolored.style.getPropertyValue("--rs-gap")).toBe("var(--rs-skin)");
-    });
-
-    it("FR-013: in mono, the shell and the skin are ink, and the seams, the eye and the edge of the near legs are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-far")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-seam")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-gap")).toBe("var(--rs-paper)");
     });
 
     it("FR-015: there is only one morph, the wild type", () => {

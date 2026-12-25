@@ -12,6 +12,7 @@ import {
   type Point,
   type Time,
   boxOf,
+  expectInFrame,
   expectSeamless,
   poseOf,
   range,
@@ -86,6 +87,7 @@ describe("Eurasian eagle-owl", () => {
     morphs: ["normal", "siberian"],
     primary: "body",
     secondary: "wing",
+    paper: ["eye", "bill", "throat", "mark", "brow", "glint"],
   });
 
   it("FR-001: it calls leaning forward with the tail raised, and else sits upright with the tail down", () => {
@@ -498,18 +500,6 @@ describe("Eurasian eagle-owl", () => {
     expect(color("siberian", "throat")).toBe(color("normal", "throat"));
   });
 
-  it("FR-012: in mono the bird is ink, and the eyes, the bill, the throat and the markings are cut out", () => {
-    const { frame } = setup({ variant: "mono" });
-    const value = (token: string) => frame.style.getPropertyValue(`--rs-${token}`);
-    for (const token of ["body", "wing", "face", "leg", "tuft", "pupil", "edge", "rock"]) {
-      expect(value(token), token).toBe(value("body"));
-    }
-    for (const token of ["eye", "bill", "throat", "mark", "brow", "glint"]) {
-      expect(value(token), token).toBe(value("throat"));
-    }
-    expect(value("body")).not.toBe(value("throat"));
-  });
-
   it("FR-012: the full throat ends inside the body on both sides, so the head stays joined to it", () => {
     const s = scene("hoot");
     for (const t of ["rest" as const, ...range(0, 100)]) {
@@ -525,16 +515,10 @@ describe("Eurasian eagle-owl", () => {
   });
 
   it("FR-007 to FR-010, SC-002: nothing jumps at the seam, and nothing leaves the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      const s = scene(behavior);
-      expectSeamless(s.pose);
-      for (const t of ["rest" as const, ...range(0, 100, 5)]) {
-        const all = s.box("svg > g", t);
-        expect(all.left).toBeGreaterThan(1);
-        expect(all.top).toBeGreaterThan(1);
-        expect(all.right).toBeLessThan(99);
-        expect(all.bottom).toBeLessThan(99);
-      }
+    for (const { id, cycleSeconds } of EAGLE_OWL_INFO.behaviors) {
+      const { pose } = scene(id);
+      expectSeamless(pose);
+      expectInFrame(pose, cycleSeconds, { overshoot: -1 });
     }
   });
 

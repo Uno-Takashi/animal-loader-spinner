@@ -44,6 +44,7 @@ describe("Blue-tongued skink", () => {
     morphs: ["normal", "albino", "hypermelanistic"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "shade", "eye", "mouth"],
   });
 
   describe("Shape", () => {
@@ -285,15 +286,6 @@ describe("Blue-tongued skink", () => {
       const [r, g, b] = channels(frame.style.getPropertyValue("--rs-tongue"));
       expect(b).toBeGreaterThan(r);
       expect(b).toBeGreaterThan(g);
-    });
-
-    it("FR-014: in mono, the body and the tongue are ink, and the bands, edges, eye and mouth are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
-      for (const token of ["--rs-spot", "--rs-shade", "--rs-eye", "--rs-mouth"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
-      }
     });
 
     it("FR-016: Albino uses no black pigment, has a red eye, and its tongue is pink instead of blue", () => {

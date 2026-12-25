@@ -40,6 +40,8 @@ describe("Japanese mamushi", () => {
     morphs: ["normal", "red", "melanistic"],
     primary: "body",
     secondary: "blotch",
+    paper: ["blotch", "eye"],
+    paperOf: { melanistic: ["eye"] },
   });
 
   describe("Shape", () => {
@@ -385,14 +387,8 @@ describe("Japanese mamushi", () => {
       expect(normal.leaf).not.toBe(normal.body);
     });
 
-    it("FR-013: in mono, the body, the middles of the blotches, the pupil, the tongue and the leaves are ink; the rims, the stripe, the pit and the eye are paper", () => {
+    it("FR-013: the lines that set overlapping parts apart have the color of the eye", () => {
       const { frame, css } = setup({ variant: "mono" });
-      for (const token of ["--rs-body", "--rs-core", "--rs-tongue", "--rs-leaf"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["--rs-blotch", "--rs-eye"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
-      }
       // The lines that set overlapping parts apart are painted with the eye token, which stays
       // paper in every morph: between the two rows of the coil, under the jaw, and around each leaf
       expect(css).toContain(".rs-jm-sm{stroke:var(--rs-eye);stroke-width:1.3}");
@@ -416,7 +412,7 @@ describe("Japanese mamushi", () => {
       expect(red.leaf).toBe(normal.leaf);
     });
 
-    it("FR-015: Melanistic is dark all over without pure black, its blotches are nearly the body color, and in mono they are not cut out", () => {
+    it("FR-015: Melanistic is dark all over without pure black, and its blotches are nearly the body color", () => {
       const melanistic = colorsOf("melanistic");
       const body = channels(melanistic.body ?? "");
       expect(Math.max(...body)).toBeLessThan(0x50);
@@ -433,12 +429,6 @@ describe("Japanese mamushi", () => {
       // In color the eye is duller than in Normal, but still lighter than the body
       expect(lightness(melanistic.eye ?? "")).toBeLessThan(lightness(colorsOf("normal").eye ?? ""));
       expect(lightness(melanistic.eye ?? "")).toBeGreaterThan(lightness(melanistic.body ?? ""));
-      const { frame } = setup({ morph: "melanistic", variant: "mono" });
-      for (const token of ["--rs-body", "--rs-blotch", "--rs-core"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-ink)");
-      }
-      // The eye is still cut out, and so are the thin lines between overlapping parts
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-016: a morph changes only colors (no rule depends on the morph)", () => {

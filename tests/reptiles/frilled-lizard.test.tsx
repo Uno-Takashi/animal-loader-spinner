@@ -53,6 +53,7 @@ describe("Frilled lizard", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "frill",
+    paper: ["spot", "mouth", "eye", "rim"],
   });
 
   describe("Shape", () => {
@@ -258,15 +259,8 @@ describe("Frilled lizard", () => {
       expect(frame.style.getPropertyValue("--rs-rim")).toBe("transparent");
     });
 
-    it("FR-013: in mono the body and the frill are ink; the ridges, the mouth, the eye and the edges are paper", () => {
+    it("FR-013: an edge separates the spread frill from the body, and the head and the jaw from the frill", () => {
       const { frame, css } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-frill")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-mouth")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-rim")).toBe("var(--rs-paper)");
-      // An edge separates the spread frill from the body, and the head and the jaw from the frill
       expect(css).toMatch(/\.rs-fl-rim\{stroke:var\(--rs-rim\)/);
       expect(frame.querySelector(".rs-fl-frill .rs-fl-ruff.rs-fl-rim")).not.toBeNull();
       expect(frame.querySelector(".rs-fl-jaw .rs-fl-body.rs-fl-rim")).not.toBeNull();

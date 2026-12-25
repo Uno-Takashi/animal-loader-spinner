@@ -24,6 +24,7 @@ describe("Spiny-tailed lizard", () => {
     morphs: ["red", "yellow", "tan"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "ring", "eye"],
   });
 
   describe("Shape", () => {
@@ -202,15 +203,6 @@ describe("Spiny-tailed lizard", () => {
       expect(spot).toBe("#f8cf7a");
       expect(brightness(spot)).toBeGreaterThan(brightness(body));
       expect(brightness(ring)).toBeLessThan(brightness(body));
-    });
-
-    it("FR-013: in mono, the body is ink, and the spots, tail seams and eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-cool")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-ring")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it.each(UROMASTYX_INFO.morphs.map((m) => [m.id] as const))(

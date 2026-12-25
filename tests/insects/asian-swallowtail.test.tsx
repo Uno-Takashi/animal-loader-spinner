@@ -12,6 +12,7 @@ import {
   type Time,
   boxOf,
   distance,
+  expectInFrame,
   expectSeamless,
   isOver,
   moments,
@@ -76,6 +77,7 @@ describe("Asian swallowtail", () => {
     sameColorAs: { spring: "summer" },
     primary: "ground",
     secondary: "dark",
+    paper: ["ground", "shade", "rim", "orange", "vein"],
   });
 
   it("FR-001: the head is on the right and higher than the end of the abdomen", () => {
@@ -455,27 +457,7 @@ describe("Asian swallowtail", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const pose = posed(id);
       expectSeamless(pose);
-      const shapes = pose.all("path,ellipse,circle");
-      for (const t of ["rest" as const, ...moments(cycleSeconds, 0.1)]) {
-        for (const shape of shapes) {
-          if (pose.opacity(shape, t) === 0) continue;
-          const { left, right, top, bottom } = pose.box(shape, t);
-          const where = `${id} at ${t}: ${shape.getAttribute("class")}`;
-          expect(Math.min(left, top), where).toBeGreaterThan(0);
-          expect(Math.max(right, bottom), where).toBeLessThan(100);
-        }
-      }
-    }
-  });
-
-  it("FR-011: mono draws the outline in ink and cuts out the panels, the fringe and the orange", () => {
-    const { frame } = setup({ variant: "mono" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    for (const name of ["dark", "limb", "body", "leaf", "flower", "bloom", "egg", "blue"]) {
-      expect(token(name), name).toBe("var(--rs-ink)");
-    }
-    for (const name of ["ground", "shade", "rim", "orange", "vein"]) {
-      expect(token(name), name).toBe("var(--rs-paper)");
+      expectInFrame(pose, cycleSeconds);
     }
   });
 

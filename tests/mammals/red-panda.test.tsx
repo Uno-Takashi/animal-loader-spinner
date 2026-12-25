@@ -6,6 +6,7 @@ import { lightness, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
+  dashesOf,
   distance,
   expectPlanted,
   expectSeamless,
@@ -80,6 +81,7 @@ describe("Red panda", () => {
     morphs: ["styani", "fulgens"],
     primary: "body",
     secondary: "ring",
+    paper: ["pale", "light", "lash", "edge"],
   });
 
   it("FR-001: it faces left, and the face stays level and turned to the viewer", () => {
@@ -349,10 +351,7 @@ describe("Red panda", () => {
 
   it("FR-008: a foot on the ground moves with the ground, and two or more carry the body", () => {
     const { pose, hind, fore } = animal("walk");
-    // The dashes move against the offset, and the scene is scaled
-    const unit = pose.matrix(".rs-rp-ground", 0)[0];
-    const ground = (t: number) =>
-      -Number.parseFloat(pose.value(".rs-rp-ground", "stroke-dashoffset", t) ?? "") * unit;
+    const { at: ground, repeat } = dashesOf(pose, ".rs-rp-ground");
     expect(ground(0.1)).toBeGreaterThan(ground(0)); // to the right: it walks to the left
     const feet = [...hind, ...fore];
     for (const foot of feet) {
@@ -361,7 +360,7 @@ describe("Red panda", () => {
         from: down + 0.05,
         to: down + STRIDE * 0.62,
         slack: 2.4,
-        repeat: 22.42 * unit,
+        repeat,
       });
     }
     const step = 0.05;
@@ -421,17 +420,6 @@ describe("Red panda", () => {
 
   it("SC-002: nothing jumps at the seam", () => {
     for (const { id } of RED_PANDA_INFO.behaviors) expectSeamless(animal(id).pose);
-  });
-
-  it("FR-010: mono cuts the pale rings and the light parts of the face out of one ink shape", () => {
-    const { frame } = setup({ variant: "mono" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    for (const name of ["body", "limb", "far", "ring", "face", "mark", "eye", "bough"]) {
-      expect(token(name), name).toBe("var(--rs-ink)");
-    }
-    for (const name of ["pale", "light", "lash", "edge"]) {
-      expect(token(name), name).toBe("var(--rs-paper)");
-    }
   });
 
   it("FR-011: the Chinese form is darker, with a darker face and a stronger contrast in the tail", () => {

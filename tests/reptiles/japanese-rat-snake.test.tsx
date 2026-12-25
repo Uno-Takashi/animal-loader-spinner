@@ -47,6 +47,8 @@ describe("Japanese rat snake", () => {
     morphs: ["normal", "albino", "juvenile"],
     primary: "body",
     secondary: "stripe",
+    paper: ["stripe", "eye", "bark"],
+    paperOf: { albino: ["eye", "bark"] },
   });
 
   describe("Shape", () => {
@@ -315,17 +317,6 @@ describe("Japanese rat snake", () => {
       bark.forEach((value, i) => expect(rim[i]).toBeLessThan(value));
     });
 
-    it("FR-010: in mono, the snake is ink with the pattern and the eyes cut out; the trunk is its edges and marks", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      // The face of the trunk is paper so that the ink snake stays distinct from it
-      expect(frame.style.getPropertyValue("--rs-bark")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-rim")).toBe("var(--rs-ink)");
-    });
-
     it("the trunk is the same in every morph", () => {
       for (const token of TREE_TOKENS) {
         const colors = JAPANESE_RAT_SNAKE_INFO.morphs.map((m) =>
@@ -350,10 +341,6 @@ describe("Japanese rat snake", () => {
       const [red, green, blue] = channels(frame.style.getPropertyValue("--rs-eye"));
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
-      // In mono too, no stripes are cut out
-      const mono = setup({ morph: "albino", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-ink)");
-      expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-015: Juvenile is gray with brown crossbars in place of the stripes", () => {
@@ -375,9 +362,6 @@ describe("Japanese rat snake", () => {
         .map(Number);
       expect(dashes.length / 2).toBeGreaterThanOrEqual(12);
       expect(dashes[0]).toBeLessThan(dashes[1] ?? 0);
-      // In mono the crossbars are cut out
-      const mono = setup({ morph: "juvenile", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-paper)");
     });
 
     it("FR-016: morphs change only the colors and the pattern (no per-morph rules for shape or motion)", () => {

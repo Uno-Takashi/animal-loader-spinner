@@ -50,6 +50,7 @@ describe("Green iguana", () => {
     morphs: ["normal", "red", "blue", "albino"],
     primary: "body",
     secondary: "band",
+    paper: ["eye", "shield", "band"],
   });
 
   describe("Morphology", () => {
@@ -279,14 +280,8 @@ describe("Green iguana", () => {
       expect(frame.style.getPropertyValue("--rs-branch")).toBe("#8a623e");
     });
 
-    it("FR-013: in mono, the body, dewlap and branch are ink, and the eye, the rim of the cheek scale and the tail bands are paper", () => {
+    it("FR-013: the cheek scale is a ring, so that the eye stays the only hole in the head in mono", () => {
       const { frame } = setup({ variant: "mono" });
-      for (const token of ["--rs-body", "--rs-dewlap", "--rs-branch"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["--rs-eye", "--rs-shield", "--rs-band"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
-      }
       // The cheek scale is a ring, not a hole: its face takes the dewlap token (ink in mono) and
       // only its rim takes the shield token (paper), so the eye stays the only hole in the head
       expect(speciesCss(frame)).toMatch(

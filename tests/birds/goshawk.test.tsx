@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { GOSHAWK_INFO, type GoshawkBehavior, GoshawkSpinner } from "../../src/birds/goshawk";
 import { describeSpinnerContract } from "../contract";
 import { channels, lightness, spinnerSetup } from "../helpers";
-import { type Point, type Time, expectSeamless, moments, poseOf, turnOf } from "../pose";
+import {
+  type Point,
+  type Time,
+  expectInFrame,
+  expectSeamless,
+  moments,
+  poseOf,
+  turnOf,
+} from "../pose";
 
 // The requirements in specs/054-goshawk/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -77,6 +85,7 @@ describe("Goshawk", () => {
     morphs: [...MORPHS],
     primary: "body",
     secondary: "mark",
+    paper: ["mark", "brow", "tail", "covert", "hem", "iris"],
   });
 
   it("FR-002, FR-011: the artwork has the parts of the plan and nothing else", () => {
@@ -201,12 +210,10 @@ describe("Goshawk", () => {
       const along = (u - x) * Math.sin(heading) - (v - y) * Math.cos(heading);
       expect(along / Math.hypot(u - x, v - y), `course at ${t}`).toBeGreaterThan(0.9);
       expect(Math.hypot(x - 50, y - 50)).toBeGreaterThanOrEqual(10);
-      // It stays in the frame all the way round, and is not much smaller than in the other behaviors
-      const { left, top, right, bottom } = pose.box(bird, t);
-      expect(Math.min(left, top), `frame at ${t}`).toBeGreaterThan(0.3);
-      expect(Math.max(right, bottom), `frame at ${t}`).toBeLessThan(99.7);
+      // It is not much smaller than in the other behaviors
       expect(Math.hypot(...own(bird, t).slice(0, 2))).toBeGreaterThan(0.79);
     }
+    expectInFrame(pose, 6, { overshoot: -0.3 });
   });
 
   it("FR-006: in the circle the inner wing is drawn in, the outer one spread, and neither beats", () => {
@@ -337,17 +344,7 @@ describe("Goshawk", () => {
     expect(width("white")).toBeCloseTo(2 * width("normal"));
   });
 
-  it("FR-010: mono closes the outline in ink and cuts out the pattern", () => {
-    for (const morph of MORPHS) {
-      const { style } = setup({ morph, variant: "mono" }).frame;
-      const ink = ["body", "wing", "edge", "bar", "cap", "throat", "gold", "bill"];
-      for (const name of ink) {
-        expect(style.getPropertyValue(`--rs-${name}`), name).toBe("var(--rs-ink)");
-      }
-      for (const name of ["mark", "brow", "tail", "covert", "hem", "iris"]) {
-        expect(style.getPropertyValue(`--rs-${name}`), name).toBe("var(--rs-paper)");
-      }
-    }
+  it("FR-010: the paper parts of mono leave the outline closed", () => {
     const { frame } = setup();
     const pose = poseOf(frame);
     // The paper edge of the body is open at the end, so that the tail stays joined to it.

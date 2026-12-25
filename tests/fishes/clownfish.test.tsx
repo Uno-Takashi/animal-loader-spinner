@@ -12,6 +12,7 @@ import {
   type Pose,
   type Target,
   type Time,
+  expectInFrame,
   expectSeamless,
   isOver,
   moments,
@@ -52,25 +53,15 @@ describe("Ocellaris clownfish", () => {
     morphs: ["normal", "black", "snowflake", "naked"],
     primary: "body",
     secondary: "bar",
+    paper: ["bar", "seam", "egg", "iris", "glint", "line", "halo"],
+    paperOf: { naked: ["seam", "egg", "iris", "glint", "line", "halo"] },
   });
 
   it("FR-001: it faces right, and everything stays in the frame", () => {
     for (const behavior of BEHAVIORS) {
       const pose = scene(behavior);
       expect(pose.box(".rs-cl-eye", "rest").x).toBeGreaterThan(pose.box(TAIL, "rest").right + 25);
-      for (const part of pose.all("path,circle")) {
-        if (pose.opacity(part, "rest") === 0) continue;
-        const width = Number.parseFloat(pose.value(part, "stroke-width", "rest") ?? "0");
-        for (const time of ["rest" as const, ...moments(4, 0.2)]) {
-          const [a, b] = pose.matrix(part, time);
-          const edge = (width / 2) * Math.hypot(a, b);
-          const { left, right, top, bottom } = pose.box(part, time);
-          const room = Math.min(left, top, 100 - right, 100 - bottom) - edge;
-          expect(room, `${behavior} ${part.getAttribute("class")} at ${time}`).toBeGreaterThan(
-            -0.3,
-          );
-        }
-      }
+      expectInFrame(pose, 4);
     }
   });
 
@@ -267,15 +258,6 @@ describe("Ocellaris clownfish", () => {
       expect(snowflake[i]?.width).toBeGreaterThan((normal[i]?.width ?? NaN) * 1.1);
       expect(snowflake[i]?.turns).toBeGreaterThan((normal[i]?.turns ?? NaN) + 5);
     }
-  });
-
-  it("FR-010: in mono the fish and the anemone are ink, and the bars, the mouth, the eggs and the seams paper", () => {
-    const { style } = setup({ variant: "mono" }).frame;
-    const role = (token: string) => style.getPropertyValue(`--rs-${token}`);
-    for (const token of ["body", "edge", "arm", "back", "tip", "foot", "rock"])
-      expect(role(token), token).toBe("var(--rs-ink)");
-    for (const token of ["bar", "seam", "egg", "iris", "line", "halo"])
-      expect(role(token), token).toBe("var(--rs-paper)");
   });
 
   it("SC-001: no part jumps where the cycle starts again", () => {

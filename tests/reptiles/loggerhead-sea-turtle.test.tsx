@@ -106,6 +106,7 @@ describe("Loggerhead sea turtle", () => {
     morphs: ["normal"],
     primary: "shell",
     secondary: "skin",
+    paper: ["seam", "eye"],
   });
 
   describe("Behavior: Swim", () => {
@@ -527,16 +528,6 @@ describe("Loggerhead sea turtle", () => {
       // The tail and the margins of the head and the flippers use the skin token
       expect(frame.querySelector(".rs-ls-tail")?.classList.contains("rs-ls-skin")).toBe(true);
       expect(frame.querySelectorAll(".rs-ls-head .rs-ls-scale").length).toBe(1);
-    });
-
-    it("FR-016: in mono, the shell, head, flippers and tail are ink, the seams and eyes are paper, and the ripples are ink", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-scale")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-seam")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-water")).toBe("var(--rs-ink)");
     });
 
     it("FR-018: there is only one morph, the wild type", () => {

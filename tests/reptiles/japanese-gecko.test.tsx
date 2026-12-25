@@ -40,6 +40,7 @@ describe("Schlegel's Japanese gecko", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "eye"],
   });
 
   describe("Behavior: Wall walk", () => {
@@ -303,13 +304,6 @@ describe("Schlegel's Japanese gecko", () => {
       expect(spot).toBe("#7d7162");
       expect(chroma(body)).toBeLessThan(0x30);
       expect(chroma(spot)).toBeLessThan(0x30);
-    });
-
-    it("FR-010: in mono, the body is ink, and the pattern and eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-017: there is only one morph, the wild type (it has no per-morph rules)", () => {

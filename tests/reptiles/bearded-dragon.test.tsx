@@ -37,6 +37,7 @@ describe("Central bearded dragon", () => {
     morphs: ["normal", "hypo", "red", "citrus", "zero"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "eye", "mouth"],
   });
 
   describe("Shape", () => {
@@ -209,16 +210,8 @@ describe("Central bearded dragon", () => {
       expect(frame.style.getPropertyValue("--rs-beard")).toBe("#dfc38c");
     });
 
-    it('FR-008: in mono, the body and "beard" are ink, and the pattern, the rim of the foreleg, the eye and the inside of the mouth are paper', () => {
+    it("FR-008: a rim in the color of the pattern sets the turning foreleg apart from the torso", () => {
       const { frame, css } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-beard")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-flare")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-mouth")).toBe("var(--rs-paper)");
-      // A thick line in the pattern color (paper in mono) lies under the turning foreleg to set it
-      // apart from the torso
       expect(frame.querySelector(".rs-bd-arm .rs-bd-rim")).not.toBeNull();
       expect(css).toMatch(/\.rs-bd-rim\{fill:none;stroke:var\(--rs-spot\)/);
     });

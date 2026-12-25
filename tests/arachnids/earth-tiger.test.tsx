@@ -7,6 +7,7 @@ import {
   type Point,
   type Time,
   distance,
+  expectInFrame,
   expectSeamless,
   isOver,
   moments,
@@ -79,6 +80,7 @@ describe("Earth tiger", () => {
     morphs: ["normal", "mature-male"],
     primary: "leg",
     secondary: "body",
+    paper: ["hole", "mark", "lip", "thread"],
   });
 
   it("FR-001, FR-002: from above, head down, with eight legs and two short palps", () => {
@@ -327,29 +329,15 @@ describe("Earth tiger", () => {
   it("FR-010, SC-002: nothing leaves the frame, and every pose comes back at the end of the cycle", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const { pose } = play(id);
-      for (const t of ["rest" as const, ...moments(cycleSeconds)]) {
-        const { left, right, top, bottom } = pose.box(ANIMAL, t);
-        expect(left, `${id} at ${t}`).toBeGreaterThan(3);
-        expect(right, `${id} at ${t}`).toBeLessThan(97);
-        expect(bottom, `${id} at ${t}`).toBeLessThan(97.5);
-        if (id === "walk") expect(top).toBeGreaterThan(2.5);
-      }
+      expectInFrame(pose, cycleSeconds, { overshoot: -0.7 });
       expectSeamless(pose, ".rs-et-in,.rs-et-away"); // the crumbs, see FR-008
     }
   });
 
-  it("FR-011: mono keeps the animal, the silk and the soil in ink and cuts out the hole, the eyes and the mark, with a thin rim", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    for (const name of ["leg", "thigh", "body", "abdomen", "joint", "silk", "soil"]) {
-      expect(token({ variant: "mono" }, name), name).toBe("var(--rs-ink)");
-    }
-    for (const name of ["hole", "mark", "lip", "thread"]) {
-      expect(token({ variant: "mono" }, name), name).toBe("var(--rs-paper)");
-    }
-    // In color the inner edge of the rim and the threads are silk
-    expect(token({}, "lip")).toBe(token({}, "silk"));
-    expect(token({}, "thread")).toBe(token({}, "silk"));
+  it("FR-011: in color the inner edge of the rim and the threads are silk", () => {
+    const { style } = setup().frame;
+    for (const name of ["lip", "thread"])
+      expect(style.getPropertyValue(`--rs-${name}`)).toBe(style.getPropertyValue("--rs-silk"));
   });
 
   it("FR-012: the legs of the female are blue and her body gray; the mature male has no blue", () => {

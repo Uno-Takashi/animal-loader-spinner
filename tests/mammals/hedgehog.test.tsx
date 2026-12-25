@@ -8,6 +8,7 @@ import {
   apply,
   boxOf,
   distance,
+  expectInFrame,
   expectSeamless,
   isInside,
   isOver,
@@ -66,6 +67,7 @@ describe("Four-toed hedgehog", () => {
     primary: "spine",
     secondary: "fur",
     sameColorAs: { pinto: "salt-and-pepper" },
+    paper: ["fleck", "eye", "ear", "hem", "line", "foam"],
   });
 
   it("FR-001, FR-002: one animal: four feet, one tail, a face with one eye and one ear to the viewer", () => {
@@ -443,28 +445,10 @@ describe("Four-toed hedgehog", () => {
   });
 
   it("SC-002: everything stays inside the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      const { pose } = hedgehog(behavior);
-      for (const time of moments(SECONDS[behavior], 0.1)) {
-        const { left, right, top, bottom } = pose.box(".rs-hh-all", time);
-        expect(Math.min(left, top), `${behavior} at ${time}`).toBeGreaterThan(0.6); // half the rim
-        expect(Math.max(right, bottom), `${behavior} at ${time}`).toBeLessThan(100);
-      }
-    }
+    for (const behavior of BEHAVIORS) expectInFrame(hedgehog(behavior).pose, SECONDS[behavior]);
   });
 
-  it("FR-012: mono keeps the silhouette in ink, and its paper lines end inside it", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    for (const morph of MORPHS) {
-      const mono = { morph, variant: "mono" } as const;
-      for (const name of ["spine", "tip", "mantle", "fur", "rim", "skin", "far", "nose", "patch"]) {
-        expect(token(mono, name), name).toBe("var(--rs-ink)");
-      }
-      for (const name of ["fleck", "eye", "ear", "hem", "line", "foam"]) {
-        expect(token(mono, name), name).toBe("var(--rs-paper)");
-      }
-    }
+  it("FR-012: the paper lines of mono end inside the silhouette", () => {
     // The line behind the cheek starts below the crown: the head is not cut off
     const { pose, face } = hedgehog("curl");
     expect(pose.box(face(".rs-hh-jaw"), "rest").top).toBeGreaterThan(58);

@@ -6,6 +6,7 @@ import {
   type Point,
   type Pose,
   apply,
+  expectInFrame,
   expectSeamless,
   moments,
   poseOf,
@@ -94,6 +95,7 @@ describe("Rabbit", () => {
     primary: "body",
     secondary: "light",
     sameColorAs: { "ruby-eyed-white": "himalayan" },
+    paper: ["eye", "iris", "inner", "line", "shine"],
   });
 
   it("FR-001 to FR-004, FR-009: two ears, two forelegs, two hind legs, one tail, and nothing unknown", () => {
@@ -337,22 +339,7 @@ describe("Rabbit", () => {
   });
 
   it("SC-002: every part stays inside the frame all the way", () => {
-    for (const behavior of BEHAVIORS) {
-      const { pose } = animal(behavior);
-      const scale = pose.matrix("svg > g", "rest")[0];
-      const rim = pose
-        .all(".rs-rt-edge path,.rs-rt-edge ellipse")
-        .filter((part) => pose.opacity(part, "rest") > 0);
-      for (const time of moments(CYCLE[behavior])) {
-        for (const part of rim) {
-          const { left, right, top, bottom } = pose.box(part, time);
-          const half = (Number(pose.value(part, "stroke-width", time)) / 2) * scale;
-          const name = `${part.getAttribute("class")}, ${behavior} at ${time}`;
-          expect(Math.min(left, top) - half, name).toBeGreaterThan(0);
-          expect(Math.max(right, bottom) + half, name).toBeLessThan(100);
-        }
-      }
-    }
+    for (const behavior of BEHAVIORS) expectInFrame(animal(behavior).pose, CYCLE[behavior]);
   });
 
   const token = (morph: (typeof MORPHS)[number], name: string, variant?: "mono") =>
@@ -386,15 +373,6 @@ describe("Rabbit", () => {
       if (morph === "chestnut" || morph === "orange") {
         expect(lightness(light)).toBeGreaterThan(lightness(token(morph, "body")) + 100);
       } else expect(light).toBe("var(--rs-body)");
-    }
-  });
-
-  it("FR-012: in mono the body and the ground are ink, and the eye, the ear, the nose and the lines are paper", () => {
-    for (const name of ["body", "far", "edge", "light", "point", "ground"]) {
-      expect(token("chestnut", name, "mono"), name).toBe(token("chestnut", "body", "mono"));
-    }
-    for (const name of ["eye", "iris", "inner", "line", "shine"]) {
-      expect(token("chestnut", name, "mono"), name).not.toBe(token("chestnut", "body", "mono"));
     }
   });
 });
