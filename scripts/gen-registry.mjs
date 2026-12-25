@@ -203,10 +203,19 @@ try {
 }
 const from = readme.indexOf(START);
 const to = readme.indexOf(END);
-const nextReadme =
+const withTable =
   from >= 0 && to > from
     ? `${readme.slice(0, from + START.length)}\n${table}\n${readme.slice(to)}`
     : readme;
+
+/** The content as oxfmt writes it with its defaults, which is what .oxfmtrc.json uses. */
+async function formatted(path, raw) {
+  const { code, errors } = await format(path, raw);
+  if (errors.length > 0) throw new Error(`${path}: ${errors[0].message}`);
+  return code;
+}
+
+const nextReadme = withTable && (await formatted(README, withTable));
 
 let stale = false;
 if (nextReadme !== readme) {
@@ -218,9 +227,7 @@ if (nextReadme !== readme) {
   }
 }
 for (const [path, raw] of Object.entries(files)) {
-  // The defaults of oxfmt, which is what .oxfmtrc.json uses
-  const { code: content, errors } = await format(path, raw);
-  if (errors.length > 0) throw new Error(`${path}: ${errors[0].message}`);
+  const content = await formatted(path, raw);
   if (check) {
     let current = "";
     try {
