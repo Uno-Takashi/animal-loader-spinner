@@ -29,7 +29,7 @@ What the first release, 0.1.0, will contain.
   - Amphibians: axolotl.
   - Mammals: cat, dog (Shiba Inu), rabbit, golden hamster, four-toed hedgehog, Ezo flying squirrel, sea
     otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara, lion, African
-    elephant, bottlenose dolphin, giraffe, koala.
+    elephant, bottlenose dolphin, giraffe, koala, tiger.
   - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
     cockroach, western honey bee, seven-spot ladybird.
   - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo,
