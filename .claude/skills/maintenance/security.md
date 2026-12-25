@@ -4,8 +4,10 @@ Find the vulnerabilities that are installed, and take in every fix that exists a
 
 ## 1. Enumerate
 
-**Dependabot alerts are disabled for this repository today**, and so are Dependabot security updates. No
-security PR will arrive by itself, and GitHub cannot be asked "how many". The local audit is the source.
+**Dependabot alerts and security updates are enabled** (since 2026-12-26). When a fixed version exists,
+Dependabot opens a PR for it by itself, one per package, without waiting for the weekly run or the
+`cooldown`. Investigate and merge it like every Dependabot PR (§2 of the skill). GitHub knows only what is
+in its advisory database and dependency graph, so the local audit is still run beside it.
 
 ```bash
 # container (reads the lockfile)
@@ -29,12 +31,12 @@ gh api "repos/Uno-Takashi/animal-loader-spinner/secret-scanning/alerts?state=ope
 - **"Disabled" is not "zero".** Only `exit=0` makes `alerts.tsv` a list (an empty file is then zero open
   alerts). With another exit status the file is not a count: `alerts.err` says why.
   `Dependabot alerts are disabled for this repository. (HTTP 403)` means disabled. Report it as "disabled",
-  never as "0 alerts", and list "enable Dependabot alerts and security updates" under the follow-ups (a
+  never as "0 alerts", and tell the owner that someone turned them off (a
   repository setting: the owner's decision, not this skill's). Ignore the hint about a missing token scope
   that `gh` prints with it; do not change the token.
 - **`pnpm audit --prod` must be empty**, because `dependencies` is empty and React is a peer. A finding
   there means a runtime dependency crept in, which is a defect of its own: stop and **ask**.
-- When alerts are enabled, set the two lists side by side. A package in one and not in the other is itself
+- Set the two lists side by side. A package in one and not in the other is itself
   a finding to report (GitHub's dependency graph reads the second document of `pnpm-lock.yaml`). Dismissed
   alerts (`state=dismissed`) are only re-read: does the reason still hold? Never reopen or dismiss.
 - Code scanning (CodeQL): report the open alerts. They are about this repository's own code: propose a

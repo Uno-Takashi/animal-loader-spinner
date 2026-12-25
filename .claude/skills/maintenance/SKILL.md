@@ -42,7 +42,7 @@ The repository is `Uno-Takashi/animal-loader-spinner`. Always pass it to `gh` wi
   `pnpm-workspace.yaml`, `tsconfig*.json` or its own workflow file.
 - **Dependabot** opens version-update PRs weekly for three ecosystems: `github-actions` (one group), `npm`
   (minor and patch in one group, majors one by one), `devcontainers`. Its alerts
-  and security updates are **disabled** on GitHub today ([security.md](security.md)). Nothing bumps the rest
+  and security updates are enabled too: a security PR can arrive on any day ([security.md](security.md)). Nothing bumps the rest
   ([toolchain.md](toolchain.md)).
 - **`main` has no branch protection.** Nothing but this skill stops a red merge.
 - PRs are merged with `gh pr merge <N> -R Uno-Takashi/animal-loader-spinner --rebase --delete-branch` (the history
@@ -440,7 +440,7 @@ the final gates, follow-ups for the user). Per update, the record has the form i
 - Catalog: Storybook / Deploy <run URL, result> · the site answers <200 / …>
 - Release: <v<x.y.z> published (run URL) / not released (why)>
 - Gates: the control and the final table · `SKIP`: gitleaks, CodeQL (covered by Repo / CI <run URL>)
-- Follow-ups for the user: <rebuild the Dev Container · enable Dependabot alerts and security updates · …>
+- Follow-ups for the user: <rebuild the Dev Container · …>
 ```
 
 ## Clean up
