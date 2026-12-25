@@ -83,6 +83,23 @@ describe("How species files are written", () => {
     },
   );
 
+  // The tests every species has to pass run from the species' own test file. A file without one, or
+  // one whose test does not call the contract, would go unchecked.
+  it.each(files.map((file) => [file] as const))(
+    "%s: its test runs the contract shared by every species",
+    (file) => {
+      const name = file.replace(/\.tsx$/, "");
+      const test = `tests/spinners/${name.charAt(0).toLowerCase()}${name.slice(1)}.test.tsx`;
+      expect(existsSync(test), test).toBe(true);
+      const info = /export const (\w+_INFO)\b/.exec(
+        readFileSync(`src/spinners/${file}`, "utf8"),
+      )?.[1];
+      expect(readFileSync(test, "utf8")).toMatch(
+        new RegExp(`^ *describeSpinnerContract\\(${name}Spinner, ${info}, \\{`, "m"),
+      );
+    },
+  );
+
   it("every species file has a CSS prefix of its own (class and keyframes names are shared across the whole document)", () => {
     const prefixes = files.map((file) => {
       const found = [

@@ -1,6 +1,22 @@
+import { cleanup, render } from "@testing-library/react";
+import { createElement } from "react";
+import type { ReactNode } from "react";
 import { expect } from "vitest";
 import { BASE_CSS } from "../../src/core/baseCss";
-import type { SpeciesInfo } from "../../src/core/types";
+import type { ReptileSpinnerProps, SpeciesInfo } from "../../src/core/types";
+
+/**
+ * The `setup` of a species test: renders the spinner and returns its outer element, the svg and the
+ * species CSS. What was rendered before is taken away first, so a test can call it several times;
+ * an element from an earlier call can still be read.
+ */
+export function spinnerSetup<P extends ReptileSpinnerProps>(Spinner: (props: P) => ReactNode) {
+  return (props: P = {} as P) => {
+    cleanup();
+    const frame = render(createElement(Spinner, props)).getByRole("status");
+    return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
+  };
+}
 
 /** Extracts the species CSS (everything except the common CSS) from a rendered spinner. */
 export function speciesCss(frame: HTMLElement): string {
@@ -21,6 +37,28 @@ export function keyframes(css: string, name: string): string {
   const body = new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(css)?.[1];
   if (body === undefined) throw new Error(`@keyframes ${name} is not in the species CSS`);
   return body;
+}
+
+/**
+ * The % stops at which a keyframes body has the declaration and nothing else (`0%,6%{…}` → [0, 6]),
+ * in the order written. Empty if there are none.
+ */
+export function stops(body: string, declaration: string): number[] {
+  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return [...body.matchAll(new RegExp(`([\\d.%,]+)\\{${escaped}\\}`, "g"))].flatMap((m) =>
+    (m[1] ?? "").split(",").map((stop) => Number.parseFloat(stop)),
+  );
+}
+
+/** The red, green and blue channels of a `#rrggbb` color. */
+export function channels(hex: string): [number, number, number] {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  return [r, g, b];
+}
+
+/** The sum of the channels of a `#rrggbb` color: larger is lighter. */
+export function lightness(hex: string): number {
+  return channels(hex).reduce((sum, channel) => sum + channel, 0);
 }
 
 /** Fails unless every value is smaller than the one before it (equal values fail too). */
@@ -138,6 +176,7 @@ const KEYFRAME_PROPERTIES = [
  * - `transform-origin` is two lengths in px (viewBox coordinates).
  * - Behavior classes (`rs-<abbreviation>-b-<behavior>`) and morph classes
  *   (`rs-<abbreviation>-m-<morph>`) use only names that are in the metadata.
+ * - No rule under a morph class has motion (a morph changes the colors and the pattern).
  * - For each behavior, the period of every motion divides that behavior's cycle evenly (the pose
  *   does not jump at the seam between cycles), and the longest period equals the cycle. A cycle is
  *   2 to 6 seconds.
@@ -200,6 +239,9 @@ export function expectSpinnerConventions(css: string, prefix: string, info: Spec
   }
 
   const rules = animatedRules(css, prefix);
+  for (const { selector } of rules) {
+    expect(selector, "motion under a morph class").not.toContain(`.rs-${prefix}-m-`);
+  }
   // A name without keyframes animates nothing; keyframes without a name using them are dead, and
   // of two keyframes with one name the first is
   expect(

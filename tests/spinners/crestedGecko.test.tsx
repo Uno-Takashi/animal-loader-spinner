@@ -1,18 +1,14 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CRESTED_GECKO_INFO, CrestedGeckoSpinner } from "../../src/spinners/CrestedGecko";
-import type { CrestedGeckoBehavior, CrestedGeckoMorph } from "../../src/spinners/CrestedGecko";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import type { CrestedGeckoMorph } from "../../src/spinners/CrestedGecko";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/008-crested-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof CrestedGeckoSpinner>[0] = {}) {
-  render(<CrestedGeckoSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(CrestedGeckoSpinner);
 
 /** The percentages of the first keyframe selector whose declaration is `declaration`. */
 function stops(body: string, declaration: string): number[] {
@@ -29,38 +25,14 @@ function brightness(hex: string): number {
 }
 
 describe("Crested gecko", () => {
-  it("the species id is crested-gecko and the spec is 008", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("crested-gecko");
-    expect(CRESTED_GECKO_INFO.id).toBe("crested-gecko");
-    expect(CRESTED_GECKO_INFO.spec).toBe("008-crested-gecko");
-  });
-
-  it("follows the conventions shared by all species (every behavior has a 4-second cycle)", () => {
-    expectSpinnerConventions(setup().css, "cg", CRESTED_GECKO_INFO);
-    expect(CRESTED_GECKO_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4]);
-  });
-
-  it('the default behavior is "Eye lick" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("eye-lick");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-cg-b-eye-lick")).toBe(true);
-    expect(svg?.classList.contains("rs-cg-m-normal")).toBe(true);
-  });
-
-  it.each(CRESTED_GECKO_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: CrestedGeckoBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-cg-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "glide" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("eye-lick");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-020: a morph changes neither the artwork nor the motion
+  describeSpinnerContract(CrestedGeckoSpinner, CRESTED_GECKO_INFO, {
+    spec: "008-crested-gecko",
+    scientificName: "Correlophus ciliatus",
+    behaviors: { "eye-lick": 4, leap: 4 },
+    morphs: ["normal", "tiger", "flame", "harlequin", "pinstripe", "dalmatian"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Morphology", () => {
@@ -252,26 +224,6 @@ describe("Crested gecko", () => {
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
-    it.each(CRESTED_GECKO_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: CrestedGeckoMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-cg-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each morph has a different body color", () => {
-      const colors = CRESTED_GECKO_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return color;
-      });
-      expect(new Set(colors).size).toBe(colors.length);
-    });
-
     it("every pattern element is hidden by default and shown only under a morph's class", () => {
       const { css } = setup();
       expect(css).toContain(".rs-cg-dor{fill:var(--rs-spot);opacity:0}");
@@ -352,21 +304,6 @@ describe("Crested gecko", () => {
       expect(brightness(frame.style.getPropertyValue("--rs-spot"))).toBeLessThan(
         brightness(frame.style.getPropertyValue("--rs-body")),
       );
-    });
-
-    it("FR-020: a morph changes no shape and no motion (only the palette and which patterns show)", () => {
-      const normal = setup().svg?.innerHTML ?? "";
-      document.body.innerHTML = "";
-      const dalmatian = setup({ morph: "dalmatian" }).svg?.innerHTML ?? "";
-      expect(dalmatian).toBe(normal);
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of CRESTED_GECKO_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });

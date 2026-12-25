@@ -1,18 +1,14 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BEARDED_DRAGON_INFO, BeardedDragonSpinner } from "../../src/spinners/BeardedDragon";
-import type { BeardedDragonBehavior, BeardedDragonMorph } from "../../src/spinners/BeardedDragon";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import type { BeardedDragonMorph } from "../../src/spinners/BeardedDragon";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/003-bearded-dragon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof BeardedDragonSpinner>[0] = {}) {
-  render(<BeardedDragonSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(BeardedDragonSpinner);
 
 /** A rough measure of the brightness of a color (#rrggbb): the sum of its three components. */
 function brightness(hex: string): number {
@@ -33,38 +29,14 @@ function baseRule(css: string, name: string): string {
 }
 
 describe("Central bearded dragon", () => {
-  it("the species id is bearded-dragon and the spec is 003", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("bearded-dragon");
-    expect(BEARDED_DRAGON_INFO.id).toBe("bearded-dragon");
-    expect(BEARDED_DRAGON_INFO.spec).toBe("003-bearded-dragon");
-  });
-
-  it("follows the conventions shared by all species (FR-009: every behavior has a 4-second cycle)", () => {
-    expectSpinnerConventions(setup().css, "bd", BEARDED_DRAGON_INFO);
-    expect(BEARDED_DRAGON_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 4]);
-  });
-
-  it('the default behavior is "Arm wave" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("arm-wave");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-bd-b-arm-wave")).toBe(true);
-    expect(svg?.classList.contains("rs-bd-m-normal")).toBe(true);
-  });
-
-  it.each(BEARDED_DRAGON_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: BeardedDragonBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-bd-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "frill" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("arm-wave");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-009: the cycles
+  describeSpinnerContract(BeardedDragonSpinner, BEARDED_DRAGON_INFO, {
+    spec: "003-bearded-dragon",
+    scientificName: "Pogona vitticeps",
+    behaviors: { "arm-wave": 4, "head-bob": 4, gaping: 4 },
+    morphs: ["normal", "hypo", "red", "citrus", "zero"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Shape", () => {
@@ -252,27 +224,14 @@ describe("Central bearded dragon", () => {
     });
 
     it.each(BEARDED_DRAGON_INFO.morphs.map((m) => [m.id] as const))(
-      'morph %s can be selected (the "beard" is pale by default in every morph)',
+      'morph %s has a "beard" that is pale by default',
       (morph: BeardedDragonMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-bd-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
+        const { frame } = setup({ morph });
         expect(brightness(frame.style.getPropertyValue("--rs-beard"))).toBeGreaterThan(
           brightness(frame.style.getPropertyValue("--rs-body")),
         );
       },
     );
-
-    it("each morph has a different body color", () => {
-      const colors = BEARDED_DRAGON_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return color;
-      });
-      expect(new Set(colors).size).toBe(colors.length);
-    });
 
     it("FR-014: Zero has no pattern on the back (the pattern is painted in the body color; it is not cut out even in mono)", () => {
       const { frame, css } = setup({ morph: "zero" });
@@ -286,7 +245,6 @@ describe("Central bearded dragon", () => {
       const normal = setup().frame;
       const body = normal.style.getPropertyValue("--rs-body");
       const spot = normal.style.getPropertyValue("--rs-spot");
-      document.body.innerHTML = "";
       const hypo = setup({ morph: "hypo" }).frame;
       expect(brightness(hypo.style.getPropertyValue("--rs-body"))).toBeGreaterThan(
         brightness(body),
@@ -294,14 +252,6 @@ describe("Central bearded dragon", () => {
       expect(brightness(hypo.style.getPropertyValue("--rs-spot"))).toBeGreaterThan(
         brightness(spot),
       );
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of BEARDED_DRAGON_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });

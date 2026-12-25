@@ -1,24 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SAVANNAH_MONITOR_INFO, SavannahMonitorSpinner } from "../../src/spinners/SavannahMonitor";
-import type { SavannahMonitorBehavior } from "../../src/spinners/SavannahMonitor";
-import {
-  appliedMotion,
-  expectSpinnerConventions,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-} from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { appliedMotion, expectStrictlyDecreasing, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/024-savannah-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof SavannahMonitorSpinner>[0] = {}) {
-  render(<SavannahMonitorSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(SavannahMonitorSpinner);
 
 /** The swing angle (`--rs-sm-a`, degrees) in the base rule of a part. */
 function angle(css: string, part: string): number {
@@ -57,47 +46,13 @@ function tailDelays(frame: HTMLElement, css: string): number[] {
 }
 
 describe("Savannah monitor", () => {
-  it("the species id is savannah-monitor and the spec is 024", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("savannah-monitor");
-    expect(SAVANNAH_MONITOR_INFO.id).toBe("savannah-monitor");
-    expect(SAVANNAH_MONITOR_INFO.spec).toBe("024-savannah-monitor");
-  });
-
-  it("follows the conventions shared by all species (cycles of 4, 3 and 2 seconds)", () => {
-    expectSpinnerConventions(setup().css, "sm", SAVANNAH_MONITOR_INFO);
-    expect(SAVANNAH_MONITOR_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 3, 2]);
-  });
-
-  it('the default behavior is "Tongue-flicking walk" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("walk");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-sm-b-walk")).toBe(true);
-    expect(svg?.classList.contains("rs-sm-m-normal")).toBe(true);
-  });
-
-  it.each(SAVANNAH_MONITOR_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: SavannahMonitorBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-sm-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "swim" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("walk");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-  });
-
-  it("every behavior and the morph has a Japanese and an English name", () => {
-    for (const b of SAVANNAH_MONITOR_INFO.behaviors) {
-      expect(b.nameJa.length).toBeGreaterThan(0);
-      expect(b.nameEn.length).toBeGreaterThan(0);
-      expect(b.descriptionJa.length).toBeGreaterThan(0);
-      expect(b.descriptionEn.length).toBeGreaterThan(0);
-    }
+  describeSpinnerContract(SavannahMonitorSpinner, SAVANNAH_MONITOR_INFO, {
+    spec: "024-savannah-monitor",
+    scientificName: "Varanus exanthematicus",
+    behaviors: { walk: 4, "tail-lash": 3, dig: 2 },
+    morphs: ["normal"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Behavior: Tongue-flicking walk", () => {
@@ -373,15 +328,6 @@ describe("Savannah monitor", () => {
 
     it("FR-015: the only morph is Normal (wild type)", () => {
       expect(SAVANNAH_MONITOR_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
-      const { frame, svg } = setup({ morph: "normal" });
-      expect(frame.getAttribute("data-morph")).toBe("normal");
-      expect(svg?.classList.contains("rs-sm-m-normal")).toBe(true);
-    });
-
-    it("the color prop replaces the body color and secondaryColor replaces the spots", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#abcdef" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("#abcdef");
     });
   });
 });

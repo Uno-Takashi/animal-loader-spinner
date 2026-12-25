@@ -1,18 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CORN_SNAKE_INFO, CornSnakeSpinner } from "../../src/spinners/CornSnake";
-import type { CornSnakeBehavior, CornSnakeMorph } from "../../src/spinners/CornSnake";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/005-corn-snake/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof CornSnakeSpinner>[0] = {}) {
-  render(<CornSnakeSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(CornSnakeSpinner);
 
 /** Turns `#rrggbb` into three numbers: red, green and blue. */
 function channels(hex: string): [number, number, number] {
@@ -35,38 +30,13 @@ function lines(css: string, name: string): { width: number; length: number }[] {
 const TOKENS = ["--rs-body", "--rs-blotch", "--rs-edge", "--rs-eye", "--rs-tongue"] as const;
 
 describe("Corn snake", () => {
-  it("the species id is corn-snake and the spec is 005", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("corn-snake");
-    expect(CORN_SNAKE_INFO.id).toBe("corn-snake");
-    expect(CORN_SNAKE_INFO.spec).toBe("005-corn-snake");
-  });
-
-  it("follows the conventions shared by all species (every behavior has a 4-second cycle)", () => {
-    expectSpinnerConventions(setup().css, "cs", CORN_SNAKE_INFO);
-    expect(CORN_SNAKE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4]);
-  });
-
-  it('the default behavior is "Slither" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("slither");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-cs-b-slither")).toBe(true);
-    expect(svg?.classList.contains("rs-cs-m-normal")).toBe(true);
-  });
-
-  it.each(CORN_SNAKE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: CornSnakeBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-cs-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("slither");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(CornSnakeSpinner, CORN_SNAKE_INFO, {
+    spec: "005-corn-snake",
+    scientificName: "Pantherophis guttatus",
+    behaviors: { slither: 4, "tail-rattle": 4 },
+    morphs: ["normal", "amelanistic", "anerythristic", "caramel", "lavender"],
+    primary: "body",
+    secondary: "blotch",
   });
 
   describe("Shape", () => {
@@ -273,28 +243,11 @@ describe("Corn snake", () => {
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
-    it.each(CORN_SNAKE_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: CornSnakeMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-cs-m-${morph}`)).toBe(true);
-        for (const token of TOKENS) {
-          expect(frame.style.getPropertyValue(token), token).toMatch(/^#[0-9a-f]{6}$/);
-        }
-      },
-    );
-
-    it("each morph has a different body color and blotch color", () => {
-      for (const token of ["--rs-body", "--rs-blotch"]) {
-        const colors = CORN_SNAKE_INFO.morphs.map((m) => {
-          const { frame } = setup({ morph: m.id });
-          const color = frame.style.getPropertyValue(token);
-          document.body.innerHTML = "";
-          return color;
-        });
-        expect(new Set(colors).size, token).toBe(colors.length);
-      }
+    it("each morph has a different blotch color", () => {
+      const colors = CORN_SNAKE_INFO.morphs.map((m) =>
+        setup({ morph: m.id }).frame.style.getPropertyValue("--rs-blotch"),
+      );
+      expect(new Set(colors).size).toBe(colors.length);
     });
 
     it("FR-016: Amelanistic uses no black pigment. The blotch edges are whitish and the eyes are red", () => {
@@ -324,18 +277,9 @@ describe("Corn snake", () => {
       const { css } = setup({ morph: "lavender" });
       expect(css).not.toMatch(/\.rs-cs-m-/);
       // In mono, every morph gets the same assignment
-      document.body.innerHTML = "";
       const mono = setup({ morph: "lavender", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
       expect(mono.style.getPropertyValue("--rs-blotch")).toBe("var(--rs-paper)");
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of CORN_SNAKE_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });

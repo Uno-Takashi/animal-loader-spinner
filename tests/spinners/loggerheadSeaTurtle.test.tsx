@@ -1,31 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   LOGGERHEAD_SEA_TURTLE_INFO,
   LoggerheadSeaTurtleSpinner,
 } from "../../src/spinners/LoggerheadSeaTurtle";
-import type { LoggerheadSeaTurtleBehavior } from "../../src/spinners/LoggerheadSeaTurtle";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/021-loggerhead-sea-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof LoggerheadSeaTurtleSpinner>[0] = {}) {
-  render(<LoggerheadSeaTurtleSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The list of % stops in a keyframes body that carry the declaration (`0%,6%{…}` → [0, 6]). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const found = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return found
-    .split(",")
-    .filter(Boolean)
-    .map((v) => Number.parseFloat(v));
-}
+const setup = spinnerSetup(LoggerheadSeaTurtleSpinner);
 
 /** The value of a custom property (degrees) in the base rule of a flipper. */
 function flipperVar(css: string, flipper: string, name: string): number {
@@ -113,38 +98,14 @@ const d = (frame: HTMLElement, selector: string) =>
 const FLIPPERS = ["fl", "fr", "hl", "hr"] as const;
 
 describe("Loggerhead sea turtle", () => {
-  it("the species id is loggerhead-sea-turtle and the spec is 021", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("loggerhead-sea-turtle");
-    expect(LOGGERHEAD_SEA_TURTLE_INFO.id).toBe("loggerhead-sea-turtle");
-    expect(LOGGERHEAD_SEA_TURTLE_INFO.spec).toBe("021-loggerhead-sea-turtle");
-  });
-
-  it("FR-017: follows the conventions shared by all species (cycles: Swim 2 seconds, Surface to breathe 6 seconds, Crawl 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "ls", LOGGERHEAD_SEA_TURTLE_INFO);
-    expect(LOGGERHEAD_SEA_TURTLE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([2, 6, 4]);
-  });
-
-  it('the default behavior is "Swim" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("swim");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-ls-b-swim")).toBe(true);
-    expect(svg?.classList.contains("rs-ls-m-normal")).toBe(true);
-  });
-
-  it.each(LOGGERHEAD_SEA_TURTLE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: LoggerheadSeaTurtleBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-ls-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "retract" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("swim");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-017: the cycles
+  describeSpinnerContract(LoggerheadSeaTurtleSpinner, LOGGERHEAD_SEA_TURTLE_INFO, {
+    spec: "021-loggerhead-sea-turtle",
+    scientificName: "Caretta caretta",
+    behaviors: { swim: 2, breathe: 6, crawl: 4 },
+    morphs: ["normal"],
+    primary: "shell",
+    secondary: "skin",
   });
 
   describe("Behavior: Swim", () => {
@@ -234,14 +195,13 @@ describe("Loggerhead sea turtle", () => {
       // Head: at rest → lifted → at rest
       const [, liftFrom = 0, loweredAt = 0] = stops(lift, "transform:translateY(0) scale(1)");
       const [liftedFrom = 0, liftedTo = 0] = stops(lift, "transform:translateY(-1.5px) scale(1.1)");
-      // Ripples: hidden, appear, fade out. The second one runs 0.96 s (16 %) later
+      // Ripples: hidden, appear, fade out. The second one runs 6 - 5.04 = 0.96 s (16 %) later
       const [, ringFrom = 0] = stops(ring, "opacity:0;transform:scale(.5)");
       const [ringTo = 0] = stops(ring, "opacity:0;transform:scale(1)");
       const late = 16;
       expect(css).toContain(
         ".rs-ls-b-breathe .rs-ls-late{animation-delay:calc(-5.04s / var(--rs-speed))}",
       );
-      expect(((6 - 5.04) / 6) * 100).toBeCloseTo(late, 5);
 
       // The order of the stages
       expect(strokeUp).toBeLessThanOrEqual(surfaced);
@@ -582,12 +542,6 @@ describe("Loggerhead sea turtle", () => {
     it("FR-018: there is only one morph, the wild type", () => {
       expect(LOGGERHEAD_SEA_TURTLE_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
       expect(setup().css).not.toMatch(/\.rs-ls-m-/);
-    });
-
-    it("the color prop replaces the shell color, and the secondaryColor prop replaces the skin color", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#654321" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("#654321");
     });
   });
 });

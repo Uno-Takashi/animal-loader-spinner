@@ -1,47 +1,24 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BALL_PYTHON_INFO, BallPythonSpinner } from "../../src/spinners/BallPython";
-import type { BallPythonBehavior, BallPythonMorph } from "../../src/spinners/BallPython";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import type { BallPythonMorph } from "../../src/spinners/BallPython";
+import { describeSpinnerContract } from "./contract";
+import { channels, keyframes, lightness, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/009-ball-python/spec.md that can be verified from the structure. The
 // look (outline, colors, impression of the motion) is verified with the videos and stills attached
 // to the PR.
 
-function setup(props: Parameters<typeof BallPythonSpinner>[0] = {}) {
-  render(<BallPythonSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The red, green and blue channels of a `#rrggbb` color. */
-function channels(hex: string): number[] {
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-}
-
-/** The sum of the channels: larger is lighter. */
-function lightness(hex: string): number {
-  return channels(hex).reduce((sum, channel) => sum + channel, 0);
-}
-
-/** The percentages at which a keyframes rule holds the given declaration. */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const list = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return list.split(",").map((stop) => Number.parseFloat(stop));
-}
+const setup = spinnerSetup(BallPythonSpinner);
 
 /** The colors of the tokens of a morph, in the color variant. */
 function colorsOf(morph: BallPythonMorph): Record<string, string> {
   const { frame } = setup({ morph });
-  const colors = Object.fromEntries(
+  return Object.fromEntries(
     ["body", "back", "blotch", "eye", "tongue", "pied"].map((token) => [
       token,
       frame.style.getPropertyValue(`--rs-${token}`),
     ]),
   );
-  document.body.innerHTML = "";
-  return colors;
 }
 
 /** The numbers of a `C` (cubic Bézier) path, as end points of its segments. */
@@ -59,51 +36,16 @@ function distance([x, y]: [number, number]): number {
 }
 
 describe("Ball python", () => {
-  it("the species id is ball-python and the spec is 009", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("ball-python");
-    expect(BALL_PYTHON_INFO.id).toBe("ball-python");
-    expect(BALL_PYTHON_INFO.spec).toBe("009-ball-python");
-  });
-
-  it("follows the conventions shared by all species (the cycles are 5 and 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "bp", BALL_PYTHON_INFO);
-    expect(BALL_PYTHON_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([5, 4]);
-  });
-
-  it('the default behavior is "Curl into a ball" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("ball");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-bp-b-ball")).toBe(true);
-    expect(svg?.classList.contains("rs-bp-m-normal")).toBe(true);
-  });
-
-  it.each(BALL_PYTHON_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: BallPythonBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-bp-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "strike" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("ball");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-  });
-
-  it("every behavior and every morph has a Japanese and an English name", () => {
-    for (const behavior of BALL_PYTHON_INFO.behaviors) {
-      expect(behavior.nameJa.length).toBeGreaterThan(0);
-      expect(behavior.nameEn).toMatch(/^[\x20-\x7e]+$/);
-      expect(behavior.descriptionJa.length).toBeGreaterThan(0);
-      expect(behavior.descriptionEn).toMatch(/^[\x20-\x7e]+$/);
-    }
-    for (const morph of BALL_PYTHON_INFO.morphs) {
-      expect(morph.nameJa.length).toBeGreaterThan(0);
-      expect(morph.nameEn).toMatch(/^[\x20-\x7e]+$/);
-    }
+  // FR-018: a morph changes neither the artwork nor the motion
+  describeSpinnerContract(BallPythonSpinner, BALL_PYTHON_INFO, {
+    spec: "009-ball-python",
+    scientificName: "Python regius",
+    behaviors: { ball: 5, "tongue-flick": 4 },
+    morphs: ["normal", "albino", "pastel", "piebald", "banana", "mojave"],
+    primary: "body",
+    secondary: "back",
+    sameColorAs: { piebald: "normal" },
+    keepsPrimaryColor: ["blotch"],
   });
 
   describe("Shape", () => {
@@ -311,8 +253,7 @@ describe("Ball python", () => {
       const hidden = stops(flick, "transform:scaleX(0)");
       expect(hidden).toEqual([0, 15, 33, 55, 73, 100]);
       expect(stops(flick, "transform:scaleX(1)")).toEqual([19, 27, 59, 67]);
-      // Out for 2 × 18 % of the cycle
-      expect(33 - 15 + (73 - 55)).toBeLessThan(40);
+      // So it is out for 2 × 18 % of the cycle
     });
 
     it("FR-009: the head stays outside the coil and the body does not tighten", () => {
@@ -370,23 +311,6 @@ describe("Ball python", () => {
       // The line between neighboring turns is cut out too (it is painted with the blotch token)
       expect(css).toContain(".rs-bp-sm{stroke:var(--rs-blotch);stroke-width:1.2}");
       expect(frame.querySelectorAll(".rs-bp-coil .rs-bp-sm").length).toBe(1);
-    });
-
-    it.each(BALL_PYTHON_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: BallPythonMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-bp-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each color morph has a different edge color (Piebald keeps the colors of Normal)", () => {
-      const body = new Map(BALL_PYTHON_INFO.morphs.map((m) => [m.id, colorsOf(m.id).body]));
-      expect(body.get("piebald")).toBe(body.get("normal"));
-      body.delete("piebald");
-      expect(new Set(body.values()).size).toBe(body.size);
     });
 
     it("FR-014: Albino uses no black pigment, has near-white blotches on a yellow-gold ground and reddish eyes", () => {
@@ -463,28 +387,6 @@ describe("Ball python", () => {
       const [red = 0, green = 0, blue = 0] = channels(mojave.blotch ?? "");
       expect(red).toBeGreaterThan(green);
       expect(green).toBeGreaterThan(blue + 0x40);
-    });
-
-    it("FR-018: a morph changes only colors (and the Piebald stretches): the artwork and the motion are the same", () => {
-      const shape = (morph: BallPythonMorph) => {
-        const { frame, css } = setup({ morph });
-        const art = [...(frame.querySelector("svg")?.children ?? [])]
-          .filter((child) => child.tagName.toLowerCase() !== "style")
-          .map((child) => child.outerHTML)
-          .join("");
-        document.body.innerHTML = "";
-        return art + css;
-      };
-      const normal = shape("normal");
-      for (const morph of BALL_PYTHON_INFO.morphs) expect(shape(morph.id)).toBe(normal);
-    });
-
-    it("the color prop replaces the edge color in every morph", () => {
-      for (const morph of BALL_PYTHON_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });

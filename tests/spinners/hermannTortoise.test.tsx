@@ -1,28 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HERMANN_TORTOISE_INFO, HermannTortoiseSpinner } from "../../src/spinners/HermannTortoise";
-import type { HermannTortoiseBehavior } from "../../src/spinners/HermannTortoise";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/006-hermann-tortoise/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof HermannTortoiseSpinner>[0] = {}) {
-  render(<HermannTortoiseSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The list of % stops in a keyframes body that carry the declaration (`0%,6%{…}` → [0, 6]). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const found = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return found
-    .split(",")
-    .filter(Boolean)
-    .map((v) => Number.parseFloat(v));
-}
+const setup = spinnerSetup(HermannTortoiseSpinner);
 
 /** When a limb lands while walking (a phase, with one cycle as 1). 0 without a (negative) delay. */
 function footfall(css: string, limb: string, cycle: number): number {
@@ -33,38 +18,13 @@ function footfall(css: string, limb: string, cycle: number): number {
 }
 
 describe("Hermann's tortoise", () => {
-  it("the species id is hermann-tortoise and the spec is 006", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("hermann-tortoise");
-    expect(HERMANN_TORTOISE_INFO.id).toBe("hermann-tortoise");
-    expect(HERMANN_TORTOISE_INFO.spec).toBe("006-hermann-tortoise");
-  });
-
-  it("follows the conventions shared by all species (cycles: Retreat into the shell 6 seconds, Walk 3 seconds)", () => {
-    expectSpinnerConventions(setup().css, "ht", HERMANN_TORTOISE_INFO);
-    expect(HERMANN_TORTOISE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([6, 3]);
-  });
-
-  it('the default behavior is "Retreat into the shell" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("retreat");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-ht-b-retreat")).toBe(true);
-    expect(svg?.classList.contains("rs-ht-m-normal")).toBe(true);
-  });
-
-  it.each(HERMANN_TORTOISE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: HermannTortoiseBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-ht-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "swim" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("retreat");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(HermannTortoiseSpinner, HERMANN_TORTOISE_INFO, {
+    spec: "006-hermann-tortoise",
+    scientificName: "Testudo hermanni",
+    behaviors: { retreat: 6, walk: 3 },
+    morphs: ["normal"],
+    primary: "shell",
+    secondary: "mark",
   });
 
   describe("Behavior: Retreat into the shell", () => {
@@ -287,12 +247,6 @@ describe("Hermann's tortoise", () => {
     it("FR-015: there is only one morph, the wild type", () => {
       expect(HERMANN_TORTOISE_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
       expect(setup().css).not.toMatch(/\.rs-ht-m-/);
-    });
-
-    it("the color prop replaces the shell color, and the secondaryColor prop replaces the marking color", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#654321" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-mark")).toBe("#654321");
     });
   });
 });

@@ -1,23 +1,13 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { GREEN_IGUANA_INFO, GreenIguanaSpinner } from "../../src/spinners/GreenIguana";
-import type { GreenIguanaBehavior, GreenIguanaMorph } from "../../src/spinners/GreenIguana";
-import {
-  expectSpinnerConventions,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-} from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { expectStrictlyDecreasing, keyframes, speciesCss, spinnerSetup } from "./helpers";
 
 // The requirements in specs/013-green-iguana/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof GreenIguanaSpinner>[0] = {}) {
-  render(<GreenIguanaSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(GreenIguanaSpinner);
 
 /** The stops of a keyframes rule as [percent, declaration] pairs, in order of time. */
 function stops(css: string, name: string): [number, string][] {
@@ -52,38 +42,14 @@ function brightest(hex: string): number {
 }
 
 describe("Green iguana", () => {
-  it("the species id is green-iguana and the spec is 013", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("green-iguana");
-    expect(GREEN_IGUANA_INFO.id).toBe("green-iguana");
-    expect(GREEN_IGUANA_INFO.spec).toBe("013-green-iguana");
-  });
-
-  it("follows the conventions shared by all species (FR-014: the cycles are 4, 4 and 6 seconds)", () => {
-    expectSpinnerConventions(setup().css, "gi", GREEN_IGUANA_INFO);
-    expect(GREEN_IGUANA_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 6]);
-  });
-
-  it('the default behavior is "Head bob" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("head-bob");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-gi-b-head-bob")).toBe(true);
-    expect(svg?.classList.contains("rs-gi-m-normal")).toBe(true);
-  });
-
-  it.each(GREEN_IGUANA_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: GreenIguanaBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-gi-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("head-bob");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-014: the cycles
+  describeSpinnerContract(GreenIguanaSpinner, GREEN_IGUANA_INFO, {
+    spec: "013-green-iguana",
+    scientificName: "Iguana iguana",
+    behaviors: { "head-bob": 4, "tail-whip": 4, bask: 6 },
+    morphs: ["normal", "red", "blue", "albino"],
+    primary: "body",
+    secondary: "band",
   });
 
   describe("Morphology", () => {
@@ -329,26 +295,6 @@ describe("Green iguana", () => {
       expect(speciesCss(frame)).toContain(".rs-gi-eye{fill:var(--rs-eye)}");
     });
 
-    it.each(GREEN_IGUANA_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: GreenIguanaMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-gi-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each morph has a different body color", () => {
-      const colors = GREEN_IGUANA_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return color;
-      });
-      expect(new Set(colors).size).toBe(colors.length);
-    });
-
     it("Red is red on the body, the dewlap and the tail bands", () => {
       const { frame } = setup({ morph: "red" });
       for (const token of ["--rs-body", "--rs-dewlap", "--rs-band"]) {
@@ -381,14 +327,6 @@ describe("Green iguana", () => {
 
     it("FR-017: a morph changes only the colors (no morph-specific CSS, so the shape and the motion are shared)", () => {
       expect(setup({ morph: "albino" }).css).not.toContain(".rs-gi-m-");
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of GREEN_IGUANA_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });

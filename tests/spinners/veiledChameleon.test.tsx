@@ -1,21 +1,14 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { VEILED_CHAMELEON_INFO, VeiledChameleonSpinner } from "../../src/spinners/VeiledChameleon";
-import type {
-  VeiledChameleonBehavior,
-  VeiledChameleonMorph,
-} from "../../src/spinners/VeiledChameleon";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import type { VeiledChameleonMorph } from "../../src/spinners/VeiledChameleon";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/004-veiled-chameleon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof VeiledChameleonSpinner>[0] = {}) {
-  render(<VeiledChameleonSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(VeiledChameleonSpinner);
 
 /** The times (%) in a keyframes rule at which a given transform or value applies. */
 function stops(css: string, name: string, value: string): number[] {
@@ -25,38 +18,14 @@ function stops(css: string, name: string, value: string): number[] {
 }
 
 describe("Veiled chameleon", () => {
-  it("the species id is veiled-chameleon and the spec is 004", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("veiled-chameleon");
-    expect(VEILED_CHAMELEON_INFO.id).toBe("veiled-chameleon");
-    expect(VEILED_CHAMELEON_INFO.spec).toBe("004-veiled-chameleon");
-  });
-
-  it("follows the conventions shared by all species (cycles: Look around 4 seconds, Tongue strike 3 seconds, Colour display 4 seconds)", () => {
-    expectSpinnerConventions(setup().css, "vc", VEILED_CHAMELEON_INFO);
-    expect(VEILED_CHAMELEON_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 3, 4]);
-  });
-
-  it('the default behavior is "Look around" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("look-around");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-vc-b-look-around")).toBe(true);
-    expect(svg?.classList.contains("rs-vc-m-normal")).toBe(true);
-  });
-
-  it.each(VEILED_CHAMELEON_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: VeiledChameleonBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-vc-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "camouflage" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("look-around");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(VeiledChameleonSpinner, VEILED_CHAMELEON_INFO, {
+    spec: "004-veiled-chameleon",
+    scientificName: "Chamaeleo calyptratus",
+    behaviors: { "look-around": 4, "tongue-strike": 3, display: 4 },
+    morphs: ["normal", "translucent"],
+    primary: "body",
+    secondary: "band",
+    sameColorAs: { translucent: "normal" },
   });
 
   describe("Shape", () => {
@@ -236,16 +205,6 @@ describe("Veiled chameleon", () => {
       }
     });
 
-    it.each(VEILED_CHAMELEON_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: VeiledChameleonMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-vc-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
     it("FR-017: the depigmented patches (toes up to the lower legs, casque, jaw) take the pigment-free color only in Translucent", () => {
       const { frame, css } = setup();
       // The parts that become patches: the lower legs (2), the feet, and the patches on the casque
@@ -269,7 +228,6 @@ describe("Veiled chameleon", () => {
         const values = ["body", "band", "glow", "flesh"].map((t) =>
           frame.style.getPropertyValue(`--rs-${t}`),
         );
-        document.body.innerHTML = "";
         return values;
       };
       const [body, band, glow, flesh] = tokens("normal");
@@ -294,14 +252,6 @@ describe("Veiled chameleon", () => {
       const { css } = setup({ morph: "translucent" });
       expect(css).not.toMatch(/\.rs-vc-m-[a-z-]+ /);
       expect(css).not.toMatch(/\.rs-vc-m-[^{]*\{[^}]*(animation|transform|opacity)/);
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of VEILED_CHAMELEON_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 

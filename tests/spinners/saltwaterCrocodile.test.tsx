@@ -1,21 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   SALTWATER_CROCODILE_INFO,
   SaltwaterCrocodileSpinner,
 } from "../../src/spinners/SaltwaterCrocodile";
-import type { SaltwaterCrocodileBehavior } from "../../src/spinners/SaltwaterCrocodile";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { keyframes, speciesCss, spinnerSetup } from "./helpers";
 
 // The requirements in specs/026-saltwater-crocodile/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof SaltwaterCrocodileSpinner>[0] = {}) {
-  render(<SaltwaterCrocodileSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(SaltwaterCrocodileSpinner);
 
 /** The stops of a keyframes rule as [percent, declaration] pairs, in order of time. */
 function stops(css: string, name: string): [number, string][] {
@@ -71,39 +66,14 @@ function behaviorRules(css: string, behavior: string): string[] {
 }
 
 describe("Saltwater crocodile", () => {
-  it("the species id is saltwater-crocodile and the spec is 026", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("saltwater-crocodile");
-    expect(SALTWATER_CROCODILE_INFO.id).toBe("saltwater-crocodile");
-    expect(SALTWATER_CROCODILE_INFO.spec).toBe("026-saltwater-crocodile");
-    expect(SALTWATER_CROCODILE_INFO.scientificName).toBe("Crocodylus porosus");
-  });
-
-  it("follows the conventions shared by all species (FR-018: the cycles are 4, 6 and 6 seconds)", () => {
-    expectSpinnerConventions(setup().css, "sc", SALTWATER_CROCODILE_INFO);
-    expect(SALTWATER_CROCODILE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 6, 6]);
-  });
-
-  it('the default behavior is "Death roll" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("death-roll");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-sc-b-death-roll")).toBe(true);
-    expect(svg?.classList.contains("rs-sc-m-normal")).toBe(true);
-  });
-
-  it.each(SALTWATER_CROCODILE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: SaltwaterCrocodileBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-sc-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "high-walk" as never, morph: "albino" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("death-roll");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-018: the cycles
+  describeSpinnerContract(SaltwaterCrocodileSpinner, SALTWATER_CROCODILE_INFO, {
+    spec: "026-saltwater-crocodile",
+    scientificName: "Crocodylus porosus",
+    behaviors: { "death-roll": 4, float: 6, gape: 6 },
+    morphs: ["normal"],
+    primary: "body",
+    secondary: "belly",
   });
 
   describe("Morphology", () => {
@@ -442,12 +412,6 @@ describe("Saltwater crocodile", () => {
     it("FR-019: there is only one morph, the wild type, and no morph-specific CSS", () => {
       expect(SALTWATER_CROCODILE_INFO.morphs.map((m) => m.id)).toEqual(["normal"]);
       expect(setup().css).not.toContain(".rs-sc-m-");
-    });
-
-    it("the color prop replaces the body color and secondaryColor the underside", () => {
-      const { frame } = setup({ color: "#123456", secondaryColor: "#abcdef" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("#123456");
-      expect(frame.style.getPropertyValue("--rs-belly")).toBe("#abcdef");
     });
   });
 });

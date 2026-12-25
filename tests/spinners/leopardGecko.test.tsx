@@ -1,57 +1,22 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "../../src/spinners/LeopardGecko";
-import type { LeopardGeckoBehavior, LeopardGeckoMorph } from "../../src/spinners/LeopardGecko";
-import {
-  expectSpinnerConventions,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-} from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/002-leopard-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
-function setup(props: Parameters<typeof LeopardGeckoSpinner>[0] = {}) {
-  render(<LeopardGeckoSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(LeopardGeckoSpinner);
 
 describe("Leopard gecko", () => {
-  it("the species id is leopard-gecko and the spec is 002", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("leopard-gecko");
-    expect(LEOPARD_GECKO_INFO.id).toBe("leopard-gecko");
-    expect(LEOPARD_GECKO_INFO.spec).toBe("002-leopard-gecko");
-  });
-
-  it("follows the conventions shared by all species (every behavior has a 4-second cycle)", () => {
-    expectSpinnerConventions(setup().css, "lg", LEOPARD_GECKO_INFO);
-    expect(LEOPARD_GECKO_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4]);
-  });
-
-  it('the default behavior is "Tail wave" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("tail-wave");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-lg-b-tail-wave")).toBe(true);
-    expect(svg?.classList.contains("rs-lg-m-normal")).toBe(true);
-  });
-
-  it.each(LEOPARD_GECKO_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: LeopardGeckoBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-lg-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("tail-wave");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  describeSpinnerContract(LeopardGeckoSpinner, LEOPARD_GECKO_INFO, {
+    spec: "002-leopard-gecko",
+    scientificName: "Eublepharis macularius",
+    behaviors: { "tail-wave": 4, "tongue-flick": 4 },
+    morphs: ["normal", "albino", "mack-snow", "blizzard", "tangerine", "black-night"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Behavior: Tail wave", () => {
@@ -162,7 +127,6 @@ describe("Leopard gecko", () => {
       }
       expect(css).toMatch(/\.rs-lg-lid\{fill:none;stroke:var\(--rs-lid\);/);
       for (const morph of LEOPARD_GECKO_INFO.morphs) {
-        document.body.innerHTML = "";
         const style = setup({ morph: morph.id }).frame.style;
         const lid = style.getPropertyValue("--rs-lid");
         expect(lid, morph.id).toMatch(/^#[0-9a-f]{6}$/);
@@ -175,7 +139,6 @@ describe("Leopard gecko", () => {
         expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-body"));
       }
       // Mono: the line is ink like the body, so a closed eye is plain silhouette
-      document.body.innerHTML = "";
       const mono = setup({ variant: "mono" }).frame.style;
       expect(mono.getPropertyValue("--rs-lid")).toBe("var(--rs-ink)");
       expect(mono.getPropertyValue("--rs-lid")).toBe(mono.getPropertyValue("--rs-body"));
@@ -206,32 +169,11 @@ describe("Leopard gecko", () => {
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
-    it.each(LEOPARD_GECKO_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: LeopardGeckoMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-lg-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each morph has a different body color", () => {
-      const colors = LEOPARD_GECKO_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return color;
-      });
-      expect(new Set(colors).size).toBe(colors.length);
-    });
-
     it("FR-014: Blizzard has no pattern (the spots and tail bands are the body color; the spots are not cut out even in mono)", () => {
       const color = setup({ morph: "blizzard" }).frame;
       // They point at the body token, so they are the body's color whatever it is
       expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
       expect(color.style.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
-      document.body.innerHTML = "";
       const mono = setup({ morph: "blizzard", variant: "mono" }).frame;
       expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
       expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
@@ -248,27 +190,12 @@ describe("Leopard gecko", () => {
       }
     });
 
-    it("the color prop replaces the body color in every morph, and nothing keeps the morph's own body color", () => {
-      for (const morph of LEOPARD_GECKO_INFO.morphs) {
-        document.body.innerHTML = "";
-        const own = setup({ morph: morph.id }).frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-        // A token that is the body's color points at the body token: none repeats its hex
-        const tokens = (frame.getAttribute("style") ?? "").match(/--rs-[a-z]+(?=:)/g) ?? [];
-        expect(tokens.length, morph.id).toBeGreaterThan(3);
-        for (const token of tokens) {
-          expect(frame.style.getPropertyValue(token), `${morph.id} ${token}`).not.toBe(own);
-        }
-      }
+    it("FR-014: with the color prop, Blizzard still has no spots and no tail bands, unless secondaryColor asks for spots", () => {
       // FR-014: Blizzard still has no spots and no tail bands. secondaryColor replaces the spots
       // (the consumer asked for that color); the tail stays the body's
-      document.body.innerHTML = "";
       const blizzard = setup({ morph: "blizzard", color: "#123456" }).frame.style;
       expect(blizzard.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
       expect(blizzard.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
-      document.body.innerHTML = "";
       const asked = setup({ morph: "blizzard", color: "#123456", secondaryColor: "#654321" }).frame
         .style;
       expect(asked.getPropertyValue("--rs-spot")).toBe("#654321");

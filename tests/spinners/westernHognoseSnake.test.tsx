@@ -1,34 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   WESTERN_HOGNOSE_SNAKE_INFO,
   WesternHognoseSnakeSpinner,
 } from "../../src/spinners/WesternHognoseSnake";
-import type {
-  WesternHognoseSnakeBehavior,
-  WesternHognoseSnakeMorph,
-} from "../../src/spinners/WesternHognoseSnake";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { channels, keyframes, lightness, spinnerSetup } from "./helpers";
 
 // The requirements in specs/010-western-hognose-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof WesternHognoseSnakeSpinner>[0] = {}) {
-  render(<WesternHognoseSnakeSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
-
-/** The red, green and blue channels of a `#rrggbb` color. */
-function channels(hex: string): number[] {
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-}
-
-/** The sum of the channels: larger is lighter. */
-function lightness(hex: string): number {
-  return channels(hex).reduce((sum, channel) => sum + channel, 0);
-}
+const setup = spinnerSetup(WesternHognoseSnakeSpinner);
 
 /** The percentages at which a keyframes rule holds the given declaration. */
 function stops(body: string, declaration: string): string[] {
@@ -37,51 +19,14 @@ function stops(body: string, declaration: string): string[] {
 }
 
 describe("Western hognose snake", () => {
-  it("the species id is western-hognose-snake and the spec is 010", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("western-hognose-snake");
-    expect(WESTERN_HOGNOSE_SNAKE_INFO.id).toBe("western-hognose-snake");
-    expect(WESTERN_HOGNOSE_SNAKE_INFO.spec).toBe("010-western-hognose-snake");
-  });
-
-  it("follows the conventions shared by all species (the cycles are 6, 4 and 2 seconds)", () => {
-    expectSpinnerConventions(setup().css, "wh", WESTERN_HOGNOSE_SNAKE_INFO);
-    expect(WESTERN_HOGNOSE_SNAKE_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([6, 4, 2]);
-  });
-
-  it('the default behavior is "Play dead" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("play-dead");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-wh-b-play-dead")).toBe(true);
-    expect(svg?.classList.contains("rs-wh-m-normal")).toBe(true);
-  });
-
-  it.each(WESTERN_HOGNOSE_SNAKE_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: WesternHognoseSnakeBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-wh-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "rattle" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("play-dead");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-  });
-
-  it("every behavior and every morph has a Japanese and an English name", () => {
-    for (const behavior of WESTERN_HOGNOSE_SNAKE_INFO.behaviors) {
-      expect(behavior.nameJa.length).toBeGreaterThan(0);
-      expect(behavior.nameEn).toMatch(/^[\x20-\x7e]+$/);
-      expect(behavior.descriptionJa.length).toBeGreaterThan(0);
-      expect(behavior.descriptionEn).toMatch(/^[\x20-\x7e]+$/);
-    }
-    for (const morph of WESTERN_HOGNOSE_SNAKE_INFO.morphs) {
-      expect(morph.nameJa.length).toBeGreaterThan(0);
-      expect(morph.nameEn).toMatch(/^[\x20-\x7e]+$/);
-    }
+  describeSpinnerContract(WesternHognoseSnakeSpinner, WESTERN_HOGNOSE_SNAKE_INFO, {
+    spec: "010-western-hognose-snake",
+    scientificName: "Heterodon nasicus",
+    behaviors: { "play-dead": 6, "hood-bluff": 4, dig: 2 },
+    morphs: ["normal", "albino", "anaconda", "arctic", "axanthic"],
+    primary: "body",
+    secondary: "blotch",
+    sameColorAs: { anaconda: "normal" },
   });
 
   describe("Shape", () => {
@@ -105,11 +50,9 @@ describe("Western hognose snake", () => {
       const outline = head?.querySelector("path.rs-wh-body")?.getAttribute("d") ?? "";
       // The outline narrows to a single point on the axis of the head (y = 18)
       expect(outline).toContain(" 90 18C");
-      // Its widest part (y 7.7–28.3) is wider than the neck (18), but by less than a fifth
+      // Its widest part (y 7.7–28.3, so 20.6) is wider than the neck (18), but by less than a fifth
       expect(outline).toContain("74.5 7.7C");
       expect(outline).toContain(" 74.5 28.3C");
-      expect((28.3 - 7.7) / 18).toBeGreaterThan(1);
-      expect((28.3 - 7.7) / 18).toBeLessThan(1.2);
       // One outline serves both the view from above and the view from below
       expect(frame.querySelectorAll(".rs-wh-sq > path.rs-wh-body").length).toBe(1);
       const eyes = head?.querySelectorAll(".rs-wh-eye") ?? [];
@@ -416,29 +359,6 @@ describe("Western hognose snake", () => {
       }
     });
 
-    it.each(WESTERN_HOGNOSE_SNAKE_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: WesternHognoseSnakeMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-wh-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each color morph has a different body color (Anaconda keeps the colors of Normal)", () => {
-      const colors = WESTERN_HOGNOSE_SNAKE_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return [m.id, color] as const;
-      });
-      const body = new Map(colors);
-      expect(body.get("anaconda")).toBe(body.get("normal"));
-      body.delete("anaconda");
-      expect(new Set(body.values()).size).toBe(body.size);
-    });
-
     it("FR-016: Albino uses no black pigment (blotches, belly and eyes are not close to black) and has reddish eyes", () => {
       const { frame } = setup({ morph: "albino" });
       for (const token of ["--rs-body", "--rs-blotch", "--rs-belly", "--rs-eye"]) {
@@ -492,7 +412,6 @@ describe("Western hognose snake", () => {
       const normal = setup().frame;
       const body = normal.style.getPropertyValue("--rs-body");
       const blotch = normal.style.getPropertyValue("--rs-blotch");
-      document.body.innerHTML = "";
       const arctic = setup({ morph: "arctic" }).frame;
       expect(lightness(arctic.style.getPropertyValue("--rs-body"))).toBeGreaterThan(
         lightness(body),
@@ -500,14 +419,6 @@ describe("Western hognose snake", () => {
       expect(lightness(arctic.style.getPropertyValue("--rs-blotch"))).toBeLessThan(
         lightness(blotch),
       );
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of WESTERN_HOGNOSE_SNAKE_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });

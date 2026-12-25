@@ -1,24 +1,16 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   BLUE_TONGUED_SKINK_INFO,
   BlueTonguedSkinkSpinner,
 } from "../../src/spinners/BlueTonguedSkink";
-import type {
-  BlueTonguedSkinkBehavior,
-  BlueTonguedSkinkMorph,
-} from "../../src/spinners/BlueTonguedSkink";
-import { expectSpinnerConventions, keyframes, speciesCss } from "./helpers";
+import { describeSpinnerContract } from "./contract";
+import { channels, keyframes, spinnerSetup, stops } from "./helpers";
 
 // The requirements in specs/011-blue-tongued-skink/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
-function setup(props: Parameters<typeof BlueTonguedSkinkSpinner>[0] = {}) {
-  render(<BlueTonguedSkinkSpinner {...props} />);
-  const frame = screen.getByRole("status");
-  return { frame, svg: frame.querySelector("svg"), css: speciesCss(frame) };
-}
+const setup = spinnerSetup(BlueTonguedSkinkSpinner);
 
 /** The bounding box of the end points of a path's segments (M, L, C and A commands, absolute). */
 function box(element: Element | null) {
@@ -38,56 +30,20 @@ function box(element: Element | null) {
   return { left, right, top, bottom, width: right - left, height: bottom - top };
 }
 
-/** The percentages of the keyframe selector that sets `declaration` (as numbers). */
-function stops(body: string, declaration: string): number[] {
-  const escaped = declaration.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const list = new RegExp(`([\\d.%,]+)\\{${escaped}\\}`).exec(body)?.[1] ?? "";
-  return list.split(",").map((v) => Number.parseFloat(v));
-}
-
 /** The brightest of the three channels of a `#rrggbb` color. */
 function brightest(hex: string): number {
   return Math.max(...[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)));
 }
 
-function channels(hex: string): [number, number, number] {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  return [r, g, b];
-}
-
 describe("Blue-tongued skink", () => {
-  it("the species id is blue-tongued-skink and the spec is 011", () => {
-    expect(setup().frame.getAttribute("data-species")).toBe("blue-tongued-skink");
-    expect(BLUE_TONGUED_SKINK_INFO.id).toBe("blue-tongued-skink");
-    expect(BLUE_TONGUED_SKINK_INFO.spec).toBe("011-blue-tongued-skink");
-  });
-
-  it("follows the conventions shared by all species (FR-015: cycles of 4, 4 and 2 seconds)", () => {
-    expectSpinnerConventions(setup().css, "bt", BLUE_TONGUED_SKINK_INFO);
-    expect(BLUE_TONGUED_SKINK_INFO.behaviors.map((b) => b.cycleSeconds)).toEqual([4, 4, 2]);
-  });
-
-  it('the default behavior is "Tongue display" and the default morph is "Normal"', () => {
-    const { frame, svg } = setup();
-    expect(frame.getAttribute("data-behavior")).toBe("tongue-display");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
-    expect(svg?.classList.contains("rs-bt-b-tongue-display")).toBe(true);
-    expect(svg?.classList.contains("rs-bt-m-normal")).toBe(true);
-  });
-
-  it.each(BLUE_TONGUED_SKINK_INFO.behaviors.map((b) => [b.id] as const))(
-    "behavior %s can be selected",
-    (behavior: BlueTonguedSkinkBehavior) => {
-      const { frame, svg } = setup({ behavior });
-      expect(frame.getAttribute("data-behavior")).toBe(behavior);
-      expect(svg?.classList.contains(`rs-bt-b-${behavior}`)).toBe(true);
-    },
-  );
-
-  it("falls back to the default when an unknown behavior or morph arrives at runtime", () => {
-    const { frame } = setup({ behavior: "fly" as never, morph: "rainbow" as never });
-    expect(frame.getAttribute("data-behavior")).toBe("tongue-display");
-    expect(frame.getAttribute("data-morph")).toBe("normal");
+  // FR-015: the cycles
+  describeSpinnerContract(BlueTonguedSkinkSpinner, BLUE_TONGUED_SKINK_INFO, {
+    spec: "011-blue-tongued-skink",
+    scientificName: "Tiliqua scincoides",
+    behaviors: { "tongue-display": 4, "tongue-flick": 4, walk: 2 },
+    morphs: ["normal", "albino", "hypermelanistic"],
+    primary: "body",
+    secondary: "spot",
   });
 
   describe("Shape", () => {
@@ -340,26 +296,6 @@ describe("Blue-tongued skink", () => {
       }
     });
 
-    it.each(BLUE_TONGUED_SKINK_INFO.morphs.map((m) => [m.id] as const))(
-      "morph %s can be selected",
-      (morph: BlueTonguedSkinkMorph) => {
-        const { frame, svg } = setup({ morph });
-        expect(frame.getAttribute("data-morph")).toBe(morph);
-        expect(svg?.classList.contains(`rs-bt-m-${morph}`)).toBe(true);
-        expect(frame.style.getPropertyValue("--rs-body")).toMatch(/^#[0-9a-f]{6}$/);
-      },
-    );
-
-    it("each morph has a different body color", () => {
-      const colors = BLUE_TONGUED_SKINK_INFO.morphs.map((m) => {
-        const { frame } = setup({ morph: m.id });
-        const color = frame.style.getPropertyValue("--rs-body");
-        document.body.innerHTML = "";
-        return color;
-      });
-      expect(new Set(colors).size).toBe(colors.length);
-    });
-
     it("FR-016: Albino uses no black pigment, has a red eye, and its tongue is pink instead of blue", () => {
       const { frame } = setup({ morph: "albino" });
       for (const token of ["--rs-body", "--rs-spot", "--rs-shade", "--rs-eye"]) {
@@ -386,14 +322,6 @@ describe("Blue-tongued skink", () => {
 
     it("FR-018: a morph changes only the colors (no morph-specific shape or motion rules)", () => {
       expect(setup().css).not.toContain(".rs-bt-m-");
-    });
-
-    it("the color prop replaces the body color in every morph", () => {
-      for (const morph of BLUE_TONGUED_SKINK_INFO.morphs) {
-        document.body.innerHTML = "";
-        const { frame } = setup({ morph: morph.id, color: "#123456" });
-        expect(frame.style.getPropertyValue("--rs-body"), morph.id).toBe("#123456");
-      }
     });
   });
 });
