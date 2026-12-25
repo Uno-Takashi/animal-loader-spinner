@@ -18,3 +18,5 @@ export * from "./insects/hercules-beetle.js";
 export * from "./insects/asian-swallowtail.js";
 export * from "./insects/genji-firefly.js";
 export * from "./insects/red-runner-roach.js";
+export * from "./insects/honey-bee.js";
+export * from "./insects/seven-spot-ladybird.js";

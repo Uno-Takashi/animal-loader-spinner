@@ -28,3 +28,4 @@ export * from "./mammals/capybara.js";
 export * from "./mammals/lion.js";
 export * from "./mammals/african-elephant.js";
 export * from "./mammals/bottlenose-dolphin.js";
+export * from "./mammals/giraffe.js";

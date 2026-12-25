@@ -85,15 +85,22 @@ import {
   BOTTLENOSE_DOLPHIN_INFO,
   BottlenoseDolphinSpinner,
 } from "../mammals/bottlenose-dolphin.js";
+import { GIRAFFE_INFO, GiraffeSpinner } from "../mammals/giraffe.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
 import { GENJI_FIREFLY_INFO, GenjiFireflySpinner } from "../insects/genji-firefly.js";
 import { RED_RUNNER_ROACH_INFO, RedRunnerRoachSpinner } from "../insects/red-runner-roach.js";
+import { HONEY_BEE_INFO, HoneyBeeSpinner } from "../insects/honey-bee.js";
+import {
+  SEVEN_SPOT_LADYBIRD_INFO,
+  SevenSpotLadybirdSpinner,
+} from "../insects/seven-spot-ladybird.js";
 import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../birds/humboldt-penguin.js";
 import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vulture.js";
 import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
 import { EAGLE_OWL_INFO, EagleOwlSpinner } from "../birds/eagle-owl.js";
+import { AMERICAN_FLAMINGO_INFO, AmericanFlamingoSpinner } from "../birds/american-flamingo.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
@@ -147,15 +154,19 @@ export const SPECIES = [
   LION_INFO,
   AFRICAN_ELEPHANT_INFO,
   BOTTLENOSE_DOLPHIN_INFO,
+  GIRAFFE_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
   ASIAN_SWALLOWTAIL_INFO,
   GENJI_FIREFLY_INFO,
   RED_RUNNER_ROACH_INFO,
+  HONEY_BEE_INFO,
+  SEVEN_SPOT_LADYBIRD_INFO,
   HUMBOLDT_PENGUIN_INFO,
   GRIFFON_VULTURE_INFO,
   GOSHAWK_INFO,
   EAGLE_OWL_INFO,
+  AMERICAN_FLAMINGO_INFO,
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   EARTH_TIGER_INFO,
@@ -215,15 +226,19 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   lion: LionSpinner as AnySpinner,
   "african-elephant": AfricanElephantSpinner as AnySpinner,
   "bottlenose-dolphin": BottlenoseDolphinSpinner as AnySpinner,
+  giraffe: GiraffeSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,
   "genji-firefly": GenjiFireflySpinner as AnySpinner,
   "red-runner-roach": RedRunnerRoachSpinner as AnySpinner,
+  "honey-bee": HoneyBeeSpinner as AnySpinner,
+  "seven-spot-ladybird": SevenSpotLadybirdSpinner as AnySpinner,
   "humboldt-penguin": HumboldtPenguinSpinner as AnySpinner,
   "griffon-vulture": GriffonVultureSpinner as AnySpinner,
   goshawk: GoshawkSpinner as AnySpinner,
   "eagle-owl": EagleOwlSpinner as AnySpinner,
+  "american-flamingo": AmericanFlamingoSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,

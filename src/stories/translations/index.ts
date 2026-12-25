@@ -47,15 +47,19 @@ import { capybara } from "./capybara.js";
 import { lion } from "./lion.js";
 import { africanElephant } from "./african-elephant.js";
 import { bottlenoseDolphin } from "./bottlenose-dolphin.js";
+import { giraffe } from "./giraffe.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
 import { genjiFirefly } from "./genji-firefly.js";
 import { redRunnerRoach } from "./red-runner-roach.js";
+import { honeyBee } from "./honey-bee.js";
+import { sevenSpotLadybird } from "./seven-spot-ladybird.js";
 import { humboldtPenguin } from "./humboldt-penguin.js";
 import { griffonVulture } from "./griffon-vulture.js";
 import { goshawk } from "./goshawk.js";
 import { eagleOwl } from "./eagle-owl.js";
+import { americanFlamingo } from "./american-flamingo.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
 import { earthTiger } from "./earth-tiger.js";
@@ -112,15 +116,19 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["lion", lion],
   ["african-elephant", africanElephant],
   ["bottlenose-dolphin", bottlenoseDolphin],
+  ["giraffe", giraffe],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],
   ["genji-firefly", genjiFirefly],
   ["red-runner-roach", redRunnerRoach],
+  ["honey-bee", honeyBee],
+  ["seven-spot-ladybird", sevenSpotLadybird],
   ["humboldt-penguin", humboldtPenguin],
   ["griffon-vulture", griffonVulture],
   ["goshawk", goshawk],
   ["eagle-owl", eagleOwl],
+  ["american-flamingo", americanFlamingo],
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
   ["earth-tiger", earthTiger],

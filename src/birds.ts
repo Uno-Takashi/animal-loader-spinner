@@ -17,3 +17,4 @@ export * from "./birds/humboldt-penguin.js";
 export * from "./birds/griffon-vulture.js";
 export * from "./birds/goshawk.js";
 export * from "./birds/eagle-owl.js";
+export * from "./birds/american-flamingo.js";
