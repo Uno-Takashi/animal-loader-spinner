@@ -218,6 +218,8 @@ devcontainer exec --workspace-folder . pnpm run test
 - The steps for adding a species are in the skill
   [`add-species`](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/.claude/skills/add-species/SKILL.md)
   (spec and sources → plan and tasks → implementation → stories → tests → check by eye → register → PR).
+  [`add-animal`](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/.claude/skills/add-animal/SKILL.md)
+  comes before it: from the name of an animal to what is known about it and what to draw.
 - PRs follow GitHub Flow, are kept small, and always come with images or videos (skill
   [`open-pull-request`](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/.claude/skills/open-pull-request/SKILL.md)).
 - What is published where, and the steps only the owner can take, are in

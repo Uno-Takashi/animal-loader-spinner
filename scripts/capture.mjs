@@ -26,6 +26,8 @@ const USAGE = `Usage:
   --seconds <s>        Length of the recording (default 6)
   --viewport <WxH>     Viewport (default 640x640, the size of the Showcase)
   --at <s,s,...>       Also take stills with the animation paused at each time (<name>-t<s>.png)
+  --sheet              With --at: also put the first spinner at every one of those times in one
+                       picture, the time under each (<name>-sheet.png)
   --args <k:v;k:v>     Story args (the args of the Storybook URL, e.g.
                        behavior:tongue-flick;morph:albino)
   --globals <k:v;k:v>  The toolbar of the catalog (the globals of the Storybook URL, e.g.
@@ -57,6 +59,7 @@ function readOptions() {
         seconds: { type: "string", default: "6" },
         viewport: { type: "string", default: "640x640" },
         at: { type: "string", default: "" },
+        sheet: { type: "boolean", default: false },
         args: { type: "string" },
         globals: { type: "string" },
         "reduced-motion": { type: "boolean", default: false },
@@ -92,6 +95,8 @@ const times = values.at
 if (times.some((t) => !Number.isFinite(t) || t < 0)) {
   usageError(`--at ${values.at}: expected seconds separated by commas, such as 0,1.5,3`);
 }
+
+if (values.sheet && times.length === 0) usageError("--sheet needs the times in --at");
 
 const built = values.static ?? "storybook-static";
 const stale = staleReason({
@@ -212,6 +217,7 @@ try {
       for (const animation of document.getAnimations()) animation.pause();
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     });
+    const sheet = [];
     for (const t of times) {
       await stillPage.evaluate(async (ms) => {
         for (const animation of document.getAnimations()) {
@@ -223,6 +229,19 @@ try {
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       }, t * 1000);
       await stillPage.screenshot({ path: join(out, `${name}-t${t}.png`) });
+      if (values.sheet) {
+        const picture = await stillPage.locator(".animal-loader-spinner").first().screenshot();
+        sheet.push(
+          `<figure><img src="data:image/png;base64,${picture.toString("base64")}"><figcaption>${t}s</figcaption></figure>`,
+        );
+      }
+    }
+    if (values.sheet) {
+      await stillPage.setViewportSize({ width: 1000, height: 200 });
+      await stillPage.setContent(
+        `<style>body{margin:0;display:flex;flex-wrap:wrap;font:12px sans-serif}figure{margin:2px;border:1px solid #bbb}</style>${sheet.join("")}`,
+      );
+      await stillPage.screenshot({ path: join(out, `${name}-sheet.png`), fullPage: true });
     }
     await still.close();
   }
@@ -235,5 +254,6 @@ const written = [
   `${name}.png`,
   ...(values["no-video"] ? [] : [`${name}.webm`]),
   ...times.map((t) => `${name}-t${t}.png`),
+  ...(values.sheet ? [`${name}-sheet.png`] : []),
 ];
 console.log(`${out}/${written.join(" · ")}`);
