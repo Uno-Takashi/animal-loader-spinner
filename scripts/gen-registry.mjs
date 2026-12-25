@@ -5,14 +5,18 @@
 //   node scripts/gen-registry.mjs --check  without writing, check that the output for the
 //                                          registered species matches what is committed
 //
+// Any other argument is an error, so that a mistyped --check does not write.
+//
 // --check passes even when there are species files that are not registered yet (present in
 // src/spinners/ but not listed in the generated files). This lets the PR that adds a species file
 // be separate from the PR that registers and publishes it (the generated files do not collide
 // even when species are added in parallel). It fails if a registered species has no file.
 //
-// A species file (src/spinners/<Species>.tsx) exports these two:
+// A species file (src/spinners/<Species>.tsx), named after its id in PascalCase, exports these two:
 //   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
 //   export function <Species>Spinner(props: ReptileSpinnerProps) { … }
+// The first is evaluated on its own, without the rest of the file, so it is a plain object literal: no
+// reference to another constant.
 //
 // Relative specifiers in the generated files carry the `.js` extension, like every other file under
 // src/: tsc copies them into the type declarations as written, and a consumer on moduleResolution
@@ -26,25 +30,93 @@
 //                             <!-- species:end -->)
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { runInNewContext } from "node:vm";
 import { format } from "oxfmt";
+
+let check = false;
+try {
+  const { values } = parseArgs({
+    // pnpm passes the `--` of `pnpm run registry -- --check` through as is.
+    args: process.argv.slice(2).filter((arg, i) => !(i === 0 && arg === "--")),
+    options: { check: { type: "boolean", default: false } },
+  });
+  check = values.check;
+} catch (error) {
+  console.error(`${error.message}
+Usage: node scripts/gen-registry.mjs          generate and write
+       node scripts/gen-registry.mjs --check  check without writing`);
+  process.exit(2);
+}
 
 const DIR = "src/spinners";
 const HEADER =
   "// Generated file. Do not edit by hand. After adding a species file (src/spinners/), regenerate it with `pnpm run registry`.\n";
+
+const KEBAB = /^[a-z]+(-[a-z]+)*$/;
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+const pascal = (id) =>
+  id
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+
+/** What is wrong with the metadata of one species, as lines for the error message. */
+function infoProblems(data, name) {
+  const problems = [];
+  const idOk = isText(data.id) && KEBAB.test(data.id);
+  if (!idOk) problems.push('missing `id: "<kebab-case>"`');
+  if (idOk && pascal(data.id) !== name) {
+    problems.push(
+      `the file name (${name}) and the id (${data.id}) do not match: expected ${pascal(data.id)}.tsx`,
+    );
+  }
+  if (!isText(data.spec) || !/^\d{3}-/.test(data.spec) || !KEBAB.test(data.spec.slice(4))) {
+    problems.push('missing `spec: "<NNN-id>"`');
+  } else if (idOk && data.spec.slice(4) !== data.id) {
+    problems.push(`spec (${data.spec}) and id (${data.id}) do not match`);
+  }
+  for (const key of ["nameJa", "nameEn", "scientificName"]) {
+    if (!isText(data[key])) problems.push(`missing \`${key}\``);
+  }
+  for (const key of ["behaviors", "morphs"]) {
+    const items = Array.isArray(data[key]) ? data[key] : [];
+    if (items.length === 0) problems.push(`\`${key}\` is empty or not a list`);
+    for (const [i, item] of items.entries()) {
+      if (!isText(item?.id) || !KEBAB.test(item.id)) {
+        problems.push(`\`${key}[${i}]\` has no kebab-case \`id\``);
+      } else if (!isText(item.nameEn)) {
+        problems.push(`\`${item.id}\` in \`${key}\` has no \`nameEn\``);
+      }
+    }
+  }
+  return problems;
+}
 
 const all = readdirSync(DIR)
   .filter((file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx")
   .map((file) => {
     const name = file.replace(/\.tsx$/, "");
     const source = readFileSync(join(DIR, file), "utf8");
-    const info = /export const ([A-Z][A-Z0-9_]*_INFO) = \{/.exec(source)?.[1];
-    const id = /\bid: "([a-z]+(?:-[a-z]+)*)"/.exec(source)?.[1];
-    const spec = /\bspec: "(\d{3}-[a-z]+(?:-[a-z]+)*)"/.exec(source)?.[1];
     const component = `${name}Spinner`;
     const problems = [];
-    if (!info) problems.push("missing `export const <SPECIES>_INFO = {`");
-    if (!id) problems.push('missing `id: "<kebab-case>"`');
-    if (!spec) problems.push('missing `spec: "<NNN-id>"`');
+    let data = {};
+    const [, info, literal] =
+      /export const ([A-Z][A-Z0-9_]*_INFO) = (\{[\s\S]*?\n\}) as const satisfies SpeciesInfo;/.exec(
+        source,
+      ) ?? [];
+    if (!literal) {
+      problems.push(
+        "missing `export const <SPECIES>_INFO = { … } as const satisfies SpeciesInfo;`",
+      );
+    } else {
+      try {
+        data = runInNewContext(`(${literal})`);
+        problems.push(...infoProblems(data, name));
+      } catch (error) {
+        problems.push(`\`${info}\` must be a plain object literal (${error.message})`);
+      }
+    }
     if (!source.includes(`export function ${component}(`)) {
       problems.push(`missing \`export function ${component}(\``);
     }
@@ -52,59 +124,27 @@ const all = readdirSync(DIR)
       if (!source.includes(`export type ${type} =`))
         problems.push(`missing \`export type ${type} =\``);
     }
-    if (id && spec && spec.slice(4) !== id)
-      problems.push(`spec (${spec}) and id (${id}) do not match`);
     if (problems.length > 0) {
       console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
       process.exit(1);
     }
-    // For the species table (README), read the Japanese name, the English name, the scientific
-    // name, and the names of the behaviors and morphs (as text; nothing is evaluated).
-    const text = (key) => new RegExp(`\\b${key}:\\s*"([^"]+)"`).exec(source)?.[1] ?? "";
-    const names = (from, to) => {
-      const start = source.indexOf(from);
-      const end = source.indexOf(to, start);
-      const block = start >= 0 && end > start ? source.slice(start, end) : "";
-      return [
-        ...block.matchAll(
-          /\bid:\s*"([a-z-]+)",\s*nameJa:\s*"([^"]+)"(?:,\s*nameEn:\s*"([^"]+)")?/g,
-        ),
-      ].map((m) => ({ id: m[1], nameJa: m[2], nameEn: m[3] ?? "" }));
-    };
-    const behaviors = names("behaviors: [", "morphs: [");
-    const morphs = names("morphs: [", "spec:");
-    if (behaviors.length === 0) problems.push("`behaviors` has no behavior");
-    if (morphs.length === 0) problems.push("`morphs` has no morph");
-    for (const item of [...behaviors, ...morphs]) {
-      if (!item.nameEn) problems.push(`\`${item.id}\` has no \`nameEn\` right after \`nameJa\``);
-    }
-    if (problems.length > 0) {
-      console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
-      process.exit(1);
-    }
-    return {
-      name,
-      info,
-      id,
-      spec,
-      component,
-      nameJa: text("nameJa"),
-      nameEn: text("nameEn"),
-      scientificName: text("scientificName"),
-      behaviors,
-      morphs,
-    };
+    return { ...data, name, info, component };
   })
   // Ordered by spec number.
   .sort((a, b) => a.spec.localeCompare(b.spec));
 
-const duplicated = all.find((s, i) => all.findIndex((t) => t.id === s.id) !== i);
-if (duplicated) {
-  console.error(`Duplicate species ID: ${duplicated.id}`);
-  process.exit(1);
+// The file name follows from the id, so two files cannot share an id. Species are added in parallel,
+// though, and two branches can pick the same spec number.
+for (const [i, species] of all.entries()) {
+  const previous = all[i - 1];
+  if (previous?.spec.slice(0, 3) === species.spec.slice(0, 3)) {
+    console.error(
+      `Two species have the spec number ${species.spec.slice(0, 3)}: ` +
+        `${previous.name}.tsx (${previous.spec}) and ${species.name}.tsx (${species.spec})`,
+    );
+    process.exit(1);
+  }
 }
-
-const check = process.argv.includes("--check");
 
 // With --check, regenerate from only the species registered now (those imported by the committed
 // src/species.ts) and compare.
@@ -203,10 +243,12 @@ try {
 }
 const from = readme.indexOf(START);
 const to = readme.indexOf(END);
+if (readme && (from < 0 || to < from)) {
+  console.error(`${README}: the markers ${START} and ${END} are missing or out of order`);
+  process.exit(1);
+}
 const withTable =
-  from >= 0 && to > from
-    ? `${readme.slice(0, from + START.length)}\n${table}\n${readme.slice(to)}`
-    : readme;
+  readme && `${readme.slice(0, from + START.length)}\n${table}\n${readme.slice(to)}`;
 
 /** The content as oxfmt writes it with its defaults, which is what .oxfmtrc.json uses. */
 async function formatted(path, raw) {
