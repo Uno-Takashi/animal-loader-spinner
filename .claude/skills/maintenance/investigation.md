@@ -15,14 +15,14 @@ Then set "where it is used" against "what changed", and write down the verdict a
 Nothing third-party ships, so no update reaches a consumer directly. What matters is what a package does
 here.
 
-| Class | Packages | Read | Weighs most |
-| --- | --- | --- | --- |
-| Builds `dist/` | `vite` (with rolldown and oxc, which it brings), `typescript` (emits the `.d.ts`), `oxfmt` (formats the generated registry through `scripts/gen-registry.mjs`) | §1–§5; the diff where options are read and output is written | `fingerprint.sh diff` against the control |
-| Builds the catalog | `storybook`, `@storybook/*`, `react`, `react-dom`, Vite again, and `esbuild` (a dependency of `storybook`; here it also measures in `check:size`) | §1–§5; the migration guide | `build-storybook` and a Showcase still before and after |
-| Only checks | `oxlint`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `@arethetypeswrong/cli`, `playwright` (captures), `@types/*` | §1, §3 (the release notes: new default rules), §4 | The gates. A new finding is fixed in the same PR |
-| Transitive | Whatever `depdiff.sh lock` lists beyond the title | §1, who brings it (`pnpm why`), the tarball diff, §4 | — |
-| A security fix | Any of the above | As its class, plus: find the fixing commit and see what else came with it | — |
-| An action, a Dev Container feature | `uses:`, `devcontainer.json` | §3 (inputs, defaults, the Node the runner needs), §5 | The PR's CI; [toolchain.md](toolchain.md) |
+| Class                              | Packages                                                                                                                                                       | Read                                                                      | Weighs most                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Builds `dist/`                     | `vite` (with rolldown and oxc, which it brings), `typescript` (emits the `.d.ts`), `oxfmt` (formats the generated registry through `scripts/gen-registry.mjs`) | §1–§5; the diff where options are read and output is written              | `fingerprint.sh diff` against the control               |
+| Builds the catalog                 | `storybook`, `@storybook/*`, `react`, `react-dom`, Vite again, and `esbuild` (a dependency of `storybook`; here it also measures in `check:size`)              | §1–§5; the migration guide                                                | `build-storybook` and a Showcase still before and after |
+| Only checks                        | `oxlint`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `@arethetypeswrong/cli`, `playwright` (captures), `@types/*`                                 | §1, §3 (the release notes: new default rules), §4                         | The gates. A new finding is fixed in the same PR        |
+| Transitive                         | Whatever `depdiff.sh lock` lists beyond the title                                                                                                              | §1, who brings it (`pnpm why`), the tarball diff, §4                      | —                                                       |
+| A security fix                     | Any of the above                                                                                                                                               | As its class, plus: find the fixing commit and see what else came with it | —                                                       |
+| An action, a Dev Container feature | `uses:`, `devcontainer.json`                                                                                                                                   | §3 (inputs, defaults, the Node the runner needs), §5                      | The PR's CI; [toolchain.md](toolchain.md)               |
 
 A patch is not skipped: breaking changes come in patches, and a hijacked version comes as a patch.
 The React **peer range** (`react >=18`) is not a dependency to update. It never changes here.
@@ -109,15 +109,15 @@ contains. When the diff is too large to read, write down what was read and what 
 
 From the "published" and "manifest" parts of `depdiff.sh npm`:
 
-| Look at | Decide |
-| --- | --- |
-| When it was published | Under a day old: wait (`minimumReleaseAge` refuses it anyway; `depdiff.sh` marks it) |
-| Who published it | Differs from the old version: confirm the change of maintainer in the repository's history. No explanation: stop |
-| Provenance, trusted publisher | From "yes" to "no": stop (a version that used to come from CI was published by hand) |
-| Install scripts | Added or changed: read them. pnpm does not run them, and `allowBuilds` gets no new entry |
-| New dependencies | The name (a look-alike?), its age, publisher and repository |
-| License | Changed: say so in the record |
-| Deprecated | Do not install a deprecated version |
+| Look at                       | Decide                                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| When it was published         | Under a day old: wait (`minimumReleaseAge` refuses it anyway; `depdiff.sh` marks it)                             |
+| Who published it              | Differs from the old version: confirm the change of maintainer in the repository's history. No explanation: stop |
+| Provenance, trusted publisher | From "yes" to "no": stop (a version that used to come from CI was published by hand)                             |
+| Install scripts               | Added or changed: read them. pnpm does not run them, and `allowBuilds` gets no new entry                         |
+| New dependencies              | The name (a look-alike?), its age, publisher and repository                                                      |
+| License                       | Changed: say so in the record                                                                                    |
+| Deprecated                    | Do not install a deprecated version                                                                              |
 
 In the diff, ask for a reason whenever this is **new**: a network connection, reading the environment or
 credentials, writing files, starting a process, `eval` or generated code, strings packed so they cannot be
@@ -147,12 +147,12 @@ hand (a capture, or the command the script wraps).
 
 ## 7. Verdict and record
 
-| Verdict | Means | Next |
-| --- | --- | --- |
-| Safe | What changed is not used, or does not affect how it is used, with grounds | Gates, then merge |
-| Needs migration | An API used here changed | Add the migration to the same PR (SKILL.md §2) |
-| Behaviour changes | Nothing breaks, but something visible differs (the build output, the catalog) | Decide, merge, and report it separately |
-| Deferred | A requirement is not met, the supplier is in doubt, or there is no fix | Comment on the PR and leave it open |
+| Verdict           | Means                                                                         | Next                                           |
+| ----------------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
+| Safe              | What changed is not used, or does not affect how it is used, with grounds     | Gates, then merge                              |
+| Needs migration   | An API used here changed                                                      | Add the migration to the same PR (SKILL.md §2) |
+| Behaviour changes | Nothing breaks, but something visible differs (the build output, the catalog) | Decide, merge, and report it separately        |
+| Deferred          | A requirement is not met, the supplier is in doubt, or there is no fix        | Comment on the PR and leave it open            |
 
 Keep this per update (as a PR comment, or in the report):
 

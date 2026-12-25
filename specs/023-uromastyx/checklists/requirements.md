@@ -32,12 +32,12 @@
 ## Biological accuracy (Constitution II)
 
 - [x] The signature behavior is written, with sources, as a behavior observed in that species (the sources
-  describe it for the genus; the Sources section says that no primary literature was found for *U. geyri*
-  itself)
+      describe it for the genus; the Sources section says that no primary literature was found for _U. geyri_
+      itself)
 - [x] What must not be drawn (features the species does not have, depictions that get the meaning wrong) is
-  stated as requirements
+      stated as requirements
 - [x] Statements that could not be confirmed in the primary literature are marked as such in the Sources
-  section
+      section
 
 ## Notes
 

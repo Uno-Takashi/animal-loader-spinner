@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Blue-tongued skink (common blue-tongued skink) / アオジタトカゲ |
-| Scientific name | *Tiliqua scincoides* |
-| Classification | Squamata, Scincidae |
-| Distribution | Eastern and northern Australia and the Tanimbar Islands of Indonesia. Open country with grass tussocks or leaf litter, and suburban gardens |
-| Why chosen | Known for its blue tongue, and popular with keepers in Japan as a calm, hardy lizard |
+|                              |                                                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Blue-tongued skink (common blue-tongued skink) / アオジタトカゲ                                                                             |
+| Scientific name              | _Tiliqua scincoides_                                                                                                                        |
+| Classification               | Squamata, Scincidae                                                                                                                         |
+| Distribution                 | Eastern and northern Australia and the Tanimbar Islands of Indonesia. Open country with grass tussocks or leaf litter, and suburban gardens |
+| Why chosen                   | Known for its blue tongue, and popular with keepers in Japan as a calm, hardy lizard                                                        |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -40,11 +40,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `tongue-display` | Tongue display | Raises the head, opens the mouth wide, pushes the broad blue tongue out and keeps showing it while the body inflates. After a while it retracts the tongue and closes the mouth | ✔ |
-| `tongue-flick` | Tongue flick | Flicks only the tongue tip out and back twice per cycle. The mouth does not gape (the jaw is drawn still) and the body does not inflate | |
-| `walk` | Belly walk | Walks slowly with the belly close to the ground, moving the short limbs alternately in diagonal pairs. The mouth does not open and the tongue does not come out | |
+| ID               | Name           | Description                                                                                                                                                                     | Default |
+| ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `tongue-display` | Tongue display | Raises the head, opens the mouth wide, pushes the broad blue tongue out and keeps showing it while the body inflates. After a while it retracts the tongue and closes the mouth | ✔       |
+| `tongue-flick`   | Tongue flick   | Flicks only the tongue tip out and back twice per cycle. The mouth does not gape (the jaw is drawn still) and the body does not inflate                                         |         |
+| `walk`           | Belly walk     | Walks slowly with the belly close to the ground, moving the short limbs alternately in diagonal pairs. The mouth does not open and the tongue does not come out                 |         |
 
 In every behavior the trunk breathes slowly. The threat (`tongue-display`) and the scent sampling
 (`tongue-flick`) use the tongue with different meanings, so they are separate behaviors (they are never mixed
@@ -55,13 +55,13 @@ within one behavior).
 These were chosen from the color mutations traded in captivity whose names are established as single morphs.
 Only the colors and the strength of the pattern differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | Dark brown cross bands on a grayish brown ground. Dark eyes and a blue tongue | ✔ |
-| `albino` | Albino | Produces no black pigment (melanin). Lavender bands on a pale yellow ground. The eyes are red, and the tongue is pink instead of blue | |
-| `hypermelanistic` | Hypermelanistic | Heavy black pigment; the whole body is close to black (the bands are barely visible). The eyes are black too. The tongue is blue | |
+| ID                | Name            | Appearance                                                                                                                            | Default |
+| ----------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal`          | Normal          | Dark brown cross bands on a grayish brown ground. Dark eyes and a blue tongue                                                         | ✔       |
+| `albino`          | Albino          | Produces no black pigment (melanin). Lavender bands on a pale yellow ground. The eyes are red, and the tongue is pink instead of blue |         |
+| `hypermelanistic` | Hypermelanistic | Heavy black pigment; the whole body is close to black (the bands are barely visible). The eyes are black too. The tongue is blue      |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a blue-tongued skink by its blue-tongue threat display (Priority: P1)
 
@@ -70,7 +70,7 @@ blue tongue out, showing it for a while and then putting it away. The motion rep
 conveys that something is loading.
 
 **Why this priority**: The threat display with the blue tongue is the behavior that tells this species (the
-genus *Tiliqua*) apart from other lizards, and it is where the name comes from.
+genus _Tiliqua_) apart from other lizards, and it is where the name comes from.
 
 **Independent Test**: Show the spinner, watch one cycle, and confirm that the tongue comes out after the mouth
 has opened, that the mouth stays open while the tongue is out, that the mouth closes after the tongue has been
@@ -147,7 +147,7 @@ change and that the shape does not.
 - Even with a higher speed multiplier, the tongue must not look like "flashing" (it goes in and out as a
   change of size).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -197,7 +197,7 @@ change and that the shape does not.
   `blue-tongued-skink`.
 - **Palette**: body (grayish brown), bands (dark brown), eye (dark), mouth interior (pink), tongue (blue).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -214,7 +214,7 @@ change and that the shape does not.
 ## Assumptions
 
 - The default colors and pattern are based on an adult of the nominate subspecies (the eastern blue-tongued
-  skink, *T. s. scincoides*). The differences between the subspecies (northern and Tanimbar blue-tongued
+  skink, _T. s. scincoides_). The differences between the subspecies (northern and Tanimbar blue-tongued
   skinks) and regional color variation are out of scope.
 - The number of bands is reduced for the design (the real animal has 6–9 between the neck and the hips and
   7–10 on the tail).
@@ -248,13 +248,13 @@ change and that the shape does not.
 - That the full display is triggered in the final stages of a predator's attack, and that the rear of the
   tongue is the most luminous (it reflects ultraviolet strongly): Badiane, A., Carazo, P., Price-Rees, S. J.,
   Ferrando-Bernal, M. & Whiting, M. J. (2018) "Why blue tongue? A potential UV-based deimatic display in a
-  lizard." *Behavioral Ecology and Sociobiology* 72(7), 104.
+  lizard." _Behavioral Ecology and Sociobiology_ 72(7), 104.
   [doi:10.1007/s00265-018-2512-8](https://doi.org/10.1007/s00265-018-2512-8) (bibliographic details confirmed
   with Crossref. The full text could not be read; the content was checked against summaries by the authors'
   institution and in the press. The animals in the experiment were the northern subspecies)
 - Protruding the blue tongue in the defensive display: Abramjan, A., Bauerová, A., Somerová, B. & Frynta, D.
   (2015) "Why is the tongue of blue-tongued skinks blue? Reflectance of lingual surface and its consequences
-  for visual perception by conspecifics and predators." *The Science of Nature* 102(7–8), 42.
+  for visual perception by conspecifics and predators." _The Science of Nature_ 102(7–8), 42.
   [doi:10.1007/s00114-015-1293-4](https://doi.org/10.1007/s00114-015-1293-4) (bibliographic details confirmed
   with Crossref. The full text could not be read. The zoo fact sheet below cites this paper)
 - The list of behaviors (protrudes the flat blue tongue, inflates or flattens the body, hisses; usually slow;
@@ -266,10 +266,10 @@ change and that the shape does not.
   up the body and hisses loudly) and the smooth scales:
   [Tiliqua scincoides — Animal Diversity Web](https://animaldiversity.org/accounts/Tiliqua_scincoides/)
 - Walking with the belly dragging: Curth, S., Fischer, M. S. & Nyakatura, J. A. (2014) "Ichnology of an Extant
-  Belly-Dragging Lizard—Analogies to Early Reptile Locomotion?" *Ichnos* 21(1), 32–43.
+  Belly-Dragging Lizard—Analogies to Early Reptile Locomotion?" _Ichnos_ 21(1), 32–43.
   [doi:10.1080/10420940.2013.877006](https://doi.org/10.1080/10420940.2013.877006) (bibliographic details
   confirmed with Crossref. The publisher's page refuses automated requests (HTTP 403), and neither the full
-  text nor the abstract could be opened; that the subject is *Tiliqua scincoides* and that the trackway was
+  text nor the abstract could be opened; that the subject is _Tiliqua scincoides_ and that the trackway was
   made "during continuous belly-walking" is known only from a search engine's excerpt of the abstract. Moving
   the limbs in diagonal pairs is drawn as the way lizards walk in general; it was not confirmed from a source
   about this species)
@@ -291,5 +291,5 @@ change and that the shape does not.
 - **What could not be confirmed**: the tongue color of the Hypermelanistic morph (the retailer's explainer
   describes only the body and the eyes; it is drawn blue, as in the default), the tongue color of T+ Albino
   (so that morph is left out), whether the tail is used in any signal (none was found, so the tail does not
-  move), the limb coordination of this species while walking (see the *Ichnos* entry above), and whether the
+  move), the limb coordination of this species while walking (see the _Ichnos_ entry above), and whether the
   lips part during a scent-sampling tongue flick (no source describes the jaw position; see Assumptions).

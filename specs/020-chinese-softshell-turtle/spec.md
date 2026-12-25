@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Chinese softshell turtle / ニホンスッポン (usually just "スッポン", "suppon") |
-| Scientific name | *Pelodiscus sinensis* (in the broad sense; see Assumptions) |
-| Classification | Testudines, Cryptodira, Trionychidae |
-| Distribution | East and Southeast Asia. In Japan, rivers, ponds and marshes of Honshu and southward (natural populations and populations descended from farm escapees both occur) |
-| Why chosen | The turtle every Japanese person knows by name: farmed since 1879, a famous dish, and proverbial for never letting go once it bites |
+|                              |                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| English name / Japanese name | Chinese softshell turtle / ニホンスッポン (usually just "スッポン", "suppon")                                                                                      |
+| Scientific name              | _Pelodiscus sinensis_ (in the broad sense; see Assumptions)                                                                                                        |
+| Classification               | Testudines, Cryptodira, Trionychidae                                                                                                                               |
+| Distribution                 | East and Southeast Asia. In Japan, rivers, ponds and marshes of Honshu and southward (natural populations and populations descended from farm escapees both occur) |
+| Why chosen                   | The turtle every Japanese person knows by name: farmed since 1879, a famous dish, and proverbial for never letting go once it bites                                |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -44,11 +44,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `snorkel` | Snorkel | Lies still on the bottom with the neck drawn back, then slowly stretches the long neck until the tip of the tubular snout reaches the surface. Ripples spread from the snout tip while it breathes. Then it slowly draws the neck back. The limbs do not move | ✔ |
-| `swim` | Swim | Rows with all four webbed limbs, the neck held forward. The two diagonal limbs (left fore and right hind, right fore and left hind) move as a pair, alternating left and right. The webbing spreads on the backward stroke and folds on the forward return. The body sways a little | |
-| `strike` | Strike | Lies still on the bottom with the neck drawn back, then shoots the neck out at once to snatch at prey and draws it back slowly. The limbs do not move, and there are no ripples | |
+| ID        | Name    | Description                                                                                                                                                                                                                                                                         | Default |
+| --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `snorkel` | Snorkel | Lies still on the bottom with the neck drawn back, then slowly stretches the long neck until the tip of the tubular snout reaches the surface. Ripples spread from the snout tip while it breathes. Then it slowly draws the neck back. The limbs do not move                       | ✔       |
+| `swim`    | Swim    | Rows with all four webbed limbs, the neck held forward. The two diagonal limbs (left fore and right hind, right fore and left hind) move as a pair, alternating left and right. The webbing spreads on the backward stroke and folds on the forward return. The body sways a little |         |
+| `strike`  | Strike  | Lies still on the bottom with the neck drawn back, then shoots the neck out at once to snatch at prey and draws it back slowly. The limbs do not move, and there are no ripples                                                                                                     |         |
 
 "Snorkel" (breathing: slow, reaching the surface) and "strike" (feeding: sudden) are different acts that use
 the same long neck, so they are separate behaviors and are not mixed within one behavior.
@@ -58,12 +58,12 @@ the same long neck, so they are separate behaviors and are not mixed within one 
 The wild type, and the one color variant that could be confirmed in the trade. Only the colors and the
 pattern differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Olive shell with a few dark blotches. Olive head, neck and limbs. Dark eyes | ✔ |
-| `albino` | Albino | Golden-yellow shell without dark blotches, pale golden skin, reddish eyes. No near-black color anywhere | |
+| ID       | Name               | Appearance                                                                                              | Default |
+| -------- | ------------------ | ------------------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Olive shell with a few dark blotches. Olive head, neck and limbs. Dark eyes                             | ✔       |
+| `albino` | Albino             | Golden-yellow shell without dark blotches, pale golden skin, reddish eyes. No near-black color anywhere |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a softshell turtle stretching its long neck to breathe through its snout (Priority: P1)
 
@@ -161,7 +161,7 @@ change and that the shape does not.
   drawn-back time would look stopped). In "strike", lying in wait is the point, so the drawn-back time is
   long, but the cycle is short (3 seconds).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -227,7 +227,7 @@ change and that the shape does not.
 - **Palette**: shell (olive), blotches (dark olive), skin of the head, neck, limbs and tail (lighter olive),
   eyes (dark), ripples (water blue).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -250,11 +250,11 @@ change and that the shape does not.
 
 ## Assumptions
 
-- The name. The spinner uses the Japanese name ニホンスッポン and the scientific name *Pelodiscus sinensis*
+- The name. The spinner uses the Japanese name ニホンスッポン and the scientific name _Pelodiscus sinensis_
   in the broad sense (the Chinese softshell turtle, with the Japanese populations included). The Japanese
-  Wikipedia article gives the Japanese animal as *Pelodiscus japonicus* in its infobox, and reports the older
-  view that it is a subspecies of *P. sinensis* and a study that separates a native lineage from an
-  introduced *P. sinensis* in the narrow sense. The taxonomy is not settled; the morphology and the behaviors
+  Wikipedia article gives the Japanese animal as _Pelodiscus japonicus_ in its infobox, and reports the older
+  view that it is a subspecies of _P. sinensis_ and a study that separates a native lineage from an
+  introduced _P. sinensis_ in the narrow sense. The taxonomy is not settled; the morphology and the behaviors
   drawn here are the same in either treatment.
 - The sand or mud the animal is buried in is not drawn (it would cover the shell and the limbs that identify
   the species). "Snorkel" and "strike" show it lying still on the bottom instead. The behavior description
@@ -299,7 +299,7 @@ change and that the shape does not.
   with its long snout and tubelike nostrils it can "snorkel" in shallow water; males have longer tails than
   females; millions are farmed:
   [Chinese softshell turtle — Wikipedia](https://en.wikipedia.org/wiki/Chinese_softshell_turtle) (an
-  encyclopedia article. It cites Ernst, Altenburg & Barbour, *Turtles of the World*, for the resting,
+  encyclopedia article. It cites Ernst, Altenburg & Barbour, _Turtles of the World_, for the resting,
   breathing, prey-snatching and basking statements, Obst (1998) for the shell, and a BBC Nature article of
   2012 for the snorkel statement; those were not read directly. The BBC article's address no longer opens
   (404))
@@ -317,8 +317,8 @@ change and that the shape does not.
   (an encyclopedia article)
 - It is well adapted to aquatic environments and, when out of the water, occasionally submerges its head in
   puddles; urea is excreted mainly through the mouth: Ip, Y. K., Loong, A. M., Lee, S. M. L., Ong, J. L. Y.,
-  Wong, W. P. & Chew, S. F. (2012) "The Chinese soft-shelled turtle, *Pelodiscus sinensis*, excretes urea
-  mainly through the mouth instead of the kidney." *Journal of Experimental Biology* 215(21), 3723–3733.
+  Wong, W. P. & Chew, S. F. (2012) "The Chinese soft-shelled turtle, _Pelodiscus sinensis_, excretes urea
+  mainly through the mouth instead of the kidney." _Journal of Experimental Biology_ 215(21), 3723–3733.
   [doi:10.1242/jeb.068916](https://doi.org/10.1242/jeb.068916) (bibliographic details confirmed with Crossref;
   the abstract was read through Europe PMC. The full text was not read. Cited only as background; this
   behavior is out of scope)
@@ -326,14 +326,14 @@ change and that the shape does not.
   surface area of a slider; both swim "using rowing motions of the limbs" with drag-based propulsion, and the
   softshell holds the elbow and wrist straighter during the thrust phase: Pace, C. M., Blob, R. W. &
   Westneat, M. W. (2001) "Comparative kinematics of the forelimb during swimming in red-eared slider
-  (*Trachemys scripta*) and spiny softshell (*Apalone spinifera*) turtles." *Journal of Experimental Biology*
+  (_Trachemys scripta_) and spiny softshell (_Apalone spinifera_) turtles." _Journal of Experimental Biology_
   204(19), 3261–3271. [doi:10.1242/jeb.204.19.3261](https://doi.org/10.1242/jeb.204.19.3261) (bibliographic
   details confirmed with Crossref; the abstract was read through Europe PMC. The full text was not read. The
   subject is the North American spiny softshell, a member of the same family, not this species)
 - Freshwater turtles paddle with all four limbs, alternating between the opposing forelimb and hind limb:
   [Turtle — Wikipedia](https://en.wikipedia.org/wiki/Turtle) (section "Limbs and locomotion"). The underlying
   study is Davenport, J., Munks, S. A. & Oxford, P. J. (1984) "A comparison of the swimming of marine and
-  freshwater turtles." *Proceedings of the Royal Society of London. Series B* 220(1221), 447–475.
+  freshwater turtles." _Proceedings of the Royal Society of London. Series B_ 220(1221), 447–475.
   [doi:10.1098/rspb.1984.0013](https://doi.org/10.1098/rspb.1984.0013) (bibliographic details confirmed with
   Crossref. The publisher's page refuses automated access (403), and neither the abstract nor the full text
   was read for this spec; whether the study covers softshell turtles is unconfirmed)
@@ -344,16 +344,16 @@ change and that the shape does not.
   mutant kept on breeding farms, with less melanin and more carotenoid in the skin than the dark-green wild
   type with black spots: Zhang, J., Ding, Z.-H., Wu, P.-F., Du, W.-G., Guan, Y.-Q. & Wang, X.-F. (2025)
   "Disentangling the molecular mechanisms underlying yellow body coloration in a soft-shelled turtle."
-  *Zoological Research* 46(2), 379–387.
+  _Zoological Research_ 46(2), 379–387.
   [doi:10.24272/j.issn.2095-8137.2024.276](https://doi.org/10.24272/j.issn.2095-8137.2024.276)
   ([full text on PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC12000137/); bibliographic details
   confirmed with Crossref. The paper does not call the strain albino and does not describe its eyes)
 - Body color is a commercial trait in farmed Chinese soft-shelled turtles, and light- and dark-colored
   individuals differ in the expression of the melanin genes: Liu, Y. et al. (2025) "Genomic Features and
-  Tissue Expression Profiles of the Tyrosinase Gene Family in the Chinese Soft-Shelled Turtle (*Pelodiscus
-  sinensis*)." *Genes* 16(7), 834. [doi:10.3390/genes16070834](https://doi.org/10.3390/genes16070834)
+  Tissue Expression Profiles of the Tyrosinase Gene Family in the Chinese Soft-Shelled Turtle (_Pelodiscus
+  sinensis_)." _Genes_ 16(7), 834. [doi:10.3390/genes16070834](https://doi.org/10.3390/genes16070834)
   (bibliographic details confirmed with Crossref; only the abstract was read)
-- An animal sold under the trade name "Albino Chinese Softshell Turtle (*Pelodiscus sinensis*)":
+- An animal sold under the trade name "Albino Chinese Softshell Turtle (_Pelodiscus sinensis_)":
   [Albino Chinese Softshell For Sale — Tortoise Forum](https://tortoiseforum.org/threads/albino-chinese-softshell-for-sale.164468/)
   (a keeper's sale post of 2018 on a hobby forum; it confirms the trade name and that such animals are kept
   and sold, not the genetics. It does not describe the colors)
@@ -376,7 +376,7 @@ change and that the shape does not.
   - Which three toes carry the claws: not confirmed in a page that could be opened.
   - The primary books behind the encyclopedia articles (Ernst, Altenburg & Barbour; Obst 1998) were not
     read.
-  - The publisher's pages of the two *Journal of Experimental Biology* DOIs refuse automated access (403), so
+  - The publisher's pages of the two _Journal of Experimental Biology_ DOIs refuse automated access (403), so
     they could not be opened. The bibliographic details were cross-checked against the Crossref records.
   - A species account on Animal Diversity Web was looked for; only its classification page opened, which
     describes neither morphology nor behavior. It is not counted as a source.

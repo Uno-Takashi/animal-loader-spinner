@@ -8,15 +8,15 @@ description: Use when asked to release reptiles-spinner or publish a version to 
 Publishes the version `<V>` (`0.2.0`; the tag is `v<V>`) from `main`: a release PR, then a tag, then the
 workflow `Package / Release` publishes to npm and creates the GitHub release.
 
-| § | Stage | Asks |
-| --- | --- | --- |
-| 1 | Prepare: is `main` good, is there something to release, which kind of release is it | Dirty tree, open PRs that may belong in it |
-| 2 | Choose the version | **The version** |
-| 3 | The release PR, merged when green | — |
-| 4 | Tag and push | **The owner's steps** (first two releases), **the tag** |
-| 5 | Check what was published | The npm setting (once) |
-| 6 | If something went wrong | Anything that marks or repairs a published version |
-| 7 | Report and clean up | — |
+| §   | Stage                                                                               | Asks                                                    |
+| --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1   | Prepare: is `main` good, is there something to release, which kind of release is it | Dirty tree, open PRs that may belong in it              |
+| 2   | Choose the version                                                                  | **The version**                                         |
+| 3   | The release PR, merged when green                                                   | —                                                       |
+| 4   | Tag and push                                                                        | **The owner's steps** (first two releases), **the tag** |
+| 5   | Check what was published                                                            | The npm setting (once)                                  |
+| 6   | If something went wrong                                                             | Anything that marks or repairs a published version      |
+| 7   | Report and clean up                                                                 | —                                                       |
 
 What npm requires and the owner's one-time steps are in [docs/publishing.md](../../../docs/publishing.md);
 what the workflow checks and refuses is in [.github/AGENTS.md](../../../.github/AGENTS.md). Read both first.
@@ -78,27 +78,27 @@ npm view reptiles-spinner@latest dist.attestations      # nothing: the latest ve
   is a patch, and its entry says what changed for users.)
 - **Which kind of release is it?** It decides §4.
 
-  | npm has | Kind |
-  | --- | --- |
-  | Nothing (E404) | **First release**, 0.1.0: the owner publishes by hand |
+  | npm has                               | Kind                                                                         |
+  | ------------------------------------- | ---------------------------------------------------------------------------- |
+  | Nothing (E404)                        | **First release**, 0.1.0: the owner publishes by hand                        |
   | A latest version without attestations | **First release from the workflow**: the owner creates the trusted publisher |
-  | A latest version with attestations | **Every later release** |
+  | A latest version with attestations    | **Every later release**                                                      |
 
 - **Was a release left unfinished?** Go on from where it stopped instead of starting a new one:
 
-  | State | Go to |
-  | --- | --- |
-  | A PR from `chore/release-v<V>` is open | §3, step 5 |
-  | `version` in `package.json` on `main` is newer than npm's latest (and not `0.0.0`), and there is no tag `v<V>` | §4 |
-  | The tag `v<V>` exists, and npm or `gh release list` has no `<V>` | §4, step 4 (watch the run), or §6 |
+  | State                                                                                                          | Go to                             |
+  | -------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+  | A PR from `chore/release-v<V>` is open                                                                         | §3, step 5                        |
+  | `version` in `package.json` on `main` is newer than npm's latest (and not `0.0.0`), and there is no tag `v<V>` | §4                                |
+  | The tag `v<V>` exists, and npm or `gh release list` has no `<V>`                                               | §4, step 4 (watch the run), or §6 |
 
 ## 2. Choose the version
 
-| Change since the last release | While `0.x` | From `1.0.0` |
-| --- | --- | --- |
-| Fixes to artwork, motion, accessibility, types or the README; an update of a dependency or tool | patch | patch |
-| A new species, morph, behavior or prop; a visible change to a species' artwork or motion | minor | minor |
-| Breaking: a removed or renamed export, prop, species id, morph id or behavior id; a higher minimum React; a changed `exports` shape | minor | major |
+| Change since the last release                                                                                                       | While `0.x` | From `1.0.0` |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
+| Fixes to artwork, motion, accessibility, types or the README; an update of a dependency or tool                                     | patch       | patch        |
+| A new species, morph, behavior or prop; a visible change to a species' artwork or motion                                            | minor       | minor        |
+| Breaking: a removed or renamed export, prop, species id, morph id or behavior id; a higher minimum React; a changed `exports` shape | minor       | major        |
 
 The largest one decides. A fix that makes a spinner look different to someone who already uses it is a visible
 change. Only `X.Y.Z`, higher than npm's latest; no pre-release versions. The first release is `0.1.0`. The
@@ -131,6 +131,7 @@ again when `maintenance` already asked for this very version.
    ```
 
    At the first release, also remove the line "What the first release, 0.1.0, will contain."
+
 3. `README.md` is the package's page on npm until the next version. Read it as a visitor: are the number of
    species, the requirements and the size per species still true? At the first release, remove everything from
    `<!-- unpublished:start -->` to `<!-- unpublished:end -->` (`check:pack` fails while it is there).
@@ -149,6 +150,7 @@ again when `maintenance` already asked for this very version.
    ```
 
    No `FAIL`; only gitleaks and CodeQL may be `SKIP`.
+
 5. Open the PR with the skill `open-pull-request`, title `chore(release): v<V>`. The body holds the version's
    changelog section; the image is `gallery.png` (the catalog as this version shows it). Then:
 
@@ -230,14 +232,14 @@ Merge nothing else until the tag is pushed.
 Run the commands of "How to verify a release" in `docs/publishing.md` (`gh` on the host, `npm` in the
 container) and record each result:
 
-| Check | Expected |
-| --- | --- |
-| `npm view`: the version, `dist-tags.latest` | `<V>` for both |
-| `npm audit signatures` in a new directory | Verified signatures. The attestation's URL for `reptiles-spinner`; nothing for a version published by hand |
-| The installed package renders a spinner | A number of characters |
-| `gh release view` | Neither draft nor pre-release, one asset `reptiles-spinner-<V>.tgz`, the changelog section as its notes |
-| SHA-1 of that asset against `dist.shasum` | Equal. For a version published by hand they may differ: the files were packed apart. Then compare the contents (`tar -xzf` both, `diff -r`) and report |
-| <https://www.npmjs.com/package/reptiles-spinner> and the catalog | They answer; the README reads as it should (npmjs.com may refuse automated requests: ask the owner to look) |
+| Check                                                            | Expected                                                                                                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm view`: the version, `dist-tags.latest`                      | `<V>` for both                                                                                                                                         |
+| `npm audit signatures` in a new directory                        | Verified signatures. The attestation's URL for `reptiles-spinner`; nothing for a version published by hand                                             |
+| The installed package renders a spinner                          | A number of characters                                                                                                                                 |
+| `gh release view`                                                | Neither draft nor pre-release, one asset `reptiles-spinner-<V>.tgz`, the changelog section as its notes                                                |
+| SHA-1 of that asset against `dist.shasum`                        | Equal. For a version published by hand they may differ: the files were packed apart. Then compare the contents (`tar -xzf` both, `diff -r`) and report |
+| <https://www.npmjs.com/package/reptiles-spinner> and the catalog | They answer; the README reads as it should (npmjs.com may refuse automated requests: ask the owner to look)                                            |
 
 npm can take a few minutes to answer with a new version. Wait and repeat before calling it a failure.
 
@@ -249,18 +251,18 @@ Publishing access to "Require two-factor authentication and disallow tokens" (`d
 Read the failed step first: `gh run view <id> --log-failed`. Every refusal of the workflow says what it found.
 A rerun is `gh run rerun <id> --failed`, needs the owner's approval again, and never publishes twice.
 
-| What happened | What to do |
-| --- | --- |
-| A runner, network or registry failure ("npm did not answer") | Rerun |
-| `build` refused the tag, or a check failed on the tagged commit | Nothing was published. The tag stays. Fix the cause in a PR and release the **next patch version** (§2 on); the changelog section moves to that version, since `<V>` never reached npm |
-| The same at the **first release**, where the owner has already published 0.1.0 | A cause that a rerun does not cure leaves 0.1.0 without a GitHub release. **Ask** before creating it by hand from the file npm has (below), then fix the cause in a PR |
-| `npm publish` failed with "404 Not Found" or an authentication error | The trusted publisher is missing, does not match (user, repository, `package-release.yml`, `npm`: case-sensitive), does not allow `npm publish`, or has expired. The owner deletes and creates it again, then rerun. Never a token |
-| `npm publish` says the version cannot be published over | npm had accepted it, but did not show it yet. When `npm view reptiles-spinner@<V> version` prints it, rerun |
-| npm has `<V>`, the GitHub release is missing | Rerun: it skips npm and creates the release |
-| "is an unpublished draft release" | An upload was cut off. **Ask**, then `gh release delete v<V> --yes` (never with `--cleanup-tag`) and rerun |
-| "npm has … which is newer" | The version was chosen too low. Nothing was published: release the version after npm's latest |
-| The deployment was rejected | The owner said no. Ask why before anything else. Nothing was published |
-| **The published version is broken** | Never unpublish. Release the fix as the next patch, first of all. **Ask** the owner whether to run `npm deprecate` (`docs/publishing.md`, "If a version is broken") and whether to add a warning to the notes of the GitHub release |
+| What happened                                                                  | What to do                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A runner, network or registry failure ("npm did not answer")                   | Rerun                                                                                                                                                                                                                               |
+| `build` refused the tag, or a check failed on the tagged commit                | Nothing was published. The tag stays. Fix the cause in a PR and release the **next patch version** (§2 on); the changelog section moves to that version, since `<V>` never reached npm                                              |
+| The same at the **first release**, where the owner has already published 0.1.0 | A cause that a rerun does not cure leaves 0.1.0 without a GitHub release. **Ask** before creating it by hand from the file npm has (below), then fix the cause in a PR                                                              |
+| `npm publish` failed with "404 Not Found" or an authentication error           | The trusted publisher is missing, does not match (user, repository, `package-release.yml`, `npm`: case-sensitive), does not allow `npm publish`, or has expired. The owner deletes and creates it again, then rerun. Never a token  |
+| `npm publish` says the version cannot be published over                        | npm had accepted it, but did not show it yet. When `npm view reptiles-spinner@<V> version` prints it, rerun                                                                                                                         |
+| npm has `<V>`, the GitHub release is missing                                   | Rerun: it skips npm and creates the release                                                                                                                                                                                         |
+| "is an unpublished draft release"                                              | An upload was cut off. **Ask**, then `gh release delete v<V> --yes` (never with `--cleanup-tag`) and rerun                                                                                                                          |
+| "npm has … which is newer"                                                     | The version was chosen too low. Nothing was published: release the version after npm's latest                                                                                                                                       |
+| The deployment was rejected                                                    | The owner said no. Ask why before anything else. Nothing was published                                                                                                                                                              |
+| **The published version is broken**                                            | Never unpublish. Release the fix as the next patch, first of all. **Ask** the owner whether to run `npm deprecate` (`docs/publishing.md`, "If a version is broken") and whether to add a warning to the notes of the GitHub release |
 
 The GitHub release by hand, only for the case in the table:
 
@@ -279,6 +281,7 @@ gh release create v<V> .captures/release-pr/npm/reptiles-spinner-<V>.tgz --verif
 
 ```markdown
 ## release v<V>
+
 - Version: <P or "none"> → v<V> (<patch / minor / major>: <why>), PR #<n>, tag on <sha>
 - npm: reptiles-spinner@<V>, latest · provenance <verified / none, published by hand>
 - GitHub release: <url> · its tarball is npm's file: <yes / no, and the difference>

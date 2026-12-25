@@ -14,13 +14,13 @@ accurately. Color and mono. One spec per reptile.)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Schlegel's Japanese gecko / ニホンヤモリ |
-| Scientific name | *Gekko japonicus* |
-| Classification | Squamata, Gekkonidae |
-| Distribution | Japan (Honshu, Shikoku, Kyushu and elsewhere), eastern China, the southern Korean Peninsula. Lives around houses |
-| Why chosen | A familiar reptile often seen on houses in Japan. Fondly known as the "house guardian" (the meaning of its Japanese name, yamori) |
+|                              |                                                                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Schlegel's Japanese gecko / ニホンヤモリ                                                                                          |
+| Scientific name              | _Gekko japonicus_                                                                                                                 |
+| Classification               | Squamata, Gekkonidae                                                                                                              |
+| Distribution                 | Japan (Honshu, Shikoku, Kyushu and elsewhere), eastern China, the southern Korean Peninsula. Lives around houses                  |
+| Why chosen                   | A familiar reptile often seen on houses in Japan. Fondly known as the "house guardian" (the meaning of its Japanese name, yamori) |
 
 What makes this species distinctive (what goes into the motion and the look):
 
@@ -44,11 +44,11 @@ eyelids, widened toe tips and a slender tail. The leopard gecko has eyelids, sle
 
 ## Behavior options (`behavior`)
 
-| ID | Name | What it does | Default |
-| --- | --- | --- | --- |
-| `wall-walk` | Wall walk | Clinging to the wall, it goes once around a circle with its head pointing in the direction of travel. It steps with its diagonal limbs together, the two pairs in turn. A foot that is on the wall stays at one place while the body passes it, and moves only when it is lifted to the next foothold. The trunk and tail bend from side to side in time with the steps | ✔ |
-| `eye-lick` | Eye lick | It stays in place, extends its tongue and licks one eye, then licks the other eye. It does not walk | |
-| `ambush` | Ambush | It waits motionless in place, then lunges at a small moth flying nearby and catches it. Until the lunge, it moves neither its limbs nor its body. In the lunge the feet stay on the wall and the body reaches forward over them | |
+| ID          | Name      | What it does                                                                                                                                                                                                                                                                                                                                                            | Default |
+| ----------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `wall-walk` | Wall walk | Clinging to the wall, it goes once around a circle with its head pointing in the direction of travel. It steps with its diagonal limbs together, the two pairs in turn. A foot that is on the wall stays at one place while the body passes it, and moves only when it is lifted to the next foothold. The trunk and tail bend from side to side in time with the steps | ✔       |
+| `eye-lick`  | Eye lick  | It stays in place, extends its tongue and licks one eye, then licks the other eye. It does not walk                                                                                                                                                                                                                                                                     |         |
+| `ambush`    | Ambush    | It waits motionless in place, then lunges at a small moth flying nearby and catches it. Until the lunge, it moves neither its limbs nor its body. In the lunge the feet stay on the wall and the body reaches forward over them                                                                                                                                         |         |
 
 It does not blink in any behavior (it has no eyelids).
 
@@ -57,11 +57,11 @@ It does not blink in any behavior (it has no eyelids).
 The Japanese gecko is a wild species, and no morphs fixed as breeds are traded. Only the one wild type can be
 chosen.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Indistinct, slightly darker crossbands on a gray-brown ground. Thin bands on the tail as well | ✔ |
+| ID       | Name               | Appearance                                                                                    | Default |
+| -------- | ------------------ | --------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Indistinct, slightly darker crossbands on a gray-brown ground. Thin bands on the tail as well | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a gecko that walks around in a circle on a wall (Priority: P1)
 
@@ -160,7 +160,7 @@ colors) does not.
 - Raising the speed multiplier must not make the tongue look as if it "stays out" (the tongue is out for less
   than half of the cycle).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -217,7 +217,7 @@ colors) does not.
 - **Palette**: Body (gray-brown), markings (slightly darker gray-brown), eyes (dark), tongue (pink; only in
   the behavior "Eye lick"), prey (dull yellow-brown; only in the behavior "Ambush").
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -264,24 +264,24 @@ colors) does not.
 ## Sources
 
 - Distribution (eastern China, South Korea, and in Japan Honshu, Shikoku, Kyushu, Yakushima and the Ryukyus):
-  [*Gekko japonicus* — The Reptile Database](https://reptile-database.reptarium.cz/species?genus=Gekko&species=japonicus)
+  [_Gekko japonicus_ — The Reptile Database](https://reptile-database.reptarium.cz/species?genus=Gekko&species=japonicus)
 - Morphology (total length 10–14 cm; a gray or brown body color with indistinct dark blotches; adhesive toe
   pads (lamellae) on each toe), and being nocturnal and appearing around lights in search of prey:
   [ニホンヤモリ — Wikipedia](https://ja.wikipedia.org/wiki/%E3%83%8B%E3%83%9B%E3%83%B3%E3%83%A4%E3%83%A2%E3%83%AA)
   (the Japanese-language Wikipedia article on this species)
 - Adhesion by the fine hairs (setae) of the adhesive toe pads (lamellae); nocturnal vision: Liu, Y. et al.
-  (2015) "*Gekko japonicus* genome reveals evolution of adhesive toe pads and tail regeneration."
-  *Nature Communications* 6, 10033. [doi:10.1038/ncomms10033](https://www.nature.com/articles/ncomms10033)
+  (2015) "_Gekko japonicus_ genome reveals evolution of adhesive toe pads and tail regeneration."
+  _Nature Communications_ 6, 10033. [doi:10.1038/ncomms10033](https://www.nature.com/articles/ncomms10033)
   (bibliographic details checked against Crossref)
 - Sit-and-wait predation; eating insects and spiders drawn to lights; being found on vertical wall surfaces
   (all 46 individuals surveyed):
-  Kim, D.-I. et al. (2019) "Spring and summer microhabitat use by Schlegel's Japanese gecko, *Gekko japonicus*
-  (Reptilia: Squamata: Gekkonidae), in urban areas." *Animal Cells and Systems* 23(1), 64–70.
+  Kim, D.-I. et al. (2019) "Spring and summer microhabitat use by Schlegel's Japanese gecko, _Gekko japonicus_
+  (Reptilia: Squamata: Gekkonidae), in urban areas." _Animal Cells and Systems_ 23(1), 64–70.
   [doi:10.1080/19768354.2018.1554542](https://doi.org/10.1080/19768354.2018.1554542)
   (full text checked at [PMC6394305](https://pmc.ncbi.nlm.nih.gov/articles/PMC6394305/). Bibliographic details
   checked against Crossref)
 - The same individual appearing by the same light night after night: Kobayashi, K. & Mori, A. (2020) "Site
-  Fidelity of *Gekko japonicus* to Artificially Lit Environments." *Current Herpetology* 39(2), 184–195.
+  Fidelity of _Gekko japonicus_ to Artificially Lit Environments." _Current Herpetology_ 39(2), 184–195.
   [doi:10.5358/hsj.39.184](https://doi.org/10.5358/hsj.39.184) (bibliographic details checked against
   Crossref. Only the abstract could be read)
 - Eating moths and other insects drawn to lights:
@@ -304,35 +304,35 @@ colors) does not.
   **no primary ethological literature on this behavior could be confirmed**
 - Geckos cyclically bending the trunk and tail from side to side in coordination with the limbs (including on
   vertical surfaces): Wang, W. et al. (2020) "Kinematics of gecko climbing: the lateral undulation pattern."
-  *Zoology* 140, 125768. [doi:10.1016/j.zool.2020.125768](https://doi.org/10.1016/j.zool.2020.125768)
+  _Zoology_ 140, 125768. [doi:10.1016/j.zool.2020.125768](https://doi.org/10.1016/j.zool.2020.125768)
   (bibliographic details checked against Crossref, the abstract against PubMed. The subject is the tokay gecko
-  *Gekko gecko*. **No primary literature on the Japanese gecko was confirmed**)
+  _Gekko gecko_. **No primary literature on the Japanese gecko was confirmed**)
 - Climbing vertical surfaces with a gait in which the diagonal limbs step together (a trot); attaching the
   toe pads at the start of each step and detaching them at its end; climbing at a constant average velocity,
   without slowing down in every step: Autumn, K. et al.
-  (2006) "Dynamics of geckos running vertically." *Journal of Experimental Biology* 209(2), 260–272.
+  (2006) "Dynamics of geckos running vertically." _Journal of Experimental Biology_ 209(2), 260–272.
   [doi:10.1242/jeb.01980](https://doi.org/10.1242/jeb.01980)
   (bibliographic details checked against Crossref, the abstract against PubMed,
   [PMID 16391348](https://pubmed.ncbi.nlm.nih.gov/16391348/), read through NCBI's E-utilities because the
   PubMed page itself answers automated fetching with an interstitial page: "using a trotting gait", "when
   the animal attached or detached its toe pads", "climbed at a constant average velocity without generating
-  decelerating forces". The subject is *Hemidactylus garnotii*, of the house gecko genus. That an attached foot does not
+  decelerating forces". The subject is _Hemidactylus garnotii_, of the house gecko genus. That an attached foot does not
   slide is taken from this attach-and-detach cycle and from the adhesion described in Liu et al. (2015) above;
   no measurement of foot slip was read.
   **No primary literature on the Japanese gecko was confirmed**)
 - The trunk bending from side to side in lizard locomotion: Ritter, D. (1992) "Lateral bending during lizard
-  locomotion." *Journal of Experimental Biology* 173, 1–10.
+  locomotion." _Journal of Experimental Biology_ 173, 1–10.
   [doi:10.1242/jeb.173.1.1](https://doi.org/10.1242/jeb.173.1.1)
   (bibliographic details checked against Crossref. The full text was not read)
 - Geckos capturing prey with the jaws alone (not using the tongue to catch it): Delheusy, V. & Bels, V. L.
-  (1999) "Feeding kinematics of *Phelsuma madagascariensis* (Reptilia: Gekkonidae): testing differences
-  between Iguania and Scleroglossa." *Journal of Experimental Biology* 202(24), 3715–3730.
+  (1999) "Feeding kinematics of _Phelsuma madagascariensis_ (Reptilia: Gekkonidae): testing differences
+  between Iguania and Scleroglossa." _Journal of Experimental Biology_ 202(24), 3715–3730.
   [doi:10.1242/jeb.202.24.3715](https://doi.org/10.1242/jeb.202.24.3715)
   (bibliographic details checked against Crossref, the abstract against PubMed. The subject is a species of
   day gecko. **No primary literature on the Japanese gecko was confirmed**)
 - Morphs: no source was found for morphs traded as breeds. Only the wild type was adopted. Whether there are
   reports of individuals with color variations (albinism and the like) was not investigated
 
-Of the `doi.org` links, those for *Journal of Experimental Biology* and *Animal Cells and Systems* could not be
+Of the `doi.org` links, those for _Journal of Experimental Biology_ and _Animal Cells and Systems_ could not be
 confirmed to open outside a browser, because the publishers' sites refuse automated fetching (403). The DOIs
 themselves are registered with Crossref.

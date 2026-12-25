@@ -9,26 +9,26 @@ Takes in dependency updates, security fixes and newer runtime and tool versions,
 The order is fixed. **It never publishes**: §6 decides whether a release is warranted, asks, and hands over to
 the skill `release`.
 
-| § | Stage | Where the steps are (read on entering the stage) |
-| --- | --- | --- |
-| 0 | Prepare and control run | — |
-| 1 | Inventory | — |
-| 2 | Dependabot PRs | [investigation.md](investigation.md) |
-| 3 | Pending security updates | [security.md](security.md) |
-| 4 | Runtime and tool versions | [toolchain.md](toolchain.md) |
-| 5 | Pre-release check | — |
-| 6 | Release | The skill `release` (`.claude/skills/release/SKILL.md`) |
-| — | Report, then Clean up | — |
+| §   | Stage                     | Where the steps are (read on entering the stage)        |
+| --- | ------------------------- | ------------------------------------------------------- |
+| 0   | Prepare and control run   | —                                                       |
+| 1   | Inventory                 | —                                                       |
+| 2   | Dependabot PRs            | [investigation.md](investigation.md)                    |
+| 3   | Pending security updates  | [security.md](security.md)                              |
+| 4   | Runtime and tool versions | [toolchain.md](toolchain.md)                            |
+| 5   | Pre-release check         | —                                                       |
+| 6   | Release                   | The skill `release` (`.claude/skills/release/SKILL.md`) |
+| —   | Report, then Clean up     | —                                                       |
 
 The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-R`.
 
-| Script | What it does |
-| --- | --- |
-| `.claude/skills/open-pull-request/scripts/gates.sh` | The same checks as CI, as a table (`summary.md`). This skill has no gates script of its own |
-| `scripts/pins.sh [latest]` | Every place a runtime or tool version is written, with a `WARN` per disagreement; `latest` adds what upstream has now |
-| `scripts/depdiff.sh lock <base> [<head>]` | What an update really changes: `package.json`, the packages the lockfile resolves, `pnpm-workspace.yaml` |
-| `scripts/depdiff.sh npm <name> <old> <new>` | The difference between two published tarballs (publisher, provenance, manifest, files) |
-| `scripts/fingerprint.sh <dir>`, `diff <a> <b>` | What ships: sha256 of every file in `dist/`, the `check:size` table, the `package.json` fields a consumer reads |
+| Script                                              | What it does                                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `.claude/skills/open-pull-request/scripts/gates.sh` | The same checks as CI, as a table (`summary.md`). This skill has no gates script of its own                           |
+| `scripts/pins.sh [latest]`                          | Every place a runtime or tool version is written, with a `WARN` per disagreement; `latest` adds what upstream has now |
+| `scripts/depdiff.sh lock <base> [<head>]`           | What an update really changes: `package.json`, the packages the lockfile resolves, `pnpm-workspace.yaml`              |
+| `scripts/depdiff.sh npm <name> <old> <new>`         | The difference between two published tarballs (publisher, provenance, manifest, files)                                |
+| `scripts/fingerprint.sh <dir>`, `diff <a> <b>`      | What ships: sha256 of every file in `dist/`, the `check:size` table, the `package.json` fields a consumer reads       |
 
 `scripts/` is `.claude/skills/maintenance/scripts/`.
 
@@ -56,13 +56,14 @@ The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-
 - `git` and `gh` run on the host. `pnpm`, `node` and the scripts run **inside the Dev Container**. Never run
   `pnpm` on the host. The code blocks below say `# host` or `# container`.
 
-  | Session | How a `# container` command is run |
-  | --- | --- |
-  | On the host | `devcontainer exec --workspace-folder . bash -lc '<the commands of the block>'` (always through `bash -lc`: a `VAR=value` prefix, a pipe or `&&` needs the shell) |
-  | Inside the container | As written (`git` and `gh` work there too, in the main checkout) |
-  | bulk-maintenance subagent | Through the `dexec.sh` the parent names |
+  | Session                   | How a `# container` command is run                                                                                                                                |
+  | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | On the host               | `devcontainer exec --workspace-folder . bash -lc '<the commands of the block>'` (always through `bash -lc`: a `VAR=value` prefix, a pipe or `&&` needs the shell) |
+  | Inside the container      | As written (`git` and `gh` work there too, in the main checkout)                                                                                                  |
+  | bulk-maintenance subagent | Through the `dexec.sh` the parent names                                                                                                                           |
 
   `depdiff.sh lock` (git and `jq`) works in either place.
+
 - `<W>` is **`.maintenance/`** at the repository root. Host and container both see it; git, oxlint, oxfmt
   and yamllint ignore it. Shell variables do not survive between Bash calls: a value needed later goes in a
   file there.
@@ -199,14 +200,14 @@ and what is unreleased.
 
 `gates.sh` is always run with both sections (`repo`, `package`). On top of it:
 
-| What changed | Also |
-| --- | --- |
-| The control (§0), the combined state (§2), the final state (§5) | `fingerprint.sh <dir>` |
-| Something that builds `dist/` (Vite, TypeScript, oxfmt) | `fingerprint.sh diff` against the control: every line explained by that update |
-| Something that builds the catalog (Storybook, `@storybook/*`, Vite, React, react-dom) | One Showcase still before and after (below) |
-| Playwright | Reinstall the browser, then one capture (§2) |
-| A workflow or an action | The PR's CI. `Storybook / Deploy` and `Package / Release` do not run on PRs: read the diff ([toolchain.md](toolchain.md)) |
-| The Dev Container | `devcontainer build` on the host ([toolchain.md](toolchain.md)) |
+| What changed                                                                          | Also                                                                                                                      |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| The control (§0), the combined state (§2), the final state (§5)                       | `fingerprint.sh <dir>`                                                                                                    |
+| Something that builds `dist/` (Vite, TypeScript, oxfmt)                               | `fingerprint.sh diff` against the control: every line explained by that update                                            |
+| Something that builds the catalog (Storybook, `@storybook/*`, Vite, React, react-dom) | One Showcase still before and after (below)                                                                               |
+| Playwright                                                                            | Reinstall the browser, then one capture (§2)                                                                              |
+| A workflow or an action                                                               | The PR's CI. `Storybook / Deploy` and `Package / Release` do not run on PRs: read the diff ([toolchain.md](toolchain.md)) |
+| The Dev Container                                                                     | `devcontainer build` on the host ([toolchain.md](toolchain.md))                                                           |
 
 - A PR is judged by its investigation, by **every check of its CI being green**, and by the gates above.
 - `SKIP` does not count as passing. gitleaks and CodeQL are `SKIP` locally: `Repo / CI` on the PR covers them.
@@ -310,17 +311,17 @@ git rebase origin/main                               # only when it is behind; a
 git push --force-with-lease origin HEAD:<branch>     # after this Dependabot stops updating the PR
 ```
 
-| Situation | What to do |
-| --- | --- |
-| The lockfile conflicts | `@dependabot rebase`, then `@dependabot recreate`. Not on a PR you pushed to (the commit would be lost): rebase it yourself |
-| An oxfmt bump changes the format (`test` fails in `tests/species.test.ts`, or `format:check` fails) | `pnpm run registry` for the generated files, `pnpm run format` for the rest, as one extra commit. Never edit the generated files by hand |
-| Storybook packages disagree | `storybook`, `@storybook/addon-docs` and `@storybook/react-vite` move to the same version in the same PR |
-| An esbuild `0.x` minor outside Vite's peer range (`pins.sh` warns) | Take esbuild out of the PR (below) until a Vite that accepts it is in |
-| A Playwright bump | Before any capture, in the container: `pnpm exec playwright install --with-deps --only-shell chromium` (`pins.sh` warns while the browser it needs is missing). Then take one capture |
-| An update needs a newer Node, pnpm or action | Bring the versions in line by [toolchain.md](toolchain.md) in the same PR, or defer |
-| One dependency of a grouped PR fails, the rest are fine | Take that one out (below), merge the rest, and report it |
-| A breaking change makes a check fail | The migration, as a separate commit. If it would change how a spinner looks or moves, or the public API: defer and **ask** |
-| An upstream bug with no way around | Defer: comment what was found and leave the PR open |
+| Situation                                                                                           | What to do                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The lockfile conflicts                                                                              | `@dependabot rebase`, then `@dependabot recreate`. Not on a PR you pushed to (the commit would be lost): rebase it yourself                                                           |
+| An oxfmt bump changes the format (`test` fails in `tests/species.test.ts`, or `format:check` fails) | `pnpm run registry` for the generated files, `pnpm run format` for the rest, as one extra commit. Never edit the generated files by hand                                              |
+| Storybook packages disagree                                                                         | `storybook`, `@storybook/addon-docs` and `@storybook/react-vite` move to the same version in the same PR                                                                              |
+| An esbuild `0.x` minor outside Vite's peer range (`pins.sh` warns)                                  | Take esbuild out of the PR (below) until a Vite that accepts it is in                                                                                                                 |
+| A Playwright bump                                                                                   | Before any capture, in the container: `pnpm exec playwright install --with-deps --only-shell chromium` (`pins.sh` warns while the browser it needs is missing). Then take one capture |
+| An update needs a newer Node, pnpm or action                                                        | Bring the versions in line by [toolchain.md](toolchain.md) in the same PR, or defer                                                                                                   |
+| One dependency of a grouped PR fails, the rest are fine                                             | Take that one out (below), merge the rest, and report it                                                                                                                              |
+| A breaking change makes a check fail                                                                | The migration, as a separate commit. If it would change how a spinner looks or moves, or the public API: defer and **ask**                                                            |
+| An upstream bug with no way around                                                                  | Defer: comment what was found and leave the PR open                                                                                                                                   |
 
 Taking one dependency out of a grouped PR, on `fix/pr-<N>`:
 
@@ -405,6 +406,7 @@ This skill never publishes. It decides whether a release is warranted, asks, and
 
    Updates that left the fingerprint `same` and nothing waiting: report "not released: nothing a consumer
    installs changed".
+
 3. Warranted: **ask** "Publish v<next>?". Give what would be in it (the `[Unreleased]` entries, the
    fingerprint lines, and separately what was merged before this run and is still unreleased), and the
    version proposed by the rules in `docs/publishing.md` (a patch for fixes and for tool updates that changed
@@ -426,6 +428,7 @@ the final gates, follow-ups for the user). Per update, the record has the form i
 
 ```markdown
 ## maintenance <date>
+
 - Security: fixed <packages / none> · left <package, severity, where it lands, why / none> · Dependabot alerts <disabled / n open> · `pnpm audit --prod` <empty>
 - Merged PRs: #<n> <title> …
 - PRs changed before merging: #<n> — <what was added and why>

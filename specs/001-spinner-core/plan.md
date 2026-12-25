@@ -42,7 +42,8 @@ entry whose conditions are `types` and `default`, so that `import` and `require`
 definitions as written and Node-style resolution rejects them without it (FR-030; `research.md` §5)
 
 **Scale/Scope**: PoC. About 30 spinner species × 2 display variants. The public components are 1 per species
-+ 1 generic + the metadata
+
+- 1 generic + the metadata
 
 **Distribution**: The npm registry, as `reptiles-spinner` (FR-032 to FR-038). Two checks run on the packed
 archive before a change lands: `check:pack` (the file list against an allow-list, and the README as the
@@ -62,16 +63,16 @@ the version's section of `CHANGELOG.md`. The steps an agent follows are the skil
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-| Principle | Check | Result |
-| --- | --- | --- |
-| I. Spec-First | There is a spec for the spinner core (001) and per-species specs (002–007). This plan covers only the scope of 001 | PASS |
-| II. Biological Accuracy | The spinner core has no artwork. The species metadata carries the behavior descriptions, and a test checks them against the per-species specs | PASS |
-| III. A Standard Spinner (Drop-in) | Named imports only, React as the only dependency, props matched to react-spinners / react-loader-spinner, SSR-safe with no hooks, `sideEffects: false` | PASS |
-| IV. Color and Mono | The frame takes care of `variant` and the palette tokens (CSS custom properties). The mono default is `currentColor` | PASS |
-| V. Accessibility | `role="status"` with a label for screen readers, and `prefers-reduced-motion`, are handled in one place in the frame's CSS | PASS |
-| VI. Small, Verifiable Changes | The tasks are split into PR-sized units (foundation, frame, CI, catalog, publishing). A capture script attaches videos and still images to PRs. A release changes `main` only through a pull request (the version and the changelog section); the tag is pushed after that PR's checks pass | PASS |
+| Principle                         | Check                                                                                                                                                                                                                                                                                       | Result |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| I. Spec-First                     | There is a spec for the spinner core (001) and per-species specs (002–007). This plan covers only the scope of 001                                                                                                                                                                          | PASS   |
+| II. Biological Accuracy           | The spinner core has no artwork. The species metadata carries the behavior descriptions, and a test checks them against the per-species specs                                                                                                                                               | PASS   |
+| III. A Standard Spinner (Drop-in) | Named imports only, React as the only dependency, props matched to react-spinners / react-loader-spinner, SSR-safe with no hooks, `sideEffects: false`                                                                                                                                      | PASS   |
+| IV. Color and Mono                | The frame takes care of `variant` and the palette tokens (CSS custom properties). The mono default is `currentColor`                                                                                                                                                                        | PASS   |
+| V. Accessibility                  | `role="status"` with a label for screen readers, and `prefers-reduced-motion`, are handled in one place in the frame's CSS                                                                                                                                                                  | PASS   |
+| VI. Small, Verifiable Changes     | The tasks are split into PR-sized units (foundation, frame, CI, catalog, publishing). A capture script attaches videos and still images to PRs. A release changes `main` only through a pull request (the version and the changelog section); the tag is pushed after that PR's checks pass | PASS   |
 
 Re-check after design (after Phase 1): no violations. Complexity Tracking is empty.
 

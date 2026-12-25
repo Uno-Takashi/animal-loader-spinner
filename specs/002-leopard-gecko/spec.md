@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Leopard gecko / ヒョウモントカゲモドキ (nicknamed "レオパ", "Leopa") |
-| Scientific name | *Eublepharis macularius* |
-| Classification | Squamata, Eublepharidae |
-| Distribution | Dry rocky areas and grasslands of Afghanistan, Pakistan, northwestern India and nearby regions |
-| Why chosen | A staple of reptile keeping in Japan and one of the most widely loved lizards |
+|                              |                                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Leopard gecko / ヒョウモントカゲモドキ (nicknamed "レオパ", "Leopa")                           |
+| Scientific name              | _Eublepharis macularius_                                                                       |
+| Classification               | Squamata, Eublepharidae                                                                        |
+| Distribution                 | Dry rocky areas and grasslands of Afghanistan, Pakistan, northwestern India and nearby regions |
+| Why chosen                   | A staple of reptile keeping in Japan and one of the most widely loved lizards                  |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -37,10 +37,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `tail-wave` | Tail wave | Waves the tail slowly, as when stalking prey, and rattles the tail tip rapidly at the end of the cycle | ✔ |
-| `tongue-flick` | Tongue flick | Flicks the tongue in and out to sample the scents around it. The tail sways gently (no wave, no rattle) | |
+| ID             | Name         | Description                                                                                             | Default |
+| -------------- | ------------ | ------------------------------------------------------------------------------------------------------- | ------- |
+| `tail-wave`    | Tail wave    | Waves the tail slowly, as when stalking prey, and rattles the tail tip rapidly at the end of the cycle  | ✔       |
+| `tongue-flick` | Tongue flick | Flicks the tongue in and out to sample the scents around it. The tail sways gently (no wave, no rattle) |         |
 
 In either behavior, it blinks once per cycle. The blink is drawn as the eye itself narrowing from both sides
 to a line and widening again, so nothing of the dark eye is left while it is closed (FR-006, FR-017, FR-018).
@@ -50,16 +50,16 @@ to a line and widening again, so nothing of the dark eye is left while it is clo
 These were chosen from the morphs fixed in captive breeding whose trade names are widely used. Only the colors
 and the pattern differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (High Yellow) | Black spots on a yellow ground. The tail has black bands on a whitish ground | ✔ |
-| `albino` | Albino | Produces no black pigment (melanin). Brown spots on a pale orange ground, and reddish eyes | |
-| `mack-snow` | Mack Snow | The yellow is gone: black spots on a whitish ground | |
-| `blizzard` | Blizzard | No pattern. The whole body is a pale grayish color, and the eyes are black | |
-| `tangerine` | Tangerine | Strongly orange. The tail is orange too (carrot tail) | |
-| `black-night` | Black Night | Heavy black pigment; the whole body is close to black | |
+| ID            | Name                 | Appearance                                                                                 | Default |
+| ------------- | -------------------- | ------------------------------------------------------------------------------------------ | ------- |
+| `normal`      | Normal (High Yellow) | Black spots on a yellow ground. The tail has black bands on a whitish ground               | ✔       |
+| `albino`      | Albino               | Produces no black pigment (melanin). Brown spots on a pale orange ground, and reddish eyes |         |
+| `mack-snow`   | Mack Snow            | The yellow is gone: black spots on a whitish ground                                        |         |
+| `blizzard`    | Blizzard             | No pattern. The whole body is a pale grayish color, and the eyes are black                 |         |
+| `tangerine`   | Tangerine            | Strongly orange. The tail is orange too (carrot tail)                                      |         |
+| `black-night` | Black Night          | Heavy black pigment; the whole body is close to black                                      |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a leopard gecko by its tail motion and blink (Priority: P1)
 
@@ -151,7 +151,7 @@ change and that the shape does not.
 - Even with a higher speed multiplier, the blink must not look like "eyes kept shut" (the closed time is a
   very small part of the cycle).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -199,7 +199,7 @@ change and that the shape does not.
 - **Palette**: body (yellow), spots (dark), tail ground (whitish), eyes (dark), tongue (pink), lid line (a
   shade of the body).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -243,7 +243,7 @@ change and that the shape does not.
   [Leopard Gecko — San Diego Zoo](https://animals.sandiegozoo.org/animals/leopard-gecko) (a zoo's explainer;
   not confirmed in the primary ethology literature)
 - Flicking the tongue in and out to sample chemicals (scents): Cooper, W. E. Jr. (1995) "Prey Chemical
-  Discrimination and Foraging Mode in Gekkonoid Lizards." *Herpetological Monographs* 9, 120–129.
+  Discrimination and Foraging Mode in Gekkonoid Lizards." _Herpetological Monographs_ 9, 120–129.
   [doi:10.2307/1467000](https://doi.org/10.2307/1467000) (bibliographic details confirmed with Crossref. The
   full text could not be read, and whether the leopard gecko is among the species covered is unconfirmed.
   Cited as a finding about lizards of the infraorder Gekkota in general)

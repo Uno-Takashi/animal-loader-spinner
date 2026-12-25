@@ -15,19 +15,19 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Crested gecko / クレステッドゲッコー (the trade name; the standard Japanese name is オウカンミカドヤモリ, and keepers call it "クレス", "Cres") |
-| Scientific name | *Correlophus ciliatus* |
-| Classification | Squamata, Diplodactylidae |
-| Distribution | Forests of southern New Caledonia (the south of the main island, Grande Terre, and the Isle of Pines with its surrounding islets) |
-| Why chosen | The staple arboreal gecko of reptile keeping, traded in many morphs. The "eyelashes" above its eyes give it an outline no other species here has |
+|                              |                                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| English name / Japanese name | Crested gecko / クレステッドゲッコー (the trade name; the standard Japanese name is オウカンミカドヤモリ, and keepers call it "クレス", "Cres")  |
+| Scientific name              | _Correlophus ciliatus_                                                                                                                           |
+| Classification               | Squamata, Diplodactylidae                                                                                                                        |
+| Distribution                 | Forests of southern New Caledonia (the south of the main island, Grande Terre, and the Isle of Pines with its surrounding islets)                |
+| Why chosen                   | The staple arboreal gecko of reptile keeping, traded in many morphs. The "eyelashes" above its eyes give it an outline no other species here has |
 
 What makes this species distinctive (what the motion and the shape take in):
 
 - **A crest from above the eyes down the back**: a row of projections that look like eyelashes stands above
   each eye, runs back along the edge of the wedge-shaped head and continues down the neck and the back (the
-  origin of *ciliatus* in the scientific name and of "crested" in the English name).
+  origin of _ciliatus_ in the scientific name and of "crested" in the English name).
 - **Licks its eyes**: it has no eyelids; a transparent scale covers each eye. Instead of blinking, it licks
   the surface of the eye with its tongue to keep it clean and moist.
 - **Leaps from branch to branch**: it lives in trees and moves by jumping from one branch to another.
@@ -39,10 +39,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `eye-lick` | Eye lick | Perched on the branch, it extends its tongue from the tip of the mouth, wipes the surface of the eye and retracts it. Twice per cycle | ✔ |
-| `leap` | Leap | It crouches, lets go of the branch with the tip of its tail, leaps, lands on the next branch and hooks the tail tip under it again. Once per cycle | |
+| ID         | Name     | Description                                                                                                                                        | Default |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `eye-lick` | Eye lick | Perched on the branch, it extends its tongue from the tip of the mouth, wipes the surface of the eye and retracts it. Twice per cycle              | ✔       |
+| `leap`     | Leap     | It crouches, lets go of the branch with the tip of its tail, leaps, lands on the next branch and hooks the tail tip under it again. Once per cycle |         |
 
 In either behavior, it never blinks (it has no eyelids). The torso rises and falls slightly as it breathes.
 
@@ -52,16 +52,16 @@ These were chosen from the color forms known in the wild (patternless, tiger) an
 that are widely used as trade names in captive breeding. Only the colors and the pattern differ; the shape
 and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (Patternless) | No pattern. The whole body is a single tan color | ✔ |
-| `tiger` | Tiger | Thin dark stripes running down from the back over the flanks, on a pale yellowish-tan ground | |
-| `flame` | Flame | An orange ground; only the top of the head and the back are a pale cream. No pattern on the flanks or the limbs | |
-| `harlequin` | Harlequin | A dark reddish-brown ground; cream markings on the flanks and the limbs as well as on the top of the head and the back | |
-| `pinstripe` | Pinstripe | A grayish-brown ground; a thin cream line runs along the edge of the back from the head to the base of the tail | |
-| `dalmatian` | Dalmatian | Black spots scattered over a pale orange ground | |
+| ID          | Name                 | Appearance                                                                                                             | Default |
+| ----------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal`    | Normal (Patternless) | No pattern. The whole body is a single tan color                                                                       | ✔       |
+| `tiger`     | Tiger                | Thin dark stripes running down from the back over the flanks, on a pale yellowish-tan ground                           |         |
+| `flame`     | Flame                | An orange ground; only the top of the head and the back are a pale cream. No pattern on the flanks or the limbs        |         |
+| `harlequin` | Harlequin            | A dark reddish-brown ground; cream markings on the flanks and the limbs as well as on the top of the head and the back |         |
+| `pinstripe` | Pinstripe            | A grayish-brown ground; a thin cream line runs along the edge of the back from the head to the base of the tail        |         |
+| `dalmatian` | Dalmatian            | Black spots scattered over a pale orange ground                                                                        |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a crested gecko by its "eyelashes" and the tongue that licks its eye (Priority: P1)
 
@@ -152,7 +152,7 @@ change and that the shape does not.
 - Even with a higher speed multiplier, the tongue must not look like it is "kept out" (the time it is out is
   less than half of the cycle).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -207,7 +207,7 @@ change and that the shape does not.
 - **Crested gecko spinner**: one of the "spinners" of the spinner core. Its species ID is `crested-gecko`.
 - **Palette**: body (tan), pattern (per morph), eye (dark), tongue (pink), branch (brown).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -262,7 +262,7 @@ change and that the shape does not.
   prehensile tail; setae at the tail tip; the tail not growing back; a relatively large, triangular head;
   the crest above the eyes and along either side of the back; body colors (light tan, peach, reddish brown)
   and the three color morphs in the wild:
-  Brusso, K. (2013) "*Rhacodactylus ciliatus*".
+  Brusso, K. (2013) "_Rhacodactylus ciliatus_".
   [Animal Diversity Web](https://animaldiversity.org/accounts/Rhacodactylus_ciliatus/) (a species account
   from a university museum; listed under the former genus name)
 - The adhesive pad at the tip of the tail developing in the same way as the toe pads and being able, in
@@ -270,14 +270,13 @@ change and that the shape does not.
   regenerating after autotomy:
   Griffing, A. H., Sanger, T. J., Epperlein, L., Bauer, A. M., Cobos, A., Higham, T. E., Naylor, E., Gamble,
   T. (2021) "And thereby hangs a tail: morphology, developmental patterns and biomechanics of the adhesive
-  tails of crested geckos (*Correlophus ciliatus*)." *Proceedings of the Royal Society B* 288(1953),
-  20210650. [doi:10.1098/rspb.2021.0650](https://doi.org/10.1098/rspb.2021.0650) (bibliographic details
+  tails of crested geckos (_Correlophus ciliatus_)." _Proceedings of the Royal Society B_ 288(1953), 20210650. [doi:10.1098/rspb.2021.0650](https://doi.org/10.1098/rspb.2021.0650) (bibliographic details
   checked against Crossref. The abstract and the discussion were read at
   [PMC8206695](https://pmc.ncbi.nlm.nih.gov/articles/PMC8206695/); the article says nothing about jumping.
   The publisher's page and the PMC page refuse plain automated fetching (403 / a browser check))
-- The genus name *Correlophus* (formerly *Rhacodactylus*): Bauer, A. M., Jackman, T. R., Sadlier, R. A.,
+- The genus name _Correlophus_ (formerly _Rhacodactylus_): Bauer, A. M., Jackman, T. R., Sadlier, R. A.,
   Whitaker, A. H. (2012) "Revision of the giant geckos of New Caledonia (Reptilia: Diplodactylidae:
-  *Rhacodactylus*)." *Zootaxa* 3404(1), 1–52.
+  _Rhacodactylus_)." _Zootaxa_ 3404(1), 1–52.
   [doi:10.11646/zootaxa.3404.1.1](https://doi.org/10.11646/zootaxa.3404.1.1) (bibliographic details checked
   against Crossref. The full text was not read; Wikipedia cites this paper for the genus)
 - The standard Japanese name (オウカンミカドヤモリ), the Japanese family name (イシヤモリ科), the distribution, the

@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Japanese rat snake / アオダイショウ |
-| Scientific name | *Elaphe climacophora* |
-| Classification | Squamata, Colubridae |
-| Distribution | The Japanese archipelago from Hokkaido to Kyushu and nearby islands (south to Kuchinoshima in the Tokara Islands), and Kunashir. Forests, farmland and the surroundings of houses |
-| Why chosen | The largest and most familiar snake of the Japanese main islands. It lives around houses, eats rats, and its albino form is the "white snake of Iwakuni", a national natural monument |
+|                              |                                                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Japanese rat snake / アオダイショウ                                                                                                                                                   |
+| Scientific name              | _Elaphe climacophora_                                                                                                                                                                 |
+| Classification               | Squamata, Colubridae                                                                                                                                                                  |
+| Distribution                 | The Japanese archipelago from Hokkaido to Kyushu and nearby islands (south to Kuchinoshima in the Tokara Islands), and Kunashir. Forests, farmland and the surroundings of houses     |
+| Why chosen                   | The largest and most familiar snake of the Japanese main islands. It lives around houses, eats rats, and its albino form is the "white snake of Iwakuni", a national natural monument |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -43,10 +43,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `climb` | Climb a tree trunk | Seen with the trunk upright, the snake goes straight up it, pressed flat against the bark and never coiled around it. The bends of the body stay where they are on the bark while the snake passes through them, and the bark slides down past the viewer. The tongue stays in | ✔ |
-| `slither` | Slither | On the ground, seen from directly above and heading right, it moves by lateral undulation: the bends travel back along the body. The forked tongue flicks out and back twice per cycle. No tree is shown | |
+| ID        | Name               | Description                                                                                                                                                                                                                                                                    | Default |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `climb`   | Climb a tree trunk | Seen with the trunk upright, the snake goes straight up it, pressed flat against the bark and never coiled around it. The bends of the body stay where they are on the bark while the snake passes through them, and the bark slides down past the viewer. The tongue stays in | ✔       |
+| `slither` | Slither            | On the ground, seen from directly above and heading right, it moves by lateral undulation: the bends travel back along the body. The forked tongue flicks out and back twice per cycle. No tree is shown                                                                       |         |
 
 "Climb a tree trunk" is the behavior that tells this species apart from the other snakes in the library, so it
 is the default. It does not blink in either behavior.
@@ -58,13 +58,13 @@ wild adult, the naturally occurring albino that is famous in Japan, and the juve
 stage, not a breed**; it is offered here because it looks so different from the adult that it is often mistaken
 for another species. Only the colors and the pattern differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (adult) | Olive green with four faint dark stripes along the body. A dark streak behind each eye. Dark eyes | ✔ |
-| `albino` | Albino (white snake of Iwakuni) | Produces no dark pigment. The whole body is white with no stripes, and the eyes are ruby red | |
-| `juvenile` | Juvenile | Gray with brown ladder-like crossbars instead of stripes (a life stage, not a breed) | |
+| ID         | Name                            | Appearance                                                                                        | Default |
+| ---------- | ------------------------------- | ------------------------------------------------------------------------------------------------- | ------- |
+| `normal`   | Normal (adult)                  | Olive green with four faint dark stripes along the body. A dark streak behind each eye. Dark eyes | ✔       |
+| `albino`   | Albino (white snake of Iwakuni) | Produces no dark pigment. The whole body is white with no stripes, and the eyes are ruby red      |         |
+| `juvenile` | Juvenile                        | Gray with brown ladder-like crossbars instead of stripes (a life stage, not a breed)              |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a snake that climbs straight up a tree trunk (Priority: P1)
 
@@ -157,7 +157,7 @@ change and that the shape of the snake does not.
 - The head rides up and down by a small amount as it passes through the bends; it must never leave the frame,
   and in "Slither" the tongue tip must stay inside the frame too.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -205,7 +205,7 @@ change and that the shape of the snake does not.
 - **Palette**: body (olive green), stripes and crossbars (dark olive), eyes (dark), tongue, trunk face (brown),
   trunk edges and bark marks (dark brown).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -266,13 +266,13 @@ change and that the shape of the snake does not.
 - The history of the Iwakuni population (records from the Edo period, the 1924 and 1972 designations):
   [シロヘビの歴史 — Iwakuni Shirohebi Museum](https://shirohebi.info/history/)
 - In lateral undulation, every point of the body follows nearly the same path: Jayne, B. C. (2020) "What
-  Defines Different Modes of Snake Locomotion?" *Integrative and Comparative Biology* 60(1), 156–170.
+  Defines Different Modes of Snake Locomotion?" _Integrative and Comparative Biology_ 60(1), 156–170.
   [doi:10.1093/icb/icaa017](https://doi.org/10.1093/icb/icaa017), full text at
   [PMC7391877](https://pmc.ncbi.nlm.nih.gov/articles/PMC7391877) (bibliographic details confirmed with
   Crossref. The relevant passage is "all of the points along the length of the snake more or less follow the
   same path". This is a finding about snakes in general; the text does not name the Japanese rat snake, and it
   does not describe climbing a tree trunk)
-- The forked tongue and scent detection: Schwenk, K. (1994) "Why Snakes Have Forked Tongues." *Science*
+- The forked tongue and scent detection: Schwenk, K. (1994) "Why Snakes Have Forked Tongues." _Science_
   263(5153), 1573–1577. [doi:10.1126/science.263.5153.1573](https://doi.org/10.1126/science.263.5153.1573)
   (bibliographic details confirmed with Crossref. The full text was not read. Cited as a finding about snakes
   in general)

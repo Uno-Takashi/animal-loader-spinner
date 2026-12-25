@@ -14,13 +14,13 @@ accurately. Color and mono. One spec per reptile.)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Hermann's tortoise / ヘルマンリクガメ |
-| Scientific name | *Testudo hermanni* |
-| Classification | Testudines, Cryptodira, Testudinidae |
-| Distribution | Woodland and grassland of southern Europe (the Mediterranean coast) |
-| Why chosen | The classic pet tortoise. Small and hardy |
+|                              |                                                                     |
+| ---------------------------- | ------------------------------------------------------------------- |
+| English name / Japanese name | Hermann's tortoise / ヘルマンリクガメ                               |
+| Scientific name              | _Testudo hermanni_                                                  |
+| Classification               | Testudines, Cryptodira, Testudinidae                                |
+| Distribution                 | Woodland and grassland of southern Europe (the Mediterranean coast) |
+| Why chosen                   | The classic pet tortoise. Small and hardy                           |
 
 What makes this species distinctive (what goes into the motion and the look):
 
@@ -36,17 +36,17 @@ What makes this species distinctive (what goes into the motion and the look):
   and small plates along the rim (1 nuchal scute at the front center and 12 pairs of marginal scutes).
 - **The plate above the tail is divided in two**: The last pair on the rim (directly above the tail; the
   supracaudal scute) is usually divided into two plates. In the closely related Greek tortoise
-  (*Testudo graeca*) it is not divided, and there are spurs on the thighs. Hermann's tortoise has no spurs on
+  (_Testudo graeca_) it is not divided, and there are spurs on the thighs. Hermann's tortoise has no spurs on
   its thighs and has a horny scale at the tip of its tail.
 - **Club-shaped limbs**: The limbs are thick and short, the toes are not separated, and only the claws show.
   There is no webbing.
 
 ## Behavior options (`behavior`)
 
-| ID | Name | What it does | Default |
-| --- | --- | --- | --- |
-| `retreat` | Retreat into the shell | It hides with its head, limbs and tail pulled into the shell, first brings the head out partway and pauses, and brings out the limbs and tail once the head is fully out. It looks around, then quickly pulls everything back in | ✔ |
-| `walk` | Walk | It walks slowly with its head, limbs and tail out. The touchdown order is left hind → left fore → right hind → right fore, and the two diagonal limbs touch down almost together. The body sways slightly | |
+| ID        | Name                   | What it does                                                                                                                                                                                                                     | Default |
+| --------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `retreat` | Retreat into the shell | It hides with its head, limbs and tail pulled into the shell, first brings the head out partway and pauses, and brings out the limbs and tail once the head is fully out. It looks around, then quickly pulls everything back in | ✔       |
+| `walk`    | Walk                   | It walks slowly with its head, limbs and tail out. The touchdown order is left hind → left fore → right hind → right fore, and the two diagonal limbs touch down almost together. The body sways slightly                        |         |
 
 The two have opposite meanings (protecting itself and not moving / coming out and moving), so they are
 separate behaviors and are not mixed within one behavior.
@@ -57,11 +57,11 @@ It is treated as a wild species, with only the one wild type. We could not confi
 captivity and widely known by a trade name. Color differences between the subspecies (western and eastern
 Hermann's tortoise) and between regional populations are not drawn.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | A yellow shell with a black marking on each scute. The head and limbs are grayish yellow-brown | ✔ |
+| ID       | Name               | Appearance                                                                                     | Default |
+| -------- | ------------------ | ---------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | A yellow shell with a black marking on each scute. The head and limbs are grayish yellow-brown | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a tortoise that withdraws and cautiously comes out (Priority: P1)
 
@@ -150,7 +150,7 @@ colors) does not.
 - In "Retreat into the shell", the time everything is hidden is only a small part of the cycle (if the time
   with only the shell showing is long, it looks stopped).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -198,7 +198,7 @@ colors) does not.
 - **Palette**: Shell ground (yellow), scute markings (a dark color close to black), scute seams (ochre), head
   and limbs (grayish yellow-brown), eyes (dark).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -252,24 +252,24 @@ colors) does not.
 - The scute layout (5 vertebral scutes, 4 pairs of costal scutes, 12 pairs of marginal scutes, the nuchal
   scute at the front center; the supracaudal scute is the 12th marginal scute); the shell being a rigid case
   joined to the spine and ribs: [Turtle shell — Wikipedia](https://en.wikipedia.org/wiki/Turtle_shell)
-- The limbs of the genus *Testudo* being club-shaped, with no webbing between the toes; the forelimbs having
+- The limbs of the genus _Testudo_ being club-shaped, with no webbing between the toes; the forelimbs having
   5 claws (4 in only one species):
   [Genus Testudo — Turtles of the World (Naturalis)](https://turtles.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=7897)
 - The gait (a slow walk; after a hind limb, the forelimb on the same side touches down, with the two diagonal
   limbs paired; a high proportion of time on the ground): Schmidt, M., Mehlhorn, M. & Fischer, M. S. (2016)
   "Shoulder girdle rotation, forelimb movement and the influence of carapace shape on locomotion in
-  *Testudo hermanni* (Testudinidae)." *Journal of Experimental Biology* 219(17), 2693–2703.
+  _Testudo hermanni_ (Testudinidae)." _Journal of Experimental Biology_ 219(17), 2693–2703.
   [doi:10.1242/jeb.137059](https://doi.org/10.1242/jeb.137059)
   ([PubMed abstract](https://pubmed.ncbi.nlm.nih.gov/27340203/). A study of Hermann's tortoise. Bibliographic
   details checked against Crossref and Europe PMC. Only the abstract was read; the full text was not)
 - When walking, there being moments when only two limbs are on the ground; the body pitching and rolling
   through about 10°: Jayes, A. S. & Alexander, R. McN. (1980) "The gaits of chelonians: walking techniques for
-  very low speeds." *Journal of Zoology* 191(3), 353–378.
+  very low speeds." _Journal of Zoology_ 191(3), 353–378.
   [doi:10.1111/j.1469-7998.1980.tb01464.x](https://doi.org/10.1111/j.1469-7998.1980.tb01464.x)
   (bibliographic details and abstract checked against Crossref. A study of three chelonian species; whether
   Hermann's tortoise is among them is unconfirmed. The full text was not read)
 - Diagonal limbs moving slightly out of step: Alexander, R. McN. (2002) "Stability and Manoeuvrability of
-  Terrestrial Vertebrates." *Integrative and Comparative Biology* 42(1), 158–164.
+  Terrestrial Vertebrates." _Integrative and Comparative Biology_ 42(1), 158–164.
   [doi:10.1093/icb/42.1.158](https://doi.org/10.1093/icb/42.1.158)
   (bibliographic details checked against Crossref. Only a search-result excerpt of the passage that introduces
   the 1980 study above was read; the full text was not opened)

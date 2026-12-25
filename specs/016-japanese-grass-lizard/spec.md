@@ -16,13 +16,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Japanese grass lizard / ニホンカナヘビ |
-| Scientific name | *Takydromus tachydromoides* |
-| Classification | Squamata, Lacertidae |
-| Distribution | Endemic to Japan: Hokkaido, Honshu, Shikoku, Kyushu and nearby islands (Tsushima, Sado, Yakushima, the Tokara Islands and others). Grassland, thickets and gardens from the lowlands to low mountains |
-| Why chosen | One of the two lizards most often seen in Japanese gardens and fields (with the Japanese skink), and a lizard many children in Japan have caught and kept |
+|                              |                                                                                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Japanese grass lizard / ニホンカナヘビ                                                                                                                                                                |
+| Scientific name              | _Takydromus tachydromoides_                                                                                                                                                                           |
+| Classification               | Squamata, Lacertidae                                                                                                                                                                                  |
+| Distribution                 | Endemic to Japan: Hokkaido, Honshu, Shikoku, Kyushu and nearby islands (Tsushima, Sado, Yakushima, the Tokara Islands and others). Grassland, thickets and gardens from the lowlands to low mountains |
+| Why chosen                   | One of the two lizards most often seen in Japanese gardens and fields (with the Japanese skink), and a lizard many children in Japan have caught and kept                                             |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -35,34 +35,34 @@ What makes this species distinctive (what the motion and the shape take in):
 - **Basks in the sun**: it is often seen keeping still in a sunny spot to regulate its body temperature.
   While basking it presses its body thin and spreads it wide to enlarge the area facing the sun.
 - **Dashes through the grass and freezes**: it lives in grass and thickets. Startled, it dashes into the
-  plants, then soon keeps still again and watches. In grass lizards (the genus *Takydromus*) the long tail
+  plants, then soon keeps still again and watches. In grass lizards (the genus _Takydromus_) the long tail
   helps them hold on and move in grass and keep their balance.
 - **Flicks its tongue**: in its predatory sequence it turns its head toward the prey, approaches it and
   flicks its tongue before it bites.
 
-Do not confuse it with the Japanese skink (ニホントカゲ, *Plestiodon japonicus*): the skink's scales are glossy
+Do not confuse it with the Japanese skink (ニホントカゲ, _Plestiodon japonicus_): the skink's scales are glossy
 and smooth, its tail is about as long as its body or a little longer, and its young are black with light
 stripes and a bright blue tail. The grass lizard is matte, rough, brown, and its tail is about twice its
 body length.
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `bask` | Bask | Keeps still in the sun. It presses the body flat and spreads it wide, spreads its limbs out to the sides, breathes slowly, then lets the body relax again | ✔ |
-| `dash` | Dash | Dashes half way round the circle, freezes and watches, then dashes the other half. While it runs, the diagonal limbs step together and the long tail trails and swings behind it | |
-| `tongue-flick` | Tongue flick | Stays in place, turns its head to one side and flicks its tongue twice, then does the same to the other side | |
+| ID             | Name         | Description                                                                                                                                                                      | Default |
+| -------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `bask`         | Bask         | Keeps still in the sun. It presses the body flat and spreads it wide, spreads its limbs out to the sides, breathes slowly, then lets the body relax again                        | ✔       |
+| `dash`         | Dash         | Dashes half way round the circle, freezes and watches, then dashes the other half. While it runs, the diagonal limbs step together and the long tail trails and swings behind it |         |
+| `tongue-flick` | Tongue flick | Stays in place, turns its head to one side and flicks its tongue twice, then does the same to the other side                                                                     |         |
 
 ## Morph options (`morph`)
 
 The Japanese grass lizard is a wild species, and no morphs fixed as breeds are traded. Only the one wild type
 can be chosen.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Matte brown back with rows of slightly darker keels. A dark brown band on each side, from the snout through the eye to the tail base | ✔ |
+| ID       | Name               | Appearance                                                                                                                           | Default |
+| -------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `normal` | Normal (wild type) | Matte brown back with rows of slightly darker keels. A dark brown band on each side, from the snout through the eye to the tail base | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a Japanese grass lizard basking in the sun (Priority: P1)
 
@@ -150,7 +150,7 @@ colors) does not.
 - Even with a higher speed multiplier, the tongue must not look as if it stays out (it is out for less than a
   third of the cycle).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -194,7 +194,7 @@ colors) does not.
 - **Palette**: body (brown), side bands (dark brown), keels (slightly darker brown), eyes (dark), tongue (pink;
   only in the "Tongue flick" behavior).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -245,14 +245,14 @@ colors) does not.
   [生きもの図鑑 ニホンカナヘビ — Honda](https://www.honda.co.jp/outdoor/knowledge/adventure/picture-book/nihonkanahebi/)
   (a wildlife guide for a general audience)
 - Distribution (endemic to Japan) and the English name:
-  [*Takydromus tachydromoides* — The Reptile Database](https://reptile-database.reptarium.cz/species?genus=Takydromus&species=tachydromoides)
+  [_Takydromus tachydromoides_ — The Reptile Database](https://reptile-database.reptarium.cz/species?genus=Takydromus&species=tachydromoides)
 - Pressing the body thin and spreading it wide while basking to enlarge the surface area: 星野一三雄
   "[カナヘビの飼い方（後編）](https://allabout.co.jp/gm/gc/69765/)" (All About; a keeper's guide).
   **Not confirmed in the primary literature for this species**
 - The predatory sequence of this species (orienting: turning the head quickly toward the prey; approach;
   tongue-flick; catch: biting the prey), and that tongue-flicks do not always come before a catch: Fukudome,
-  M. & Yamawaki, Y. (2016) "Behavioural interactions between the lizard *Takydromus tachydromoides* and the
-  praying mantis *Tenodera aridifolia* suggest reciprocal predation between them." *Journal of Ethology*
+  M. & Yamawaki, Y. (2016) "Behavioural interactions between the lizard _Takydromus tachydromoides_ and the
+  praying mantis _Tenodera aridifolia_ suggest reciprocal predation between them." _Journal of Ethology_
   34(3), 231–241. [doi:10.1007/s10164-016-0468-6](https://doi.org/10.1007/s10164-016-0468-6) (bibliographic
   details confirmed with Crossref; the text was read at
   [PMC5080302](https://pmc.ncbi.nlm.nih.gov/articles/PMC5080302/). The publisher's page behind the DOI answers
@@ -262,8 +262,8 @@ colors) does not.
   (National Museum of Natural Science, Taiwan; an explainer about grass lizards in general).
   **Not confirmed in the primary literature for this species**
 - The running performance of this species and its dependence on body temperature: Mochida, K. et al. (2018)
-  "Thermal Reaction Norms of Locomotor Performance in Lacertid Lizards of the Genus *Takydromus*." *Current
-  Herpetology* 37(2), 114–123. [doi:10.5358/hsj.37.114](https://doi.org/10.5358/hsj.37.114) (bibliographic
+  "Thermal Reaction Norms of Locomotor Performance in Lacertid Lizards of the Genus _Takydromus_." _Current
+  Herpetology_ 37(2), 114–123. [doi:10.5358/hsj.37.114](https://doi.org/10.5358/hsj.37.114) (bibliographic
   details confirmed with Crossref. The full text could not be opened outside a browser; cited only for what
   its title says)
 - How it differs from the Japanese skink (the skink is glossy and smooth, the grass lizard matte and rough;
@@ -272,13 +272,13 @@ colors) does not.
   "[トカゲとカナヘビの違いはどこ？代表的な種類も解説！](https://www.bepal.net/archives/583242)" (BE-PAL; an
   article for a general audience)
 - Out of scope, recorded for a later behavior: this species vibrates its tail when it meets a snake
-  predator: Mori, A. (1990) "Tail vibration of the Japanese grass lizard *Takydromus tachydromoides* as a
-  tactic against a snake predator." *Journal of Ethology* 8(2), 81–88.
+  predator: Mori, A. (1990) "Tail vibration of the Japanese grass lizard _Takydromus tachydromoides_ as a
+  tactic against a snake predator." _Journal of Ethology_ 8(2), 81–88.
   [doi:10.1007/BF02350278](https://doi.org/10.1007/BF02350278) (bibliographic details confirmed with
   Crossref; the publisher's page answers 503 outside a browser and the text was not read, so the motion is
   not drawn)
 - Keeping still (immobility) in this species: Mori, A. (1991) "Spontaneous Immobility of the Japanese
-  Lacertid Lizard, *Takydromus tachydromoides*." *Japanese Journal of Herpetology* 14(1), 1–5.
+  Lacertid Lizard, _Takydromus tachydromoides_." _Japanese Journal of Herpetology_ 14(1), 1–5.
   [doi:10.5358/hsj1972.14.1_1](https://doi.org/10.5358/hsj1972.14.1_1) (bibliographic details confirmed with
   Crossref; cited only for what its title says)
 - Not confirmed: that the diagonal limbs step together when this species runs (assumed from the usual

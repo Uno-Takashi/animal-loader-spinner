@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Japanese pond turtle / ニホンイシガメ (juveniles are nicknamed "ゼニガメ", "zenigame", "coin turtle") |
-| Scientific name | *Mauremys japonica* |
-| Classification | Testudines, Cryptodira, Geoemydidae |
-| Distribution | Endemic to Japan. Rivers, ponds, marshes and rice paddies of Honshu, Shikoku, Kyushu and nearby islands |
-| Why chosen | A waterside turtle found only in Japan, familiar for centuries from the country's rivers and ponds |
+|                              |                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Japanese pond turtle / ニホンイシガメ (juveniles are nicknamed "ゼニガメ", "zenigame", "coin turtle")   |
+| Scientific name              | _Mauremys japonica_                                                                                     |
+| Classification               | Testudines, Cryptodira, Geoemydidae                                                                     |
+| Distribution                 | Endemic to Japan. Rivers, ponds, marshes and rice paddies of Honshu, Shikoku, Kyushu and nearby islands |
+| Why chosen                   | A waterside turtle found only in Japan, familiar for centuries from the country's rivers and ponds      |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -34,7 +34,7 @@ What makes this species distinctive (what the motion and the shape take in):
   like the teeth of a saw, and there is a small notch right above the tail (in old animals the teeth wear
   down and become indistinct).
 - **A single keel**: the carapace is a flat oval with just one low ridge (keel) along the middle of the back.
-  The closely related Reeves' turtle (*Mauremys reevesii*) has three keels.
+  The closely related Reeves' turtle (_Mauremys reevesii_) has three keels.
 - **Yellowish-brown shell and head, dark limbs**: the carapace and the head are yellowish brown (it varies
   between individuals from orange-brown to dark brown). The limbs and the tail are dark brown to black.
 - **Fairly slender limbs and a long tail**: the limbs are rather slender and the tail is long. They are not
@@ -42,10 +42,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `bask` | Bask | Stretches out the neck, which was drawn back, then stretches out the limbs one at a time and spreads the webbing. Holds the fully stretched pose for a while, then relaxes and draws back. The head and the limbs are never hidden completely inside the shell | ✔ |
-| `swim` | Swim | Paddles with all four limbs, keeping the neck and the limbs stretched out. The two diagonal limbs (left fore and right hind, right fore and left hind) move as a pair, alternating left and right. The webbing spreads on the backward stroke and folds on the forward return. The body and the tail sway a little | |
+| ID     | Name | Description                                                                                                                                                                                                                                                                                                        | Default |
+| ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `bask` | Bask | Stretches out the neck, which was drawn back, then stretches out the limbs one at a time and spreads the webbing. Holds the fully stretched pose for a while, then relaxes and draws back. The head and the limbs are never hidden completely inside the shell                                                     | ✔       |
+| `swim` | Swim | Paddles with all four limbs, keeping the neck and the limbs stretched out. The two diagonal limbs (left fore and right hind, right fore and left hind) move as a pair, alternating left and right. The webbing spreads on the backward stroke and folds on the forward return. The body and the tail sway a little |         |
 
 The two belong to different situations (out of the water and still / in the water and moving), so they are
 separate behaviors and are not mixed within one behavior.
@@ -56,11 +56,11 @@ It is treated as a wild species, with only the wild type. Both wild-caught and c
 traded, but no fixed morph with a widely used trade name could be confirmed. The individual variation in
 body color (orange-brown to dark brown) is not drawn as separate options.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Yellowish-brown shell and head. The limbs and the tail are dark brown | ✔ |
+| ID       | Name               | Appearance                                                            | Default |
+| -------- | ------------------ | --------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Yellowish-brown shell and head. The limbs and the tail are dark brown | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a waterside turtle basking with its neck and limbs stretched out (Priority: P1)
 
@@ -154,7 +154,7 @@ and colors) does not.
 - In "bask", the time during which both the neck and the limbs are drawn back is a very small part of the
   cycle (a long drawn-back time would look stopped).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -207,7 +207,7 @@ and colors) does not.
 - **Palette**: shell (yellowish brown), seams between the scutes and keel (dark brown), head and neck
   (yellowish brown), limbs and tail (dark brown), eyes (dark).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -274,20 +274,20 @@ and colors) does not.
   (a field guide on a company's site; not primary literature)
 - The pose of a basking turtle (neck and limbs stretched all the way out): McKnight, D. T., Wirth, W.,
   Schwarzkopf, L. & Nordberg, E. J. (2021) "Leech removal is not the primary driver of basking behavior in a
-  freshwater turtle." *Ecology and Evolution* 11(16), 10936–10946.
+  freshwater turtle." _Ecology and Evolution_ 11(16), 10936–10946.
   [doi:10.1002/ece3.7876](https://doi.org/10.1002/ece3.7876)
   ([full text on PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC8366836/); bibliographic details
-  confirmed with Crossref. The subject is the Australian side-necked turtle *Emydura macquarii krefftii*, not
+  confirmed with Crossref. The subject is the Australian side-necked turtle _Emydura macquarii krefftii_, not
   the Japanese pond turtle. Cited as a description of the "typical basking posture" of freshwater turtles)
 - The main function of basking is thermoregulation: Boyer, D. R. (1965) "Ecology of the Basking Habit in
-  Turtles." *Ecology* 46(1–2), 99–118. [doi:10.2307/1935262](https://doi.org/10.2307/1935262) (bibliographic
+  Turtles." _Ecology_ 46(1–2), 99–118. [doi:10.2307/1935262](https://doi.org/10.2307/1935262) (bibliographic
   details and abstract confirmed with Crossref. The full text could not be read, and whether the Japanese
   pond turtle is among the species covered is unconfirmed)
 - Freshwater turtles have long, webbed toes; they paddle with all four limbs, alternating between the
-  opposing forelimb and hind limb; the Caspian turtle (*Mauremys caspica*), of the same genus, uses its
+  opposing forelimb and hind limb; the Caspian turtle (_Mauremys caspica_), of the same genus, uses its
   forelimbs like oars: [Turtle — Wikipedia](https://en.wikipedia.org/wiki/Turtle) (section "Limbs and
   locomotion"). The underlying study is Davenport, J., Munks, S. A. & Oxford, P. J. (1984) "A comparison of
-  the swimming of marine and freshwater turtles." *Proceedings of the Royal Society of London. Series B*
+  the swimming of marine and freshwater turtles." _Proceedings of the Royal Society of London. Series B_
   220(1221), 447–475. [doi:10.1098/rspb.1984.0013](https://doi.org/10.1098/rspb.1984.0013) (bibliographic
   details and abstract confirmed with Crossref; the abstract confirms that the forelimbs of sea turtles work
   like wings and that the Caspian turtle rows like an oar. The full text could not be read)
@@ -296,8 +296,8 @@ and colors) does not.
 - The layout of the scutes (5 vertebrals, 4 pairs of costals, 12 pairs of marginals, a nuchal at the front
   center), and the shell being a rigid case fused to the backbone and the ribs:
   [Turtle shell — Wikipedia](https://en.wikipedia.org/wiki/Turtle_shell)
-- Species account: Yasukawa, Y., Yabe, T. & Ota, H. (2008) "*Mauremys japonica* (Temminck and Schlegel 1835)
-  – Japanese Pond Turtle." *Chelonian Research Monographs* 5, 003.1–003.6.
+- Species account: Yasukawa, Y., Yabe, T. & Ota, H. (2008) "_Mauremys japonica_ (Temminck and Schlegel 1835)
+  – Japanese Pond Turtle." _Chelonian Research Monographs_ 5, 003.1–003.6.
   [doi:10.3854/crm.5.003.japonica.v1.2008](https://doi.org/10.3854/crm.5.003.japonica.v1.2008)
   (bibliographic details confirmed with Crossref. The account's page opens and its summary confirms the
   habitats and the collection for the pet trade; the PDF is encrypted, its text could not be extracted, and

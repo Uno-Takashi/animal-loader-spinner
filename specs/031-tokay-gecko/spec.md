@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Tokay gecko / トッケイヤモリ |
-| Scientific name | *Gekko gecko* |
-| Classification | Squamata, Gekkonidae |
-| Distribution | Northeastern India, Nepal and Bangladesh through Southeast Asia to the Philippines and Indonesia. Lives on trees, rock faces and the walls and ceilings of houses |
-| Why chosen | One of the largest geckos and a long-standing species in the Japanese pet trade, known for its vivid colors, its loud call (the origin of its name) and its readiness to gape and bite |
+|                              |                                                                                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Tokay gecko / トッケイヤモリ                                                                                                                                                           |
+| Scientific name              | _Gekko gecko_                                                                                                                                                                          |
+| Classification               | Squamata, Gekkonidae                                                                                                                                                                   |
+| Distribution                 | Northeastern India, Nepal and Bangladesh through Southeast Asia to the Philippines and Indonesia. Lives on trees, rock faces and the walls and ceilings of houses                      |
+| Why chosen                   | One of the largest geckos and a long-standing species in the Japanese pet trade, known for its vivid colors, its loud call (the origin of its name) and its readiness to gape and bite |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -46,11 +46,11 @@ its signature is the gape.
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `gape` | Threat gape | Standing its ground, it raises the front of its body, opens its mouth wide and holds it open, barks twice (the jaws snap a little wider and the head jerks forward), then closes the mouth. It does not walk | ✔ |
-| `wall-walk` | Wall walk | Clinging to a vertical wall with its head up, it climbs with diagonal limbs stepping together. The marks on the wall slide past downward. The mouth stays closed | |
-| `call` | Call | The male's advertisement call: the throat and the jaws quiver quickly for the soft cackle, then the throat pulses twice for each of four loud two-note "to-kay" cries. The mouth opens only slightly, and small sound marks appear above the snout with each loud cry | |
+| ID          | Name        | Description                                                                                                                                                                                                                                                           | Default |
+| ----------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `gape`      | Threat gape | Standing its ground, it raises the front of its body, opens its mouth wide and holds it open, barks twice (the jaws snap a little wider and the head jerks forward), then closes the mouth. It does not walk                                                          | ✔       |
+| `wall-walk` | Wall walk   | Clinging to a vertical wall with its head up, it climbs with diagonal limbs stepping together. The marks on the wall slide past downward. The mouth stays closed                                                                                                      |         |
+| `call`      | Call        | The male's advertisement call: the throat and the jaws quiver quickly for the soft cackle, then the throat pulses twice for each of four loud two-note "to-kay" cries. The mouth opens only slightly, and small sound marks appear above the snout with each loud cry |         |
 
 It does not blink in any behavior (it has no eyelids).
 
@@ -69,14 +69,14 @@ claim**: white, black-eyed tokay geckos are sold and kept under that name, but o
 that there is no true leucistic morph in this species and that the label is applied to imported white animals.
 Only the colors and the pattern differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Orange-red spots on a blue-gray ground. Yellowish eyes with a dark vertical slit pupil | ✔ |
-| `powder-blue` | Powder Blue (patternless) | A pale powder blue all over, with none of the orange spots | |
-| `granite` | Granite | Near-black spots on a gray ground. No orange | |
-| `leucistic` | Leucistic | White all over (drawn as an off-white), almost no spots, and solid black eyes | |
+| ID            | Name                      | Appearance                                                                             | Default |
+| ------------- | ------------------------- | -------------------------------------------------------------------------------------- | ------- |
+| `normal`      | Normal (wild type)        | Orange-red spots on a blue-gray ground. Yellowish eyes with a dark vertical slit pupil | ✔       |
+| `powder-blue` | Powder Blue (patternless) | A pale powder blue all over, with none of the orange spots                             |         |
+| `granite`     | Granite                   | Near-black spots on a gray ground. No orange                                           |         |
+| `leucistic`   | Leucistic                 | White all over (drawn as an off-white), almost no spots, and solid black eyes          |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a tokay gecko by its wide gape (Priority: P1)
 
@@ -160,7 +160,7 @@ change and that the shape does not.
 - The "Leucistic" morph is close to white. It is drawn in an off-white so that its outline does not disappear
   on a white background.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -215,7 +215,7 @@ change and that the shape does not.
 - **Palette**: body (blue-gray), spots (orange), eye (yellowish), pupil (dark; also the ear opening), inside
   of the mouth (pink; also the lip line), wall marks (a neutral gray; only in the "wall walk" behavior).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -233,7 +233,7 @@ change and that the shape does not.
 
 - The default palette is based on the widely traded red-spotted form (orange to red spots on a blue-gray
   ground). The pale blue flecks between the spots, the bands of the tail and the black-spotted form (now
-  usually treated as the separate taxon *Gekko reevesii*) are not drawn.
+  usually treated as the separate taxon _Gekko reevesii_) are not drawn.
 - Tokay geckos can lighten and darken their skin with mood, temperature and time of day. The spinner draws one
   representative color per morph and does not change color.
 - The sexes are not distinguished in the drawing. The advertisement call is a male behavior; the threat gape
@@ -282,11 +282,11 @@ change and that the shape does not.
   [Gecko — Wikipedia](https://en.wikipedia.org/wiki/Gecko)
 - The structure of the male's advertisement call (a first phase of rattles followed by loud two-note
   syllables): Tang, Y.-Z., Zhuang, L.-Z. & Wang, Z.-W. (2001) "Advertisement Calls and Their Relation to
-  Reproductive Cycles in *Gekko gecko* (Reptilia, Lacertilia)." *Copeia* 2001(1), 248–253.
-  [doi:10.1643/0045-8511(2001)001\[0248:ACATRT\]2.0.CO;2](https://doi.org/10.1643/0045-8511(2001)001[0248:ACATRT]2.0.CO;2)
+  Reproductive Cycles in _Gekko gecko_ (Reptilia, Lacertilia)." _Copeia_ 2001(1), 248–253.
+  [doi:10.1643/0045-8511(2001)001\[0248:ACATRT\]2.0.CO;2](<https://doi.org/10.1643/0045-8511(2001)001[0248:ACATRT]2.0.CO;2>)
   (bibliographic details confirmed with Crossref. The full text was not read; the description of the two
   phases comes from a search-result excerpt), and Brumm, H. & Zollinger, S. A. (2017) "Vocal plasticity in a
-  reptile." *Proceedings of the Royal Society B* 284(1855), 20170451.
+  reptile." _Proceedings of the Royal Society B_ 284(1855), 20170451.
   [doi:10.1098/rspb.2017.0451](https://doi.org/10.1098/rspb.2017.0451) (bibliographic details confirmed with
   Crossref. The subject is the tokay gecko; "one or several soft cackles followed by several loud GECK-O
   syllables" was read from a search-result excerpt of the authors' manuscript, not from the full text. The
@@ -295,23 +295,23 @@ change and that the shape does not.
   "to-kay" phrases): [Tokay Gecko — Wild Ambience](https://wildambience.com/wildlife-sounds/tokay-gecko/)
   (a field recordist's page; read through a search-result excerpt, the page itself was confirmed to open)
 - Adhesion by the fine hairs (setae) of the toe pads, measured on the tokay gecko: Autumn, K. et al. (2000)
-  "Adhesive force of a single gecko foot-hair." *Nature* 405, 681–685.
+  "Adhesive force of a single gecko foot-hair." _Nature_ 405, 681–685.
   [doi:10.1038/35015073](https://doi.org/10.1038/35015073) (bibliographic details confirmed with Crossref.
   The full text was not read. The `doi.org` link answered 503 to an automated request at the time of writing)
 - The tokay gecko climbing vertical surfaces: Wang, W. et al. (2020) "Kinematics of gecko climbing: the
-  lateral undulation pattern." *Zoology* 140, 125768.
+  lateral undulation pattern." _Zoology_ 140, 125768.
   [doi:10.1016/j.zool.2020.125768](https://doi.org/10.1016/j.zool.2020.125768) (bibliographic details
   confirmed with Crossref. The full text was not read)
 - Diagonal limbs stepping together (a trot) when geckos climb: Autumn, K. et al. (2006) "Dynamics of geckos
-  running vertically." *Journal of Experimental Biology* 209(2), 260–272.
+  running vertically." _Journal of Experimental Biology_ 209(2), 260–272.
   [doi:10.1242/jeb.01980](https://doi.org/10.1242/jeb.01980) (cited in the Japanese gecko spec, where the
-  bibliographic details were checked against Crossref. The subject is *Hemidactylus garnotii*.
+  bibliographic details were checked against Crossref. The subject is _Hemidactylus garnotii_.
   **No primary literature confirming the gait in the tokay gecko was read**)
 - Morphs ("Patternless Powder Blue", listed by name only; "Granite, gray with black spots"; "Leucistic, white
   with yellow patches and black eyes"; "Calico/Leucistic, white with black eyes and little or no solid black
   spots, purple feet"; the names being unstable and the animals changing color "with mood, season,
   temperature, day/night cycle and breeding"):
-  [Three to Get Ready: Tokay (*Gekko gecko*) — Gecko Time](https://geckotime.com/three-to-get-ready-tokay-gekko-gecko/)
+  [Three to Get Ready: Tokay (_Gekko gecko_) — Gecko Time](https://geckotime.com/three-to-get-ready-tokay-gekko-gecko/)
   (interviews with three breeders), and (Patternless "characterized by the absence of any of the typical red
   patterning", with powder blue as one of its three forms and described as a simple recessive;
   "Granite/Pied/Lucy" as a progressive color change; "there is no true leucistic morph for tokays. The name

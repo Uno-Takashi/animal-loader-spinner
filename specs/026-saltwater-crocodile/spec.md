@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Saltwater crocodile (also estuarine crocodile) / イリエワニ |
-| Scientific name | *Crocodylus porosus* |
-| Classification | Crocodilia, Crocodylidae |
-| Distribution | From eastern India and Sri Lanka through Southeast Asia to northern Australia and Micronesia: coastal mangroves, river deltas and rivers. There are a few old records of animals that drifted to Japan |
-| Why chosen | The largest living reptile, well known in Japan from zoos and from the name "イリエワニ". Its "death roll" is a spin around the long axis of the body: a spinner that the animal itself performs |
+|                              |                                                                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| English name / Japanese name | Saltwater crocodile (also estuarine crocodile) / イリエワニ                                                                                                                                            |
+| Scientific name              | _Crocodylus porosus_                                                                                                                                                                                   |
+| Classification               | Crocodilia, Crocodylidae                                                                                                                                                                               |
+| Distribution                 | From eastern India and Sri Lanka through Southeast Asia to northern Australia and Micronesia: coastal mangroves, river deltas and rivers. There are a few old records of animals that drifted to Japan |
+| Why chosen                   | The largest living reptile, well known in Japan from zoos and from the name "イリエワニ". Its "death roll" is a spin around the long axis of the body: a spinner that the animal itself performs       |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -48,11 +48,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `death-roll` | Death roll | Presses its limbs against the body, lifts its tail into line with the body, and spins three times around one straight long axis (back up → belly toward the viewer → belly up → back toward the viewer). The bend of the head and the tail that goes with the roll points toward the viewer, so it shows only as a slight shortening of the head and the tail. Then it stretches out, lowers its tail and puts its limbs out again | ✔ |
-| `float` | Low float | Hangs at an angle under a water surface, sinking slowly until only the eye and the nostril stay above the surface, holds there, and rises a little again. The mouth stays shut | |
-| `gape` | Mouth gaping | Lies still on land, slowly lifts the upper jaw (with the whole top of the head), holds the mouth wide open for a long time and slowly closes it. Only the breathing moves otherwise | |
+| ID           | Name         | Description                                                                                                                                                                                                                                                                                                                                                                                                                        | Default |
+| ------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `death-roll` | Death roll   | Presses its limbs against the body, lifts its tail into line with the body, and spins three times around one straight long axis (back up → belly toward the viewer → belly up → back toward the viewer). The bend of the head and the tail that goes with the roll points toward the viewer, so it shows only as a slight shortening of the head and the tail. Then it stretches out, lowers its tail and puts its limbs out again | ✔       |
+| `float`      | Low float    | Hangs at an angle under a water surface, sinking slowly until only the eye and the nostril stay above the surface, holds there, and rises a little again. The mouth stays shut                                                                                                                                                                                                                                                     |         |
+| `gape`       | Mouth gaping | Lies still on land, slowly lifts the upper jaw (with the whole top of the head), holds the mouth wide open for a long time and slowly closes it. Only the breathing moves otherwise                                                                                                                                                                                                                                                |         |
 
 The three belong to different situations (feeding in a burst of force / hiding in the water / resting on
 land), so they are separate behaviors and are not mixed within one behavior.
@@ -63,11 +63,11 @@ It is treated as a wild species, with only the wild type. Crocodilians are not a
 Japan (see Assumptions), and no fixed morph with a widely used trade name could be confirmed. The pale yellow,
 black-spotted pattern of juveniles and rare leucistic animals are not offered as options.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | An adult: dark greenish-drab back and sides with darker markings and dark tail bands, and a pale yellow underside | ✔ |
+| ID       | Name               | Appearance                                                                                                        | Default |
+| -------- | ------------------ | ----------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | An adult: dark greenish-drab back and sides with darker markings and dark tail bands, and a pale yellow underside | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a crocodile by its death roll (Priority: P1)
 
@@ -157,7 +157,7 @@ does not.
   body from vanishing at those instants.
 - Three turns in 2.4 seconds is 1.25 turns per second, far below a flashing rate.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -222,7 +222,7 @@ does not.
 - **Palette**: body (dark greenish drab), underside and teeth (pale yellow), markings (darker), eye
   (yellow-green), water surface (blue).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -306,10 +306,10 @@ does not.
 - It "usually hides in the water with only the nostrils, eyes, and part of the back exposed" when hunting, and
   when too hot goes "into the water with only their eyes and nostrils showing"; the pair of ridges on the
   snout; the colors of adults and juveniles:
-  [*Crocodylus porosus* — Animal Diversity Web](https://animaldiversity.org/accounts/Crocodylus_porosus/) (a
+  [_Crocodylus porosus_ — Animal Diversity Web](https://animaldiversity.org/accounts/Crocodylus_porosus/) (a
   university's species account; not confirmed in the primary literature)
 - The death roll across crocodilians: Drumheller, S. K., Darlington, J. & Vliet, K. A. (2019) "Surveying death
-  roll behavior across Crocodylia." *Ethology Ecology & Evolution* 31(4), 329–347.
+  roll behavior across Crocodylia." _Ethology Ecology & Evolution_ 31(4), 329–347.
   [doi:10.1080/03949370.2019.1592231](https://doi.org/10.1080/03949370.2019.1592231) (bibliographic details
   confirmed with Crossref. The full text could not be read. The university's press release,
   [EurekAlert](https://www.eurekalert.org/news-releases/745393), says that 25 living species were tested and
@@ -320,7 +320,7 @@ does not.
   fore- and hindlimbs are pressed against the body and the head and tail are bent with respect to the body
   axis, by 49.2° and 103.3° on average; head, body and tail rotate around their individual axes of symmetry at
   1.6 Hz): Fish, F. E., Bostic, S. A., Nicastro, A. J. & Beneski, J. T. (2007) "Death roll of the alligator:
-  mechanics of twist feeding in water." *Journal of Experimental Biology* 210(16), 2811–2818.
+  mechanics of twist feeding in water." _Journal of Experimental Biology_ 210(16), 2811–2818.
   [doi:10.1242/jeb.004267](https://doi.org/10.1242/jeb.004267) (bibliographic details confirmed with Crossref;
   the abstract was read through Europe PMC. **The animals were juvenile American alligators**; that the
   saltwater crocodile rolls with the same posture is an assumption)
@@ -348,17 +348,17 @@ does not.
   the caption in pieces, which are joined here. **The figure itself was not seen and the wording was not
   checked against the typeset article**)
 - Mouth gaping: Carl, N. J., Stewart, H. A. & Paul, J. S. (2020) "Unprovoked Mouth Gaping Behavior in Extant
-  Crocodylia." *Journal of Herpetology* 54(4), 418–426. [doi:10.1670/18-157](https://doi.org/10.1670/18-157)
+  Crocodylia." _Journal of Herpetology_ 54(4), 418–426. [doi:10.1670/18-157](https://doi.org/10.1670/18-157)
   (bibliographic details and the abstract confirmed with Crossref: gaping is "ubiquitous throughout 24 extant
   members of Crocodylia", the proposed functions include thermoregulation, a nocturnal gape is reported, and
   the results are mixed. The species studied in detail were the American alligator and four other
-  *Crocodylus* species; **the full text could not be read, so that the saltwater crocodile was among the 24
+  _Crocodylus_ species; **the full text could not be read, so that the saltwater crocodile was among the 24
   species, and the posture and place of its gaping, are unconfirmed**. A search-result summary of this paper
-  cites Johnson (1974) for gaping lowering head temperature in *C. porosus* with the head in the sun; that
+  cites Johnson (1974) for gaping lowering head temperature in _C. porosus_ with the head in the sun; that
   paper was not retrieved)
 - Gaping lowers the heating of the head but hardly affects body temperature (in alligators): Spotila, J. R.,
   Terpin, K. M. & Dodson, P. (1977) "Mouth gaping as an effective thermoregulatory device in alligators."
-  *Nature* 265, 235–236. [doi:10.1038/265235a0](https://doi.org/10.1038/265235a0) (bibliographic details
+  _Nature_ 265, 235–236. [doi:10.1038/265235a0](https://doi.org/10.1038/265235a0) (bibliographic details
   confirmed with Crossref; the full text could not be read)
 - Designated animals in Japan (every species of Crocodylidae is listed; keeping one as a pet has been
   prohibited since 1 June 2020; a permit is needed for specific purposes such as zoos and research):

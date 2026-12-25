@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Veiled chameleon / エボシカメレオン |
-| Scientific name | *Chamaeleo calyptratus* |
-| Classification | Squamata, Chamaeleonidae |
-| Distribution | Southwestern Arabian Peninsula (Yemen, Saudi Arabia). Lives in trees |
-| Why chosen | A chameleon that is commonly traded in Japan. Hardy, and it has the full set of typical chameleon features |
+|                              |                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Veiled chameleon / エボシカメレオン                                                                        |
+| Scientific name              | _Chamaeleo calyptratus_                                                                                    |
+| Classification               | Squamata, Chamaeleonidae                                                                                   |
+| Distribution                 | Southwestern Arabian Peninsula (Yemen, Saudi Arabia). Lives in trees                                       |
+| Why chosen                   | A chameleon that is commonly traded in Japan. Hardy, and it has the full set of typical chameleon features |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -44,11 +44,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `look-around` | Look around | Looks around by rotating only the eye, without moving the head. Loosens the coiled tail and coils it again, and rocks the body back and forth on the branch. The color of the bands changes slightly and returns | ✔ |
-| `tongue-strike` | Tongue strike | Points the eye forward and leans in, fires the tongue in an instant, and slowly pulls it back. The eye does not rotate and the color of the bands does not change | |
-| `display` | Colour display | As a male does toward an opponent, brightens the color of the bands, flattens the body laterally to look bigger, coils the tail tightly and rocks the body quickly. It does not darken | |
+| ID              | Name           | Description                                                                                                                                                                                                      | Default |
+| --------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `look-around`   | Look around    | Looks around by rotating only the eye, without moving the head. Loosens the coiled tail and coils it again, and rocks the body back and forth on the branch. The color of the bands changes slightly and returns | ✔       |
+| `tongue-strike` | Tongue strike  | Points the eye forward and leans in, fires the tongue in an instant, and slowly pulls it back. The eye does not rotate and the color of the bands does not change                                                |         |
+| `display`       | Colour display | As a male does toward an opponent, brightens the color of the bands, flattens the body laterally to look bigger, coils the tail tightly and rocks the body quickly. It does not darken                           |         |
 
 "Colour display" (brightening = the signal of the attacking side) and the body darkening (the signal of the
 loser, or of stress) have opposite meanings, so they are not mixed within one behavior. Darkening behaviors
@@ -60,12 +60,12 @@ As far as could be verified, only one morph is traded in captivity (Translucent)
 traded as other names for the same morph, so they are not made separate morphs. Only the colors and the
 pattern differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | A green body with yellow vertical bands (adult male) | ✔ |
-| `translucent` | Translucent (Pied) | The body and the bands are the same as Normal. Pinkish patches that have lost their pigment appear from the feet up the lower limbs, on the casque and on the jaw. The color of the patches does not change even when the body color changes | |
+| ID            | Name               | Appearance                                                                                                                                                                                                                                   | Default |
+| ------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal`      | Normal             | A green body with yellow vertical bands (adult male)                                                                                                                                                                                         | ✔       |
+| `translucent` | Translucent (Pied) | The body and the bands are the same as Normal. Pinkish patches that have lost their pigment appear from the feet up the lower limbs, on the casque and on the jaw. The color of the patches does not change even when the body color changes |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a chameleon by the motion of its eye and tail (Priority: P1)
 
@@ -165,7 +165,7 @@ change and that the shape does not.
 - The tongue must stay inside the frame at every moment (the frame cannot show the full length of the real
   tongue; see Assumptions).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -225,7 +225,7 @@ change and that the shape does not.
 - **Palette**: body (green), bands (yellow), brightened bands (blue-green), pupil (dark), branch (brown),
   unpigmented areas (pink: the tongue and the Translucent patches).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -289,39 +289,39 @@ change and that the shape does not.
   [Veiled Chameleon — BGSU Herpetarium](https://www.bgsu.edu/arts-and-sciences/biological-sciences/facilities-and-resources/bgsu-herpetarium/animals/reptiles/veiled-chameleon.html)
   (an explainer from a university's animal facility)
 - Chameleons neither drop nor regenerate their tails: Dunoyer, L. A., Seifert, A. W. & Van Cleve, J. (2021)
-  "Evolutionary bedfellows: reconstructing the ancestral state of autotomy and regeneration." *Journal of
-  Experimental Zoology Part B* 336(2), 94–115. [doi:10.1002/jez.b.22974](https://doi.org/10.1002/jez.b.22974)
+  "Evolutionary bedfellows: reconstructing the ancestral state of autotomy and regeneration." _Journal of
+  Experimental Zoology Part B_ 336(2), 94–115. [doi:10.1002/jez.b.22974](https://doi.org/10.1002/jez.b.22974)
   (the relevant sentence was confirmed in [PMC7746608](https://pmc.ncbi.nlm.nih.gov/articles/PMC7746608). It
   is a statement about chameleons in general. Bibliographic details confirmed with Crossref)
 - Tongue projection (measured in veiled chameleons. It reaches up to twice the body length, in about 0.07
   seconds. Projection is powered by elastic force and retraction by contraction of the hyoglossus muscle. Peak
   velocity is 3.4–4.4 m/s for projection and 0.8–1.9 m/s for retraction. The mean projection distance is 12.5
   cm, about the same as the snout-vent length of 12.5–14.0 cm): Anderson, C. V. & Deban, S. M. (2010)
-  "Ballistic tongue projection in chameleons maintains high performance at low temperature." *Proceedings of
-  the National Academy of Sciences* 107(12), 5495–5499.
+  "Ballistic tongue projection in chameleons maintains high performance at low temperature." _Proceedings of
+  the National Academy of Sciences_ 107(12), 5495–5499.
   [doi:10.1073/pnas.0910778107](https://doi.org/10.1073/pnas.0910778107) (bibliographic details confirmed with
   Crossref. The full text was checked at [PMC2851764](https://pmc.ncbi.nlm.nih.gov/articles/PMC2851764/))
 - Body color in contests between males (measured in veiled chameleons. Individuals whose bands brightened more
   were more likely to approach the opponent, and individuals whose heads brightened more were more likely to
   win. It lists threat sounds, coiling the tail and rocking the body as contest behaviors): Ligon, R. A. &
   McGraw, K. J. (2013) "Chameleons communicate with complex colour changes during contests: different body
-  regions convey different information." *Biology Letters* 9(6), 20130892.
+  regions convey different information." _Biology Letters_ 9(6), 20130892.
   [doi:10.1098/rsbl.2013.0892](https://doi.org/10.1098/rsbl.2013.0892) (bibliographic details confirmed with
   Crossref. The full text was checked at [PMC3871380](https://pmc.ncbi.nlm.nih.gov/articles/PMC3871380/))
 - The loser darkens: Ligon, R. A. (2014) "Defeated chameleons darken dynamically during dyadic disputes to
-  decrease danger from dominants." *Behavioral Ecology and Sociobiology* 68(6), 1007–1017.
+  decrease danger from dominants." _Behavioral Ecology and Sociobiology_ 68(6), 1007–1017.
   [doi:10.1007/s00265-014-1713-z](https://doi.org/10.1007/s00265-014-1713-z) (bibliographic details confirmed
   with Crossref. The full text could not be read. Based on the title and on the statements in the 2 Wikipedia
   articles above)
 - What appears to be the original source for the courtship display (flattening the body laterally, rocking,
-  coiling the tail): Kelso, E. C. & Verrell, P. A. (2002) "Do Male Veiled Chameleons, *Chamaeleo calyptratus*,
-  Adjust their Courtship Displays in Response to Female Reproductive Status?" *Ethology* 108(6), 495–512.
+  coiling the tail): Kelso, E. C. & Verrell, P. A. (2002) "Do Male Veiled Chameleons, _Chamaeleo calyptratus_,
+  Adjust their Courtship Displays in Response to Female Reproductive Status?" _Ethology_ 108(6), 495–512.
   [doi:10.1046/j.1439-0310.2002.00789.x](https://doi.org/10.1046/j.1439-0310.2002.00789.x) (bibliographic
   details confirmed with Crossref. The full text could not be read. The content of the display is based on the
   statements in the Wikipedia article above)
 - The mechanism of color change (the arrangement of crystals inside the iridophores): Teyssier, J., Saenko, S.
   V., van der Marel, D. & Milinkovitch, M. C. (2015) "Photonic crystals cause active colour change in
-  chameleons." *Nature Communications* 6, 6368. [doi:10.1038/ncomms7368](https://doi.org/10.1038/ncomms7368)
+  chameleons." _Nature Communications_ 6, 6368. [doi:10.1038/ncomms7368](https://doi.org/10.1038/ncomms7368)
   (bibliographic details confirmed with Crossref. The species studied is the panther chameleon)
 - The casque is taller in males, males have a projection on the hind feet, and morphs (Translucent and Pied
   are the same morph, with white, pink and black patches. There is no other established morph):

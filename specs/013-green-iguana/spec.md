@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Green iguana / グリーンイグアナ (often just "イグアナ", "iguana") |
-| Scientific name | *Iguana iguana* |
-| Classification | Squamata, Iguanidae |
-| Distribution | Central and South America, from Mexico to Brazil and Paraguay, and islands of the West Indies. It lives in trees near water (in Japan it is an introduced species that may already be established on Ishigaki Island) |
-| Why chosen | The best-known large lizard; juveniles have long been sold as pets. The spines on its back and the flap under its throat make it recognizable from the outline alone |
+|                              |                                                                                                                                                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Green iguana / グリーンイグアナ (often just "イグアナ", "iguana")                                                                                                                                                     |
+| Scientific name              | _Iguana iguana_                                                                                                                                                                                                       |
+| Classification               | Squamata, Iguanidae                                                                                                                                                                                                   |
+| Distribution                 | Central and South America, from Mexico to Brazil and Paraguay, and islands of the West Indies. It lives in trees near water (in Japan it is an introduced species that may already be established on Ishigaki Island) |
+| Why chosen                   | The best-known large lizard; juveniles have long been sold as pets. The spines on its back and the flap under its throat make it recognizable from the outline alone                                                  |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -50,11 +50,11 @@ Do not get the meaning of the signals wrong:
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `head-bob` | Head bob | On the branch, it fans out the dewlap and bobs its head up and down (one large bob followed by several small ones). When the bobbing ends, the dewlap folds back. The tail does not move | ✔ |
-| `tail-whip` | Tail whip | Keeping the dewlap extended and its body raised, it lifts the hanging tail and lashes it quickly like a whip, twice. The head does not bob | |
-| `bask` | Basking | It stays still on the branch in the sun. The dewlap opens slowly, is held open and folds back slowly, and the body rises and falls with slow, deep breaths. The head does not bob and the tail does not move | |
+| ID          | Name      | Description                                                                                                                                                                                                  | Default |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `head-bob`  | Head bob  | On the branch, it fans out the dewlap and bobs its head up and down (one large bob followed by several small ones). When the bobbing ends, the dewlap folds back. The tail does not move                     | ✔       |
+| `tail-whip` | Tail whip | Keeping the dewlap extended and its body raised, it lifts the hanging tail and lashes it quickly like a whip, twice. The head does not bob                                                                   |         |
+| `bask`      | Basking   | It stays still on the branch in the sun. The dewlap opens slowly, is held open and folds back slowly, and the body rises and falls with slow, deep breaths. The head does not bob and the tail does not move |         |
 
 In every behavior, the torso moves slowly with its breathing.
 
@@ -63,14 +63,14 @@ In every behavior, the torso moves slowly with its breathing.
 These were chosen from the color varieties bred in captivity whose trade names are in common use. Only the
 colors differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (Green) | The wild type. A green body and a tail with black bands | ✔ |
-| `red` | Red | The body, the head and the tail are red to red-orange | |
-| `blue` | Blue (Axanthic) | Lacks yellow pigment: the green is gone, leaving blue to turquoise | |
-| `albino` | Albino | Lacks black pigment (melanin). A yellow body, tail bands that are not dark, and reddish eyes | |
+| ID       | Name            | Appearance                                                                                   | Default |
+| -------- | --------------- | -------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (Green)  | The wild type. A green body and a tail with black bands                                      | ✔       |
+| `red`    | Red             | The body, the head and the tail are red to red-orange                                        |         |
+| `blue`   | Blue (Axanthic) | Lacks yellow pigment: the green is gone, leaving blue to turquoise                           |         |
+| `albino` | Albino          | Lacks black pigment (melanin). A yellow body, tail bands that are not dark, and reddish eyes |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as an iguana by its head bob and dewlap (Priority: P1)
 
@@ -163,7 +163,7 @@ change and that the shape does not.
   from the dewlap spreading (its shape).
 - Neither the lashing tail nor the bobbing head may leave the frame at any moment.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -218,7 +218,7 @@ change and that the shape does not.
 - **Palette**: body (green), dewlap (yellow-green), tail bands (dark), rim of the cheek scale (pale), eye (dark), branch
   (brown).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -275,14 +275,14 @@ change and that the shape does not.
   Naish, D. (2012)
   [Amazing social life of the Green iguana — Scientific American (Tetrapod Zoology)](https://www.scientificamerican.com/blog/tetrapod-zoology/amazing-social-life-of-green-iguana/)
 - The form and the context of the head bob: Dugan, B. (1982) "A field study of the headbob displays of male
-  green iguanas (*Iguana iguana*): Variation in form and context." *Animal Behaviour* 30, 327–338.
-  [doi:10.1016/S0003-3472(82)80043-2](https://doi.org/10.1016/S0003-3472(82)80043-2); Phillips, J. A. (1995)
-  "Does cadence of *Iguana iguana* displays facilitate individual recognition?" *Behavioral Ecology and
-  Sociobiology* 37, 337–342. [doi:10.1007/BF00174138](https://doi.org/10.1007/BF00174138) (bibliographic
+  green iguanas (_Iguana iguana_): Variation in form and context." _Animal Behaviour_ 30, 327–338.
+  [doi:10.1016/S0003-3472(82)80043-2](<https://doi.org/10.1016/S0003-3472(82)80043-2>); Phillips, J. A. (1995)
+  "Does cadence of _Iguana iguana_ displays facilitate individual recognition?" _Behavioral Ecology and
+  Sociobiology_ 37, 337–342. [doi:10.1007/BF00174138](https://doi.org/10.1007/BF00174138) (bibliographic
   details of both confirmed with Crossref. The full texts could not be read; the pattern "one large bob
   followed by several small ones" was not confirmed in them)
 - Defensive behavior: Greene, H. W., Burghardt, G. M., Dugan, B. A. & Rand, A. S. (1978) "Predation and the
-  Defensive Behavior of Green Iguanas (Reptilia, Lacertilia, Iguanidae)." *Journal of Herpetology* 12, 169.
+  Defensive Behavior of Green Iguanas (Reptilia, Lacertilia, Iguanidae)." _Journal of Herpetology_ 12, 169.
   [doi:10.2307/1563404](https://doi.org/10.2307/1563404) (bibliographic details confirmed with Crossref. The
   full text could not be read)
 - The tail with wide black bands; the dewlap "can be extended when an individual is basking"; puffing up the
