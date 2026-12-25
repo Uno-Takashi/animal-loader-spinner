@@ -57,7 +57,7 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
 
 | Field            | Type             | Meaning                                                                                                      |
 | ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| `id`             | `SpeciesId`      | Identifier (kebab-case). The same as the "species identifier" in the per-species spec                        |
+| `id`             | `string`         | Identifier (kebab-case). The same as the "species identifier" in the per-species spec                        |
 | `nameJa`         | `string`         | Japanese name                                                                                                |
 | `nameEn`         | `string`         | English name                                                                                                 |
 | `scientificName` | `string`         | Scientific name                                                                                              |
@@ -65,7 +65,7 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
 | `morphs`         | `MorphInfo[]`    | The morphs that can be chosen. One or more. The first is the default (the wild type, or the most common one) |
 | `spec`           | `string`         | Directory name of the per-species spec (e.g. `002-leopard-gecko`)                                            |
 
-- `SpeciesId` is the union type of the identifiers of the provided species. It grows each time a species is
+- `SpeciesId` is the union type of the identifiers of the provided species, derived from `SPECIES`. It grows each time a species is
   added.
 - `SPECIES` is a read-only array of `SpeciesInfo`, ordered by spec number. `scripts/gen-registry.mjs`
   generates it from the `<SPECIES>_INFO` held by each species' file (`src/spinners/<Species>.tsx`).

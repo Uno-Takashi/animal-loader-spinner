@@ -91,6 +91,7 @@ first version is published that way; see `docs/publishing.md`).
 | `ReptileSpinner`                                                                                 | Component | The generic component that selects a species with `species`. It imports every species, so tree-shaking does not apply                                                    |
 | `SPECIES`                                                                                        | Constant  | The array of species metadata ([data-model.md](../data-model.md))                                                                                                        |
 | `ReptileSpinnerProps`, `SpeciesId`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type      |                                                                                                                                                                          |
+| `ReptileSpinnerByNameProps`                                                                      | Type      | The props of `ReptileSpinner`                                                                                                                                            |
 | `<Species>Morph`, `<Species>Behavior`                                                            | Type      | The names of the morphs and behaviors that can be chosen for that species (e.g. `LeopardGeckoMorph`)                                                                     |
 
 ## Props
@@ -98,7 +99,8 @@ first version is published that way; see `docs/publishing.md`).
 Every `<Species>Spinner` takes the same props. Only the types of `morph` and `behavior` differ per species
 (`LeopardGeckoSpinner` is `ReptileSpinnerProps<LeopardGeckoMorph, LeopardGeckoBehavior>`).
 `ReptileSpinner` adds `species: SpeciesId` to these and accepts `morph` and `behavior` as strings
-(a name the species does not have falls back to the default).
+(a name the species does not have falls back to the default). The types prevent an unknown `species`; if one
+arrives at runtime, nothing is rendered.
 
 ```ts
 interface ReptileSpinnerProps<
@@ -143,15 +145,24 @@ same as in react-loader-spinner.
   data-variant="color"
   data-morph="normal"
   data-behavior="tail-wave"
-  style="display:inline-block; width:64px; height:64px; line-height:0; position:relative; --rs-speed:1; --rs-…"
+  style="display:inline-block; position:relative; width:64px; height:64px; line-height:0; vertical-align:middle; --rs-speed:1; --rs-…"
 >
-  <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" focusable="false">
+  <svg
+    class="rs-svg …"
+    viewBox="0 0 100 100"
+    width="100%"
+    height="100%"
+    aria-hidden="true"
+    focusable="false"
+  >
     <style>…</style>
     …
   </svg>
   <span style="(visually hidden)">Loading…</span>
 </span>
 ```
+
+The classes of the `svg` are internal: they change without notice.
 
 What may be relied on:
 
@@ -165,8 +176,8 @@ What may be relied on:
   passed, these hold the default name). The consumer cannot override these: `className` is added after
   `reptiles-spinner`, and a `data-species`, `data-variant`, `data-morph` or `data-behavior` that is passed is
   ignored.
-- The outer size is a square of `size`, with `display: inline-block`. The consumer's `style` takes
-  precedence.
+- The outer size is a square of `size`, with `display: inline-block` and `vertical-align: middle`. The
+  consumer's `style` takes precedence.
 - The label exists as the text of a visually hidden `span` inside the outer `span` (with Testing Library it
   can be found with `getByText("Loading…")`).
 - Nothing is rendered when `loading={false}`.

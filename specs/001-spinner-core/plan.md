@@ -41,9 +41,8 @@ entry whose conditions are `types` and `default`, so that `import` and `require`
 (FR-031). Relative specifiers in `src/` carry the `.js` extension, because `tsc` copies them into the type
 definitions as written and Node-style resolution rejects them without it (FR-030; `research.md` §5)
 
-**Scale/Scope**: PoC. About 30 spinner species × 2 display variants. The public components are 1 per species
-
-- 1 generic + the metadata
+**Scale/Scope**: PoC. About 30 spinner species × 2 display variants. The public names are one
+component per species, one generic component, the metadata and the types
 
 **Distribution**: The npm registry, as `reptiles-spinner` (FR-032 to FR-038). Two checks run on the packed
 archive before a change lands: `check:pack` (the file list against an allow-list, and the README as the
@@ -67,11 +66,11 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 | Principle                         | Check                                                                                                                                                                                                                                                                                       | Result |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| I. Spec-First                     | There is a spec for the spinner core (001) and per-species specs (002–007). This plan covers only the scope of 001                                                                                                                                                                          | PASS   |
+| I. Spec-First                     | There is a spec for the spinner core (001) and per-species specs (002 onward). This plan covers only the scope of 001                                                                                                                                                                       | PASS   |
 | II. Biological Accuracy           | The spinner core has no artwork. The species metadata carries the behavior descriptions, and a test checks them against the per-species specs                                                                                                                                               | PASS   |
 | III. A Standard Spinner (Drop-in) | Named imports only, React as the only dependency, props matched to react-spinners / react-loader-spinner, SSR-safe with no hooks, `sideEffects: false`                                                                                                                                      | PASS   |
 | IV. Color and Mono                | The frame takes care of `variant` and the palette tokens (CSS custom properties). The mono default is `currentColor`                                                                                                                                                                        | PASS   |
-| V. Accessibility                  | `role="status"` with a label for screen readers, and `prefers-reduced-motion`, are handled in one place in the frame's CSS                                                                                                                                                                  | PASS   |
+| V. Accessibility                  | `role="status"` (unless the consumer passes a role of their own) with a label for screen readers, and `prefers-reduced-motion`, are handled in one place in the frame's CSS                                                                                                                 | PASS   |
 | VI. Small, Verifiable Changes     | The tasks are split into PR-sized units (foundation, frame, CI, catalog, publishing). A capture script attaches videos and still images to PRs. A release changes `main` only through a pull request (the version and the changelog section); the tag is pushed after that PR's checks pass | PASS   |
 
 Re-check after design (after Phase 1): no violations. Complexity Tracking is empty.
@@ -95,10 +94,11 @@ specs/001-spinner-core/
 
 ```text
 src/
-├── index.ts                  # Every public name
+├── index.ts                  # Every public name. Generated file
 ├── core/
-│   ├── types.ts              # ReptileSpinnerProps, Variant, Palette
+│   ├── types.ts              # ReptileSpinnerProps, SpinnerVariant, SpeciesInfo, Palette
 │   ├── normalize.ts          # Normalization of size and speedMultiplier
+│   ├── palette.ts            # The palette and the color props as CSS custom properties
 │   ├── baseCss.ts            # CSS common to every species (reduced motion, brightness change)
 │   └── SpinnerFrame.tsx      # The frame (span[role=status] > svg > style + artwork). Turns the morph and behavior into SVG classes
 ├── species.ts                # The species list (SPECIES, SpeciesId). Generated file
@@ -109,21 +109,38 @@ src/
 │   └── ReptileSpinner.tsx    # The generic component that selects a species by name
 └── stories/
     ├── Gallery.stories.tsx   # The list of every species
-    └── Showcase.tsx          # The color and mono × light and dark layout, also used for PR captures
+    ├── Core.stories.tsx      # The common props, tried with the sample artwork
+    ├── speciesStories.tsx    # What every species' story file has in common (meta, Showcase, Behaviors, Morphs)
+    ├── speciesDocs.ts        # The description and the controls of a species' stories, from its metadata
+    ├── argTypes.ts           # The controls and default args of the common props
+    ├── Showcase.tsx          # The color and mono × light and dark layout, also used for PR captures
+    ├── Variations.tsx        # The layout of every behavior or every morph of one species
+    ├── theme.ts              # The frame size and the colors the layouts share
+    └── fixtures/
+        └── EggSpinner.tsx    # The sample artwork (an egg), also used by the core tests. Not published
 
 tests/
 ├── frame.test.tsx            # The common props (loading, size, variant, color, speed, label, attribute passthrough)
+├── baseCss.test.ts           # The common CSS (reduced motion)
 ├── ssr.test.tsx              # Server rendering and hydration
-├── species.test.ts           # Completeness of the metadata, correspondence with the public names
-└── package.test.ts           # package.json (dependencies, exports, metadata), the `.js` on relative specifiers in src/, CHANGELOG.md
+├── reptileSpinner.test.tsx   # The generic component, and the common props on every species
+├── species.test.ts           # Completeness of the metadata, correspondence with the public names, how species files are written
+├── stories.test.ts           # The title and the stories of each species' story file
+├── package.test.ts           # package.json (dependencies, exports, metadata), the `.js` on relative specifiers in src/, CHANGELOG.md
+├── setup.ts                  # Vitest setup
+└── spinners/
+    ├── helpers.ts            # The conventions every species follows, as assertions
+    └── <species>.test.tsx    # Tests of each species (added by the per-species specs)
 
 scripts/
 ├── gen-registry.mjs          # Generates the species list, the mapping and the public names from the species files
 ├── capture.mjs               # Records and captures Storybook stories (attached to PRs)
 ├── check-size.mjs            # Measures the compressed size when only one species is imported (SC-005, tree-shaking)
+├── species-prefixes.mjs      # Shared by check-size and check-consumer: which species a bundle contains
 ├── pack.mjs                  # Shared by the two checks below: packs dist/ (refusing a missing or stale one) and reads a tarball
 ├── check-pack.mjs            # The packed file list against an allow-list, and the packed README's links (FR-032, FR-034)
-└── check-consumer.mjs        # Installs the packed package into throwaway projects and uses it as an app would (FR-037, FR-038)
+├── check-consumer.mjs        # Installs the packed package into throwaway projects and uses it as an app would (FR-037, FR-038)
+└── consumer/                 # The files check-consumer copies into those projects (ssr.mjs, typed.tsx)
 
 CHANGELOG.md                  # What changed for users, per version (Keep a Changelog; not shipped)
 docs/
@@ -135,6 +152,7 @@ docs/
 ├── package-ci.yml            # Package / CI (format, lint, typecheck, test)
 ├── package-build.yml         # Package / Build (build, size, package check, pack check, consumer check, Storybook)
 ├── package-release.yml       # Package / Release (on a v* tag: every check, pack, publish to npm, GitHub release)
+├── repo-ci.yml               # Repo / CI (the workflows, shell scripts and YAML, secrets, CodeQL)
 └── storybook-deploy.yml      # Storybook / Deploy (GitHub Pages)
 .claude/skills/release/       # The steps of a release (version, release PR, tag, verification, failures)
 ```
