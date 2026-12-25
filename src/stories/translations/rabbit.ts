@@ -56,7 +56,7 @@ export const rabbit: SpeciesTranslations<typeof RABBIT_INFO> = {
       "stand-up": {
         name: "Ponerse de pie",
         description:
-          "Se levanta sobre las patas traseras con las orejas erguidas y las delanteras separadas del suelo, para explorar su entorno.",
+          "Se levanta sobre las patas traseras con las orejas erguidas y las patas delanteras separadas del suelo, para explorar su entorno.",
       },
     },
     morphs: {
@@ -83,7 +83,7 @@ export const rabbit: SpeciesTranslations<typeof RABBIT_INFO> = {
       },
     },
     morphs: {
-      chestnut: "Châtain (agouti)",
+      chestnut: "Garenne (agouti)",
       orange: "Orange",
       black: "Noir",
       blue: "Bleu",
@@ -106,12 +106,12 @@ export const rabbit: SpeciesTranslations<typeof RABBIT_INFO> = {
       },
     },
     morphs: {
-      chestnut: "Kastanienbraun (Agouti)",
+      chestnut: "Wildfarben (Agouti)",
       orange: "Orange",
       black: "Schwarz",
       blue: "Blau",
       himalayan: "Russenfarbig (Himalaya)",
-      "ruby-eyed-white": "Rubinauge Weiß",
+      "ruby-eyed-white": "Weiß mit roten Augen",
     },
   },
   "pt-BR": {
@@ -123,9 +123,9 @@ export const rabbit: SpeciesTranslations<typeof RABBIT_INFO> = {
           "Salta e, no ar, torce a cabeça e o corpo em direções opostas antes de cair no chão. É um movimento de brincadeira de um coelho feliz.",
       },
       "stand-up": {
-        name: "Ficar em pé",
+        name: "Ficar de pé",
         description:
-          "Fica em pé sobre as patas traseiras, com as orelhas erguidas e as patas dianteiras fora do chão, para explorar o ambiente.",
+          "Fica de pé sobre as patas traseiras, com as orelhas erguidas e as patas dianteiras fora do chão, para explorar o ambiente.",
       },
     },
     morphs: {

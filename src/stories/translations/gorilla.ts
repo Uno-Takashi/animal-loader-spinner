@@ -85,7 +85,7 @@ export const gorilla: SpeciesTranslations<typeof GORILLA_INFO> = {
       "chest-beat": {
         name: "Brusttrommeln",
         description:
-          "Richtet sich auf den Beinen auf und schlägt sich mit gewölbten oder flachen Händen auf die Brust. Ein erwachsenes Männchen schüchtert damit einen Angreifer ein.",
+          "Richtet sich auf den Hinterbeinen auf und schlägt sich mit gewölbten oder flachen Händen auf die Brust. Ein erwachsenes Männchen schüchtert damit einen Angreifer ein.",
       },
       "knuckle-walk": {
         name: "Knöchelgang",

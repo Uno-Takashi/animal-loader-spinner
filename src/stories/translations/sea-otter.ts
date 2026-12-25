@@ -19,7 +19,7 @@ export const seaOtter: SpeciesTranslations<typeof SEA_OTTER_INFO> = {
         description: "仰着身子，左右交替划动鳍状的后脚前进。游泳时不用前爪。",
       },
     },
-    morphs: { normal: "普通", "white-headed": "白头个体", dark: "深色个体" },
+    morphs: { normal: "原色", "white-headed": "白头个体", dark: "深色个体" },
   },
   ko: {
     name: "해달",
@@ -40,7 +40,7 @@ export const seaOtter: SpeciesTranslations<typeof SEA_OTTER_INFO> = {
           "누운 채로 지느러미 같은 뒷발을 좌우 번갈아 저어 나아간다. 앞발은 헤엄치는 데 쓰지 않는다.",
       },
     },
-    morphs: { normal: "일반", "white-headed": "머리가 흰 개체", dark: "어두운색 개체" },
+    morphs: { normal: "노멀", "white-headed": "머리가 흰 개체", dark: "어두운색 개체" },
   },
   es: {
     name: "Nutria marina",
@@ -82,7 +82,7 @@ export const seaOtter: SpeciesTranslations<typeof SEA_OTTER_INFO> = {
           "Elle avance sur le dos en battant tour à tour de ses pattes arrière palmées. Les pattes avant ne servent pas à nager.",
       },
     },
-    morphs: { normal: "Normale", "white-headed": "À tête blanche", dark: "Sombre" },
+    morphs: { normal: "Normal", "white-headed": "À tête blanche", dark: "Sombre" },
   },
   de: {
     name: "Seeotter",
@@ -114,14 +114,14 @@ export const seaOtter: SpeciesTranslations<typeof SEA_OTTER_INFO> = {
           "Boiando de costas, bate várias vezes a concha, segura entre as duas patas dianteiras, em uma pedra apoiada no peito. Nem toda lontra-marinha usa pedras.",
       },
       roll: {
-        name: "Dar uma volta",
+        name: "Girar na água",
         description:
           "Entre uma mordida e outra, dá uma volta completa em torno do eixo do corpo, o que lava os restos de comida do peito.",
       },
       "back-paddle": {
         name: "Nadar de costas",
         description:
-          "Avança de costas, batendo alternadamente as nadadeiras das patas traseiras. Não usa as patas dianteiras para nadar.",
+          "Avança de barriga para cima, batendo alternadamente as nadadeiras das patas traseiras. Não usa as patas dianteiras para nadar.",
       },
     },
     morphs: { normal: "Normal", "white-headed": "De cabeça branca", dark: "Escura" },

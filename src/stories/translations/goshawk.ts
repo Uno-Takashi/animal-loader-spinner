@@ -13,7 +13,7 @@ export const goshawk: SpeciesTranslations<typeof GOSHAWK_INFO> = {
       "sky-dance": {
         name: "炫耀飞行",
         description:
-          "在收拢的尾羽两侧张开白色的尾下覆羽，缓慢而深沉地振翅，间以长长的滑翔。这是宣示领地和求偶的飞行。",
+          "在收拢的尾羽两侧张开白色的尾下覆羽，缓慢而大幅地振翅，间以长长的滑翔。这是宣示领地和求偶的飞行。",
       },
     },
     morphs: { normal: "成鸟", juvenile: "幼鸟", white: "白色型" },
@@ -33,7 +33,7 @@ export const goshawk: SpeciesTranslations<typeof GOSHAWK_INFO> = {
       "sky-dance": {
         name: "과시 비행",
         description:
-          "접은 꼬리 양옆으로 흰 아래꼬리덮깃을 펼치고, 느리고 깊은 날갯짓과 긴 활공을 번갈아 한다. 영역을 알리고 짝을 끄는 비행이다.",
+          "접은 꼬리 양옆으로 흰 아래꼬리덮깃을 펼치고, 느리고 깊은 날갯짓과 긴 활공을 번갈아 한다. 영역을 알리고 짝을 끌어들이는 비행이다.",
       },
     },
     morphs: { normal: "성조", juvenile: "유조", white: "백색형" },

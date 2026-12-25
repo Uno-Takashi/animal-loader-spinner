@@ -11,7 +11,7 @@ export const giantPanda: SpeciesTranslations<typeof GIANT_PANDA_INFO> = {
       },
       somersault: {
         name: "翻跟头",
-        description: "从头开始向前翻滚一圈。这是一种玩耍，也用来邀请别的大熊猫一起玩。",
+        description: "头朝下向前翻滚一圈。这是一种玩耍，也用来邀请别的大熊猫一起玩。",
       },
     },
     morphs: {

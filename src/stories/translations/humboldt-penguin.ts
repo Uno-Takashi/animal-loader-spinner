@@ -32,7 +32,7 @@ export const humboldtPenguin: SpeciesTranslations<typeof HUMBOLDT_PENGUIN_INFO> 
       bray: {
         name: "하늘 보고 울기",
         description:
-          "목을 늘여 부리를 하늘로 향하고 플리퍼를 펼친 채 당나귀처럼 큰 소리로 운다. 번식기에 짝을 끌기 위한 과시 행동이다.",
+          "목을 늘여 부리를 하늘로 향하고 플리퍼를 펼친 채 당나귀처럼 큰 소리로 운다. 번식기에 짝을 끌어들이기 위한 과시 행동이다.",
       },
       jump: {
         name: "두 발로 뛰기",
@@ -57,7 +57,7 @@ export const humboldtPenguin: SpeciesTranslations<typeof HUMBOLDT_PENGUIN_INFO> 
       jump: {
         name: "Saltar",
         description:
-          "Se impulsa con los dos pies a la vez, vuela un instante sin mover las aletas y aterriza.",
+          "Se impulsa con los dos pies a la vez, permanece un instante en el aire sin mover las aletas y aterriza.",
       },
     },
     morphs: { normal: "Adulto", juvenile: "Juvenil" },
@@ -78,7 +78,7 @@ export const humboldtPenguin: SpeciesTranslations<typeof HUMBOLDT_PENGUIN_INFO> 
       jump: {
         name: "Sauter",
         description:
-          "Prend appel des deux pattes à la fois, s’élève un court instant sans bouger les ailerons, puis se repose.",
+          "Prend appel des deux pattes à la fois, s’élève un court instant sans bouger les ailerons, puis retombe sur ses pattes.",
       },
     },
     morphs: { normal: "Adulte", juvenile: "Juvénile" },
@@ -115,12 +115,12 @@ export const humboldtPenguin: SpeciesTranslations<typeof HUMBOLDT_PENGUIN_INFO> 
       bray: {
         name: "Zurrar",
         description:
-          "Estica o pescoço, aponta o bico para o céu, abre as nadadeiras e chama alto, como um burro. Uma exibição da época reprodutiva que atrai um parceiro.",
+          "Estica o pescoço, aponta o bico para o céu, abre as nadadeiras e vocaliza alto, como um burro. Uma exibição da época reprodutiva que atrai um parceiro.",
       },
       jump: {
         name: "Saltar",
         description:
-          "Toma impulso com os dois pés juntos, voa um instante sem mexer as nadadeiras e pousa.",
+          "Toma impulso com os dois pés juntos, fica um instante no ar sem mexer as nadadeiras e pousa.",
       },
     },
     morphs: { normal: "Adulto", juvenile: "Juvenil" },

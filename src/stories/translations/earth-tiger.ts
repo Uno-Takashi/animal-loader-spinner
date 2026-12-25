@@ -19,7 +19,7 @@ export const earthTiger: SpeciesTranslations<typeof EARTH_TIGER_INFO> = {
         description: "夜间活跃时，有时会在洞穴附近走动寻找猎物。",
       },
     },
-    morphs: { normal: "普通（雌性）", "mature-male": "成年雄性" },
+    morphs: { normal: "原色（雌性）", "mature-male": "成年雄性" },
   },
   ko: {
     name: "코발트블루 타란툴라",
@@ -39,13 +39,13 @@ export const earthTiger: SpeciesTranslations<typeof EARTH_TIGER_INFO> = {
         description: "활발해지는 밤에는 굴 근처를 돌아다니며 먹이를 찾기도 한다.",
       },
     },
-    morphs: { normal: "노멀(암컷)", "mature-male": "성체 수컷" },
+    morphs: { normal: "노멀(암컷)", "mature-male": "수컷 성체" },
   },
   es: {
     name: "Tarántula azul cobalto",
     behaviors: {
       emerge: {
-        name: "Asomarse",
+        name: "Salir de la madriguera",
         description:
           "Pasa la mayor parte de su vida en una madriguera que ella misma ha excavado. Sale cuando percibe una presa cerca y vuelve a retirarse dentro.",
       },

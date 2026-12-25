@@ -14,7 +14,7 @@ export const redRunnerRoach: SpeciesTranslations<typeof RED_RUNNER_ROACH_INFO> =
     morphs: { male: "雄虫", female: "雌虫", nymph: "若虫" },
   },
   ko: {
-    name: "투르키스탄바퀴 (레드런너)",
+    name: "투르키스탄바퀴(레드런너)",
     behaviors: {
       walk: {
         name: "걸어 다니기",
@@ -31,7 +31,7 @@ export const redRunnerRoach: SpeciesTranslations<typeof RED_RUNNER_ROACH_INFO> =
     name: "Cucaracha de Turquestán (red runner)",
     behaviors: {
       walk: {
-        name: "Paseo",
+        name: "Caminar",
         description:
           "Camina de un lado a otro con sus seis patas, tanteando con sus largas antenas.",
       },
@@ -76,9 +76,9 @@ export const redRunnerRoach: SpeciesTranslations<typeof RED_RUNNER_ROACH_INFO> =
     name: "Barata-do-turquestão (red runner)",
     behaviors: {
       walk: {
-        name: "Caminhada",
+        name: "Andar",
         description:
-          "Anda de um lado para o outro com as seis pernas, tateando o caminho com as longas antenas.",
+          "Anda de um lado para o outro com as seis patas, tateando o caminho com as longas antenas.",
       },
       "antenna-search": {
         name: "Busca com as antenas",

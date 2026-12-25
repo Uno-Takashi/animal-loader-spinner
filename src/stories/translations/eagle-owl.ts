@@ -34,7 +34,7 @@ export const eagleOwl: SpeciesTranslations<typeof EAGLE_OWL_INFO> = {
       },
       blink: {
         name: "눈 깜박이기",
-        description: "위 눈꺼풀을 내려 눈을 감는다. 졸릴 때는 천천히 내려온다.",
+        description: "위 눈꺼풀을 내려 눈을 감는다. 졸릴 때는 천천히 내린다.",
       },
     },
     morphs: { normal: "유럽(기준 아종)", siberian: "시베리아 아종" },
@@ -79,7 +79,7 @@ export const eagleOwl: SpeciesTranslations<typeof EAGLE_OWL_INFO> = {
           "Ferme les yeux avec les paupières supérieures, qui descendent lentement quand il somnole.",
       },
     },
-    morphs: { normal: "Européen (nominal)", siberian: "Sibérien" },
+    morphs: { normal: "Européen (sous-espèce nominale)", siberian: "Sibérien" },
   },
   de: {
     name: "Uhu",
@@ -92,7 +92,7 @@ export const eagleOwl: SpeciesTranslations<typeof EAGLE_OWL_INFO> = {
       "head-turn": {
         name: "Kopf drehen",
         description:
-          "Dreht nur den Kopf, bis der Hinterkopf zu sehen ist, und auf demselben Weg zurück. Die Augen lassen sich nicht rollen, darum dreht er den Hals, um sich umzusehen.",
+          "Dreht nur den Kopf, bis der Hinterkopf zu sehen ist, und dreht ihn auf demselben Weg zurück. Die Augen lassen sich nicht rollen, darum dreht er den Hals, um sich umzusehen.",
       },
       blink: {
         name: "Blinzeln",

@@ -25,7 +25,7 @@ export const EAGLE_OWL_INFO = {
       nameJa: "のどをふくらませて鳴く",
       nameEn: "Hoot",
       descriptionJa:
-        "鳴くたびにのどがふくらみ、鳴いているときにしか見えない白い羽があらわれる。声と白いのどが、なわばりと求愛の合図になる。",
+        "鳴くたびにのどがふくらみ、鳴いているときにしか見えない白い羽があらわれる。声と白いのどが、縄張りと求愛の合図になる。",
       descriptionEn:
         "With each call the throat swells and shows its white feathers, which are seen only while the owl calls. The voice and the white throat are signals of territory and courtship.",
       cycleSeconds: 3.2,
@@ -37,7 +37,7 @@ export const EAGLE_OWL_INFO = {
       descriptionJa:
         "体を動かさずに頭だけを回し、後頭部が見えるまで向きを変えて、同じ道を通って戻る。目玉を動かせないので、首を回してまわりを見る。",
       descriptionEn:
-        "Turns only its head, until the back of it is seen, and returns the same way. Its eyes cannot roll, so it turns its neck to look around.",
+        "Turns only its head, until the back of it is seen, and returns the same way. Its eyes cannot move in their sockets, so it turns its neck to look around.",
       cycleSeconds: 5,
     },
     {

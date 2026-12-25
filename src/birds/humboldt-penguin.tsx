@@ -44,13 +44,13 @@ export const HUMBOLDT_PENGUIN_INFO = {
       nameEn: "Jump",
       descriptionJa: "両足をそろえて踏み切り、フリッパーを動かさずに跳んで着地する。",
       descriptionEn:
-        "Pushes off with both feet together, flies a short way without moving its flippers, and lands.",
+        "Pushes off with both feet together, jumps a short way without moving its flippers, and lands.",
       cycleSeconds: 3,
     },
   ],
   morphs: [
     { id: "normal", nameJa: "成鳥", nameEn: "Adult" },
-    { id: "juvenile", nameJa: "若鳥", nameEn: "Juvenile" },
+    { id: "juvenile", nameJa: "幼鳥", nameEn: "Juvenile" },
   ],
   spec: "035-humboldt-penguin",
 } as const satisfies SpeciesInfo;

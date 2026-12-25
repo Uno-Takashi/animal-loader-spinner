@@ -40,7 +40,7 @@ export const GOSHAWK_INFO = {
       nameJa: "ディスプレイ飛行",
       nameEn: "Sky dance",
       descriptionJa:
-        "閉じた尾の両わきに下尾筒の白い羽を広げ、ゆっくりと深く羽ばたいては長く滑翔する。なわばりを示し、相手を引きつける飛び方。",
+        "閉じた尾の両わきに下尾筒の白い羽を広げ、ゆっくりと深く羽ばたいては長く滑翔する。縄張りを示し、相手を引きつける飛び方。",
       descriptionEn:
         "Spreads its white undertail coverts on both sides of the closed tail and alternates slow, deep beats with long glides. A flight of territory and courtship.",
       cycleSeconds: 4,

@@ -26,7 +26,7 @@ export const GORILLA_INFO = {
       descriptionJa:
         "二本足で立ち上がり、くぼませた手のひらや平手で胸をたたく。成熟したオスが相手を威嚇するときに行う。",
       descriptionEn:
-        "Stands up on its legs and slaps its chest with cupped or flat hands. An adult male does it to intimidate an aggressor.",
+        "Stands up on two legs and slaps its chest with cupped or flat hands. An adult male does it to intimidate an aggressor.",
       cycleSeconds: 5,
     },
     {

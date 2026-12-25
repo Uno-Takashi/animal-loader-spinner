@@ -27,7 +27,7 @@ export const herculesBeetle: SpeciesTranslations<typeof HERCULES_BEETLE_INFO> = 
       pincer: {
         name: "뿔로 집기",
         description:
-          "수컷끼리 싸울 때의 동작. 두 뿔을 크게 벌렸다가 집게처럼 다물어 상대를 붙잡는다.",
+          "수컷끼리 싸울 때의 동작. 두 뿔을 크게 벌렸다가 집게처럼 오므려 상대를 붙잡는다.",
       },
       "rear-up": {
         name: "일어서기",

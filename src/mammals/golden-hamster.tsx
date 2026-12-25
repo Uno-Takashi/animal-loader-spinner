@@ -25,7 +25,7 @@ export const GOLDEN_HAMSTER_INFO = {
       descriptionJa:
         "回し車の中を自分から走る。一晩に回し車を1万回転以上回すこともあり、大きな回し車を好む。",
       descriptionEn:
-        "Runs in a wheel of its own accord, in some nights for more than 10,000 turns. It prefers a large wheel.",
+        "Runs in a wheel of its own accord, on some nights for more than 10,000 turns. It prefers a large wheel.",
       cycleSeconds: 2,
     },
     {
