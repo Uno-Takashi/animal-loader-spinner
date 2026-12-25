@@ -41,7 +41,7 @@ The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-
   runs on every push to `main` that touches `src/**`, `.storybook/**`, `package.json`, the lockfile,
   `pnpm-workspace.yaml`, `tsconfig*.json` or its own workflow file.
 - **Dependabot** opens version-update PRs weekly for three ecosystems: `github-actions` (one group), `npm`
-  (minor and patch in one group, majors one by one, TypeScript majors ignored), `devcontainers`. Its alerts
+  (minor and patch in one group, majors one by one), `devcontainers`. Its alerts
   and security updates are **disabled** on GitHub today ([security.md](security.md)). Nothing bumps the rest
   ([toolchain.md](toolchain.md)).
 - **`main` has no branch protection.** Nothing but this skill stops a red merge.
@@ -63,7 +63,7 @@ The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-
   | bulk-maintenance subagent | Through the `dexec.sh` the parent names |
 
   `depdiff.sh lock` (git and `jq`) works in either place.
-- `<W>` is **`.maintenance/`** at the repository root. Host and container both see it; git, ESLint, Prettier
+- `<W>` is **`.maintenance/`** at the repository root. Host and container both see it; git, oxlint, oxfmt
   and yamllint ignore it. Shell variables do not survive between Bash calls: a value needed later goes in a
   file there.
 
@@ -94,9 +94,6 @@ Never without asking (if one of these looks necessary, say why and **ask**):
 - Add to `allowBuilds` (install scripts of dependencies stay off; esbuild is the one exception).
 - Put anything in `dependencies`, or change the React peer range (`react >=18`). `tests/package.test.ts`
   holds that `dependencies` is empty and React is the only peer; the constitution holds both.
-- Lift the TypeScript hold (the `ignore` of TypeScript majors in `.github/dependabot.yml`) before its
-  condition holds. The condition is not the major number: it is that the `typescript` peer range of the
-  typescript-eslint installed here contains the new version and lint runs ([toolchain.md](toolchain.md)).
 - Change how a spinner looks or moves, or the public API. That needs a spec first (constitution I). If an
   update cannot go in without it, leave the PR open.
 - Change a repository setting.
@@ -135,7 +132,7 @@ Do not let long output into the conversation. No step is skipped for this; less 
   `gh pr checks <N> -R Uno-Takashi/reptiles-spinner --watch >/dev/null 2>&1; gh pr checks <N> -R Uno-Takashi/reptiles-spinner --json bucket -q '[.[].bucket] | group_by(.) | map("\(.[0]) \(length)") | join(" · ")'`
   (only `pass <n>`, possibly with `skipping <n>`, is green).
 - The same package in several PRs is investigated once.
-- A large diff (a major of Vite, Storybook, TypeScript or ESLint) can be handed to a subagent with
+- A large diff (a major of Vite, Storybook, TypeScript, oxlint or oxfmt) can be handed to a subagent with
   [investigation.md](investigation.md); take back only its record. An item of the record without the words
   searched for and the scope searched is not evidence: check it yourself.
 
@@ -205,7 +202,7 @@ and what is unreleased.
 | What changed | Also |
 | --- | --- |
 | The control (§0), the combined state (§2), the final state (§5) | `fingerprint.sh <dir>` |
-| Something that builds `dist/` (Vite, TypeScript, Prettier) | `fingerprint.sh diff` against the control: every line explained by that update |
+| Something that builds `dist/` (Vite, TypeScript, oxfmt) | `fingerprint.sh diff` against the control: every line explained by that update |
 | Something that builds the catalog (Storybook, `@storybook/*`, Vite, React, react-dom) | One Showcase still before and after (below) |
 | Playwright | Reinstall the browser, then one capture (§2) |
 | A workflow or an action | The PR's CI. `Storybook / Deploy` and `Package / Release` do not run on PRs: read the diff ([toolchain.md](toolchain.md)) |
@@ -316,10 +313,9 @@ git push --force-with-lease origin HEAD:<branch>     # after this Dependabot sto
 | Situation | What to do |
 | --- | --- |
 | The lockfile conflicts | `@dependabot rebase`, then `@dependabot recreate`. Not on a PR you pushed to (the commit would be lost): rebase it yourself |
-| A Prettier bump changes generated output (`test` fails in `tests/species.test.ts`, or `format:check` fails) | `pnpm run registry` for the generated files, `pnpm run format` for the rest, as one extra commit. Never edit the generated files by hand |
-| Storybook packages disagree | `storybook`, `@storybook/addon-docs`, `@storybook/react-vite` and `eslint-plugin-storybook` move to the same version in the same PR |
+| An oxfmt bump changes the format (`test` fails in `tests/species.test.ts`, or `format:check` fails) | `pnpm run registry` for the generated files, `pnpm run format` for the rest, as one extra commit. Never edit the generated files by hand |
+| Storybook packages disagree | `storybook`, `@storybook/addon-docs` and `@storybook/react-vite` move to the same version in the same PR |
 | An esbuild `0.x` minor outside Vite's peer range (`pins.sh` warns) | Take esbuild out of the PR (below) until a Vite that accepts it is in |
-| A TypeScript version outside typescript-eslint's peer range (`pins.sh` warns) | Take TypeScript out of the PR (below) and widen the hold in its own PR ([toolchain.md](toolchain.md)) |
 | A Playwright bump | Before any capture, in the container: `pnpm exec playwright install --with-deps --only-shell chromium` (`pins.sh` warns while the browser it needs is missing). Then take one capture |
 | An update needs a newer Node, pnpm or action | Bring the versions in line by [toolchain.md](toolchain.md) in the same PR, or defer |
 | One dependency of a grouped PR fails, the rest are fine | Take that one out (below), merge the rest, and report it |
@@ -434,7 +430,7 @@ the final gates, follow-ups for the user). Per update, the record has the form i
 - Merged PRs: #<n> <title> …
 - PRs changed before merging: #<n> — <what was added and why>
 - Left open: #<n> <title> — <reason, and what would unblock it>
-- Versions: Node · pnpm · TypeScript (<held at 6: typescript-eslint peer <range> / lifted>) · Playwright and its browser ·
+- Versions: Node · pnpm · TypeScript · Playwright and its browser ·
   Actions · Dev Container features and base image · zizmor · gitleaks · Spec Kit · anything near its end of support
 - Behaviour that changed without breaking: <…>
 - Shipped artifact: fingerprint against the control <same / the lines, each with the update that explains it> · largest species <n> kB

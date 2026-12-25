@@ -19,7 +19,7 @@ from SKILL.md §1. On the host also `devcontainer outdated --workspace-folder .`
 | zizmor | `ZIZMOR_IMAGE` in `.github/workflows/repo-ci.yml` (`gates.sh` reads the version from there) | Nobody |
 | gitleaks | `GITLEAKS_IMAGE` in `.github/workflows/repo-ci.yml` (runs in CI only) | Nobody |
 | Actions | `uses: <owner>/<repo>@<40-character SHA>  # <version>` | Dependabot github-actions, the SHA and the comment together |
-| TypeScript | `typescript` in `package.json`, held by the `ignore` in `.github/dependabot.yml` | Dependabot npm inside the major; majors are ignored on purpose (§4) |
+| TypeScript | `typescript` in `package.json` | Dependabot npm. It emits the `.d.ts`: expect lines in the fingerprint diff of a new version, and explain them |
 | The 1-day delay | `minimumReleaseAge` in `pnpm-workspace.yaml`; `cooldown` of each ecosystem in `.github/dependabot.yml`; `dependabot-cooldown` in `zizmor.yml` | Nobody. The three must agree and are never shortened |
 
 **Floating** (the last group of `pins.sh`): `runs-on: ubuntu-latest`, uv, the actionlint and shellcheck
@@ -100,21 +100,7 @@ Notes:
 - Deprecation warnings show up in the annotations of a run: `gh run view <id> -R Uno-Takashi/reptiles-spinner`
   on the latest runs on `main`.
 
-## 4. The TypeScript hold
-
-`.github/dependabot.yml` ignores TypeScript majors because typescript-eslint could not load TypeScript 7
-(lint crashed). What decides is typescript-eslint's `typescript` peer range, not the major number.
-
-- **Lifting it**: `pins.sh latest` prints "the hold can be lifted" once the newest typescript-eslint accepts
-  the newest TypeScript. Then, in one PR: raise typescript-eslint (if needed), raise TypeScript, remove the
-  `ignore` entry. `lint` must load and pass. TypeScript emits the `.d.ts`, so expect lines in the fingerprint
-  diff and explain them.
-- **Keeping it**: the `ignore` only blocks majors. A minor that leaves the peer range (`pins.sh` warns
-  "typescript … is outside …") would still arrive in the grouped npm PR: take it out of that PR (SKILL.md
-  §2) and, in a PR of its own, add `version-update:semver-minor` to the `ignore` with the peer range in the
-  comment. Remove it again when the range allows.
-
-## 5. React
+## 4. React
 
 The peer range `react >=18` never changes in maintenance. The devDependencies `react`, `react-dom` and the
 `@types` are what the tests and the catalog run on: they move through Dependabot (`pins.sh` prints their

@@ -36,11 +36,6 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
-    ignore:
-      # typescript-eslint does not run on TypeScript 7 yet (lint crashes while loading it).
-      # Remove this entry once typescript-eslint supports it.
-      - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
     groups:
       # Only scheduled updates are grouped. Security updates are reviewed one at a time.
       npm-minor-patch:

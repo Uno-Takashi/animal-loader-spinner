@@ -48,7 +48,7 @@ gh api "repos/Uno-Takashi/reptiles-spinner/secret-scanning/alerts?state=open" -q
 | A Dependabot PR is open | Search the PRs for the package | SKILL.md §2. Nothing here |
 | A fix exists inside the range the parent asks for | `pnpm why <name>`: the parent's range includes the fix; only the lockfile is old | §4 A |
 | A fix exists, the parent asks for an older range | The parent's range excludes the fix | §4 B, then C |
-| A fix exists, this repository caps it | A pinned range in `package.json`, an `overrides` entry, the TypeScript hold | §4 D |
+| A fix exists, this repository caps it | A pinned range in `package.json`, an `overrides` entry | §4 D |
 | The fix is under a day old | `depdiff.sh npm` shows when it was published | Wait for the next run. Urgent: **ask** (§4, last paragraph) |
 | The fix is a pre-release only, or there is none | The advisory names no patched version | §5 |
 

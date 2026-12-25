@@ -170,17 +170,10 @@ list_pnpm() {
 }
 
 list_typescript() {
-  local ts tse peer hold
-  group "typescript  (Dependabot npm; majors ignored on purpose)"
+  local ts
+  group "typescript  (emits the .d.ts · Dependabot npm)"
   ts=$(installed typescript)
   row "package.json typescript" "$(pkg .devDependencies.typescript)${ts:+  (installed $ts)}"
-  tse=$(installed typescript-eslint)
-  peer=$(jq -r '.peerDependencies.typescript // empty' node_modules/typescript-eslint/package.json 2>/dev/null)
-  row "typescript-eslint ${tse:-(not installed)} peer typescript" "$peer"
-  hold=$(grep -A1 'dependency-name: "typescript"' .github/dependabot.yml 2>/dev/null |
-    grep -oE 'version-update:[a-z-]+' | paste -sd ' ')
-  row ".github/dependabot.yml ignore typescript" "${hold:-(none)}"
-  check_range "typescript" "$ts" "$peer"
 }
 
 list_react() {
@@ -210,8 +203,8 @@ list_build() {
   row "package.json vite" "$(pkg .devDependencies.vite)${vite:+  (installed $vite)}"
   row "package.json esbuild (check:size)" "$(pkg .devDependencies.esbuild)${esbuild:+  (installed $esbuild)}"
   row "vite ${vite:-(not installed)} peer esbuild" "$peer"
-  row "package.json prettier (formats the generated registry)" \
-    "$(pkg .devDependencies.prettier)  (installed $(installed prettier))"
+  row "package.json oxfmt (formats the generated registry)" \
+    "$(pkg .devDependencies.oxfmt)  (installed $(installed oxfmt))"
   check_range "esbuild" "$esbuild" "$peer"
 }
 
@@ -385,7 +378,7 @@ eol_line() {
 npm_latest() { fetch "https://registry.npmjs.org/$1/latest" | jq -r "$2 // empty"; }
 
 cmd_latest() {
-  local cur now age repo name ref version sha newest_tag note tags ts tse peer vite
+  local cur now age repo name ref version sha newest_tag note tags ts vite
   if ! command -v jq >/dev/null || ! command -v curl >/dev/null; then
     echo "jq and curl are needed: run this inside the Dev Container" >&2
     exit 2
@@ -417,15 +410,7 @@ cmd_latest() {
   [ -s "$tmp/pnpm.json" ] || latest_line pnpm "$cur" "lookup failed"
 
   ts=$(npm_latest typescript .version)
-  tse=$(npm_latest typescript-eslint .version)
-  peer=$(npm_latest typescript-eslint .peerDependencies.typescript)
   latest_line typescript "$(installed typescript)" "${ts:-lookup failed}"
-  note="hold stays: typescript-eslint $tse does not accept typescript $ts"
-  if [ -n "$ts" ] && [ -n "$peer" ] && in_range "$ts" "$peer"; then
-    note="the hold can be lifted: typescript-eslint $tse accepts typescript $ts"
-  fi
-  latest_line typescript-eslint "$(installed typescript-eslint)" "${tse:-lookup failed}  peer typescript $peer"
-  [ -z "$ts" ] || [ -z "$peer" ] || printf '  %-28s %s\n' "" "$note"
   vite=$(npm_latest vite .version)
   latest_line vite "$(installed vite)" "${vite:-lookup failed}  peer esbuild $(npm_latest vite .peerDependencies.esbuild)"
   note=$(npm_latest esbuild .version)
