@@ -14,7 +14,7 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "scripts", "*.config.ts", "*.config.js", ".storybook"],
+  "include": ["src", "tests", "scripts", "*.config.ts", ".storybook"],
   // Copied into throwaway projects and type-checked there, against the packed package
   // (scripts/check-consumer.mjs). Here "reptiles-spinner" would resolve to the working tree.
   "exclude": ["scripts/consumer"]

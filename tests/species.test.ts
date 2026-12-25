@@ -159,7 +159,7 @@ describe("SPECIES", () => {
         /^\d{3}-/.test(dir) && dir !== "001-spinner-core" && existsSync(`specs/${dir}/spec.md`),
     );
     expect(specs.length).toBeGreaterThan(0);
-    expect([...SPECIES.map((s) => s.spec)].sort()).toEqual(specs.sort());
+    expect(SPECIES.map((s) => s.spec).sort()).toEqual(specs.sort());
   });
 
   it("the order follows the spec numbers", () => {
