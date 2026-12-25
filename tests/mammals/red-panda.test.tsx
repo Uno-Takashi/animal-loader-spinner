@@ -2,200 +2,75 @@ import { describe, expect, it } from "vitest";
 import { RED_PANDA_INFO, RedPandaSpinner } from "../../src/mammals/red-panda";
 import type { RedPandaBehavior } from "../../src/mammals/red-panda";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, keyframes, lightness, spinnerSetup } from "../helpers";
+import { lightness, spinnerSetup } from "../helpers";
+import {
+  type Point,
+  type Time,
+  distance,
+  expectPlanted,
+  expectSeamless,
+  moments,
+  poseOf,
+  range,
+  strokesOf,
+} from "../pose";
 
-// The requirements in specs/044-red-panda/spec.md that can be verified from the structure. The look is
-// verified with the videos and stills attached to the PR.
-//
-// The poses are worked out from the CSS: `follow` says where a point of a part is at a time of the motion,
-// following every group around it. A foot that slides, or a paw that does not reach the ears, fails here.
+// The requirements in specs/044-red-panda/spec.md that can be verified from the structure and from where the
+// parts are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(RedPandaSpinner);
-
-type Point = [number, number];
-/** Every transform of this species is a translation, then a turn, then a scale, each of them optional. */
-interface Turn {
-  x: number;
-  y: number;
-  r: number;
-  sx: number;
-  sy: number;
-}
-
-function parse(transform: string): Turn {
-  const turn: Turn = { x: 0, y: 0, r: 0, sx: 1, sy: 1 };
-  for (const [, name = "", args = ""] of transform.matchAll(/(\w+)\(([^)]*)\)/g)) {
-    const [a = 0, b] = args.split(/[ ,]+/).map(Number.parseFloat);
-    if (name === "translate") Object.assign(turn, { x: a, y: b ?? 0 });
-    else if (name === "translateX") turn.x = a;
-    else if (name === "translateY") turn.y = a;
-    else if (name === "rotate") turn.r = a;
-    else if (name === "scale") Object.assign(turn, { sx: a, sy: b ?? a });
-    else if (name === "scaleY") turn.sy = a;
-    else throw new Error(`${name} is not known here`);
-  }
-  return turn;
-}
-
-function apply({ x, y, r, sx, sy }: Turn, [px, py]: Point, [ox, oy]: Point): Point {
-  const [dx, dy, a] = [(px - ox) * sx, (py - oy) * sy, (r * Math.PI) / 180];
-  return [
-    ox + x + dx * Math.cos(a) - dy * Math.sin(a),
-    oy + y + dx * Math.sin(a) + dy * Math.cos(a),
-  ];
-}
-
-/** The value of a property outside keyframes that the cascade leaves on an element. */
-function declared(element: Element, css: string, property: string): string | undefined {
-  let found: { value: string; classes: number } | undefined;
-  const rules = css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
-  for (const [, selectors = "", body = ""] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const value = new RegExp(`(?:^|;)${property}:([^;]+)`).exec(body)?.[1];
-    if (value === undefined) continue;
-    for (const selector of selectors.split(",").map((s) => s.trim())) {
-      const classes = selector.split(".").length - 1;
-      if (element.matches(selector) && classes >= (found?.classes ?? 0)) found = { value, classes };
-    }
-  }
-  return found?.value;
-}
-
-const BEZIER: Record<string, [number, number]> = {
-  linear: [1 / 3, 2 / 3],
-  "ease-in-out": [0.42, 0.58],
-};
-
-function eased(easing: string, t: number): number {
-  const [x1, x2] = BEZIER[easing] ?? [Number.NaN, Number.NaN];
-  const [y1, y2] = easing === "linear" ? [x1, x2] : [0, 1];
-  const curve = (a: number, b: number, s: number) =>
-    3 * (1 - s) ** 2 * s * a + 3 * (1 - s) * s * s * b + s ** 3;
-  let [low, high] = [0, 1];
-  for (let i = 0; i < 30; i++) {
-    const middle = (low + high) / 2;
-    if (curve(x1, x2, middle) < t) low = middle;
-    else high = middle;
-  }
-  return curve(y1, y2, low);
-}
-
-/** How an element moves: what stays the same over time, and the turn at a time. */
-interface Mover {
-  origin: Point;
-  placed: Turn;
-  turnAt: (seconds: number) => Turn;
-}
-
-/** The transform of an element at a time: that of its motion, or the one it has without. */
-function mover(element: Element, css: string): Mover {
-  const origin = (declared(element, css, "transform-origin") ?? "0px 0px")
-    .split(" ")
-    .map(Number.parseFloat) as Point;
-  const placed = parse(element.getAttribute("transform") ?? "");
-  const motion = appliedMotion(element, css);
-  if (!motion) {
-    const still = parse(declared(element, css, "transform") ?? "");
-    return { origin, placed, turnAt: () => still };
-  }
-  const easing =
-    new RegExp(`animation:${motion.name} calc\\([^)]*\\)\\) (\\S+) infinite`).exec(css)?.[1] ?? "";
-  const steps = [...keyframes(css, motion.name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)]
-    .flatMap(([, times = "", value = ""]) =>
-      times.split(",").map((time) => ({
-        at: Number.parseFloat(time) / 100,
-        turn: parse(/transform:([^;]+)/.exec(value)?.[1] ?? ""),
-        easing: /timing-function:([^;]+)/.exec(value)?.[1] ?? easing,
-      })),
-    )
-    .sort((a, b) => a.at - b.at);
-  const turnAt = (seconds: number) => {
-    const time = ((seconds - motion.delay) / motion.seconds) % 1;
-    const next = steps.findIndex((step) => step.at > time);
-    const [a, b] = [steps[next - 1], steps[next]];
-    if (!a || !b) throw new Error(`no keyframe around ${time}`);
-    const t = eased(a.easing, (time - a.at) / (b.at - a.at));
-    const mix = (key: keyof Turn) => a.turn[key] + (b.turn[key] - a.turn[key]) * t;
-    return { x: mix("x"), y: mix("y"), r: mix("r"), sx: mix("sx"), sy: mix("sy") };
-  };
-  return { origin, placed, turnAt };
-}
-
-/** Follows a point of a part through every group around it: where it is in the frame at a time. */
-function follow(part: Element | undefined, css: string, point: Point): (seconds: number) => Point {
-  if (!part) throw new Error("the part is missing");
-  const chain: Mover[] = [];
-  for (let e: Element | null = part; e && e.tagName !== "svg"; e = e.parentElement) {
-    chain.push(mover(e, css));
-  }
-  return (seconds) =>
-    chain.reduce<Point>(
-      (at, { origin, placed, turnAt }) => apply(placed, apply(turnAt(seconds), at, origin), [0, 0]),
-      point,
-    );
-}
 
 /** The middle of the sole and the tip of the toes, in the drawing of a paw. */
 const SOLE: Point = [4, 3];
 const TOES: Point = [0.8, 8.6];
 
-/** The points of an outline that is written with M, C, Q, L and Z in absolute coordinates. */
-function outline(path: Element | undefined): Point[] {
-  const points: Point[] = [];
-  for (const [, command = "", args = ""] of (path?.getAttribute("d") ?? "").matchAll(
-    /([A-Za-z])([^A-Za-z]*)/g,
-  )) {
-    if (!"MCQLZ".includes(command)) throw new Error(`${command} is not known here`);
-    const n = (args.match(/-?[\d.]+/g) ?? []).map(Number);
-    const given = n.flatMap<Point>((x, i) => (i % 2 ? [] : [[x, n[i + 1] ?? Number.NaN]]));
-    const size = { C: 3, Q: 2 }[command] ?? 1;
-    for (let i = 0; i < given.length; i += size) {
-      const curve = [...points.slice(-1), ...given.slice(i, i + size)];
-      if (command === "M") points.push(...given);
-      else for (let t = 0.05; t < 1.01; t += 0.05) points.push(along(curve, t));
-    }
-  }
-  return points;
-}
+/** The points of a path in its own coordinates. */
+const outline = (path: Element) => strokesOf(path).flat();
 
-/** The point of a Bézier curve of any degree. */
-function along(curve: Point[], t: number): Point {
-  if (curve.length === 1) return curve[0] as Point;
-  const [a, b] = [along(curve.slice(0, -1), t), along(curve.slice(1), t)];
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-}
+type Track = (t: Time) => Point;
 
-/** With `reduced`, the animations are taken away, as the frame does under reduced motion. */
-function animal(behavior: RedPandaBehavior, reduced = false) {
-  const rendered = setup({ behavior });
-  const { frame } = rendered;
-  const css = reduced
-    ? rendered.css.replace(/(?<=[{;])animation(?:-delay)?:[^;}]+;?/g, "")
-    : rendered.css;
-  const all = (selector: string) => [...frame.querySelectorAll(selector)];
-  const [farHind, nearHind] = all(".rs-rp-q");
-  const [farFore, nearFore] = all(".rs-rp-w");
-  const at = (part: Element | undefined, point: Point) => follow(part, css, point);
+function animal(behavior: RedPandaBehavior) {
+  const pose = poseOf(setup({ behavior }).frame);
+  const { all } = pose;
+  const at = (part: Element | undefined, point: Point): Track => {
+    if (!part) throw new Error("the part is missing");
+    return (t) => pose.point(part, point, t);
+  };
+  /** The near and the far foot; the far side is drawn first. */
+  const both = (selector: string, point: Point) => {
+    const [far, near] = all(selector);
+    return [at(far, point), at(near, point)] as [far: Track, near: Track];
+  };
+  const [back] = all(".rs-rp-back > .rs-rp-f");
+  const tip = all(".rs-rp-ring").at(-1);
   return {
-    css,
-    frame,
+    pose,
     all,
     at,
-    hind: [at(farHind, SOLE), at(nearHind, SOLE)],
-    fore: [at(farFore, SOLE), at(nearFore, SOLE)],
-    hands: [at(farFore, TOES), at(nearFore, TOES)],
+    hind: both(".rs-rp-q", SOLE),
+    fore: both(".rs-rp-w", SOLE),
+    hands: both(".rs-rp-w", TOES),
     eyes: at(all(".rs-rp-eye")[0], [-7.4, 0]),
     ear: at(all(".rs-rp-head .rs-rp-f")[0], [-16.6, -20.4]),
-    neck: at(all(".rs-rp-back .rs-rp-f")[0], [24, 69]),
-    rump: at(all(".rs-rp-back .rs-rp-f")[0], [66, 68]),
-    tail: at(all(".rs-rp-ring").at(-1), [5.4, 0]),
-    tailBelow: at(all(".rs-rp-ring").at(-1), [-1.2, 5]),
+    chin: at(all(".rs-rp-face")[0], [0, 13]),
+    neck: at(back, [24, 69]),
+    rump: at(back, [66, 68]),
+    tailRoot: at(all(".rs-rp-pale")[0], [0, 0]),
+    tail: at(tip, [5.4, 0]),
+    tailBelow: at(tip, [-1.2, 5]),
+    /** The matrix of a part in the group around it. */
+    own: pose.own,
   };
 }
 
-const range = (from: number, to: number, step: number) =>
-  Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
-
 const GROUND = 92;
+/** The seconds of one stride in the walk. */
+const STRIDE = 1.4;
+/** The time at which a foot touches the ground: it was in the air before and is not after. */
+const landing = (foot: Track) =>
+  range(0, STRIDE - 0.01, 0.01).find(
+    (t) => foot(t)[1] < GROUND - 1.1 && foot(t + 0.03)[1] >= GROUND - 1.1,
+  ) ?? Number.NaN;
 
 describe("Red panda", () => {
   describeSpinnerContract(RedPandaSpinner, RED_PANDA_INFO, {
@@ -221,8 +96,8 @@ describe("Red panda", () => {
   });
 
   it("FR-001: standing, the front turns to the viewer: a wider belly, the shoulders apart", () => {
-    const { css, all, at } = animal("stand-up");
-    const belly = mover(all(".rs-rp-belly")[0] as Element, css);
+    const { all, at, own } = animal("stand-up");
+    const belly = (t: number) => own(all(".rs-rp-belly")[0] as Element, t)[3];
     const shoulders = all(".rs-rp-p").map((shoulder) => at(shoulder, [0, 0]));
     expect(shoulders).toHaveLength(2);
     const between = (time: number) => {
@@ -230,11 +105,11 @@ describe("Red panda", () => {
       return near - far;
     };
     for (const time of range(1.4, 2.9, 0.1)) {
-      expect(belly.turnAt(time).sy, `belly at ${time}`).toBeGreaterThan(belly.turnAt(0).sy * 1.5);
+      expect(belly(time), `belly at ${time}`).toBeGreaterThan(belly(0) * 1.5);
       expect(between(time), `shoulders at ${time}`).toBeGreaterThan(between(0) * 2.5);
     }
     // Both shoulders move, each to its side of the trunk
-    const [far, near] = all(".rs-rp-p").map((shoulder) => mover(shoulder, css).turnAt(2).y);
+    const [far, near] = all(".rs-rp-p").map((shoulder) => own(shoulder, 2)[5]);
     expect(far).toBeGreaterThan(2);
     expect(near).toBeLessThan(-2);
   });
@@ -248,20 +123,18 @@ describe("Red panda", () => {
   });
 
   it("FR-002: the tail is about two thirds as long as the head and the body, and thick", () => {
-    const { all, at, tail, rump } = animal("walk");
-    const root = at(all(".rs-rp-pale")[0], [0, 0])(0);
-    const long = Math.hypot(tail(0)[0] - root[0], tail(0)[1] - root[1]);
+    const { all, at, tail, tailRoot, rump } = animal("walk");
+    const long = distance(tail(0), tailRoot(0));
     const nose = at(all(".rs-rp-face")[0], [-17.4, 4])(0);
     const ratio = long / (rump(0)[0] - nose[0]);
     expect(ratio).toBeGreaterThan(0.5);
     expect(ratio).toBeLessThan(0.75);
-    const ring = all(".rs-rp-pale")[2]?.getAttribute("d") ?? "";
-    const half = Math.max(...(ring.match(/-?[\d.]+/g) ?? []).map(Number));
-    expect(half * 2).toBeGreaterThanOrEqual(12);
+    const across = outline(all(".rs-rp-pale")[2] as Element).map(([, y]) => y);
+    expect(Math.max(...across) - Math.min(...across)).toBeGreaterThanOrEqual(12);
   });
 
   it("FR-003: four legs in the dark color, the belly in the same, the back in the body color", () => {
-    const { all } = animal("walk");
+    const { pose, all } = animal("walk");
     expect(all(".rs-rp-th")).toHaveLength(2);
     expect(all(".rs-rp-up")).toHaveLength(2);
     expect(all(".rs-rp-q,.rs-rp-w")).toHaveLength(4);
@@ -271,8 +144,10 @@ describe("Red panda", () => {
     for (const belly of all(".rs-rp-back .rs-rp-solid")) {
       expect(belly.closest(".rs-rp-limb")).toBeTruthy();
     }
-    const { css, frame } = setup();
-    expect(css).toContain(".rs-rp-limb{fill:var(--rs-limb);stroke:var(--rs-limb)}");
+    const { frame } = setup();
+    for (const limb of all(".rs-rp-limb"))
+      for (const paint of ["fill", "stroke"])
+        expect(pose.value(limb, paint, 0)).toBe(frame.style.getPropertyValue("--rs-limb"));
     expect(lightness(frame.style.getPropertyValue("--rs-limb"))).toBeLessThan(
       lightness(frame.style.getPropertyValue("--rs-body")) / 1.5,
     );
@@ -287,8 +162,7 @@ describe("Red panda", () => {
     expect(count(".rs-rp-mk")).toBe(2);
     expect(count(".rs-rp-lt")).toBe(7); // inside of the ears, cheeks, brows, muzzle
     // The stripe begins at the eye and ends beside the mouth, below it
-    const stripe = head?.querySelector(".rs-rp-mk")?.getAttribute("d") ?? "";
-    const heights = [...stripe.matchAll(/-?[\d.]+ (-?[\d.]+)/g)].map((m) => Number(m[1]));
+    const heights = outline(all(".rs-rp-mk")[0] as Element).map(([, y]) => y);
     const eye = Number(head?.querySelector(".rs-rp-eye")?.getAttribute("r"));
     expect(Math.min(...heights)).toBeLessThan(eye);
     expect(Math.max(...heights)).toBeGreaterThan(8);
@@ -296,8 +170,10 @@ describe("Red panda", () => {
 
   it("FR-004, FR-009: the ears are pointed triangles that rise above the skull and stand apart", () => {
     const { all } = animal("stand-up");
-    const skull = Math.min(...outline(all(".rs-rp-face")[0]).map(([, y]) => y));
-    for (const ear of [".rs-rp-f", ".rs-rp-lt"].map((name) => all(`.rs-rp-head ${name}`)[0])) {
+    const skull = Math.min(...outline(all(".rs-rp-face")[0] as Element).map(([, y]) => y));
+    for (const ear of [".rs-rp-f", ".rs-rp-lt"].map(
+      (name) => all(`.rs-rp-head ${name}`)[0] as Element,
+    )) {
       const points = outline(ear);
       const heights = points.map(([, y]) => y);
       const [top, bottom] = [Math.min(...heights), Math.max(...heights)];
@@ -313,7 +189,7 @@ describe("Red panda", () => {
   });
 
   it("FR-009: nothing is in the head or on the legs but what the spec names", () => {
-    const { css, all } = animal("stand-up");
+    const { pose, all } = animal("stand-up");
     const shapes = (root: Element | undefined) => {
       const counts: Record<string, number> = {};
       for (const shape of root?.querySelectorAll("path,ellipse,circle,rect,line,polygon") ?? []) {
@@ -335,7 +211,7 @@ describe("Red panda", () => {
     });
     for (const eye of all(".rs-rp-eye")) expect(Number(eye.getAttribute("r"))).toBeLessThan(3);
     // The mouth is a line, not an opening
-    expect(declared(all(".rs-rp-ln")[0] as Element, css, "fill")).toBe("none");
+    expect(pose.value(".rs-rp-ln", "fill", 0)).toBe("none");
     // Two bones and a round paw in each leg, without toes
     const leg = { "rs-rp-rest rs-rp-hem": 1, "rs-rp-fold": 1, "rs-rp-sh": 1 };
     for (const hind of all(".rs-rp-h")) {
@@ -405,9 +281,8 @@ describe("Red panda", () => {
   });
 
   it("FR-006: the tail is level on all fours and lies on the ground while the animal stands", () => {
-    const { tail, tailBelow, all, at } = animal("stand-up");
-    const root = at(all(".rs-rp-pale")[0], [0, 0]);
-    expect(Math.abs(tail(0)[1] - root(0)[1])).toBeLessThan(6);
+    const { tail, tailBelow, tailRoot } = animal("stand-up");
+    expect(Math.abs(tail(0)[1] - tailRoot(0)[1])).toBeLessThan(6);
     for (const time of range(1.4, 2.95, 0.05)) {
       expect(Math.abs(tailBelow(time)[1] - GROUND), `at ${time}`).toBeLessThan(2);
     }
@@ -418,24 +293,22 @@ describe("Red panda", () => {
   });
 
   it("FR-006, FR-009: the tail stays level while it walks, and is never held up", () => {
-    const { tail, all, at } = animal("walk");
-    const root = at(all(".rs-rp-pale")[0], [0, 0]);
+    const { tail, tailRoot } = animal("walk");
     for (const time of range(0, 2.8, 0.1)) {
-      expect(Math.abs(tail(time)[1] - root(time)[1]), `at ${time}`).toBeLessThan(6);
+      expect(Math.abs(tail(time)[1] - tailRoot(time)[1]), `at ${time}`).toBeLessThan(6);
     }
   });
 
   it("FR-007: resting, the four legs hang below the branch and the chin lies on it, eyes closed", () => {
-    const { css, all, at, hands, hind } = animal("branch-rest");
+    const { pose, all, at, hands, hind, chin, tail } = animal("branch-rest");
     const bough = all(".rs-rp-bough")[0];
     const [top, bottom] = [at(bough, [21, 76.4])(0)[1], at(bough, [50, 87])(0)[1]];
     for (const paw of [...hands, ...hind]) {
       for (const time of range(0, 5, 0.25)) expect(paw(time)[1]).toBeGreaterThan(bottom + 3);
     }
-    const chin = at(all(".rs-rp-face")[0], [0, 13])(0)[1];
-    expect(Math.abs(chin - top)).toBeLessThan(2);
+    expect(Math.abs(chin(0)[1] - top)).toBeLessThan(2);
     // The tail hangs off to the side
-    expect(at(all(".rs-rp-ring").at(-1), [5.4, 0])(0)[1]).toBeGreaterThan(bottom);
+    expect(tail(0)[1]).toBeGreaterThan(bottom);
     // Far legs and tail behind the branch, near legs in front of it
     const order = (part: Element | undefined) =>
       (bough?.compareDocumentPosition(part as Element) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING;
@@ -446,18 +319,16 @@ describe("Red panda", () => {
       true,
     ]);
     expect(all(".rs-rp-pale").some(order)).toBe(false);
-    expect(declared(all(".rs-rp-lash")[0] as Element, css, "display")).toBe("inline");
-    expect(declared(all(".rs-rp-eye")[0] as Element, css, "display")).toBe("none");
+    for (const lash of all(".rs-rp-lash")) expect(pose.opacity(lash, 0)).toBe(1);
+    for (const eye of all(".rs-rp-eye")) expect(pose.opacity(eye, 0)).toBe(0);
   });
 
   it("FR-007: the branch and the closed eyes belong to the rest, the ground to the walk", () => {
     const shown = (behavior: RedPandaBehavior) => {
-      const { css, all } = animal(behavior);
-      return [".rs-rp-bough", ".rs-rp-lash", ".rs-rp-ground"].filter((part) => {
-        const element = all(part)[0];
-        const box = element?.closest(".rs-rp-rest") ?? element;
-        return declared(box as Element, css, "display") !== "none";
-      });
+      const { pose, all } = animal(behavior);
+      return [".rs-rp-bough", ".rs-rp-lash", ".rs-rp-ground"].filter(
+        (part) => pose.opacity(all(part)[0] as Element, 0) > 0,
+      );
     };
     expect(shown("stand-up")).toEqual([]);
     expect(shown("branch-rest")).toEqual([".rs-rp-bough", ".rs-rp-lash"]);
@@ -466,16 +337,9 @@ describe("Red panda", () => {
 
   it("FR-008: a hind foot is followed soon by the forefoot of its side, then the other side", () => {
     const { hind, fore } = animal("walk");
-    const stride = 1.4;
-    /** The time at which a foot touches the ground: it was in the air before and is not after. */
-    const landing = (foot: (seconds: number) => Point) =>
-      range(0, stride - 0.01, 0.01).find(
-        (t) => foot(t)[1] < GROUND - 1.1 && foot(t + 0.03)[1] >= GROUND - 1.1,
-      ) ?? Number.NaN;
-    const start = landing(hind[1] as (seconds: number) => Point);
+    const start = landing(hind[1]);
     const order = [hind[1], fore[1], hind[0], fore[0]].map(
-      (foot) =>
-        ((landing(foot as (seconds: number) => Point) - start + stride + 0.001) % stride) / stride,
+      (foot) => ((landing(foot) - start + STRIDE + 0.001) % STRIDE) / STRIDE,
     );
     expect(order[1]).toBeGreaterThan(0.08);
     expect(order[1]).toBeLessThan(0.25);
@@ -484,97 +348,79 @@ describe("Red panda", () => {
   });
 
   it("FR-008: a foot on the ground moves with the ground, and two or more carry the body", () => {
-    const { css, all, at, hind, fore } = animal("walk");
-    const ground = all(".rs-rp-ground")[0] as Element;
-    const motion = appliedMotion(ground, css);
-    expect(motion?.name).toBe("rs-rp-ground");
-    expect(css).toMatch(/animation:rs-rp-ground calc\([^)]*\)\) linear infinite/);
-    // The dashes move against the offset. The scene is scaled, so a unit of the ground is not one of the frame
-    const [from, to] = ["0%", "100%"].map((stop) =>
-      Number(
-        new RegExp(`(?:^|\\})${stop}\\{stroke-dashoffset:(-?[\\d.]+)\\}`).exec(
-          keyframes(css, "rs-rp-ground"),
-        )?.[1],
-      ),
-    );
-    const unit = at(ground, [1, 0])(0)[0] - at(ground, [0, 0])(0)[0];
-    const speed = (((from ?? Number.NaN) - (to ?? Number.NaN)) * unit) / (motion?.seconds ?? 0);
-    expect(speed).toBeGreaterThan(0); // to the right: it walks to the left
+    const { pose, hind, fore } = animal("walk");
+    // The dashes move against the offset, and the scene is scaled
+    const unit = pose.matrix(".rs-rp-ground", 0)[0];
+    const ground = (t: number) =>
+      -Number.parseFloat(pose.value(".rs-rp-ground", "stroke-dashoffset", t) ?? "") * unit;
+    expect(ground(0.1)).toBeGreaterThan(ground(0)); // to the right: it walks to the left
+    const feet = [...hind, ...fore];
+    for (const foot of feet) {
+      const down = landing(foot);
+      expectPlanted(foot, ground, {
+        from: down + 0.05,
+        to: down + STRIDE * 0.62,
+        slack: 2.4,
+        repeat: 22.42 * unit,
+      });
+    }
     const step = 0.05;
-    for (const time of range(0, 1.35, step)) {
-      const standing = [...hind, ...fore].filter(
+    const speed = (ground(step) - ground(0)) / step;
+    for (const time of moments(STRIDE, step)) {
+      const standing = feet.filter(
         (foot) => Math.min(foot(time)[1], foot(time + step)[1]) > GROUND - 0.35,
       );
       expect(standing.length, `feet on the ground at ${time}`).toBeGreaterThanOrEqual(2);
       for (const foot of standing) {
         const moved = (foot(time + step)[0] - foot(time)[0]) / step;
-        expect(Math.abs(moved - speed), `at ${time}`).toBeLessThan(speed * 0.25);
+        expect(Math.abs(moved - speed), `a foot at ${time}`).toBeLessThan(speed * 0.25);
       }
     }
   });
 
   it("reduced motion: standing up stops upright, every part as in the hold with the arms up", () => {
-    const moving = animal("stand-up");
-    const still = animal("stand-up", true);
+    const { pose, all, own, hind, hands, eyes, tailBelow } = animal("stand-up");
     // Where the hold ends: for the arms at 67 %, for everything else at 70 % of the cycle
-    const parts = moving.all("*").filter((part) => appliedMotion(part, moving.css));
+    const parts = all("*").filter((part) => pose.motion(part));
     expect(parts.length).toBeGreaterThan(20);
     for (const part of parts) {
       const hold = part.matches(".rs-rp-s,.rs-rp-e,.rs-rp-w") ? 0.67 : 0.7;
-      const held = mover(part, moving.css).turnAt(hold * 4.2);
-      const stopped = mover(part, still.css).turnAt(0);
-      for (const key of ["x", "y", "r", "sx", "sy"] as const) {
-        expect(stopped[key], `${key} of ${part.getAttribute("class")}`).toBeCloseTo(held[key], 2);
-      }
+      const held = own(part, hold * 4.2);
+      own(part, "rest").forEach((n, i) =>
+        expect(n, `${i} of ${part.getAttribute("class")}`).toBeCloseTo(held[i] as number, 2),
+      );
     }
-    for (const foot of still.hind) expect(Math.abs(foot(0)[1] - GROUND)).toBeLessThan(1);
-    for (const hand of still.hands) expect(hand(0)[1]).toBeLessThan(still.eyes(0)[1]);
-    expect(Math.abs(still.tailBelow(0)[1] - GROUND)).toBeLessThan(2);
+    for (const foot of hind) expect(Math.abs(foot("rest")[1] - GROUND)).toBeLessThan(1);
+    for (const hand of hands) expect(hand("rest")[1]).toBeLessThan(eyes("rest")[1]);
+    expect(Math.abs(tailBelow("rest")[1] - GROUND)).toBeLessThan(2);
   });
 
-  it("reduced motion: walking stops on all fours, the four feet on the ground, the tail level", () => {
-    const { all, at, hind, fore, hands, tail, eyes } = animal("walk", true);
+  it("reduced motion: walking stops on all fours, in the pose from which it stands up", () => {
+    const { hind, fore, hands, tail, tailRoot, eyes } = animal("walk");
     const start = animal("stand-up");
-    // The pose from which it stands up, too
-    const apart = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    for (const foot of [...hind, ...fore]) expect(Math.abs(foot(0)[1] - GROUND)).toBeLessThan(1);
-    for (const [i, foot] of [...hind, ...fore, ...hands].entries()) {
-      const standing = [...start.hind, ...start.fore, ...start.hands][i];
-      expect(apart(foot(0), standing?.(0) ?? [Number.NaN, 0]), `foot ${i}`).toBeLessThan(0.5);
-    }
-    expect(apart(tail(0), start.tail(0))).toBeLessThan(0.5);
-    expect(Math.abs(tail(0)[1] - at(all(".rs-rp-pale")[0], [0, 0])(0)[1])).toBeLessThan(6);
-    expect(eyes(0)[1]).toBeCloseTo(start.eyes(0)[1], 1);
+    for (const foot of [...hind, ...fore])
+      expect(Math.abs(foot("rest")[1] - GROUND)).toBeLessThan(1);
+    const standing = [...start.hind, ...start.fore, ...start.hands, start.tail, start.eyes];
+    for (const [i, point] of [...hind, ...fore, ...hands, tail, eyes].entries())
+      expect(distance(point("rest"), standing[i]?.(0) as Point), `point ${i}`).toBeLessThan(0.5);
+    expect(Math.abs(tail("rest")[1] - tailRoot("rest")[1])).toBeLessThan(6);
   });
 
   it("reduced motion: resting stops with the legs and the tail hanging, the chin on the branch", () => {
-    const { all, at, hands, hind, tail } = animal("branch-rest", true);
+    const { all, at, hands, hind, tail, chin } = animal("branch-rest");
     const bough = all(".rs-rp-bough")[0];
-    const [top, bottom] = [at(bough, [21, 76.4])(0)[1], at(bough, [50, 87])(0)[1]];
-    for (const paw of [...hands, ...hind]) expect(paw(0)[1]).toBeGreaterThan(bottom + 3);
-    // As they hang when the swing is at its start
-    const moving = animal("branch-rest");
-    const swinging = [...moving.hands, ...moving.hind];
+    const [top, bottom] = [at(bough, [21, 76.4])("rest")[1], at(bough, [50, 87])("rest")[1]];
     for (const [i, paw] of [...hands, ...hind].entries()) {
-      const sideways = paw(0)[0] - (swinging[i]?.(0)[0] ?? Number.NaN);
-      expect(Math.abs(sideways), `paw ${i}`).toBeLessThan(4);
+      expect(paw("rest")[1]).toBeGreaterThan(bottom + 3);
+      // As they hang when the swing is at its start
+      expect(Math.abs(paw("rest")[0] - paw(0)[0]), `paw ${i}`).toBeLessThan(4);
     }
-    expect(tail(0)[1]).toBeGreaterThan(bottom);
-    expect(Math.abs(at(all(".rs-rp-face")[0], [0, 13])(0)[1] - top)).toBeLessThan(2);
+    expect(tail("rest")[1]).toBeGreaterThan(bottom);
+    expect(Math.abs(chin("rest")[1] - top)).toBeLessThan(2);
   });
 
-  it("SC-002: every motion ends where it begins", () => {
-    const { css } = setup();
-    for (const [, name = ""] of css.matchAll(/@keyframes (rs-rp-[\w-]+)/g)) {
-      if (name === "rs-rp-ground") continue; // moves on by one dash and one gap, as tested below
-      expect(keyframes(css, name), name).toMatch(/^0%,(?:[\d.]+%,)*100%\{/);
-    }
-    const [dash = 0, gap = 0] = (/stroke-dasharray:([\d.]+) ([\d.]+)/.exec(css) ?? [])
-      .slice(1)
-      .map(Number);
-    expect(keyframes(css, "rs-rp-ground")).toContain(
-      `stroke-dashoffset:-${Math.round((dash + gap) * 100) / 100}}`,
-    );
+  it("SC-002: nothing jumps at the seam", () => {
+    for (const { id } of RED_PANDA_INFO.behaviors) expectSeamless(animal(id).pose);
   });
 
   it("FR-010: mono cuts the pale rings and the light parts of the face out of one ink shape", () => {

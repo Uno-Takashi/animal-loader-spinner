@@ -1,118 +1,69 @@
 import { describe, expect, it } from "vitest";
-import { GORILLA_INFO, GorillaSpinner } from "../../src/mammals/gorilla";
+import { GORILLA_INFO, type GorillaBehavior, GorillaSpinner } from "../../src/mammals/gorilla";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, channels, keyframes, lightness, spinnerSetup, stops } from "../helpers";
+import { channels, lightness, spinnerSetup } from "../helpers";
+import {
+  type Point,
+  type Time,
+  apply,
+  distance,
+  expectPlanted,
+  expectSeamless,
+  moments,
+  poseOf,
+  turnOf,
+} from "../pose";
 
-// The requirements in specs/046-gorilla/spec.md that can be verified from the structure. The look is
-// verified with the videos and stills attached to the PR.
+// The requirements in specs/046-gorilla/spec.md that can be verified from the structure and from where the
+// parts are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(GorillaSpinner);
 
-type Point = [x: number, y: number];
-type Pose = { turn: number; move: Point; squash: number };
-
-const NUMBER = "(-?[\\d.]+)";
-
-function pose(value: string): Pose {
-  const read = (pattern: string) => new RegExp(pattern).exec(value)?.slice(1).map(Number) ?? [];
-  const [turn = 0] = read(`rotate\\(${NUMBER}deg\\)`);
-  const [x = 0, y = 0] = read(`translate\\(${NUMBER}px,${NUMBER}px\\)`);
-  const [down = 0] = read(`translateY\\(${NUMBER}px\\)`);
-  const [left = 0] = read(`translateX\\(${NUMBER}px\\)`);
-  const [squash = 1] = read(`scaleY\\(${NUMBER}\\)`);
-  return { turn, move: [x + left, y + down], squash };
-}
-
-/** The keyframes as poses in order of time (0 to 1). */
-function timeline(css: string, name: string): ({ at: number } & Pose)[] {
-  return [...keyframes(css, name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)]
-    .flatMap(([, times = "", value = ""]) =>
-      times.split(",").map((time) => ({ at: Number.parseFloat(time) / 100, ...pose(value) })),
-    )
-    .sort((a, b) => a.at - b.at);
-}
-
-/** The pose at a time (0 to 1), in a straight line between two keyframes. */
-function poseAt(css: string, name: string, time: number): Pose {
-  const steps = timeline(css, name);
-  const t = ((time % 1) + 1) % 1;
-  const next = steps.findIndex((step) => step.at >= t);
-  const b = steps[next];
-  const a = steps[Math.max(0, next - 1)];
-  if (!a || !b) throw new Error(`no pose of ${name} at ${time}`);
-  const part = b.at === a.at ? 0 : (t - a.at) / (b.at - a.at);
-  const mix = (from: number, to: number) => from + (to - from) * part;
-  return {
-    turn: mix(a.turn, b.turn),
-    move: [mix(a.move[0], b.move[0]), mix(a.move[1], b.move[1])],
-    squash: mix(a.squash, b.squash),
-  };
-}
-
-function origin(css: string, part: string): Point {
-  const [, x, y] =
-    new RegExp(`\\.rs-gr-${part}\\{transform-origin:${NUMBER}px ${NUMBER}px`).exec(css) ?? [];
-  expect(x, `transform-origin of ${part}`).toBeDefined();
-  return [Number(x), Number(y)];
-}
-
-/** Moves a point with the parts that carry it, from the innermost to the outermost. */
-function carry(css: string, point: Point, parts: [part: string, pose: Pose][]): Point {
-  return parts.reduce<Point>(([x, y], [part, { turn, move }]) => {
-    if (part === "r") return [x + move[0], y + move[1]];
-    const [ox, oy] = origin(css, part);
-    const angle = (turn * Math.PI) / 180;
-    const [dx, dy] = [x - ox, y - oy];
-    return [
-      ox + move[0] + dx * Math.cos(angle) - dy * Math.sin(angle),
-      oy + move[1] + dx * Math.sin(angle) + dy * Math.cos(angle),
-    ];
-  }, point);
-}
-
-// Where a hand and a foot touch the ground in the drawing: the knuckles and the ball of the foot.
+/** Points of a limb as it is drawn: where it touches the ground, and its joints. */
 const KNUCKLES: Point = [60.5, 91.5];
-const SOLE: Point = [35, 92];
-// The middle of the palm, and the tips of the middle fingers while they are open.
 const PALM: Point = [60.5, 86];
 const FINGERTIPS: Point = [60.5, 96];
+const SOLE: Point = [35, 92];
+const HEEL: Point = [23, 92];
+const SHOULDER: Point = [60, 49];
+const ELBOW: Point = [53.7, 68];
+const WRIST: Point = [60.5, 83];
+const HIP: Point = [29, 63];
+const KNEE: Point = [38.4, 77.2];
+const ANKLE: Point = [27.5, 86];
 
-/** How far the far arm is drawn in front of the near one. */
-const FAR = 7;
+const SIDES = ["near", "far"] as const;
+type Side = (typeof SIDES)[number];
 
-/** A point of a hand, the knuckles unless told otherwise, at a time of the chest beating. */
-function beatHand(css: string, side: "n" | "f", at: number, point = KNUCKLES): Point {
-  const [x, y] = carry(css, point, [
-    ["ha", poseAt(css, `rs-gr-${side}-ha`, at)],
-    ["fo", poseAt(css, `rs-gr-${side}-fo`, at)],
-    ["up", poseAt(css, `rs-gr-${side}-up`, at)],
-  ]);
-  return carry(
-    css,
-    [side === "f" ? x + FAR : x, y],
-    [
-      ["t", poseAt(css, "rs-gr-trunk", at)],
-      ["r", poseAt(css, "rs-gr-root", at)],
-    ],
-  );
+/** Points and boxes are in the coordinates of the drawing, in which the ground is at 92. */
+function scene(behavior: GorillaBehavior) {
+  const pose = poseOf(setup({ behavior }).frame);
+  /** The part of the near or of the far side. */
+  const part = (selector: string, side: Side = "near") => {
+    const found = pose.all(selector).filter((e) => !e.closest(".rs-gr-far") === (side === "near"));
+    if (found.length !== 1) throw new Error(`${found.length} ${side} parts are ${selector}`);
+    return found[0] as Element;
+  };
+  const at = (element: Element, point: Point) => (t: Time) =>
+    apply(pose.matrix(element, t, ".rs-gr-a"), point);
+  const limb = (side: Side) => ({
+    hand: at(part(".rs-gr-ha", side), KNUCKLES),
+    palm: at(part(".rs-gr-hd", side), PALM),
+    fingertips: at(part(".rs-gr-fg:not(.rs-gr-tb):not(.rs-gr-hf)", side), FINGERTIPS),
+    foot: at(part(".rs-gr-ft", side), SOLE),
+    heel: at(part(".rs-gr-ft", side), HEEL),
+  });
+  return { pose, part, at, near: limb("near"), far: limb("far") };
 }
 
-/** The points a path goes through, without the ones that only bend it. */
-function anchors(d: string): Point[] {
-  return [...d.matchAll(/[MC]([^A-Z]+)/g)].map(([, numbers = ""]) => {
-    const [x = 0, y = 0] = (numbers.match(/-?[\d.]+/g) ?? []).slice(-2).map(Number);
-    return [x, y];
-  });
-}
-
-/** Whether a point lies inside the polygon (its corners in the order of the clock). */
-const inside = ([x, y]: Point, corners: Point[]) =>
-  corners.every(([ax, ay], i) => {
-    const [bx, by] = corners[(i + 1) % corners.length] ?? [ax, ay];
-    return (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0;
-  });
-
-const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** Whether a point lies inside a closed line. */
+const inside = ([x, y]: Point, line: Point[]) =>
+  line.filter(([ax, ay], i) => {
+    const [bx, by] = line[(i + 1) % line.length] as Point;
+    return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay);
+  }).length %
+    2 ===
+  1;
 
 describe("Western lowland gorilla", () => {
   describeSpinnerContract(GorillaSpinner, GORILLA_INFO, {
@@ -156,213 +107,180 @@ describe("Western lowland gorilla", () => {
   });
 
   it("FR-003: the arm is longer than the leg, and the shoulder higher than the hip", () => {
-    const { css } = setup();
-    const long = (...parts: string[]) =>
-      parts.slice(1).reduce((sum, part, i) => {
-        return sum + distance(origin(css, parts[i] ?? ""), origin(css, part));
-      }, 0);
-    expect(long("up", "fo", "ha")).toBeGreaterThan(long("th", "sk", "ft") * 1.1);
-    expect(origin(css, "t")[1] - origin(css, "up")[1]).toBeGreaterThan(10);
+    const { part, at } = scene("knuckle-walk");
+    const long = (...joints: [string, Point][]) =>
+      joints
+        .map(([name, point]) => at(part(name), point)("rest"))
+        .reduce((sum, point, i, all) => sum + (i ? distance(point, all[i - 1] as Point) : 0), 0);
+    const arm = long([".rs-gr-up", SHOULDER], [".rs-gr-fo", ELBOW], [".rs-gr-ha", WRIST]);
+    const leg = long([".rs-gr-th", HIP], [".rs-gr-sk", KNEE], [".rs-gr-ft", ANKLE]);
+    expect(arm).toBeGreaterThan(leg * 1.1);
+    const heights = [
+      [".rs-gr-th", HIP],
+      [".rs-gr-up", SHOULDER],
+    ].map(([name, point]) => at(part(name as string), point as Point)("rest")[1]);
+    expect((heights[0] ?? 0) - (heights[1] ?? 0)).toBeGreaterThan(10);
+  });
+
+  it("FR-003: no joint comes apart", () => {
+    for (const [behavior, seconds] of [
+      ["chest-beat", 5],
+      ["knuckle-walk", 2],
+    ] as const) {
+      const { part, at } = scene(behavior);
+      for (const side of SIDES)
+        for (const [child, parent, joint] of [
+          ["fo", "up", ELBOW],
+          ["ha", "fo", WRIST],
+          ["sk", "th", KNEE],
+          ["ft", "sk", ANKLE],
+        ] as const) {
+          const [a, b] = [child, parent].map((name) => at(part(`.rs-gr-${name}`, side), joint));
+          for (const t of moments(seconds))
+            expect(
+              distance(a?.(t) as Point, b?.(t) as Point),
+              `${behavior}: ${side} ${child} at ${t}`,
+            ).toBeLessThan(0.1);
+        }
+    }
   });
 
   it("FR-004: the fingers are curled on the ground and open at the chest; four of them and four toes show", () => {
-    const { frame, css } = setup();
-    for (const fingers of frame.querySelectorAll(".rs-gr-fg:not(.rs-gr-tb)")) {
-      expect(fingers.getAttribute("d")?.match(/M/g)).toHaveLength(4);
+    const { pose, part, ...sides } = scene("chest-beat");
+    for (const side of SIDES) {
+      const fingers = part(".rs-gr-fg:not(.rs-gr-tb):not(.rs-gr-hf)", side);
+      const edge = part(".rs-gr-hf", side);
+      const thumb = part(".rs-gr-tb", side);
+      expect(pose.strokes(fingers, 0)).toHaveLength(4);
+      const hand = fingers.parentElement as Element;
+      for (const t of moments(5)) {
+        const long = pose.matrix(fingers, t, hand)[3];
+        const out = pose.matrix(thumb, t, hand)[0];
+        expect(pose.matrix(edge, t, hand)[3]).toBe(long);
+        if (sides[side].hand(t)[1] > KNUCKLES[1] - 0.3) {
+          expect(long, `${side} fingers at ${t}`).toBeLessThan(0.5);
+          expect(out, `${side} thumb at ${t}`).toBeCloseTo(0);
+        }
+        if (t >= 1.5 && t <= 3.8) expect([long, out], `${side} hand at ${t}`).toEqual([1, 1]);
+      }
+      // The big toe stands apart on the far foot, which shows its inner side
+      expect(pose.opacity(part(".rs-gr-bt", side), 0)).toBe(side === "far" ? 1 : 0);
+      const walk = scene("knuckle-walk");
+      for (const finger of walk.pose.all(".rs-gr-fg")) {
+        expect(walk.pose.motion(finger)).toBeUndefined();
+        const [wide, , , long] = walk.pose.own(finger, "rest");
+        expect(finger.matches(".rs-gr-tb") ? wide : long).toBeLessThan(0.5);
+      }
     }
-    // The thumb comes out with them
-    expect(css).toMatch(/\.rs-gr-tb\{[^}]*transform:scaleX\(0\)\}/);
-    expect(css).toMatch(/\.rs-gr-tb\{animation:rs-gr-open /);
-    const thumb = keyframes(css, "rs-gr-open");
-    expect(stops(thumb, "transform:scaleX(0)")).toEqual([0, 19, 86, 100]);
-    expect(stops(thumb, "transform:scaleX(1)")).toEqual([29, 77]);
-    const [, rest] = /\.rs-gr-fg\{[^}]*transform:scaleY\(([\d.]+)\)/.exec(css) ?? [];
-    expect(Number(rest)).toBeLessThan(0.5);
-    const steps = timeline(css, "rs-gr-fing");
-    for (const { at, squash } of steps) {
-      // Down until the hands have left the ground, and again when they come back
-      if (at <= 0.18 || at >= 0.88) expect(squash).toBe(Number(rest));
-      if (at >= 0.3 && at <= 0.76) expect(squash).toBe(1);
-    }
-    expect(poseAt(css, "rs-gr-fing", 0.5).squash).toBe(1);
-    expect(css).not.toMatch(/knuckle-walk[^{]*rs-gr-fg/);
   });
 
   it("FR-005: it stands up from the hands, and the feet do not move while it does", () => {
-    const { frame, css } = setup();
-    const trunk = timeline(css, "rs-gr-trunk");
-    const up = Math.min(...trunk.map((step) => step.turn));
-    expect(up).toBeLessThan(-35);
-    expect(up).toBeGreaterThan(-60);
-    for (let at = 0; at <= 1; at += 0.01) {
-      const foot = carry(css, SOLE, [
-        ["ft", poseAt(css, "rs-gr-b-ft", at)],
-        ["sk", poseAt(css, "rs-gr-b-sk", at)],
-        ["th", poseAt(css, "rs-gr-b-th", at)],
-        ["r", poseAt(css, "rs-gr-root", at)],
-      ]);
-      expect(distance(foot, SOLE), `the foot at ${at}`).toBeLessThan(0.15);
-    }
-    // Both feet share these keyframes, without a delay
-    for (const part of ["th", "sk", "ft"]) {
-      const legs = [...frame.querySelectorAll(`.rs-gr-${part}`)];
-      expect(legs.map((leg) => appliedMotion(leg, css))).toEqual(
-        legs.map(() => ({ name: `rs-gr-b-${part}`, seconds: 5, delay: 0 })),
-      );
-    }
+    const { pose, near, far } = scene("chest-beat");
+    const trunk = moments(5).map((t) => turnOf(pose.matrix(".rs-gr-t", t)));
+    expect(trunk[0]).toBe(0);
+    expect(Math.min(...trunk)).toBeLessThan(-35);
+    expect(Math.min(...trunk)).toBeGreaterThan(-60);
+    for (const { foot, heel } of [near, far])
+      for (const point of [foot, heel])
+        for (const t of moments(5))
+          expect(distance(point(t), point("rest")), `the foot at ${t}`).toBeLessThan(0.2);
   });
 
-  it("FR-006: eight beats in turn, one hand at the chest while the other is away from it", () => {
-    const { frame, css } = setup();
-    /** The outline of the chest and the height of the chin while the animal stands. */
-    const front = (at: number) => {
-      const body: [string, Pose][] = [
-        ["t", poseAt(css, "rs-gr-trunk", at)],
-        ["r", poseAt(css, "rs-gr-root", at)],
-      ];
-      const path = frame.querySelector(".rs-gr-p");
-      const placed = path?.closest("[transform]")?.getAttribute("transform") ?? "";
-      const [turn = 0, x = 0, y = 0, dx = 0, dy = 0] = (placed.match(/-?[\d.]+/g) ?? []).map(
-        Number,
-      );
-      // It is drawn as it is seen upright, and turned back into the trunk about the hip
-      expect([x, y]).toEqual(origin(css, "t"));
-      const corners = anchors(path?.getAttribute("d") ?? "").map(([px, py]) =>
-        carry(css, [px + dx, py + dy], [["t", { turn, move: [0, 0], squash: 1 }], ...body]),
-      );
-      const face = [...frame.querySelectorAll(".rs-gr-h .rs-gr-k")][0]?.getAttribute("d") ?? "";
-      const head: [string, Pose][] = [["h", poseAt(css, "rs-gr-head", at)], ...body];
-      return {
-        chest: corners.slice(0, -1),
-        chin: Math.max(...anchors(face).map((point) => carry(css, point, head)[1])),
-      };
+  it("FR-006, SC-001: eight beats in turn, one hand at the chest while the other is away from it", () => {
+    const { pose, near, far } = scene("chest-beat");
+    const move = pose.matrix(".rs-gr-a", 0);
+    /** The outline of the chest and the height of the chin, in the coordinates of the drawing. */
+    const drawn = (selector: string, t: number) =>
+      pose
+        .strokes(selector, t)
+        .flat()
+        .map(([x, y]): Point => [(x - move[4]) / move[0], (y - move[5]) / move[3]]);
+    /** The hand lies flat on the chest, half a hand and a gap below the chin. */
+    const strikes = ({ palm, fingertips }: typeof near, t: number) => {
+      const chest = drawn(".rs-gr-p", t);
+      const chin = Math.max(...drawn(".rs-gr-h > path.rs-gr-k", t).map(([, y]) => y));
+      return [palm(t), fingertips(t)].every((p) => inside(p, chest) && p[1] > chin + 7);
     };
-    const upright = timeline(css, "rs-gr-n-fo").filter((step) => step.at >= 0.3 && step.at < 0.7);
-    expect(upright).toHaveLength(8);
-    const { chest, chin } = front(0.5);
-    /** The hand lies flat on the chest: its palm and its fingertips are inside the outline. */
-    const lands = (side: "n" | "f", at: number) => {
-      for (const point of [PALM, FINGERTIPS]) {
-        const hand = beatHand(css, side, at, point);
-        expect(inside(hand, chest), `${side} at ${at}: ${hand}`).toBe(true);
-        // Half a hand and a gap below the chin
-        expect(hand[1], `${side} at ${at}`).toBeGreaterThan(chin + 7);
-      }
-    };
-    const [left, right] = [Math.min(...chest.map(([x]) => x)), Math.max(...chest.map(([x]) => x))];
-    upright.forEach(({ at }, i) => {
-      const [on, away] = i % 2 === 0 ? (["n", "f"] as const) : (["f", "n"] as const);
-      lands(on, at);
+    const beats = Array.from({ length: 8 }, (_, i) => 1.5 + i * 0.25);
+    beats.forEach((t, i) => {
+      const [on, away] = i % 2 === 0 ? [near, far] : [far, near];
+      expect(strikes(on, t), `beat ${i + 1}`).toBe(true);
       // The other one is thrown up and out to its own side, clear of the chest
-      const hand = beatHand(css, away, at);
-      if (away === "n") expect(hand[0], `beat ${i + 1}`).toBeLessThan(left - 20);
-      else expect(hand[0], `beat ${i + 1}`).toBeGreaterThan(right + 20);
-      expect(hand[1], `beat ${i + 1}`).toBeLessThan(beatHand(css, on, at)[1] - 10);
+      const xs = drawn(".rs-gr-p", t).map(([x]) => x);
+      const [x, y] = away.hand(t);
+      if (away === near) expect(x, `beat ${i + 1}`).toBeLessThan(Math.min(...xs) - 20);
+      else expect(x, `beat ${i + 1}`).toBeGreaterThan(Math.max(...xs) + 20);
+      expect(y, `beat ${i + 1}`).toBeLessThan(on.hand(t)[1] - 10);
     });
-    // About four beats in a second, far slower than the animal
-    const seconds = ((upright[1]?.at ?? 0) - (upright[0]?.at ?? 0)) * 5;
-    expect(seconds).toBeGreaterThanOrEqual(0.2);
-    expect(seconds).toBeLessThanOrEqual(0.3);
-    // Afterwards both rest at the chest
-    for (const side of ["n", "f"] as const) {
-      expect(distance(beatHand(css, side, 0.7), beatHand(css, side, 0.76))).toBeLessThan(0.01);
-      lands(side, 0.7);
-      lands(side, 0.76);
-    }
+    // No more than these: each hand comes to the chest four times, and the near one again to rest
+    const landings = (hand: typeof near) =>
+      moments(5, 0.01).filter((t) => strikes(hand, t) && !strikes(hand, t - 0.01)).length;
+    expect([landings(near), landings(far)]).toEqual([5, 4]);
+    for (const t of [3.5, 3.6, 3.7, 3.8])
+      for (const hand of [near, far]) {
+        expect(strikes(hand, t), `rest at ${t}`).toBe(true);
+        expect(distance(hand.hand(t), hand.hand(3.5))).toBeLessThan(0.01);
+      }
   });
 
-  it("FR-005, FR-007: the knuckles carry weight until it rises, and come down on the same place", () => {
-    const { css } = setup();
-    for (const side of ["n", "f"] as const) {
-      const place: Point = [KNUCKLES[0] + (side === "f" ? FAR : 0), KNUCKLES[1]];
-      for (const at of [0, 0.11, 0.18, 0.88, 0.92, 0.99, 1]) {
-        expect(distance(beatHand(css, side, at), place), `${side} at ${at}`).toBeLessThan(0.3);
+  it("FR-005, FR-007: both hands leave the ground at once, and come down on the same place", () => {
+    const { near, far } = scene("chest-beat");
+    const [left, back] = [near, far].map(({ hand }) => {
+      expect(hand("rest")[1]).toBeCloseTo(KNUCKLES[1]);
+      for (const t of moments(5)) {
+        if (t <= 0.9 || t >= 4.4)
+          expect(distance(hand(t), hand("rest")), `hand at ${t}`).toBeLessThan(0.3);
+        if (t >= 1.2 && t <= 4.1) expect(hand(t)[1], `hand at ${t}`).toBeLessThan(KNUCKLES[1] - 10);
       }
-      for (const at of [0.24, 0.3, 0.5, 0.76, 0.82]) {
-        expect(beatHand(css, side, at)[1], `${side} at ${at}`).toBeLessThan(KNUCKLES[1] - 10);
-      }
-    }
+      const up = moments(5, 0.02).filter((t) => hand(t)[1] < KNUCKLES[1] - 0.5);
+      return [up[0] ?? 0, up.at(-1) ?? 0];
+    }) as [number[], number[]];
+    left.forEach((t, i) => expect(Math.abs(t - (back[i] ?? 9))).toBeLessThan(0.1));
   });
 
-  it("FR-005, FR-006: the chest turns to the viewer while it stands, and the far arm comes before it", () => {
-    const { frame, css } = setup();
-    expect(css).toMatch(/\.rs-gr-ch\{[^}]*transform:scaleX\(0\)\}/);
-    expect(css).toMatch(/\.rs-gr-ch\{animation:rs-gr-open /);
-    const chest = keyframes(css, "rs-gr-open");
-    expect(stops(chest, "transform:scaleX(0)")).toEqual([0, 19, 86, 100]);
-    expect(stops(chest, "transform:scaleX(1)")).toEqual([29, 77]);
-    const cover = keyframes(css, "rs-gr-cover");
-    expect(stops(cover, "transform:scale(1)")).toEqual([0, 19, 86, 100]);
-    expect(stops(cover, "transform:scale(0)")).toEqual([29, 77]);
+  it("FR-005: the chest turns to the viewer while it stands, and the far arm comes before it", () => {
+    const { pose, part } = scene("chest-beat");
+    for (const t of [...moments(5), "rest"] as const) {
+      const [chest, cover] = [".rs-gr-ch", ".rs-gr-cv"].map((name) => pose.own(name, t)[0]);
+      if (t === "rest" || t <= 0.9 || t >= 4.4) expect([chest, cover], `at ${t}`).toEqual([0, 1]);
+      else if (t >= 1.5 && t <= 3.8) expect([chest, cover], `at ${t}`).toEqual([1, 0]);
+      // Its side hides the shoulder until the chest is there
+      expect((chest ?? 0) + (cover ?? 0)).toBeCloseTo(1);
+    }
     // The order of drawing: the chest, the far hand, the side of the trunk, the near hand
-    const [far, near] = [...frame.querySelectorAll(".rs-gr-ha")];
-    const order = [
-      frame.querySelector(".rs-gr-p"),
-      far,
-      frame.querySelector(".rs-gr-cv"),
-      near,
-    ] as Element[];
-    const all = [...frame.querySelectorAll("*")];
-    const places = order.map((element) => all.indexOf(element));
+    const all = pose.all("*");
+    const places = [
+      part(".rs-gr-p"),
+      part(".rs-gr-ha", "far"),
+      part(".rs-gr-cv"),
+      part(".rs-gr-ha"),
+    ].map((element) => all.indexOf(element));
     expect(places).toEqual([...places].sort((a, b) => a - b));
-    expect(places[0]).toBeGreaterThan(0);
-    // The far arm is placed as far forward as these tests reckon
-    expect(far?.closest(".rs-gr-far")?.getAttribute("transform")).toBe(`translate(${FAR} 0)`);
   });
 
-  it("FR-008: in the walk a hand or foot that is down stays on the ground marks, two thirds of the stride", () => {
-    const { frame, css } = setup({ behavior: "knuckle-walk" });
-    const speed = -(timeline(css, "rs-gr-w-g").at(-1)?.move[0] ?? 0);
-    expect(speed).toBeGreaterThan(20);
-    // The marks repeat after the way they make in one cycle
-    const marks = frame.querySelector(".rs-gr-g")?.getAttribute("d") ?? "";
-    const period = [...marks.slice(marks.indexOf("h")).matchAll(/(?:h|m)([\d.]+)/g)]
-      .slice(0, 6)
-      .reduce((sum, [, x]) => sum + Number(x), 0);
-    expect(period).toBeCloseTo(speed, 1);
-
-    /** The bob and the rock of the body: between two poses and back, as a cosine, twice in a stride. */
-    const sway = (part: string, name: string, t: number): Pose => {
-      const motion = appliedMotion(frame.querySelector(part) as Element, css);
-      expect(motion).toMatchObject({ name, seconds: 1 });
-      const time = 2 * t - (motion?.delay ?? 0);
-      return poseAt(css, name, (1 - Math.cos(2 * Math.PI * time)) / 4);
-    };
-
-    const [near, far] = [0, 1].map((side) => {
-      // The far limbs are drawn first
-      const limb = (part: string) => {
-        const element = [...frame.querySelectorAll(`.rs-gr-${part}`)][1 - side] as Element;
-        const motion = appliedMotion(element, css);
-        expect(motion?.seconds).toBe(2);
-        return { name: motion?.name ?? "", ahead: -(motion?.delay ?? 0) / 2 };
-      };
-      const root = (t: number): [string, Pose][] => [["r", sway(".rs-gr-r", "rs-gr-w-root", t)]];
-      const at = (part: string, t: number): [string, Pose] => {
-        const { name, ahead } = limb(part);
-        return [part, poseAt(css, name, t + ahead)];
-      };
-      const trunk = (t: number): [string, Pose] => ["t", sway(".rs-gr-t", "rs-gr-w-tr", t)];
-      return {
-        hand: (t: number) =>
-          carry(css, KNUCKLES, [at("ha", t), at("fo", t), at("up", t), trunk(t), ...root(t)]),
-        foot: (t: number) => carry(css, SOLE, [at("ft", t), at("sk", t), at("th", t), ...root(t)]),
-      };
-    });
-    if (!near || !far) throw new Error("two sides");
-
+  it("FR-008, FR-009: in the walk a hand or foot that is down stays on the ground marks, two thirds of the stride", () => {
+    const { pose, near, far } = scene("knuckle-walk");
+    const ground = (t: number) => pose.matrix(".rs-gr-g", t, ".rs-gr-a")[4];
     const N = 100;
+    const time = (i: number) => (i * 2) / N;
     /** For each hundredth of the stride, whether the limb stands. */
-    const standing = (limb: (t: number) => Point, ground: number) => {
-      const way = (i: number) => (limb(i / N)[0] - limb((i + 1) / N)[0]) * N;
-      const down = Array.from({ length: N }, (_, i) => limb(i / N)[1] > ground - 0.8 && way(i) > 0);
-      down.forEach((_, i) => {
-        // Between coming down and lifting off
-        if (![-2, -1, 0, 1, 2].every((j) => down.at((i + j) % N))) return;
-        expect(way(i), `the speed over the ground at ${i} %`).toBeGreaterThan(speed * 0.85);
-        expect(way(i), `the speed over the ground at ${i} %`).toBeLessThan(speed * 1.15);
+    const standing = (limb: (t: number) => Point, level: number) => {
+      const down = Array.from(
+        { length: N },
+        (_, i) => limb(time(i))[1] > level - 0.8 && limb(time(i))[0] > limb(time(i + 1))[0],
+      );
+      const lands = down.findIndex((d, i) => d && !down.at(i - 1));
+      const length = down.filter(Boolean).length;
+      expect(length / N).toBeGreaterThan(0.57);
+      expect(length / N).toBeLessThan(0.72);
+      for (let i = 0; i < length; i++) expect(down[(lands + i) % N], "in one piece").toBe(true);
+      expectPlanted(limb, ground, {
+        from: time(lands + 2),
+        to: time(lands + length - 3),
+        slack: 1.2,
+        repeat: ground(0) - ground(2 - 1e-6),
       });
-      return down;
+      return { down, lands: lands / N };
     };
     const steps = {
       nearHand: standing(near.hand, KNUCKLES[1]),
@@ -370,42 +288,76 @@ describe("Western lowland gorilla", () => {
       nearFoot: standing(near.foot, SOLE[1]),
       farFoot: standing(far.foot, SOLE[1]),
     };
-    for (const [name, down] of Object.entries(steps)) {
-      const share = down.filter(Boolean).length / N;
-      expect(share, name).toBeGreaterThan(0.57);
-      expect(share, name).toBeLessThan(0.72);
-    }
-    /** When the limb comes down, as a part of the stride. */
-    const landing = (down: boolean[]) => down.findIndex((d, i) => d && !down.at(i - 1)) / N;
-    const apart = (a: number, b: number) => {
-      const gap = Math.abs(a - b) % 1;
+    const apart = (a: { lands: number }, b: { lands: number }) => {
+      const gap = Math.abs(a.lands - b.lands);
       return Math.min(gap, 1 - gap);
     };
     // Diagonal pairs come down together, half a stride apart
-    expect(apart(landing(steps.nearHand), landing(steps.farFoot))).toBeLessThanOrEqual(0.06);
-    expect(apart(landing(steps.farHand), landing(steps.nearFoot))).toBeLessThanOrEqual(0.06);
-    expect(apart(landing(steps.nearHand), landing(steps.farHand))).toBeGreaterThan(0.44);
+    expect(apart(steps.nearHand, steps.farFoot)).toBeLessThanOrEqual(0.06);
+    expect(apart(steps.farHand, steps.nearFoot)).toBeLessThanOrEqual(0.06);
+    expect(apart(steps.nearHand, steps.farHand)).toBeGreaterThan(0.44);
     // There is always a hand and a foot on the ground
     for (let i = 0; i < N; i++) {
-      expect(steps.nearHand[i] || steps.farHand[i], `a hand at ${i} %`).toBe(true);
-      expect(steps.nearFoot[i] || steps.farFoot[i], `a foot at ${i} %`).toBe(true);
+      expect(steps.nearHand.down[i] || steps.farHand.down[i], `a hand at ${i} %`).toBe(true);
+      expect(steps.nearFoot.down[i] || steps.farFoot.down[i], `a foot at ${i} %`).toBe(true);
     }
   });
 
-  it("FR-009: the marks on the ground are there in the walk only", () => {
-    const { css } = setup();
-    expect(css).toMatch(/\.rs-gr-g\{[^}]*display:none\}/);
-    expect(css).toMatch(/\.rs-gr-b-knuckle-walk \.rs-gr-g\{display:inline\}/);
+  it("FR-008: the near foot stays behind the near hand without touching it", () => {
+    const { pose, part } = scene("knuckle-walk");
+    for (const t of moments(2)) {
+      const [foot, hand] = [".rs-gr-ft", ".rs-gr-ha"].map((name) =>
+        pose.strokes(part(name), t).flat(),
+      ) as [Point[], Point[]];
+      const gap = Math.min(...foot.map((a) => Math.min(...hand.map((b) => distance(a, b)))));
+      expect(gap, `gap at ${t}`).toBeGreaterThan(0.25);
+      expect(pose.box(part(".rs-gr-ft"), t).x).toBeLessThan(pose.box(part(".rs-gr-ha"), t).left);
+    }
   });
 
-  it("FR-011: only the crest, the height of the crown, the saddle's edge and the size differ in the female", () => {
-    const { css } = setup();
-    const rules = [...css.matchAll(/\.rs-gr-m-(\w+) ([^{]+)\{([^}]*)\}/g)].map((m) => m.slice(1));
-    expect(rules).toEqual([
-      ["female", ".rs-gr-x", "display:none"],
-      ["female", ".rs-gr-c", expect.stringMatching(/^transform:scale\(\.\d+,\.\d+\)$/)],
-      ["female", ".rs-gr-a", expect.stringMatching(/scale\(\.\d+\)$/)],
-    ]);
+  it("FR-009: the marks on the ground are there in the walk only, and lie on each other at the seam", () => {
+    expect(scene("chest-beat").pose.opacity(".rs-gr-g", 0)).toBe(0);
+    const { pose } = scene("knuckle-walk");
+    expect(pose.opacity(".rs-gr-g", 0)).toBe(1);
+    const marks = (t: number) =>
+      pose
+        .strokes(".rs-gr-g", t)
+        .map((line) => [line[0]?.[0] ?? 0, line.at(-1)?.[0] ?? 0] as Point)
+        .filter(([from, to]) => to > 0 && from < 100);
+    const [before, after] = [marks(2 - 1e-6), marks(0)];
+    expect(before.length).toBeGreaterThan(5);
+    expect(after).toHaveLength(before.length);
+    before.forEach((mark, i) => expect(distance(mark, after[i] as Point)).toBeLessThan(0.1));
+  });
+
+  it("SC-002: nothing jumps at the seam", () => {
+    // The marks repeat after the way they make, see FR-009
+    expectSeamless(scene("chest-beat").pose);
+    expectSeamless(scene("knuckle-walk").pose, ".rs-gr-g");
+  });
+
+  it("reduced motion: it stands on its knuckles and soles, in the walk with the marks", () => {
+    for (const behavior of ["chest-beat", "knuckle-walk"] as const) {
+      const { near, far } = scene(behavior);
+      for (const { hand, foot, heel } of [near, far]) {
+        expect(hand("rest")[1]).toBeCloseTo(KNUCKLES[1]);
+        for (const point of [foot, heel]) expect(point("rest")[1]).toBeCloseTo(SOLE[1]);
+      }
+    }
+  });
+
+  it("FR-011: the female has no crest and no edge of the saddle, a lower crown and a smaller body", () => {
+    const [male, female, albino] = (["silverback", "female", "albino"] as const).map((morph) =>
+      poseOf(setup({ morph }).frame),
+    ) as [ReturnType<typeof poseOf>, ReturnType<typeof poseOf>, ReturnType<typeof poseOf>];
+    for (const crest of male.all(".rs-gr-x")) expect(male.opacity(crest, 0)).toBe(1);
+    for (const crest of female.all(".rs-gr-x")) expect(female.opacity(crest, 0)).toBe(0);
+    const size = female.matrix(".rs-gr-a", 0)[0] / male.matrix(".rs-gr-a", 0)[0];
+    expect(size).toBeLessThan(0.98);
+    expect(size).toBeGreaterThan(0.9);
+    const crown = (pose: typeof male) => pose.box(".rs-gr-c", 0).height;
+    expect(crown(female)).toBeLessThan(crown(male) * size * 0.8);
+    expect(albino.strokes(".rs-gr-a", 0)).toEqual(male.strokes(".rs-gr-a", 0));
   });
 
   it("FR-011, FR-012: the colors of the three, and what mono cuts out", () => {

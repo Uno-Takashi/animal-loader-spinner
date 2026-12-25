@@ -1,137 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../../src/mammals/red-kangaroo";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, keyframes, lightness, spinnerSetup } from "../helpers";
+import { lightness, spinnerSetup } from "../helpers";
+import { type Point, apply, expectPlanted, expectSeamless, poseOf } from "../pose";
 
-// The requirements in specs/047-red-kangaroo/spec.md that can be verified from the structure. The look is
-// verified with the videos and stills attached to the PR.
-//
-// The pose at a time is worked out from the artwork and the CSS as a browser would do it, so that these tests
-// fail when a foot slides or a joint comes apart, not only when a number is changed.
+// The requirements in specs/047-red-kangaroo/spec.md that can be verified from the structure and from where the
+// parts are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(RedKangarooSpinner);
-
-type Point = [number, number];
-/** a c e / b d f, as in SVG. */
-type Matrix = [number, number, number, number, number, number];
-
-const times = (m: Matrix, n: Matrix): Matrix => [
-  m[0] * n[0] + m[2] * n[1],
-  m[1] * n[0] + m[3] * n[1],
-  m[0] * n[2] + m[2] * n[3],
-  m[1] * n[2] + m[3] * n[3],
-  m[0] * n[4] + m[2] * n[5] + m[4],
-  m[1] * n[4] + m[3] * n[5] + m[5],
-];
-const apply = (m: Matrix, [x, y]: Point): Point => [
-  m[0] * x + m[2] * y + m[4],
-  m[1] * x + m[3] * y + m[5],
-];
-
-/** The functions of a transform with their numbers: `[["rotate", [12]], ...]`. */
-const functions = (text: string): [string, number[]][] =>
-  [...text.matchAll(/(\w+)\(([^)]*)\)/g)].map(([, name = "", args = ""]) => [
-    name,
-    (args.match(/-?[\d.]+/g) ?? []).map(Number),
-  ]);
-
-function matrix(list: [string, number[]][]): Matrix {
-  let m: Matrix = [1, 0, 0, 1, 0, 0];
-  for (const [name, [a = 0, b = 0]] of list) {
-    const turn = (a * Math.PI) / 180;
-    const next: Record<string, Matrix> = {
-      translate: [1, 0, 0, 1, a, b],
-      translateX: [1, 0, 0, 1, a, 0],
-      translateY: [1, 0, 0, 1, 0, a],
-      scale: [a, 0, 0, a, 0, 0],
-      scaleY: [1, 0, 0, a, 0, 0],
-      rotate: [Math.cos(turn), Math.sin(turn), -Math.sin(turn), Math.cos(turn), 0, 0],
-    };
-    const step = next[name];
-    if (!step) throw new Error(`teach the test ${name}()`);
-    m = times(m, step);
-  }
-  return m;
-}
-
-/** The progress of cubic-bezier(x1, 0, x2, 1) at x. */
-function bezier(x: number, x1: number, x2: number): number {
-  let [low, high] = [0, 1];
-  for (let i = 0; i < 40; i++) {
-    const s = (low + high) / 2;
-    if (3 * s * (1 - s) ** 2 * x1 + 3 * s * s * (1 - s) * x2 + s ** 3 < x) low = s;
-    else high = s;
-  }
-  return 3 * low * low * (1 - low) + low ** 3;
-}
-const EASING: Record<string, (x: number) => number> = {
-  linear: (x) => x,
-  "ease-in": (x) => bezier(x, 0.42, 1),
-  "ease-out": (x) => bezier(x, 0, 0.58),
-  "ease-in-out": (x) => bezier(x, 0.42, 0.58),
-};
-
-/** What the last rule outside the keyframes gives the element for a property. */
-function declared(element: Element, css: string, property: string): string | undefined {
-  let value: string | undefined;
-  const rules = css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
-  for (const [, selector = "", body = ""] of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const found = new RegExp(`(?:^|;)${property}:([^;]+)`).exec(body)?.[1];
-    if (found && element.matches(selector.trim())) value = found;
-  }
-  return value;
-}
-
-/** The value of a property of the element as a function of the time in seconds, its motion included. */
-function valueOf(element: Element, css: string, property: string): (time: number) => string {
-  const motion = appliedMotion(element, css);
-  const still = declared(element, css, property) ?? "";
-  if (!motion) return () => still;
-  const ease = new RegExp(`${motion.name} calc\\([^)]*\\)\\) ([\\w-]+) infinite`).exec(css)?.[1];
-  const steps = [...keyframes(css, motion.name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)]
-    .flatMap(([, stops = "", body = ""]) =>
-      stops.split(",").map((stop) => ({
-        at: Number.parseFloat(stop) / 100,
-        value: new RegExp(`(?:^|;)${property}:([^;]+)`).exec(body)?.[1] ?? "",
-        ease: /animation-timing-function:([\w-]+)/.exec(body)?.[1] ?? ease ?? "",
-      })),
-    )
-    .sort((a, b) => a.at - b.at);
-  return (time) => {
-    const now = ((((time - motion.delay) / motion.seconds) % 1) + 1) % 1;
-    const next = Math.max(
-      steps.findIndex((step) => step.at >= now),
-      1,
-    );
-    const [from, to] = [steps[next - 1], steps[next]];
-    if (!from || !to) throw new Error(`${motion.name} has no keyframe at ${now}`);
-    const share = EASING[from.ease]?.((now - from.at) / (to.at - from.at)) ?? Number.NaN;
-    const target = (to.value.match(/-?[\d.]+/g) ?? []).map(Number);
-    let i = 0;
-    return from.value.replace(/-?[\d.]+/g, (n) => {
-      const a = Number(n);
-      // Not String(): 1e-16 would be read as two numbers
-      return (a + ((target[i++] ?? Number.NaN) - a) * share).toFixed(6);
-    });
-  };
-}
-
-/** From the coordinates the element is drawn in to those of the frame, by the time in seconds. */
-function placeOf(element: Element, css: string): (time: number) => Matrix {
-  const steps: ((time: number) => Matrix)[] = [];
-  for (let e: Element | null = element; e && e.tagName !== "svg"; e = e.parentElement) {
-    const drawn = matrix(functions(e.getAttribute("transform") ?? ""));
-    const [ox = 0, oy = 0] = (declared(e, css, "transform-origin")?.match(/-?[\d.]+/g) ?? []).map(
-      Number,
-    );
-    const moved = valueOf(e, css, "transform");
-    const before = times(drawn, [1, 0, 0, 1, ox, oy]);
-    steps.unshift((time) =>
-      times(times(before, matrix(functions(moved(time)))), [1, 0, 0, 1, -ox, -oy]),
-    );
-  }
-  return (time) => steps.map((step) => step(time)).reduce(times);
-}
 
 /** Points of the artwork, in the coordinates they are drawn in. */
 const BALL: Point = [56, 91];
@@ -143,29 +19,23 @@ const HIP: Point = [43, 62];
 const PALM: Point = [66.7, 67.8];
 const MUZZLE: Point = [82, 29];
 
-type Behavior = "hop" | "tail-walk" | "forearm-lick";
+/** The behaviors with the seconds of one hop, one stride and one lick of the forearm. */
+const SECONDS = { hop: 1.1, "tail-walk": 2, "forearm-lick": 5 };
+type Behavior = keyof typeof SECONDS;
+const BEHAVIORS = Object.keys(SECONDS) as Behavior[];
 
-/** Where points of the body are, by the share of the cycle of one hop, one stride or one lick. */
-function body(behavior: Behavior, seconds: number) {
-  const { frame, css } = setup({ behavior });
-  const first = (selector: string) => {
-    const found = [...frame.querySelectorAll(selector)].find((e) => !e.closest(".rs-rk-far"));
-    if (!found) throw new Error(`no ${selector}`);
-    return found;
-  };
+/** Where points of the near side of the body are, by the share of one hop, one stride or one lick. */
+function body(behavior: Behavior) {
+  const seconds = SECONDS[behavior];
+  const pose = poseOf(setup({ behavior }).frame);
   const at = (selector: string, point: Point) => {
-    const place = placeOf(first(selector), css);
-    return (share: number) => apply(place(share * seconds), point);
+    const near = pose.all(selector).filter((e) => !e.closest(".rs-rk-far"));
+    if (near.length !== 1) throw new Error(`${near.length} near parts are ${selector}`);
+    return (share: number) => pose.point(near[0] as Element, point, share * seconds);
   };
-  const links = [...frame.querySelectorAll(".rs-rk-t0,.rs-rk-ta,.rs-rk-tb,.rs-rk-tc")].map((link) =>
-    placeOf(link, css),
-  );
-  const ground = first(".rs-rk-gr");
-  const offset = valueOf(ground, css, "stroke-dashoffset");
-  const scale = placeOf(ground, css)(0)[0];
+  const links = pose.all(".rs-rk-t0,.rs-rk-ta,.rs-rk-tb,.rs-rk-tc");
   return {
-    frame,
-    css,
+    pose,
     at,
     ball: at(".rs-rk-r", BALL),
     toe: at(".rs-rk-r", TOE),
@@ -178,42 +48,29 @@ function body(behavior: Behavior, seconds: number) {
     muzzle: at(".rs-rk-d", MUZZLE),
     /** The underside of the tail at the beginning of each of its eight pieces, then the tip. */
     tail: (share: number) => {
-      const places = links.map((link) => link(share * seconds));
+      const places = links.map((link) => pose.matrix(link, share * seconds));
       return [
         ...places.map((m) => ({ center: apply(m, [0, 0]), radius: 7 * Math.hypot(m[0], m[1]) })),
-        { center: apply(places.at(-1) as Matrix, [8.5, 0]), radius: 0 },
+        { center: apply(places.at(-1) as (typeof places)[0], [8.5, 0]), radius: 0 },
       ];
     },
-    /** How far the ground has moved to the left, in the coordinates of the frame. */
-    passed: (share: number) => Number.parseFloat(offset(share * seconds)) * scale,
+    /** How far the ground has moved to the right. A larger offset moves the dashes back along the line. */
+    ground: (share: number) =>
+      -Number.parseFloat(pose.value(".rs-rk-gr", "stroke-dashoffset", share * seconds) ?? "") *
+      SCALE,
   };
 }
 
 const SHARES = Array.from({ length: 100 }, (_, i) => i / 100);
 const between = (from: number, to: number) => SHARES.filter((t) => t >= from && t <= to);
+/** The size of the figure in the frame. */
+const SCALE = 0.89;
 /** The ground under the feet, in the frame. */
-const GROUND = 91 * 0.89 + 9.5;
+const GROUND = 91 * SCALE + 9.5;
+/** The length after which the pattern of the ground repeats. */
+const REPEAT = 38 * SCALE;
 const x = (p: Point) => p[0];
 const y = (p: Point) => p[1];
-
-/** Fails unless the point moves back exactly as the ground does while it carries weight. */
-function expectPlanted(
-  point: (share: number) => Point,
-  passed: (share: number) => number,
-  from: number,
-  to: number,
-  slack: number,
-) {
-  const n = 20;
-  for (let i = 0; i <= n; i++) {
-    const t = from + ((to - from) * i) / n;
-    const ground = passed(t % 1) - passed(from) + (t >= 1 ? passed(0.9999) : 0);
-    expect(Math.abs(x(point(from)) - ground - x(point(t % 1))), `slides at ${t}`).toBeLessThan(
-      slack,
-    );
-    expect(Math.abs(y(point(t % 1)) - y(point(from))), `height at ${t}`).toBeLessThan(slack);
-  }
-}
 
 describe("Red kangaroo", () => {
   describeSpinnerContract(RedKangarooSpinner, RED_KANGAROO_INFO, {
@@ -256,7 +113,7 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-003: the tail is about three quarters of head and body, and tapers", () => {
-    const { tail, at, muzzle } = body("forearm-lick", 5);
+    const { tail, at, muzzle } = body("forearm-lick");
     const points = tail(0);
     const length = points
       .slice(1)
@@ -286,23 +143,23 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-004: both hind legs, and in the gaits both arms, always move together", () => {
-    for (const behavior of ["hop", "tail-walk", "forearm-lick"] as const) {
-      const { frame, css } = setup({ behavior });
+    for (const behavior of BEHAVIORS) {
+      const { pose } = body(behavior);
       const pairs = ["r", "m", "s", "h", ...(behavior === "forearm-lick" ? [] : ["u", "e", "w"])];
       for (const part of pairs) {
-        const [far, near] = frame.querySelectorAll(`.rs-rk-${part}`);
-        expect(far?.closest(".rs-rk-far")).toBeTruthy();
-        expect(near?.closest(".rs-rk-far")).toBeNull();
-        expect(appliedMotion(far as Element, css)).toEqual(appliedMotion(near as Element, css));
+        const [far, near] = pose.all(`.rs-rk-${part}`) as [Element, Element];
+        expect(far.closest(".rs-rk-far")).toBeTruthy();
+        expect(near.closest(".rs-rk-far")).toBeNull();
+        expect(pose.motion(far)).toEqual(pose.motion(near));
       }
-      if (behavior === "forearm-lick") continue;
-      expect(appliedMotion(frame.querySelector(".rs-rk-r") as Element, css)).toBeDefined();
+      if (behavior !== "forearm-lick")
+        expect(pose.motion(pose.all(".rs-rk-r")[0] as Element)).toBeDefined();
     }
   });
 
   it("FR-005: in the hop the feet stand still on the passing ground, then leave it, the toes last", () => {
-    const { ball, toe, heel, passed } = body("hop", 1.1);
-    expectPlanted(ball, passed, 0, 0.2, 0.7);
+    const { ball, toe, heel, ground } = body("hop");
+    expectPlanted(ball, ground, { from: 0, to: 0.2, slack: 0.7, repeat: REPEAT });
     expect(y(ball(0.1))).toBeCloseTo(GROUND, 0);
     // The toes push off after the heel and the ball have risen
     expect(y(heel(0.26))).toBeLessThan(GROUND - 5);
@@ -317,12 +174,12 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-005: the heel stays off the ground in the hop: only the forefoot lands", () => {
-    const { heel } = body("hop", 1.1);
+    const { heel } = body("hop");
     for (const t of SHARES) expect(y(heel(t)), `heel at ${t}`).toBeLessThan(GROUND - 3);
   });
 
   it("FR-005: the body is lowest in the middle of the contact and highest in the flight", () => {
-    const { hip } = body("hop", 1.1);
+    const { hip } = body("hop");
     const heights = SHARES.map((t) => y(hip(t)));
     expect(SHARES[heights.indexOf(Math.max(...heights))]).toBeCloseTo(0.15, 1);
     expect(SHARES[heights.indexOf(Math.min(...heights))]).toBeCloseTo(0.65, 1);
@@ -332,7 +189,7 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-005: the legs trail behind first and then swing forward under the body", () => {
-    const { ball, hip } = body("hop", 1.1);
+    const { ball, hip } = body("hop");
     const ahead = (t: number) => x(ball(t)) - x(hip(t));
     expect(ahead(0.4)).toBeLessThan(-12);
     expect(ahead(0.48)).toBeLessThan(-22);
@@ -343,7 +200,7 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-005: while the legs trail, shank and foot stay two parts with a bend at the ankle", () => {
-    const { knee, ankle, ball, hip } = body("hop", 1.1);
+    const { knee, ankle, ball, hip } = body("hop");
     const direction = (p: Point, q: Point) =>
       (Math.atan2(y(q) - y(p), x(q) - x(p)) * 180) / Math.PI;
     for (const t of between(0.44, 0.58)) {
@@ -362,20 +219,20 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-006: the tail is held out behind: low on landing, high in the flight, never on the ground", () => {
-    const { tail } = body("hop", 1.1);
+    const { tail } = body("hop");
     const tip = (t: number) => tail(t).at(-1)?.center as Point;
     const root = (t: number) => tail(t)[0]?.center as Point;
     for (const t of SHARES) {
       expect(x(root(t)) - x(tip(t)), `reach at ${t}`).toBeGreaterThan(30);
       for (const { center, radius } of tail(t))
-        expect(y(center) + radius * 0.89).toBeLessThan(GROUND - 3);
+        expect(y(center) + radius * SCALE).toBeLessThan(GROUND - 3);
     }
     expect(y(tip(0.12))).toBeGreaterThan(y(root(0.12)) + 8);
     expect(y(tip(0.6))).toBeLessThan(y(root(0.6)) + 1);
   });
 
   it("FR-006: the trunk leans forward, 20 to 35 degrees from the level", () => {
-    const { at } = body("hop", 1.1);
+    const { at } = body("hop");
     const [back, front] = [at(".rs-rk-k", HIP), at(".rs-rk-k", [57.8, 38.3])];
     for (const t of SHARES) {
       const [a, b] = [back(t), front(t)];
@@ -386,12 +243,8 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-004: no joint comes apart, and knee and ankle bend the right way", () => {
-    for (const [behavior, seconds] of [
-      ["hop", 1.1],
-      ["tail-walk", 2],
-      ["forearm-lick", 5],
-    ] as const) {
-      const { at, thigh, hip, knee, ankle, ball } = body(behavior, seconds);
+    for (const behavior of BEHAVIORS) {
+      const { at, thigh, hip, knee, ankle, ball } = body(behavior);
       // A part turns around the point where it meets the part before it
       for (const [part, before, point] of [
         ["s", "m", ANKLE],
@@ -422,11 +275,11 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-007: hands, tail and hind feet take the ground in that order and hold it", () => {
-    const { ball, palm, tail, passed } = body("tail-walk", 2);
+    const { ball, palm, tail, ground } = body("tail-walk");
     const joint = (t: number) => tail(t)[5]?.center as Point;
-    expectPlanted(palm, passed, 0.02, 0.6, 1.6);
-    expectPlanted(joint, passed, 0.27, 0.7, 1);
-    expectPlanted(ball, passed, 0.55, 1.18, 0.7);
+    expectPlanted(palm, ground, { from: 0.02, to: 0.6, slack: 1.6, repeat: REPEAT });
+    expectPlanted(joint, ground, { from: 0.27, to: 0.7, slack: 1, repeat: REPEAT });
+    expectPlanted(ball, ground, { from: 0.55, to: 1.18, slack: 0.7, repeat: REPEAT });
     // The underside of the tail is on the ground while it is planted, and off it before and after
     const under = (t: number) =>
       Math.max(...tail(t).map(({ center, radius }) => y(center) + radius));
@@ -441,7 +294,7 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-007: both hind legs swing forward while hands and tail carry the body", () => {
-    const { ball, toe, heel, hip } = body("tail-walk", 2);
+    const { ball, toe, heel, hip } = body("tail-walk");
     expect(x(ball(0.27)) - x(hip(0.27))).toBeLessThan(-3);
     expect(x(ball(0.55)) - x(hip(0.55))).toBeGreaterThan(14);
     for (const t of between(0.33, 0.48))
@@ -452,17 +305,16 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-007: the head is held low, with the muzzle under the back", () => {
-    const { muzzle, hip } = body("tail-walk", 2);
+    const { muzzle, hip } = body("tail-walk");
     for (const t of SHARES) expect(y(muzzle(t))).toBeGreaterThan(y(hip(t)));
   });
 
   it("FR-008: only the near forearm is lifted and licked, and the kangaroo stands on feet and tail", () => {
-    const { frame, css } = setup({ behavior: "forearm-lick" });
-    for (const part of frame.querySelectorAll(
+    const { pose, tail, heel, toe, at } = body("forearm-lick");
+    for (const part of pose.all(
       ".rs-rk-r,.rs-rk-m,.rs-rk-s,.rs-rk-h,.rs-rk-b,.rs-rk-k,.rs-rk-t0,.rs-rk-ta,.rs-rk-tb,.rs-rk-tc,.rs-rk-far .rs-rk-u,.rs-rk-gr",
     ))
-      expect(appliedMotion(part, css), part.getAttribute("class") ?? "").toBeUndefined();
-    const { tail, heel, toe, at } = body("forearm-lick", 5);
+      expect(pose.motion(part), part.getAttribute("class") ?? "").toBeUndefined();
     expect(y(heel(0))).toBeCloseTo(GROUND, 0);
     expect(y(toe(0))).toBeCloseTo(GROUND, 0);
     const down = tail(0).filter(({ center, radius }) => y(center) + radius > GROUND - 1.2);
@@ -474,7 +326,7 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-008: the muzzle goes along the forearm three times, close to it, and the tongue shows only then", () => {
-    const { frame, css, muzzle, at } = body("forearm-lick", 5);
+    const { muzzle, at } = body("forearm-lick");
     const [elbow, wrist] = [at(".rs-rk-e", [57.5, 52]), at(".rs-rk-e", [65, 60])];
     const licks = between(0.31, 0.71);
     for (const t of licks) {
@@ -487,26 +339,23 @@ describe("Red kangaroo", () => {
     const moves = licks.slice(1).map((t, i) => Math.sign(x(muzzle(t)) - x(muzzle(licks[i] ?? 0))));
     const turns = moves.filter((move, i) => i > 0 && move !== moves[i - 1]);
     expect(turns).toHaveLength(5); // there and back, three times
-    const tongue = frame.querySelector(".rs-rk-to") as Element;
-    const size = valueOf(tongue, css, "transform");
-    const shown = (t: number) => Number(/scaleY\((-?[\d.]+)\)/.exec(size(t * 5))?.[1]);
+    /** How far the tongue is out at a share of the cycle. */
+    const tongue = (behavior: Behavior) => {
+      const { pose } = body(behavior);
+      return (t: number) => pose.matrix(".rs-rk-to", t * SECONDS[behavior], ".rs-rk-d")[3];
+    };
+    const shown = tongue("forearm-lick");
     for (const t of between(0.34, 0.69)) expect(shown(t)).toBe(1);
     for (const t of [...between(0, 0.27), ...between(0.75, 0.99)]) expect(shown(t)).toBe(0);
     for (const behavior of ["hop", "tail-walk"] as const) {
-      const other = setup({ behavior });
-      const hidden = other.frame.querySelector(".rs-rk-to") as Element;
-      expect(appliedMotion(hidden, other.css)).toBeUndefined();
-      expect(declared(hidden, other.css, "transform")).toBe("scaleY(0)");
+      const hidden = tongue(behavior);
+      for (const t of SHARES) expect(hidden(t)).toBe(0);
     }
   });
 
-  it("SC-002: every part is where it began at the end of the cycle, and nothing jumps on the way", () => {
-    for (const [behavior, seconds] of [
-      ["hop", 1.1],
-      ["tail-walk", 2],
-      ["forearm-lick", 5],
-    ] as const) {
-      const { ball, palm, muzzle, knee, tail } = body(behavior, seconds);
+  it("SC-002: nothing jumps on the way", () => {
+    for (const behavior of BEHAVIORS) {
+      const { ball, palm, muzzle, knee, tail } = body(behavior);
       const tip = (t: number) => tail(t).at(-1)?.center as Point;
       for (const [name, point] of Object.entries({ ball, palm, muzzle, knee, tip }))
         for (const t of SHARES) {
@@ -517,31 +366,13 @@ describe("Red kangaroo", () => {
     }
   });
 
-  it("SC-002: the ground repeats without a jump: it moves by whole lengths of its pattern", () => {
-    for (const behavior of ["hop", "tail-walk"] as const) {
-      const { frame, css } = setup({ behavior });
-      const ground = frame.querySelector(".rs-rk-gr") as Element;
-      const pattern = (declared(ground, css, "stroke-dasharray") ?? "")
-        .split(" ")
-        .reduce((sum, dash) => sum + Number(dash), 0);
-      const name = appliedMotion(ground, css)?.name ?? "";
-      const offsets = [...keyframes(css, name).matchAll(/stroke-dashoffset:([\d.]+)/g)].map((m) =>
-        Number(m[1]),
-      );
-      expect(offsets).toHaveLength(2);
-      expect(offsets[0]).toBe(0);
-      expect((offsets[1] ?? 0) / pattern).toBeGreaterThan(0);
-      expect((offsets[1] ?? 0) % pattern).toBe(0);
-    }
+  it("SC-002: no motion jumps where it begins again, and the ground moves by whole patterns", () => {
+    for (const behavior of BEHAVIORS) expectSeamless(body(behavior).pose);
   });
 
   it("SC-002: nose, ears, tail and feet stay inside the frame", () => {
-    for (const [behavior, seconds] of [
-      ["hop", 1.1],
-      ["tail-walk", 2],
-      ["forearm-lick", 5],
-    ] as const) {
-      const { muzzle, at, tail, toe, palm } = body(behavior, seconds);
+    for (const behavior of BEHAVIORS) {
+      const { muzzle, at, tail, toe, palm } = body(behavior);
       const ears = [at(".rs-rk-d", [65, 3.6]), at(".rs-rk-q", [54, 4.5])];
       for (const t of SHARES) {
         const { center, radius } = tail(t).at(-2) as { center: Point; radius: number };

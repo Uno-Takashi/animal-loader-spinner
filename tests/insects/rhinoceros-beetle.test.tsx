@@ -3,118 +3,59 @@ import {
   RHINOCEROS_BEETLE_INFO,
   RhinocerosBeetleSpinner,
 } from "../../src/insects/rhinoceros-beetle";
+import type { RhinocerosBeetleBehavior } from "../../src/insects/rhinoceros-beetle";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, keyframes, lightness, spinnerSetup } from "../helpers";
+import { contrast, lightness, spinnerSetup } from "../helpers";
+import {
+  type Point,
+  type Pose,
+  type Target,
+  type Time,
+  apply,
+  boxOf,
+  distance,
+  expectSeamless,
+  isInside,
+  isOver,
+  moments,
+  poseOf,
+  strokesOf,
+  turnOf,
+} from "../pose";
 
-// The requirements in specs/034-rhinoceros-beetle/spec.md that can be verified from the structure. The
-// look is verified with the videos and stills attached to the PR.
+// The requirements in specs/034-rhinoceros-beetle/spec.md that can be verified from the structure and from
+// where the parts are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(RhinocerosBeetleSpinner);
+const posed = (behavior: RhinocerosBeetleBehavior) => poseOf(setup({ behavior }).frame);
+const BEHAVIORS = RHINOCEROS_BEETLE_INFO.behaviors;
 
-type Point = [number, number];
-/** What the functions of a transform (and the opacity) say. */
-type Pose = { x: number; y: number; turn: number; size: number; opacity: number };
+/** The artwork, turned so that the trunk of the tree lies level: "up" here is away from the bark. */
+const LEVEL = "svg > g";
+/** The part of the animal itself, not its second copy in the rim behind it. */
+const own = (part: string) => `${part}:not(.rs-rb-edge *)`;
+const HEAD = own(".rs-rb-head");
+const TRUNK = ".rs-rb-trunk:has(> .rs-rb-head):not(.rs-rb-edge *)";
 
-const LEGS = ["n1", "n2", "n3", "f1", "f2", "f3"];
+const ends = (strokes: Point[][]) => strokes.map((stroke) => stroke.at(-1) as Point);
 
-/** Reads the functions of a transform. The angles of the legs are looked up in `vars`. */
-function pose(value: string, vars: Record<string, number> = {}): Pose {
-  const plain = value
-    .replace(/calc\(var\((--[\w-]+)\)\*([\d.]+)\)/g, (_, n, k) =>
-      `${vars[n] ?? NaN}`.concat(`*${k}`),
-    )
-    .replace(/var\((--[\w-]+)\)/g, (_, name) => `${vars[name] ?? NaN}`);
-  const [, turn = "0", factor = "1"] =
-    /rotate\((-?[\d.]+)(?:deg)?(?:\*([\d.]+))?\)/.exec(plain) ?? [];
-  const [, x = "0", y = "0"] = /translate\((-?[\d.]+)px,(-?[\d.]+)px\)/.exec(plain) ?? [];
-  const size = /scale\((-?[\d.]+)/.exec(plain)?.[1] ?? "1";
-  const opacity = /opacity:([\d.]+)/.exec(plain)?.[1] ?? "1";
-  expect(plain).not.toContain("NaN");
-  return {
-    x: Number(x),
-    y: Number(y),
-    turn: Number(turn) * Number(factor),
-    size: Number(size),
-    opacity: Number(opacity),
-  };
-}
+/** How far an element is turned in the group around it that is given. */
+const turn = (pose: Pose, target: Target, within: Target) => (t: Time) =>
+  turnOf(pose.matrix(target, t, within));
 
-/** The keyframes as a list of times (0 to 1) and poses, in order of time. */
-function timeline(css: string, name: string, vars?: Record<string, number>) {
-  return [...keyframes(css, name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)]
-    .flatMap(([, times = "", value = ""]) =>
-      times.split(",").map((time) => ({ at: Number.parseFloat(time) / 100, ...pose(value, vars) })),
-    )
-    .sort((a, b) => a.at - b.at);
-}
+/** Where the outline of an element is, with the trunk of the tree level. */
+const level = (pose: Pose, element: Element, t: Time): Point[] =>
+  strokesOf(element)
+    .flat()
+    .map((point) => apply(pose.matrix(element, t, LEVEL), point));
 
-/** The declarations of the rule with exactly this selector. */
-function rule(css: string, selector: string): string {
-  const body = css.split("\n").find((line) => line.startsWith(`${selector}{`));
-  if (body === undefined) throw new Error(`no rule ${selector}`);
-  return body.slice(selector.length + 1, -1);
-}
-
-function origin(css: string, selector: string): Point {
-  const [, x, y] = /transform-origin:([\d.]+)px ([\d.]+)px/.exec(rule(css, selector)) ?? [];
-  return [Number(x), Number(y)];
-}
-
-function turned([x, y]: Point, [a, b]: Point, degrees: number): Point {
-  const t = (degrees * Math.PI) / 180;
-  return [
-    a + (x - a) * Math.cos(t) - (y - b) * Math.sin(t),
-    b + (x - a) * Math.sin(t) + (y - b) * Math.cos(t),
-  ];
-}
-
-/** The numbers of a path that is written with absolute M and L only. */
-function points(element: Element | null | undefined): Point[] {
-  const d = element?.getAttribute("d") ?? "";
-  return [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-}
-
-/** How far the upper end of a leg is from its place on the body, for one pose of both. */
-function gap(
-  frame: HTMLElement,
-  css: string,
-  leg: string,
-  body: Pose,
-  shin: number,
-  thigh: number,
-) {
-  const ankle = origin(css, `.rs-rb-${leg}t`);
-  const knee = origin(css, `.rs-rb-${leg}f`);
-  const hip = points(frame.querySelector(`.rs-rb-${leg}f`)).at(-1) as Point;
-  const [hx, hy] = turned(turned(hip, knee, thigh), ankle, shin);
-  const [bx, by] = turned(hip, origin(css, ".rs-rb-trunk"), body.turn);
-  return Math.hypot(hx - bx - body.x, hy - by - body.y);
-}
-
-function angles(css: string, part: string): Record<string, number> {
-  return Object.fromEntries(
-    [...rule(css, part).matchAll(/(--rs-rb-\w+):(-?[\d.]+)deg/g)].map((m) => [m[1], Number(m[2])]),
+const barkOf = (pose: Pose) => {
+  const [bark] = pose.all("rect.rs-rb-bark") as [Element];
+  const [x = NaN, top = NaN, width = NaN, height = NaN] = ["x", "y", "width", "height"].map((n) =>
+    Number(bark.getAttribute(n)),
   );
-}
-
-/** The parts of the animal, without their second copies in the rim behind it. */
-function own(frame: HTMLElement, selector: string): Element[] {
-  return [...frame.querySelectorAll(selector)].filter((e) => !e.closest(".rs-rb-edge"));
-}
-
-/** The contrast ratio of WCAG between two colors written as #rrggbb. */
-function contrast(a: string, b: string): number {
-  const [high = 0, low = 0] = [a, b]
-    .map((hex) => {
-      const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((i) => {
-        const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-    })
-    .sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-}
+  return { left: x, right: x + width, top, bottom: top + height };
+};
 
 describe("Japanese rhinoceros beetle", () => {
   describeSpinnerContract(RhinocerosBeetleSpinner, RHINOCEROS_BEETLE_INFO, {
@@ -126,330 +67,358 @@ describe("Japanese rhinoceros beetle", () => {
     secondary: "horn",
   });
 
-  it("FR-002: the horn of the head forks twice into four tips, and only it moves with the head", () => {
-    const { frame } = setup();
-    const head = frame.querySelector(".rs-rb-head");
-    const arms = points(head?.querySelector(".rs-rb-arm"));
-    const tips = head?.querySelector(".rs-rb-tip")?.getAttribute("d") ?? "";
-    expect(head?.querySelector(".rs-rb-arm")?.getAttribute("d")?.match(/M/g)).toHaveLength(2);
-    expect(arms[0]).toEqual(arms[1]); // both arms leave the same fork
-    expect(tips.match(/M/g)).toHaveLength(4);
-    expect(head?.querySelector(".rs-rb-crest")).toBeNull();
+  it("FR-002: the horn of the head forks twice into four tips and is what reaches farthest", () => {
+    const pose = posed("horn-pry");
+    const [arm] = pose.all(`${HEAD} .rs-rb-arm`);
+    const [tip] = pose.all(`${HEAD} .rs-rb-tip`);
+    const arms = strokesOf(arm);
+    const tips = strokesOf(tip);
+    expect(arms).toHaveLength(2);
+    expect(arms[0]?.[0]).toEqual(arms[1]?.[0]);
+    expect(tips).toHaveLength(4);
+    for (const end of ends(arms))
+      expect(tips.filter(([from]) => distance(from as Point, end) === 0)).toHaveLength(2);
+    expect(pose.box(tip as Element, "rest").right).toBe(pose.box(".rs-rb-edge", "rest").right);
   });
 
-  it("FR-003: the horn of the thorax is fixed, about a third as long, with one fork", () => {
-    const { frame, css } = setup();
-    const crest = frame.querySelector(".rs-rb-crest");
-    expect(crest?.getAttribute("d")?.match(/M/g)).toHaveLength(2);
-    for (const behavior of ["horn-pry", "sap-feed", "wing-spread"] as const) {
-      const shown = setup({ behavior });
-      const part = shown.frame.querySelector(".rs-rb-crest") as Element;
-      expect(appliedMotion(part, shown.css)).toBeUndefined();
-      expect(part.parentElement?.getAttribute("class")).toBe("rs-rb-trunk");
+  it("FR-003: the horn of the thorax is fixed, less than half as long, with one fork", () => {
+    for (const { id, cycleSeconds } of BEHAVIORS) {
+      const pose = posed(id);
+      const [crest] = pose.all(own(".rs-rb-crest")) as [Element];
+      for (const t of moments(cycleSeconds)) {
+        expect(pose.matrix(crest, t, TRUNK)).toEqual([1, 0, 0, 1, 0, 0]);
+      }
     }
-    const joint = origin(css, ".rs-rb-head");
-    const [tip] = points(frame.querySelector(".rs-rb-crest")).slice(-1);
-    const far = [
-      ...(frame.querySelector(".rs-rb-tip")?.getAttribute("d") ?? "").matchAll(
-        /L(\S+) (\S+?)(?=M|$)/g,
-      ),
-    ].map((m) => Math.hypot(Number(m[1]) - joint[0], Number(m[2]) - joint[1]));
-    const base = 45; // the top of the pronotum, where the horn leaves it
-    expect(Math.hypot((tip?.[0] ?? 0) - 64, (tip?.[1] ?? 0) - base)).toBeLessThan(
-      Math.max(...far) / 2,
-    );
+    const pose = posed("horn-pry");
+    const crest = strokesOf(pose.all(own(".rs-rb-crest"))[0]);
+    expect(crest).toHaveLength(2);
+    const joint: Point = [64, 61.5]; // of the head
+    const root: Point = [64, 45]; // the top of the pronotum, where the horn leaves it
+    const long = ends(strokesOf(pose.all(`${HEAD} .rs-rb-tip`)[0])).map((p) => distance(p, joint));
+    const short = ends(crest).map((p) => distance(p, root));
+    expect(Math.max(...short)).toBeLessThan(Math.max(...long) / 2);
   });
 
   it("FR-004: six legs, each foot on the bark, two claws on each foot of the near side", () => {
-    const { frame } = setup();
-    expect(own(frame, ".rs-rb-tib")).toHaveLength(6);
-    expect(own(frame, ".rs-rb-fem")).toHaveLength(6);
-    const bark = Number(frame.querySelector("rect.rs-rb-bark")?.getAttribute("y"));
-    for (const shin of frame.querySelectorAll(".rs-rb-tib")) {
-      expect(points(shin)[0]?.[1]).toBeGreaterThan(bark - 1);
+    const pose = posed("horn-pry");
+    const { top, bottom } = barkOf(pose);
+    const shins = pose.all(own(".rs-rb-tib"));
+    expect(shins).toHaveLength(6);
+    expect(pose.all(own(".rs-rb-fem"))).toHaveLength(6);
+    for (const shin of shins) {
+      const ankle = strokesOf(shin)[0]?.[0]?.[1];
+      expect(ankle).toBeGreaterThan(top - 1);
+      expect(ankle).toBeLessThan(bottom);
     }
-    const near = own(frame, ".rs-rb-tar").at(1)?.getAttribute("d") ?? "";
-    expect(near.match(/M[^M]*l[^M]*M[^M]*l/g)).toHaveLength(3);
+    const near = strokesOf(pose.all(`${own("g")} > .rs-rb-tar`)[1]);
+    expect(near).toHaveLength(6); // foot with one claw, second claw, three times
+    for (const i of [0, 2, 4]) expect(near[i + 1]?.[0]).toEqual(near[i]?.[1]);
   });
 
   it("FR-005: no foot slides, and every leg stays joined to the body, in all behaviors", () => {
-    const pairs = {
-      "horn-pry": ["lean", "leg"],
-      "sap-feed": ["press", "bend"],
-      "wing-spread": ["rise", "brace"],
-    } as const;
-    for (const [behavior, [body, leg]] of Object.entries(pairs)) {
-      const { frame, css } = setup({ behavior: behavior as keyof typeof pairs });
-      for (const foot of frame.querySelectorAll(".rs-rb-tar")) {
-        if (foot.closest(".rs-rb-j,.rs-rb-head")) continue; // teeth of the shin, antenna
-        for (let e: Element | null = foot; e && e !== frame; e = e.parentElement) {
-          expect(appliedMotion(e, css)).toBeUndefined();
+    for (const { id, cycleSeconds } of BEHAVIORS) {
+      const pose = posed(id);
+      const feet = pose.all(".rs-rb-tar:not(.rs-rb-j *,.rs-rb-head *)");
+      expect(feet).toHaveLength(4); // near and far, each also in the rim
+      const legs = pose.all(".rs-rb-j.rs-rb-fem").map((thigh) => {
+        const shin = thigh.parentElement?.querySelector(".rs-rb-tib") as Element;
+        return {
+          thigh,
+          shin,
+          hip: strokesOf(thigh)[0]?.at(-1) as Point,
+          ankle: strokesOf(shin)[0]?.[0] as Point,
+        };
+      });
+      expect(legs).toHaveLength(12);
+      for (const t of ["rest" as const, ...moments(cycleSeconds)]) {
+        for (const foot of feet) {
+          expect(pose.matrix(foot, t, LEVEL)).toEqual([1, 0, 0, 1, 0, 0]);
         }
-      }
-      for (const part of frame.querySelectorAll(".rs-rb-trunk")) {
-        expect(appliedMotion(part, css)?.name).toBe(`rs-rb-${body}`);
-      }
-      for (const part of frame.querySelectorAll(".rs-rb-j")) {
-        expect(appliedMotion(part, css)?.name).toBe(`rs-rb-${leg}`);
-      }
-      const trunk = timeline(css, `rs-rb-${body}`);
-      for (const id of LEGS) {
-        const shin = timeline(css, `rs-rb-${leg}`, angles(css, `.rs-rb-${id}t`));
-        const thigh = timeline(css, `rs-rb-${leg}`, angles(css, `.rs-rb-${id}f`));
-        expect(shin.map((s) => s.at)).toEqual(trunk.map((s) => s.at));
-        trunk.forEach((to, i) => {
-          const from = trunk[i - 1] ?? to;
-          const mix = (a = 0, b = 0, k = 0) => a + (b - a) * k;
-          for (const k of [0, 0.25, 0.5, 0.75, 1]) {
-            const between = {
-              ...to,
-              x: mix(from.x, to.x, k),
-              y: mix(from.y, to.y, k),
-              turn: mix(from.turn, to.turn, k),
-            };
-            const off = gap(
-              frame,
-              css,
-              id,
-              between,
-              mix(shin[i - 1]?.turn ?? shin[i]?.turn, shin[i]?.turn, k),
-              mix(thigh[i - 1]?.turn ?? thigh[i]?.turn, thigh[i]?.turn, k),
-            );
-            expect(off, `${behavior} ${id} at ${to.at}`).toBeLessThan(1.6); // half the width of a thigh
-          }
-        });
+        for (const { thigh, shin, hip, ankle } of legs) {
+          const slip = distance(pose.point(shin, ankle, t), pose.point(LEVEL, ankle, t));
+          expect(slip, `${id} ankle at ${t}`).toBeLessThan(1e-6);
+          const gap = distance(pose.point(thigh, hip, t), pose.point(TRUNK, hip, t));
+          expect(gap, `${id} ${shin.parentElement?.getAttribute("class")} at ${t}`).toBeLessThan(
+            1.6, // half the width of a thigh
+          );
+        }
       }
     }
   });
 
-  it("FR-006: the horn dips slowly to the bark, is pushed forward, swings up fast, holds, and sinks", () => {
-    const { frame, css } = setup();
-    const head = timeline(css, "rs-rb-pry");
-    const body = timeline(css, "rs-rb-lean");
-    const low = Math.max(...head.map((s) => s.turn));
-    const high = Math.min(...head.map((s) => s.turn));
-    const dip = head.filter((s) => s.turn === low);
-    const top = head.find((s) => s.turn === high);
-    const start = head.filter((s) => s.turn === 0 && s.at < (dip[0]?.at ?? 0)).at(-1);
-    const rest = head.find((s) => s.turn === 0 && s.at > (top?.at ?? 1));
-    expect(dip).toHaveLength(2);
+  it("FR-006, SC-001: the horn dips slowly to the bark, is pushed forward, swings up fast, holds, and sinks", () => {
+    const pose = posed("horn-pry");
+    const seconds = moments(3.2, 0.01);
+    const head = turn(pose, HEAD, TRUNK);
+    const body = turn(pose, TRUNK, LEVEL);
+    const low = Math.max(...seconds.map(head));
+    const high = Math.min(...seconds.map(head));
     expect(low - high).toBeGreaterThanOrEqual(40);
-    const down = (dip[0]?.at ?? 0) - (start?.at ?? 0);
-    const up = (top?.at ?? 0) - (dip[1]?.at ?? 0);
-    expect(up * 3.2).toBeLessThanOrEqual(0.4);
-    expect(down).toBeGreaterThan(up * 1.5);
-    expect(
-      (rest?.at ?? 0) - (head.find((s) => s.at > (top?.at ?? 0) + 0.1)?.at ?? 1),
-    ).toBeGreaterThan(up * 2);
-    // While it is down, the lowest tip lies on the bark (not in it, not above it) and slides forward.
-    const bark = Number(frame.querySelector("rect.rs-rb-bark")?.getAttribute("y"));
-    const tips = [
-      ...(frame.querySelector(".rs-rb-tip")?.getAttribute("d") ?? "").matchAll(
-        /L(\S+) (\S+?)(?=M|$)/g,
-      ),
-    ].map((m): Point => [Number(m[1]), Number(m[2])]);
-    const placed = dip.map(({ at }) => {
-      const to = body.find((s) => s.at === at) as Pose;
-      return tips
-        .map((tip) =>
-          turned(
-            turned(tip, origin(css, ".rs-rb-head"), low),
-            origin(css, ".rs-rb-trunk"),
-            to.turn,
-          ),
-        )
-        .map(([x, y]): Point => [x + to.x, y + to.y])
-        .sort((a, b) => b[1] - a[1])[0] as Point;
-    });
-    for (const [, y] of placed) expect(Math.abs(y + 1.6 - bark)).toBeLessThan(1);
-    expect((placed[1]?.[0] ?? 0) - (placed[0]?.[0] ?? 0)).toBeGreaterThan(2);
-    // The front of the body rises with the horn.
-    expect(body.find((s) => s.at === top?.at)?.turn).toBeLessThan(-4);
+    const dip = seconds.filter((t) => head(t) > low - 1e-6);
+    const [down = NaN, off = NaN] = [dip[0], dip.at(-1)];
+    const top = seconds.find((t) => head(t) < high + 1e-6) ?? NaN;
+    const start = seconds.filter((t) => t < down && head(t) === 0).at(-1) ?? NaN;
+    const rest = seconds.find((t) => t > top && head(t) === 0) ?? NaN;
+    expect(top - off).toBeGreaterThan(0);
+    expect(top - off).toBeLessThan(0.5);
+    expect(down - start).toBeGreaterThan(1.5 * (top - off));
+    const held = seconds.filter((t) => t >= top && head(t) < high + 5.1);
+    const sinks = held.at(-1) ?? NaN;
+    expect(held).toHaveLength(Math.round((sinks - top) / 0.01) + 1);
+    expect(sinks - top).toBeGreaterThan(0.4);
+    expect(rest - sinks).toBeGreaterThan(1.5 * (top - off));
+    // While it is down, its lowest tip lies on the bark (not in it, not above it) and slides forward
+    const [tip] = pose.all(`${HEAD} .rs-rb-tip`) as [Element];
+    const lowest = (t: Time) => level(pose, tip, t).reduce((a, b) => (b[1] > a[1] ? b : a));
+    const bark = barkOf(pose).top;
+    for (const t of dip) {
+      expect(Math.abs(lowest(t)[1] + 1.6 - bark), `the tip at ${t}`).toBeLessThan(1);
+    }
+    expect(lowest(off)[0] - lowest(down)[0]).toBeGreaterThan(2);
+    // The front of the body rises with the horn
+    expect(body(top)).toBeLessThan(-4);
   });
 
   it("FR-007: while it feeds, the head stays down at the wound and the brush works in the sap", () => {
-    const { frame, css } = setup({ behavior: "sap-feed" });
-    expect(rule(css, ".rs-rb-wound")).toBe("opacity:0");
-    expect(rule(css, ".rs-rb-b-sap-feed .rs-rb-wound")).toBe("opacity:1");
-    expect(rule(css, ".rs-rb-brush")).toContain("transform:scale(0)");
-    const nod = timeline(css, "rs-rb-nod");
-    const still = pose(rule(css, ".rs-rb-b-sap-feed .rs-rb-head"));
-    expect(still.turn).toBe(nod[0]?.turn);
-    expect(Math.min(...nod.map((s) => s.turn))).toBeGreaterThan(3);
-    // It nods far enough to be seen at the size of a loader, and the body goes along.
-    expect(
-      Math.max(...nod.map((s) => s.turn)) - Math.min(...nod.map((s) => s.turn)),
-    ).toBeGreaterThanOrEqual(10);
-    const press = timeline(css, "rs-rb-press");
-    expect(press.map((s) => s.at)).toEqual(nod.map((s) => s.at));
-    expect((press[0]?.turn ?? 0) - (press[1]?.turn ?? 0)).toBeGreaterThan(4);
-    const lick = timeline(css, "rs-rb-lick");
-    expect(lick[0]?.size).toBe(1);
-    expect(Math.min(...lick.map((s) => s.size))).toBeGreaterThan(0.2);
-    expect(Math.min(...lick.map((s) => s.size))).toBeLessThan(0.6);
-    // The brush reaches below the edge of the bark, where the sap is, when it is out.
-    const trunk = pose(rule(css, ".rs-rb-b-sap-feed .rs-rb-trunk"));
-    const reach = points(frame.querySelector(".rs-rb-brush")).map(
-      (p) =>
-        turned(
-          turned(p, origin(css, ".rs-rb-head"), still.turn),
-          origin(css, ".rs-rb-trunk"),
-          trunk.turn,
-        )[1] + trunk.y,
-    );
-    expect(Math.max(...reach)).toBeGreaterThan(
-      Number(frame.querySelector("rect.rs-rb-bark")?.getAttribute("y")),
-    );
-    // The brush sweeps to both sides on its way out and back in.
-    const sides = lick.map((s) => s.turn);
+    const pose = posed("sap-feed");
+    const seconds = moments(2.4);
+    const bark = barkOf(pose).top;
+    const nod = turn(pose, HEAD, TRUNK);
+    const press = turn(pose, TRUNK, LEVEL);
+    const [low, high] = [0, 0.6]; // the head goes down and up twice in a cycle
+    expect(nod(low) - nod(high)).toBeGreaterThanOrEqual(10);
+    expect(press(low) - press(high)).toBeGreaterThan(4);
+    const [tip] = pose.all(`${HEAD} .rs-rb-tip`) as [Element];
+    const [brush] = pose.all(".rs-rb-brush") as [Element];
+    for (const t of seconds) {
+      expect(nod(t)).toBeGreaterThan(3);
+      expect(nod(t)).toBeLessThanOrEqual(nod(low) + 1e-9);
+      expect(nod(t)).toBeGreaterThanOrEqual(nod(high) - 1e-9);
+      expect(boxOf(level(pose, tip, t)).bottom + 1, `the horn at ${t}`).toBeLessThan(bark);
+      expect(pose.opacity(".rs-rb-wound", t)).toBe(1);
+    }
+    // The brush reaches below the edge of the bark, goes in halfway, and sweeps to both sides
+    expect(boxOf(level(pose, brush, low)).bottom).toBeGreaterThan(bark);
+    const size = (t: Time) => Math.hypot(...(pose.matrix(brush, t, HEAD).slice(0, 2) as Point));
+    expect(size(low)).toBeCloseTo(1);
+    expect(size(high)).toBeGreaterThan(0.2);
+    expect(size(high)).toBeLessThan(0.6);
+    const sides = seconds.map(turn(pose, brush, HEAD));
     expect(Math.max(...sides)).toBeGreaterThan(15);
     expect(Math.min(...sides)).toBeLessThan(-15);
+    // Without motion it is in the pose in which the brush is out
+    for (const part of [HEAD, TRUNK, brush, ...pose.all(".rs-rb-j")]) {
+      const start = pose.matrix(part, 0);
+      pose.matrix(part, "rest").forEach((n, i) => expect(n).toBeCloseTo(start[i] ?? NaN));
+    }
+
     for (const behavior of ["horn-pry", "wing-spread"] as const) {
-      const other = setup({ behavior });
-      const brush = other.frame.querySelector(".rs-rb-brush") as Element;
-      expect(appliedMotion(brush, other.css)).toBeUndefined();
+      const other = posed(behavior);
+      for (const t of ["rest" as const, ...moments(5)]) {
+        expect(other.opacity(".rs-rb-wound", t)).toBe(0);
+        expect(other.box(".rs-rb-brush", t).width).toBe(0);
+      }
     }
   });
 
   it("FR-007: a drop of sap swells at the wound, runs down the trunk, and is gone before it starts anew", () => {
-    const { frame, css } = setup({ behavior: "sap-feed" });
-    const drop = frame.querySelector(".rs-rb-wound .rs-rb-drop") as Element;
-    expect(appliedMotion(drop, css)?.name).toBe("rs-rb-run");
-    expect(rule(css, ".rs-rb-drop")).toContain("transform:scale(0)");
-    const run = timeline(css, "rs-rb-run");
-    const seen = run.filter((s) => s.size > 0);
-    expect(run[0]).toMatchObject({ x: 0, size: 0 });
-    expect(seen.length).toBeGreaterThanOrEqual(2);
+    const pose = posed("sap-feed");
+    const [drop] = pose.all(".rs-rb-wound .rs-rb-drop") as [Element];
+    const bark = barkOf(pose);
+    const seconds = moments(2.4, 0.01);
+    const size = (t: Time) => pose.matrix(drop, t, LEVEL)[0];
+    const box = (t: Time) => boxOf(level(pose, drop, t));
+    expect(size("rest")).toBe(0);
+    expect(size(0)).toBe(0);
     // Downhill is to the left on the level ground of the artwork. It runs more than a third of the trunk.
-    expect((seen[0]?.x ?? 0) - (seen.at(-1)?.x ?? 0)).toBeGreaterThan(32);
-    expect(run.filter((s) => s.at > (seen.at(-1)?.at ?? 1)).every((s) => s.size === 0)).toBe(true);
-    // It stays on the bark all the way: between the surface and the lower edge, short of the rounded end.
-    const bark = frame.querySelector("rect.rs-rb-bark") as Element;
-    const [x, y, height] = ["x", "y", "height"].map((name) => Number(bark.getAttribute(name)));
-    const [dx, dy] = origin(css, ".rs-rb-drop");
-    for (const s of run) {
-      expect(dx + s.x - 3).toBeGreaterThan(x ?? NaN);
-      expect(dy + s.y - 2.3).toBeGreaterThan(y ?? NaN);
-      expect(dy + s.y + 2.3).toBeLessThan((y ?? NaN) + (height ?? NaN));
+    const whole = seconds.filter((t) => size(t) > 0.999);
+    expect(box(whole[0] ?? NaN).x - box(whole.at(-1) ?? NaN).x).toBeGreaterThan(
+      (bark.right - bark.left) / 3,
+    );
+    for (const [i, t] of seconds.entries()) {
+      const before = seconds[i - 1] ?? 0;
+      expect(Math.abs(size(t) - size(before)), `it swells and shrinks at ${t}`).toBeLessThan(0.1);
+      if (size(t) === 0) continue;
+      const { left, right, top, bottom, x } = box(t);
+      expect(left, `${t}`).toBeGreaterThan(bark.left);
+      expect(right).toBeLessThan(bark.right);
+      expect(top).toBeGreaterThan(bark.top);
+      expect(bottom).toBeLessThan(bark.bottom);
+      if (size(before) > 0) expect(x - box(before).x, `${t}`).toBeLessThan(0.1);
     }
   });
 
   it("FR-008: the cases rise first, the wings unfold; the cases close first, the wings are tucked in slowly", () => {
-    const { frame, css } = setup({ behavior: "wing-spread" });
-    const near = timeline(css, "rs-rb-case");
-    const wing = timeline(css, "rs-rb-fan");
-    const fold = timeline(css, "rs-rb-unfold");
-    const max = Math.max(...near.map((s) => s.turn));
-    expect(max).toBeGreaterThanOrEqual(90);
-    const up = near.filter((s) => s.turn === max).map((s) => s.at);
-    const closed = near.filter((s) => s.turn === 0).map((s) => s.at);
-    const leaves = closed.filter((at) => at < (up[0] ?? 0)).at(-1) ?? 0;
-    const shut = closed.find((at) => at > (up[1] ?? 1)) ?? 0;
-    // Opening: the case starts, then the wing leaves the back, and its tip unfolds last.
-    const lifts = wing.filter((s) => s.turn === 0 && s.at < (up[0] ?? 0)).at(-1)?.at ?? 0;
-    const flat = fold.filter((s) => s.turn === 0 && s.x === 0).map((s) => s.at);
-    expect(leaves).toBeLessThan(lifts);
-    expect(flat[0]).toBeGreaterThan(up[0] ?? 1);
-    // The wing fans while the case is up, never faster than once in 0.6 s, and lies down before it closes.
-    const fans = wing.filter((s) => s.at >= (up[0] ?? 0) && s.at <= (up[1] ?? 0));
-    expect(fans.length).toBeGreaterThanOrEqual(4);
-    fans
-      .slice(1)
-      .forEach((s, i) => expect((s.at - (fans[i]?.at ?? 0)) * 5).toBeGreaterThanOrEqual(0.3));
-    expect(Math.min(...fans.map((s) => s.turn))).toBeGreaterThan(30);
-    const down = wing.find((s) => s.turn === 0 && s.at > (up[1] ?? 1))?.at ?? 1;
-    expect(down).toBeLessThan(shut);
-    // Closing: the tip is still out when the case is shut, and is drawn in while the abdomen pumps.
-    const drawn = fold.filter((s) => s.turn === 0 && s.at > shut);
-    expect(drawn[0]?.x).toBe(0);
-    drawn.slice(1).forEach((s, i) => expect(s.x).toBeGreaterThan(drawn[i]?.x ?? 0));
-    const tucked = drawn.at(-1)?.at ?? 0;
-    expect(tucked - (drawn[0]?.at ?? 0)).toBeGreaterThan(2 * ((up[0] ?? 0) - leaves));
-    const pumps = timeline(css, "rs-rb-pump")
-      .filter((s) => s.turn !== 0)
-      .map((s) => s.at);
-    expect(pumps).toHaveLength(3);
-    for (const at of pumps) {
-      expect(at).toBeGreaterThan(shut);
-      expect(at).toBeLessThan(tucked);
+    const pose = posed("wing-spread");
+    const seconds = moments(5, 0.01);
+    const inTrunk = (part: string) => {
+      const [element] = pose.all(own(part)) as [Element];
+      return turn(pose, element, element.parentElement as Element);
+    };
+    const [near, far, pump] = [".rs-rb-e1", ".rs-rb-e2", ".rs-rb-abd"].map(inTrunk) as [
+      (t: Time) => number,
+      (t: Time) => number,
+      (t: Time) => number,
+    ];
+    const wing = turn(pose, ".rs-rb-w1", TRUNK);
+    const [fold] = pose.all(".rs-rb-w1 .rs-rb-fold") as [Element];
+    const tipIn = (t: Time) => pose.matrix(fold, t, ".rs-rb-w1");
+    /** How far the tip is folded under, from 186 degrees to 0. */
+    const folded = (t: Time) => (turnOf(tipIn(t)) + 360) % 360;
+    /** How far the tip is drawn in under the wing case. */
+    const drawn = (t: Time) => apply(tipIn(t), [24, 48])[0] - 24;
+    const first = (found: (t: number) => boolean) => seconds.find(found) ?? NaN;
+    const last = (found: (t: number) => boolean) => seconds.filter(found).at(-1) ?? NaN;
+
+    const widest = Math.max(...seconds.map(near));
+    expect(widest).toBeGreaterThan(90);
+    const [open, closes] = [
+      first((t) => near(t) > widest - 1e-6),
+      last((t) => near(t) > widest - 1e-6),
+    ];
+    for (const t of seconds.filter((s) => s >= open && s <= closes)) {
+      expect(near(t), `the case at ${t}`).toBeCloseTo(widest);
+      expect(far(t)).toBeCloseTo(far(open));
+      expect(wing(t), `the wing at ${t}`).toBeGreaterThan(30);
     }
-    // At rest nothing of the wing shows, and the wing disappears only when it is tucked in.
-    expect(rule(css, ".rs-rb-w1,.rs-rb-w2")).toBe("opacity:0");
-    expect(wing.filter((s) => s.opacity === 0).every((s) => s.at > tucked)).toBe(true);
-    // The veins of the tip show only once it has turned out, and until it is tucked in.
-    const veins = timeline(css, "rs-rb-veins");
-    const flatAt = flat[0] ?? 0;
-    expect(rule(css, ".rs-rb-far")).toBe("opacity:0");
-    expect(veins.find((s) => s.opacity === 1)?.at).toBeGreaterThanOrEqual(flatAt);
-    const folded = fold.filter((s) => s.turn !== 0 && s.at < flatAt).at(-1)?.at ?? 0;
-    const hidden = veins.filter((s) => s.opacity === 0 && s.at < flatAt).at(-1)?.at ?? 0;
-    expect(hidden).toBeGreaterThanOrEqual((folded + flatAt) / 2);
-    // The near case covers the near wing, and the near wing the abdomen.
-    const order = [".rs-rb-e2", ".rs-rb-w2", ".rs-rb-abd", ".rs-rb-w1", ".rs-rb-e1"].map(
-      (part) => own(frame, part)[0] as Element,
+    // Opening: the case starts, then the wing leaves the back, and its tip unfolds last
+    const leaves = last((t) => t < open && near(t) === 0);
+    const flat = first((t) => folded(t) === 0);
+    expect(leaves).toBeLessThan(last((t) => t < open && wing(t) === 0));
+    expect(flat).toBeGreaterThan(open);
+    // The wing fans while the case is up, never faster than once in 0.6 s, and lies down before it closes
+    const turns = seconds.filter(
+      (t) => t > open && t < closes && (wing(t) - wing(t - 0.01)) * (wing(t + 0.01) - wing(t)) < 0,
     );
-    order.slice(1).forEach((part, i) => {
-      expect(
-        order[i]!.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    });
+    expect(turns.length).toBeGreaterThanOrEqual(4);
+    turns.slice(1).forEach((t, i) => expect(t - (turns[i] ?? NaN)).toBeGreaterThanOrEqual(0.3));
+    const shut = first((t) => t > closes && near(t) === 0);
+    expect(first((t) => t > closes && wing(t) === 0)).toBeLessThan(shut);
+    // Closing: the tip is still out when the case is shut, and is drawn in while the abdomen pumps
+    const tucked = last((t) => pose.opacity(".rs-rb-w1", t) > 0);
+    const pulls = seconds.filter((t) => t >= shut && t < tucked);
+    expect(drawn(shut)).toBe(0);
+    for (const t of pulls) {
+      expect(folded(t)).toBe(0);
+      expect(drawn(t + 0.01)).toBeGreaterThanOrEqual(drawn(t) - 1e-9);
+    }
+    expect(drawn(tucked)).toBeGreaterThan(20);
+    expect(tucked - last((t) => t < tucked && drawn(t) === 0)).toBeGreaterThan(2 * (open - leaves));
+    const pumps = seconds.filter((t) => t > closes && pump(t) > 3 - 1e-6);
+    expect(pumps).toHaveLength(3);
+    for (const t of pumps) {
+      expect(t).toBeGreaterThan(shut);
+      expect(t).toBeLessThan(tucked);
+    }
+    // The veins of the tip show only once it has turned out, and until it is tucked in
+    const [veins] = pose.all(".rs-rb-w1 .rs-rb-far") as [Element];
+    for (const t of seconds) {
+      const shown = Number(pose.value(veins, "opacity", t));
+      if (folded(t) > 93) expect(shown, `the veins at ${t}`).toBe(0);
+      if (t >= flat && t <= tucked) expect(shown, `the veins at ${t}`).toBe(1);
+    }
+    // The near case covers the near wing, and the near wing the abdomen
+    const order = [".rs-rb-e2", ".rs-rb-w2", ".rs-rb-abd", ".rs-rb-w1", ".rs-rb-e1"].map(
+      (part) => pose.all(own(part))[0] as Element,
+    );
+    order.slice(1).forEach((part, i) => expect(isOver(part, order[i] as Element)).toBe(true));
   });
 
-  it("FR-005, FR-006: every motion ends where it began", () => {
-    for (const behavior of ["horn-pry", "sap-feed", "wing-spread"] as const) {
-      const { css } = setup({ behavior });
-      const used = [...css.matchAll(new RegExp(`b-${behavior} [^{]*\\{animation:([\\w-]+)`, "g"))];
-      expect(used.length).toBeGreaterThan(2);
-      for (const [, name = ""] of used) {
-        const steps = [...keyframes(css, name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)];
-        const at = (time: string) => steps.find((s) => s[1]?.split(",").includes(time))?.[2];
-        expect(at("0%")).toBeDefined();
-        const [first, last] = [at("0%") ?? "", at("100%") ?? ""].map((v) =>
-          v.replace(/;opacity.*/, ""),
-        );
-        expect(first, name).toBe(last);
-      }
+  it("SC-002: every motion ends where it began, and a wing appears and goes only under the closed case", () => {
+    for (const { id } of BEHAVIORS) expectSeamless(posed(id), ".rs-rb-w1,.rs-rb-w2");
+    const pose = posed("wing-spread");
+    const cover = [own(".rs-rb-e1 path:first-child"), `${TRUNK} > .rs-rb-body`].map(
+      (part) => pose.strokes(part, 0)[0] as Point[],
+    );
+    for (const wing of [".rs-rb-w1", ".rs-rb-w2"]) {
+      expect(pose.opacity(wing, "rest")).toBe(0);
+      expect(pose.opacity(wing, 4.3)).toBe(0);
+      expect(pose.opacity(wing, 5 - 1e-6)).toBe(0);
+      const [wide, tight] = [0, 4.2].map((t) =>
+        pose
+          .strokes(wing, t)
+          .flat()
+          .filter((point) => !cover.some((shape) => isInside(point, shape))),
+      );
+      expect(wide).toEqual([]);
+      expect(tight).toEqual([]);
     }
   });
 
   it("FR-009: the parts of the plan and nothing else: no rival, no eyelid, one eye", () => {
     const { frame } = setup();
-    expect(frame.querySelectorAll(".rs-rb-eye")).toHaveLength(1);
-    expect(own(frame, ".rs-rb-head")).toHaveLength(1);
-    expect(own(frame, ".rs-rb-e1,.rs-rb-e2")).toHaveLength(2);
-    expect(frame.querySelectorAll(".rs-rb-w1,.rs-rb-w2")).toHaveLength(2);
-    expect(frame.querySelectorAll("circle")).toHaveLength(2); // the eye and its glint
+    const count = (selector: string) => frame.querySelectorAll(selector).length;
+    expect(count(".rs-rb-eye")).toBe(1);
+    expect(count(HEAD)).toBe(1);
+    expect(count(own(".rs-rb-e1"))).toBe(1);
+    expect(count(own(".rs-rb-e2"))).toBe(1);
+    expect(count(".rs-rb-w1,.rs-rb-w2")).toBe(2);
+    expect(count("circle")).toBe(2); // the eye and its glint
+  });
+
+  it("FR-013: the texts call the horn pry a move of a fight, not a display or a threat", () => {
+    const { descriptionEn, descriptionJa } = BEHAVIORS[0];
+    expect(descriptionEn).toMatch(/fight/);
+    expect(descriptionEn).not.toMatch(/display|threat/i);
+    expect(descriptionJa).toMatch(/争い/);
+    expect(descriptionJa).not.toMatch(/威嚇|誇示/);
   });
 
   it("FR-014: a rim behind the whole animal follows every part and stands out on a dark page", () => {
-    for (const behavior of ["horn-pry", "sap-feed", "wing-spread"] as const) {
-      const { frame, css } = setup({ behavior });
-      const rim = frame.querySelector(".rs-rb-edge") as Element;
-      expect(rule(css, ".rs-rb-edge")).toMatch(/--rs-horn:var\(--rs-edge\).*--rs-rb-r:1(\.\d+)?px/);
-      // Every shape of the outline is in the rim too, moved by the same motions
-      const motions = (shape: Element) => {
-        const names: string[] = [];
-        for (let e: Element | null = shape; e && e !== frame; e = e.parentElement) {
-          const name = appliedMotion(e, css)?.name;
-          if (name) names.push(name);
-        }
-        return names;
-      };
-      const key = (e: Element) => `${e.getAttribute("d")} ${motions(e).join(" ")}`;
-      const copies = [...rim.querySelectorAll("path")].map(key);
-      const shapes = own(
-        frame,
-        ".rs-rb-j path,.rs-rb-head .rs-rb-dark,.rs-rb-arm,.rs-rb-tip,.rs-rb-crest,.rs-rb-e1 .rs-rb-body path,.rs-rb-abd .rs-rb-dark",
-      );
+    const OUTLINE =
+      ".rs-rb-j path,.rs-rb-head > .rs-rb-dark,.rs-rb-arm,.rs-rb-tip,.rs-rb-crest,.rs-rb-e1 .rs-rb-body path,.rs-rb-abd > .rs-rb-dark";
+    for (const { id, cycleSeconds } of BEHAVIORS) {
+      const { frame } = setup({ behavior: id });
+      const pose = poseOf(frame);
+      const edge = frame.style.getPropertyValue("--rs-edge");
+      const copies = pose.all(".rs-rb-edge path");
+      const shapes = pose.all(OUTLINE).filter((shape) => !shape.closest(".rs-rb-edge"));
       expect(shapes.length).toBeGreaterThan(15);
-      for (const shape of shapes) expect(copies).toContain(key(shape));
-      const body = own(frame, ".rs-rb-trunk")[0] as Element;
-      expect(rim.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      for (const shape of shapes) {
+        const place = (element: Element) =>
+          moments(cycleSeconds, 0.2).map((t) => pose.matrix(element, t));
+        const copy = copies.find(
+          (c) =>
+            c.getAttribute("d") === shape.getAttribute("d") &&
+            JSON.stringify(place(c)) === JSON.stringify(place(shape)),
+        );
+        expect(copy, `the rim of ${shape.getAttribute("d")}`).toBeDefined();
+        // The case takes its colors from the group around it
+        const [wide, narrow] = [copy as Element, shape].map((e) =>
+          e.hasAttribute("class") ? e : (e.parentElement as Element),
+        ) as [Element, Element];
+        expect(pose.value(wide, "stroke", "rest")).toBe(edge);
+        const width = (e: Element) =>
+          (pose.value(e, "stroke-width", "rest")?.match(/[\d.]+(?=px)/g) ?? [])
+            .map(Number)
+            .reduce((a, b) => a + b, 0);
+        expect(width(wide) - width(narrow)).toBeGreaterThanOrEqual(1);
+        expect(width(wide) - width(narrow)).toBeLessThan(2);
+      }
+      expect(isOver(pose.all(TRUNK)[0] as Element, pose.all(".rs-rb-edge")[0] as Element)).toBe(
+        true,
+      );
     }
     for (const morph of ["normal", "red", "black"] as const) {
       const edge = setup({ morph }).frame.style.getPropertyValue("--rs-edge");
       expect(contrast(edge, "#0d1117"), morph).toBeGreaterThanOrEqual(3);
       expect(contrast(edge, "#ffffff"), morph).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("FR-010: the seam behind the pronotum ends inside the shape", () => {
+    const pose = posed("horn-pry");
+    const seam = pose.all(`${TRUNK} > .rs-rb-seam`)[0] as Element;
+    const shapes = [
+      own(".rs-rb-e1 path:first-child"),
+      `${TRUNK} > .rs-rb-body`,
+      own(".rs-rb-abd > .rs-rb-dark"),
+    ].map((part) => pose.strokes(part, "rest")[0] as Point[]);
+    for (const point of pose.strokes(seam, "rest").flat()) {
+      expect(
+        shapes.some((shape) => isInside(point, shape)),
+        `${point}`,
+      ).toBe(true);
     }
   });
 
