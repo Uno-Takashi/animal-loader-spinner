@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Alligator snapping turtle (Macrochelys temminckii). Spec: specs/029-alligator-snapping-turtle/spec.md
 //
 // Seen from the side (head to the left), low on its limbs. The carapace has three rows of raised

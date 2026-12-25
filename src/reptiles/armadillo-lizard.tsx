@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Armadillo girdled lizard (Ouroborus cataphractus). Spec: specs/015-armadillo-lizard/spec.md
 //
 // Seen side-on, lying curled on its side: the spiny back is the outside of the ring and the soft

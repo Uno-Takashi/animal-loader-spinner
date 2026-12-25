@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Blue-tongued skink (Tiliqua scincoides). Spec: specs/011-blue-tongued-skink/spec.md
 //
 // Seen directly from the side (head to the right). The outline shows the thick cylindrical trunk,

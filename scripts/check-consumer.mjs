@@ -21,6 +21,8 @@
 //   types                tsc, strict, skipLibCheck false, under bundler, node16 and nodenext, on
 //                        consumer/typed.tsx (every prop, and @ts-expect-error lines for props that
 //                        must be rejected) and on every tsx block of the packed README
+//   declarations         tsc with `declaration: true` on consumer/declared.tsx, which wraps a spinner
+//                        imported from its own path; not on `floor`, see DECLARES
 //   import and require   both give the same names, the ones the server render saw
 //   import paths         a group's and a species' path give the same values as the package, by
 //                        import and by require; a species' file loads no other species; no other
@@ -113,6 +115,9 @@ const MODES = [
   { resolution: "node16", module: "node16" },
   { resolution: "nodenext", module: "nodenext" },
 ];
+// TypeScript 5.0 does not find a name for the type through the pattern in `exports`, whatever the package
+// exports (the README says so); from the package's or the group's path it does.
+const DECLARES = (project) => project.name !== "floor";
 const INSTALL_TIMEOUT = 5 * 60_000;
 const STEP_TIMEOUT = 2 * 60_000;
 
@@ -206,6 +211,7 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     "install",
     "server render",
     ...MODES.map((mode) => `types: ${mode.resolution}`),
+    ...(DECLARES(project) ? ["declarations"] : []),
     "import and require",
     "import paths",
     "bundle one species",
@@ -393,6 +399,34 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     return fail(step, result.ms, result, legend.join("\n"));
   });
 
+  const declarations = (async () => {
+    if (!DECLARES(project)) return;
+    mkdirSync(join(dir, "declared"));
+    copyFileSync(join(ROOT, "scripts/consumer/declared.tsx"), join(dir, "declared/declared.tsx"));
+    writeFileSync(
+      join(dir, "tsconfig.declared.json"),
+      JSON.stringify({
+        extends: "./tsconfig.nodenext.json",
+        compilerOptions: {
+          noEmit: false,
+          declaration: true,
+          emitDeclarationOnly: true,
+          rootDir: "declared",
+          outDir: "declared/out",
+        },
+        include: ["declared/*.tsx"],
+      }),
+    );
+    const result = await run(process.execPath, [tsc, "-p", "tsconfig.declared.json"], { cwd: dir });
+    if (result.code === 0) return pass("declarations", result.ms, "a wrapped and a lazy spinner");
+    return fail(
+      "declarations",
+      result.ms,
+      result,
+      "declared/declared.tsx is scripts/consumer/declared.tsx. A species' path must export every type its component's type names.",
+    );
+  })();
+
   const load = (async () => {
     const start = Date.now();
     const step = "import and require";
@@ -528,7 +562,7 @@ async function checkProject(project, { work, tarballName, manifest, examples, re
     }
   })();
 
-  await Promise.all([...types, load, paths, bundle]);
+  await Promise.all([declarations, ...types, load, paths, bundle]);
   // The order they are listed in, not the order they finished in.
   return rows.sort((a, b) => order.indexOf(a.step) - order.indexOf(b.step));
 }

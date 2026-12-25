@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Japanese grass lizard (Takydromus tachydromoides). Spec: specs/016-japanese-grass-lizard/spec.md
 //
 // Seen from directly above. The body and the very long tail (two thirds of the total length) lie

@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Ball python (Python regius). Spec: specs/009-ball-python/spec.md
 //
 // Seen from directly above. A short, thick body coiled into a flat spiral; the neck comes out from

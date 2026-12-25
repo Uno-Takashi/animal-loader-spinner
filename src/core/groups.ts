@@ -8,3 +8,9 @@ export const GROUPS = ["reptiles"] as const;
 
 /** The group of a species. */
 export type AnimalGroup = (typeof GROUPS)[number];
+
+/**
+ * One animal of the group, as the public names have it: `Reptile` gives `ReptileSpinner` and `ReptileId`.
+ * Written out, because no rule gives `Octopus` from `octopuses` and `Butterfly` from `butterflies`.
+ */
+export const SINGULAR: Record<AnimalGroup, string> = { reptiles: "Reptile" };

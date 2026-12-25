@@ -32,6 +32,7 @@ export const ${info} = {
   morphs: [{ id: "normal", nameJa: "ノーマル", nameEn: "Normal" }],
   spec: "${spec}",
 } as const satisfies SpeciesInfo;
+export type { AnimalSpinnerProps } from "../core/types.js";
 export type ${name}Morph = "normal";
 export type ${name}Behavior = "walk";
 export function ${name}Spinner() {
@@ -54,7 +55,10 @@ describe("scripts/gen-registry.mjs", () => {
     }
     cpSync("scripts/gen-registry.mjs", join(root, "scripts/gen-registry.mjs"));
     symlinkSync(resolve("node_modules"), join(root, "node_modules"));
-    write("src/core/groups.ts", 'export const GROUPS = ["reptiles", "amphibians"] as const;\n');
+    write(
+      "src/core/groups.ts",
+      'export const GROUPS = ["reptiles", "amphibians"] as const;\nexport const SINGULAR = { reptiles: "Reptile", amphibians: "Amphibian" };\n',
+    );
     write(
       "package.json",
       '{ "name": "pkg", "type": "module", "repository": { "url": "git+https://example.com/a/b.git" } }\n',
@@ -148,6 +152,39 @@ describe("scripts/gen-registry.mjs", () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(message);
     expect(() => read("src/index.ts")).toThrow();
+  });
+
+  it("--check --all fails while a species is not registered, for the release", () => {
+    generate();
+    expect(generate("--check", "--all").status).toBe(0);
+    write("src/reptiles/gila-monster.tsx", file("gila-monster", "reptiles", "005-gila-monster"));
+    expect(generate("--check").status).toBe(0);
+    const all = generate("--check", "--all");
+    expect(all.status).toBe(1);
+    expect(all.stdout).toContain("gila-monster");
+  });
+
+  it("names a group's component after the singular that is written down, not after a rule", () => {
+    write(
+      "src/core/groups.ts",
+      'export const GROUPS = ["octopuses"] as const;\nexport const SINGULAR = { octopuses: "Octopus" };\n',
+    );
+    mkdirSync(join(root, "src/octopuses"));
+    write(
+      "src/octopuses/mimic-octopus.tsx",
+      file("mimic-octopus", "octopuses", "005-mimic-octopus"),
+    );
+    expect(generate().stderr).toBe("");
+    expect(read("src/registry/octopuses.ts")).toContain("export function OctopusSpinner(");
+  });
+
+  it("refuses a species file that does not export the type of the props", () => {
+    const source = read("src/amphibians/axolotl.tsx");
+    write(
+      "src/amphibians/axolotl.tsx",
+      source.replace(/export type \{ AnimalSpinnerProps.*\n/, ""),
+    );
+    expect(generate().stderr).toContain("AnimalSpinnerProps");
   });
 
   it("refuses an argument it does not know, before writing", () => {

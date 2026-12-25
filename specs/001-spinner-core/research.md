@@ -387,7 +387,7 @@ pattern for the species of each group (`./reptiles/*`). The build keeps one Java
   server, `require`, a server).
 - A pattern keeps `package.json` the same when a species is added. It works only when the JavaScript, the type
   definitions and the import path have the same name, so the source files take the species identifier as their
-  name (`leopard-gecko.tsx`, not `leopard-gecko.tsx`).
+  name (`leopard-gecko.tsx`, not `LeopardGecko.tsx`).
 - The species path names the species, not the family: there are four geckos, and more can come.
 - One file per module also means that the shared frame is loaded once, whichever paths an app mixes.
 
@@ -397,7 +397,10 @@ pattern for the species of each group (`./reptiles/*`). The build keeps one Java
   330 kB unpacked) and cost an npm organization, a first publish by hand and a trusted publisher for every group,
   and versions of the shared frame that have to match. The paths here can later re-export such packages, so the
   decision can be taken when size becomes a problem.
-- **Listing every species in `exports`**: two more lines per species for nothing the pattern lacks.
+- **Listing every species in `exports`**: two more lines per species. What the pattern lacks is TypeScript 5.0: an app
+  that imports a species' path and emits declarations (`declaration: true`) of a wrapped or lazy spinner gets
+  TS2742 there, because that version does not search patterns for a name. TypeScript 6.0 and 7.1 do, given that
+  the species' path exports `AnimalSpinnerProps`, which it does. The README states the limit.
 - **A single pattern for everything** (`./*`): it would make the internal files importable (FR-046).
 - **The plain class of an animal as the group for every species** (Arachnida, Malacostraca): correct, but not what
   a developer types. The metadata carries the scientific name.

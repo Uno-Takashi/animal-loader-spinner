@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Central bearded dragon (Pogona vitticeps). Spec: specs/003-bearded-dragon/spec.md
 //
 // Seen from the side (head to the right). The outline shows the "beard" under the throat, the

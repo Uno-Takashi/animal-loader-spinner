@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Japanese pond turtle (Mauremys japonica). Spec: specs/019-japanese-pond-turtle/spec.md
 //
 // Seen from directly above (head up). The shell is a flat oval whose rear edge (the five rear

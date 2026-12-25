@@ -76,9 +76,12 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 - `src/index.ts`, `src/<group>.ts`, `src/registry/` and the species table in `README.md` are
   generated files. Do not edit them by hand; regenerate them with `pnpm run registry`.
 - A species belongs to one group, the folder of its file and a step of its import path
-  (`animal-loader-spinner/reptiles/leopard-gecko`). The groups are listed in `src/core/groups.ts`. A new group is
+  (`animal-loader-spinner/reptiles/leopard-gecko`). The groups are listed in `src/core/groups.ts`, with the singular that names
+  their component. A new group is
   opened in the PR of its first species: the list, its entry and pattern in `exports` of `package.json`, and
-  `storySort` in `.storybook/preview.tsx`. `tests/package.test.ts` compares `exports` with the list.
+  `storySort` in `.storybook/preview.tsx`. `tests/package.test.ts` compares `exports` with the list. The PR that opens a group
+  is not one of several in parallel: it runs `pnpm run registry` and commits the result, because the build and the
+  tests need `src/<group>.ts` of every group in the list.
 - Relative imports under `src/` are written with the `.js` extension (`from "../core/types.js"`, although
   the file is `types.ts`). `tsc` copies them into the shipped type definitions as written, and consumers on
   TypeScript's `node16` / `nodenext` resolution cannot resolve them without it. In a file that ships, the

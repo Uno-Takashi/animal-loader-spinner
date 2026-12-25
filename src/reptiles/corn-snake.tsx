@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Corn snake (Pantherophis guttatus). Spec: specs/005-corn-snake/spec.md
 //
 // Seen from directly above. The body is drawn as a "line" on a closed path that winds left and

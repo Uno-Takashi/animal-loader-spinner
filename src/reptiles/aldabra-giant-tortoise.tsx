@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Aldabra giant tortoise (Aldabrachelys gigantea). Spec: specs/027-aldabra-giant-tortoise/spec.md
 //
 // Seen from the side, standing (head on the right). The shell is a plain, high dome with no

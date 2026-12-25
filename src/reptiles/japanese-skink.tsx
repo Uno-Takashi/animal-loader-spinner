@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Japanese five-lined skink (Plestiodon japonicus). Spec: specs/017-japanese-skink/spec.md
 //
 // Seen from directly above (head up). A cylindrical trunk with short limbs, a head no wider than

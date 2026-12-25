@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Tokay gecko (Gekko gecko). Spec: specs/031-tokay-gecko/spec.md
 //
 // Seen from the side, head to the right: a stocky body, a large head, a big eye with a vertical

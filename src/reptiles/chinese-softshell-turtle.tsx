@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Chinese softshell turtle (Pelodiscus sinensis). Spec: specs/020-chinese-softshell-turtle/spec.md
 //
 // Seen from directly above (head up). The shell is one smooth, rounded oval: a softshell's

@@ -127,7 +127,7 @@ tests/
 ├── frame.test.tsx            # The common props (loading, size, variant, color, speed, label, attribute passthrough)
 ├── baseCss.test.ts           # The common CSS (reduced motion)
 ├── ssr.test.tsx              # Server rendering and hydration
-├── reptileSpinner.test.tsx   # The generic component, and the common props on every species
+├── animalSpinner.test.tsx    # The generic component, and the common props on every species
 ├── species.test.ts           # Completeness of the metadata, correspondence with the public names, how species files are written
 ├── stories.test.ts           # The title and the stories of each species' story file
 ├── package.test.ts           # package.json (dependencies, exports, metadata), the `.js` on relative specifiers in src/, CHANGELOG.md

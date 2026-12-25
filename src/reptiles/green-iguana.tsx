@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Green iguana (Iguana iguana). Spec: specs/013-green-iguana/spec.md
 //
 // Seen from directly side-on, on a branch (head on the right). The outline shows the spines on the
