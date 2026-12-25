@@ -232,8 +232,9 @@ rest of the file, and stops when it refers to another constant.
 ### Rules for CSS
 
 Where they are checked: `expectSpinnerConventions` in `tests/spinners/helpers.ts`, which every species test
-calls, checks every rule below that can be read from the CSS text (the prefix, `<` `>` `&`, the form of a
-motion and of a delay, keyframes names, periods and cycles, what keyframes set, `transform-origin`).
+runs through `describeSpinnerContract` (§5), checks every rule below that can be read from the CSS text (the
+prefix, `<` `>` `&`, the form of a motion and of a delay, keyframes names, periods and cycles, no motion under a
+morph class, what keyframes set, `transform-origin`).
 `tests/species.test.ts` renders every species file in every behavior and morph and checks what needs the
 artwork: that every selector selects an element and that no delay is reset by the `animation` shorthand. It
 also checks that no two species files have the same prefix, and looks for `${`. Any other way of building a
@@ -317,10 +318,40 @@ species has more than one) and `variationsStory` (the `Behaviors` and `Morphs` l
 Using `tests/spinners/leopardGecko.test.tsx` as the model, write tests for those of the spec's functional
 requirements **that can be checked structurally**.
 
-- `expectSpinnerConventions(css, "<abbreviation>", <SPECIES>_INFO)` (the rules common to every species; it
-  also checks one cycle per behavior).
-- The default behavior and morph, that each behavior and each morph can be selected, and that an unknown
-  name falls back to the default.
+**Start with the contract shared by every species.** Call it once, first thing inside the species'
+`describe`, with the values from the spec written out (do not read them from the component or from `INFO`: the
+point is that a change to one of them fails):
+
+```tsx
+const setup = spinnerSetup(LeopardGeckoSpinner); // from ./helpers
+
+describe("Leopard gecko", () => {
+  describeSpinnerContract(LeopardGeckoSpinner, LEOPARD_GECKO_INFO, {
+    spec: "002-leopard-gecko",
+    scientificName: "Eublepharis macularius",
+    behaviors: { "tail-wave": 4, "tongue-flick": 4 }, // id: seconds of one cycle; the first is the default
+    morphs: ["normal", "albino" /* … */], // the first is the default
+    primary: "body", // the token `color` replaces
+    secondary: "spot", // the token `secondaryColor` replaces
+  });
+```
+
+`tests/spinners/contract.ts` then checks the metadata, the conventions for the CSS, the names in both languages,
+the defaults and the fallback for unknown names, that every behavior and morph can be selected, the common
+props, that every color token the CSS uses has a value in every morph (color and mono), that each morph has a
+primary color of its own, that a morph changes neither the artwork nor the motion, and what the color props
+replace. **Do not write any of that again in the species file.** It runs whether or not the species is
+registered, and `tests/species.test.ts` fails for a species file whose test does not call it. Two exceptions
+are declared in the call: `sameColorAs` (a morph that differs in the pattern only) and `keepsPrimaryColor` (a
+token that repeats the primary color on purpose; the default is to point it at `var(--rs-<primary>)`).
+
+After that come the tests of this species alone. `setup(props)` renders the spinner and returns
+`{ frame, svg, css }`; it can be called several times in one test. `keyframes`, `stops`, `channels`, `lightness`,
+`expectStrictlyDecreasing` and `appliedMotion` in `tests/spinners/helpers.ts` read the CSS and the colors; look
+there before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
+assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
+write it as a comment.
+
 - Per behavior: that there are motion rules under that behavior's class, that the elements for the moving
   parts exist, the order and frequency (the allotment in %), and that other behaviors' motions are not mixed
   in.
@@ -328,7 +359,6 @@ requirements **that can be checked structurally**.
   (for example, an albino has no black).
 - What must not be drawn: that the element and the motion are absent.
 - Colors: the values of the color tokens, and the mono `ink` / `paper` assignment.
-- The `id` and `spec` of `INFO`.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
 automatically. Look at it with your own eyes in §6.
