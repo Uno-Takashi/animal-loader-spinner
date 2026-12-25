@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Leopard gecko (Eublepharis macularius). Spec: specs/002-leopard-gecko/spec.md
 //
@@ -13,6 +13,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const LEOPARD_GECKO_INFO = {
   id: "leopard-gecko",
+  group: "reptiles",
   nameJa: "ヒョウモントカゲモドキ",
   nameEn: "Leopard gecko",
   scientificName: "Eublepharis macularius",
@@ -249,7 +250,7 @@ const ART = (
 
 /** Leopard gecko spinner. You can pick a behavior (tail wave / tongue flick) and a morph. */
 export function LeopardGeckoSpinner(
-  props: ReptileSpinnerProps<LeopardGeckoMorph, LeopardGeckoBehavior>,
+  props: AnimalSpinnerProps<LeopardGeckoMorph, LeopardGeckoBehavior>,
 ) {
   return (
     <SpinnerFrame

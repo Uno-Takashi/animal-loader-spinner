@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Japanese mamushi (Gloydius blomhoffii). Spec: specs/028-japanese-mamushi/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const JAPANESE_MAMUSHI_INFO = {
   id: "japanese-mamushi",
+  group: "reptiles",
   nameJa: "ニホンマムシ",
   nameEn: "Japanese mamushi",
   scientificName: "Gloydius blomhoffii",
@@ -257,7 +258,7 @@ const ART = (
  * leaves) and a color variation can be chosen.
  */
 export function JapaneseMamushiSpinner(
-  props: ReptileSpinnerProps<JapaneseMamushiMorph, JapaneseMamushiBehavior>,
+  props: AnimalSpinnerProps<JapaneseMamushiMorph, JapaneseMamushiBehavior>,
 ) {
   return (
     <SpinnerFrame

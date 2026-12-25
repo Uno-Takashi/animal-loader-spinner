@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Western hognose snake (Heterodon nasicus). Spec: specs/010-western-hognose-snake/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const WESTERN_HOGNOSE_SNAKE_INFO = {
   id: "western-hognose-snake",
+  group: "reptiles",
   nameJa: "セイブシシバナヘビ",
   nameEn: "Western hognose snake",
   scientificName: "Heterodon nasicus",
@@ -320,7 +321,7 @@ const ART = (
  * morph can be chosen.
  */
 export function WesternHognoseSnakeSpinner(
-  props: ReptileSpinnerProps<WesternHognoseSnakeMorph, WesternHognoseSnakeBehavior>,
+  props: AnimalSpinnerProps<WesternHognoseSnakeMorph, WesternHognoseSnakeBehavior>,
 ) {
   return (
     <SpinnerFrame

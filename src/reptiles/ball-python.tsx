@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Ball python (Python regius). Spec: specs/009-ball-python/spec.md
 //
@@ -15,6 +15,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const BALL_PYTHON_INFO = {
   id: "ball-python",
+  group: "reptiles",
   nameJa: "ボールパイソン",
   nameEn: "Ball python",
   scientificName: "Python regius",
@@ -205,7 +206,7 @@ const ART = (
 /**
  * Ball python spinner. A behavior (curl into a ball / tongue flick) and a morph can be chosen.
  */
-export function BallPythonSpinner(props: ReptileSpinnerProps<BallPythonMorph, BallPythonBehavior>) {
+export function BallPythonSpinner(props: AnimalSpinnerProps<BallPythonMorph, BallPythonBehavior>) {
   return (
     <SpinnerFrame
       {...props}

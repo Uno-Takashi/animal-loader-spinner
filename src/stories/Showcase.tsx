@@ -1,5 +1,5 @@
 import type { ComponentType, CSSProperties } from "react";
-import type { ReptileSpinnerProps, SpinnerVariant } from "../core/types.js";
+import type { AnimalSpinnerProps, SpinnerVariant } from "../core/types.js";
 import { DARK, FRAME_SIZE, LIGHT } from "./theme.js";
 
 // Lays out one spinner in color and mono on light and dark backgrounds.
@@ -40,7 +40,7 @@ const CAPTION: CSSProperties = {
 
 export interface ShowcaseProps<Morph extends string, Behavior extends string> {
   /** The spinner to lay out. */
-  Spinner: ComponentType<ReptileSpinnerProps<Morph, Behavior>>;
+  Spinner: ComponentType<AnimalSpinnerProps<Morph, Behavior>>;
   /** Speed multiplier. */
   speedMultiplier?: number;
   /** Morph. */

@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Veiled chameleon (Chamaeleo calyptratus). Spec: specs/004-veiled-chameleon/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const VEILED_CHAMELEON_INFO = {
   id: "veiled-chameleon",
+  group: "reptiles",
   nameJa: "エボシカメレオン",
   nameEn: "Veiled chameleon",
   scientificName: "Chamaeleo calyptratus",
@@ -219,7 +220,7 @@ const ART = (
  * display) and a morph.
  */
 export function VeiledChameleonSpinner(
-  props: ReptileSpinnerProps<VeiledChameleonMorph, VeiledChameleonBehavior>,
+  props: AnimalSpinnerProps<VeiledChameleonMorph, VeiledChameleonBehavior>,
 ) {
   return (
     <SpinnerFrame

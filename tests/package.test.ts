@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { GROUPS } from "../src/core/groups";
 
 // Tests run at the repository root (in the jsdom environment, import.meta.url is not a file URL).
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
@@ -29,20 +30,33 @@ describe("package.json", () => {
     expect(pkg.sideEffects).toBe(false);
   });
 
-  it("has a single entry point and ships its type declarations (FR-022)", () => {
-    expect(Object.keys(pkg.exports ?? {})).toEqual([".", "./package.json"]);
-    expect(pkg.exports?.["."]).toMatchObject({ types: "./dist/index.d.ts" });
+  // The package, each group and each species (FR-043), and nothing else (FR-046). `*` stands for the
+  // identifier of a species.
+  const entries = {
+    ".": "index",
+    ...Object.fromEntries(
+      GROUPS.flatMap((group) => [
+        [`./${group}`, group],
+        [`./${group}/*`, `${group}/*`],
+      ]),
+    ),
+  };
+
+  it("has an entry for the package, and an entry and a pattern for each group", () => {
+    expect(Object.keys(pkg.exports ?? {})).toEqual([...Object.keys(entries), "./package.json"]);
   });
 
-  it("the entry answers both import and require: `types` first, then `default` (FR-031)", () => {
-    // An `import` condition alone is not matched by require(), even where the runtime can require an
-    // ES module (ERR_PACKAGE_PATH_NOT_EXPORTED). Conditions are tried in order, so `types` stays first.
-    const entry = pkg.exports?.["."] as Record<string, string>;
-    expect(Object.entries(entry)).toEqual([
-      ["types", "./dist/index.d.ts"],
-      ["default", "./dist/index.js"],
-    ]);
-  });
+  it.each(Object.entries(entries))(
+    "%s ships its types and answers both import and require: `types` first, then `default` (FR-022, FR-031)",
+    (entry, file) => {
+      // An `import` condition alone is not matched by require(), even where the runtime can require an
+      // ES module (ERR_PACKAGE_PATH_NOT_EXPORTED). Conditions are tried in order, so `types` stays first.
+      expect(Object.entries(pkg.exports?.[entry] as Record<string, string>)).toEqual([
+        ["types", `./dist/${file}.d.ts`],
+        ["default", `./dist/${file}.js`],
+      ]);
+    },
+  );
 });
 
 describe("package.json as the registry reads it (FR-033)", () => {
@@ -71,7 +85,7 @@ describe("package.json as the registry reads it (FR-033)", () => {
 
   it("can be found by the words a developer searches for", () => {
     expect(pkg.keywords).toEqual(
-      expect.arrayContaining(["react", "spinner", "loading", "loader", "reptile"]),
+      expect.arrayContaining(["react", "spinner", "loading", "loader", "animal", "reptile"]),
     );
     expect(new Set(pkg.keywords).size).toBe(pkg.keywords?.length);
   });
@@ -103,7 +117,7 @@ describe("Relative specifiers in src/ (FR-030)", () => {
   it("the check sees the source files and their relative specifiers", () => {
     expect(files).toContain("index.ts");
     expect(files).toContain("stories/Showcase.tsx");
-    expect(found).toContain("src/index.ts: ./species.js");
+    expect(found).toContain("src/index.ts: ./reptiles.js");
   });
 
   it("every relative specifier in every file under src/ ends in .js", () => {

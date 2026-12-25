@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Japanese pond turtle (Mauremys japonica). Spec: specs/019-japanese-pond-turtle/spec.md
 //
@@ -17,6 +17,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const JAPANESE_POND_TURTLE_INFO = {
   id: "japanese-pond-turtle",
+  group: "reptiles",
   nameJa: "ニホンイシガメ",
   nameEn: "Japanese pond turtle",
   scientificName: "Mauremys japonica",
@@ -209,7 +210,7 @@ const ART = (
  * wild-type morph.
  */
 export function JapanesePondTurtleSpinner(
-  props: ReptileSpinnerProps<JapanesePondTurtleMorph, JapanesePondTurtleBehavior>,
+  props: AnimalSpinnerProps<JapanesePondTurtleMorph, JapanesePondTurtleBehavior>,
 ) {
   return (
     <SpinnerFrame

@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Hermann's tortoise (Testudo hermanni). Spec: specs/006-hermann-tortoise/spec.md
 //
@@ -18,6 +18,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const HERMANN_TORTOISE_INFO = {
   id: "hermann-tortoise",
+  group: "reptiles",
   nameJa: "ヘルマンリクガメ",
   nameEn: "Hermann's tortoise",
   scientificName: "Testudo hermanni",
@@ -192,7 +193,7 @@ const ART = (
  * morph is the wild type.
  */
 export function HermannTortoiseSpinner(
-  props: ReptileSpinnerProps<HermannTortoiseMorph, HermannTortoiseBehavior>,
+  props: AnimalSpinnerProps<HermannTortoiseMorph, HermannTortoiseBehavior>,
 ) {
   return (
     <SpinnerFrame

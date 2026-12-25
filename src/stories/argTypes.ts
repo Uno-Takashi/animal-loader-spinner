@@ -1,5 +1,5 @@
 import type { ArgTypes } from "@storybook/react-vite";
-import type { ReptileSpinnerProps } from "../core/types.js";
+import type { AnimalSpinnerProps } from "../core/types.js";
 
 /** Controls for the common props. Used by every spinner's stories. */
 export const spinnerArgTypes = {
@@ -41,7 +41,7 @@ export const spinnerArgTypes = {
     description: "Label read by assistive technology.",
     table: { defaultValue: { summary: "Loading…" } },
   },
-} satisfies ArgTypes<ReptileSpinnerProps>;
+} satisfies ArgTypes<AnimalSpinnerProps>;
 
 /**
  * Default args for the stories. The catalog shows the spinners larger than the default so they
@@ -53,4 +53,4 @@ export const spinnerArgs = {
   variant: "color",
   speedMultiplier: 1,
   label: "Loading…",
-} satisfies ReptileSpinnerProps;
+} satisfies AnimalSpinnerProps;

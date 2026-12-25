@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Savannah monitor (Varanus exanthematicus). Spec: specs/024-savannah-monitor/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const SAVANNAH_MONITOR_INFO = {
   id: "savannah-monitor",
+  group: "reptiles",
   nameJa: "サバンナモニター",
   nameEn: "Savannah monitor",
   scientificName: "Varanus exanthematicus",
@@ -267,7 +268,7 @@ const ART = (
 
 /** Savannah monitor spinner. You can pick a behavior (walk / tail lash / dig). */
 export function SavannahMonitorSpinner(
-  props: ReptileSpinnerProps<SavannahMonitorMorph, SavannahMonitorBehavior>,
+  props: AnimalSpinnerProps<SavannahMonitorMorph, SavannahMonitorBehavior>,
 ) {
   return (
     <SpinnerFrame

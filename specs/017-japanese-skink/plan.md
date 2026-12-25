@@ -106,7 +106,7 @@ src/reptiles/japanese-skink.stories.tsx  # Playground, Mono, Showcase, Behaviors
 tests/reptiles/japanese-skink.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated registry files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table
+The generated registry files (`src/index.ts`, `src/<group>.ts`, `src/registry/`, the species table
 in `README.md`) are not part of this branch; the integrator regenerates them after the merge.
 
 ## Complexity Tracking

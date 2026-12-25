@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Armadillo girdled lizard (Ouroborus cataphractus). Spec: specs/015-armadillo-lizard/spec.md
 //
@@ -12,6 +12,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const ARMADILLO_LIZARD_INFO = {
   id: "armadillo-lizard",
+  group: "reptiles",
   nameJa: "アルマジロトカゲ",
   nameEn: "Armadillo girdled lizard",
   scientificName: "Ouroborus cataphractus",
@@ -234,7 +235,7 @@ const ART = (
 
 /** Armadillo girdled lizard spinner. It bites its own tail and holds a ring. */
 export function ArmadilloLizardSpinner(
-  props: ReptileSpinnerProps<ArmadilloLizardMorph, ArmadilloLizardBehavior>,
+  props: AnimalSpinnerProps<ArmadilloLizardMorph, ArmadilloLizardBehavior>,
 ) {
   return (
     <SpinnerFrame

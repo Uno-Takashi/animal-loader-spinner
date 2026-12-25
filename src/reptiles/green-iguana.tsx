@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Green iguana (Iguana iguana). Spec: specs/013-green-iguana/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const GREEN_IGUANA_INFO = {
   id: "green-iguana",
+  group: "reptiles",
   nameJa: "グリーンイグアナ",
   nameEn: "Green iguana",
   scientificName: "Iguana iguana",
@@ -244,7 +245,7 @@ const ART = (
 
 /** Green iguana spinner. The behavior (head bob / tail whip / basking) and the morph can be chosen. */
 export function GreenIguanaSpinner(
-  props: ReptileSpinnerProps<GreenIguanaMorph, GreenIguanaBehavior>,
+  props: AnimalSpinnerProps<GreenIguanaMorph, GreenIguanaBehavior>,
 ) {
   return (
     <SpinnerFrame

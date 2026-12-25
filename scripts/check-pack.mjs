@@ -7,9 +7,10 @@
 //
 // It needs a fresh build (`pnpm run build`) and says so when dist/ is missing or older than src/.
 //
-// The file list: only package.json, README.md, LICENSE, dist/index.js and dist/**/*.d.ts may be in
-// the archive, the entry files must be, and stories, sample artwork, tests, sources, source maps
-// and dotfiles are named for what they are. Every file is printed with its size.
+// The file list: only package.json, README.md, LICENSE and the JavaScript modules and type definitions in
+// dist/ may be in the archive. Every module must have its type definitions, and every path in `exports`
+// must lead to files that are there. Stories, sample artwork, tests, sources, source maps and dotfiles are
+// named for what they are. Every file is printed with its size.
 //
 // The README: the registry's page shows the README of the published version and has none of the
 // repository's other files, and it cannot be corrected without publishing a new version. So every
@@ -29,11 +30,10 @@ const { values } = parseArgs({
   options: { tarball: { type: "string" } },
 });
 
-/** Files that are in every package, and the one JavaScript file. */
-const ALLOWED = new Set(["package.json", "README.md", "LICENSE", "dist/index.js"]);
-/** The type definitions: one per source file, next to dist/index.js. */
-const ALLOWED_PATTERN = /^dist\/.+\.d\.ts$/;
+/** Files that are in every package. */
 const REQUIRED = ["package.json", "README.md", "LICENSE", "dist/index.js", "dist/index.d.ts"];
+/** The built modules and their type definitions, one of each per source file. */
+const BUILT = /^dist\/.+\.(?:js|d\.ts)$/;
 /** Kinds of file that must never ship, checked before the allow-list so the message can say why. */
 const FORBIDDEN = [
   [/(^|\/)\.[^/]+/, "a dotfile"],
@@ -45,13 +45,13 @@ const FORBIDDEN = [
   [/(?<!\.d)\.[cm]?tsx?$/, "a source file (only the built JavaScript and .d.ts files ship)"],
 ];
 
-/** Problems with the file list. */
-function checkFiles(paths) {
+/** Problems with the file list. `manifest` is the packed package.json. */
+function checkFiles(paths, manifest) {
   const problems = [];
   for (const path of paths) {
     const forbidden = FORBIDDEN.find(([pattern]) => pattern.test(path));
     if (forbidden) problems.push(`must not ship, it is ${forbidden[1]}: ${path}`);
-    else if (!ALLOWED.has(path) && !ALLOWED_PATTERN.test(path)) {
+    else if (!REQUIRED.includes(path) && !BUILT.test(path)) {
       problems.push(
         `not in the allow-list: ${path} (if it is meant to ship, add it to scripts/check-pack.mjs and to FR-032 in specs/001-spinner-core/spec.md)`,
       );
@@ -59,6 +59,21 @@ function checkFiles(paths) {
   }
   for (const path of REQUIRED) {
     if (!paths.includes(path)) problems.push(`missing: ${path}`);
+  }
+  for (const path of paths) {
+    const types = path.replace(/\.js$/, ".d.ts");
+    if (path.endsWith(".js") && !paths.includes(types)) {
+      problems.push(`${path} has no type definitions (${types})`);
+    }
+  }
+  for (const [entry, target] of Object.entries(manifest?.exports ?? {})) {
+    for (const file of typeof target === "string" ? [target] : Object.values(target)) {
+      const [before, after] = file.replace(/^\.\//, "").split("*");
+      const found = paths.some((path) =>
+        after === undefined ? path === before : path.startsWith(before) && path.endsWith(after),
+      );
+      if (!found) problems.push(`exports["${entry}"] points to ${file}, and no such file ships`);
+    }
   }
   return problems;
 }
@@ -194,15 +209,13 @@ try {
     `\n  ${files.length} files · packed ${bytes(packed)} · unpacked ${bytes(unpacked)}\n`,
   );
 
-  const problems = checkFiles(paths);
-  const manifestFile = files.find((file) => file.path === "package.json");
-  const readmeFile = files.find((file) => file.path === "README.md");
+  const text = (path) => files.find((file) => file.path === path)?.data.toString("utf8");
+  const manifest = JSON.parse(text("package.json") ?? "null");
+  const readme = text("README.md");
+  const problems = checkFiles(paths, manifest);
   let links = 0;
-  if (manifestFile && readmeFile) {
-    const result = checkReadme(
-      readmeFile.data.toString("utf8"),
-      JSON.parse(manifestFile.data.toString("utf8")),
-    );
+  if (manifest && readme !== undefined) {
+    const result = checkReadme(readme, manifest);
     problems.push(...result.problems);
     links = result.links;
   }

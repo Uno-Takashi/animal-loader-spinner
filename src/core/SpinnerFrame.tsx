@@ -2,9 +2,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { BASE_CSS } from "./baseCss.js";
 import { normalizeSize, normalizeSpeed } from "./normalize.js";
 import { paletteVars } from "./palette.js";
-import type { Palette, ReptileSpinnerProps } from "./types.js";
+import type { Palette, AnimalSpinnerProps } from "./types.js";
 
-export interface SpinnerFrameProps extends ReptileSpinnerProps {
+export interface SpinnerFrameProps extends AnimalSpinnerProps {
   /** Species ID. Appears in `data-species`. */
   species: string;
   /**

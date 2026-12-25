@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Plumed basilisk (Basiliscus plumifrons). Spec: specs/022-green-basilisk/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const GREEN_BASILISK_INFO = {
   id: "green-basilisk",
+  group: "reptiles",
   nameJa: "グリーンバシリスク",
   nameEn: "Plumed basilisk",
   scientificName: "Basiliscus plumifrons",
@@ -306,7 +307,7 @@ const ART = (
  * adult female).
  */
 export function GreenBasiliskSpinner(
-  props: ReptileSpinnerProps<GreenBasiliskMorph, GreenBasiliskBehavior>,
+  props: AnimalSpinnerProps<GreenBasiliskMorph, GreenBasiliskBehavior>,
 ) {
   return (
     <SpinnerFrame

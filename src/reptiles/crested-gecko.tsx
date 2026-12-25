@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Crested gecko (Correlophus ciliatus). Spec: specs/008-crested-gecko/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const CRESTED_GECKO_INFO = {
   id: "crested-gecko",
+  group: "reptiles",
   nameJa: "クレステッドゲッコー",
   nameEn: "Crested gecko",
   scientificName: "Correlophus ciliatus",
@@ -233,7 +234,7 @@ const ART = (
 
 /** Crested gecko spinner. You can pick a behavior (eye lick / leap) and a morph. */
 export function CrestedGeckoSpinner(
-  props: ReptileSpinnerProps<CrestedGeckoMorph, CrestedGeckoBehavior>,
+  props: AnimalSpinnerProps<CrestedGeckoMorph, CrestedGeckoBehavior>,
 ) {
   return (
     <SpinnerFrame

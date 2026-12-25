@@ -1,0 +1,148 @@
+// Generated file. Do not edit by hand. After adding a species file (src/<group>/), regenerate it with `pnpm run registry`.
+
+import { spinnerByName } from "../core/byName.js";
+import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
+import type { SpeciesInfo } from "../core/types.js";
+import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "../reptiles/leopard-gecko.js";
+import { BEARDED_DRAGON_INFO, BeardedDragonSpinner } from "../reptiles/bearded-dragon.js";
+import { VEILED_CHAMELEON_INFO, VeiledChameleonSpinner } from "../reptiles/veiled-chameleon.js";
+import { CORN_SNAKE_INFO, CornSnakeSpinner } from "../reptiles/corn-snake.js";
+import { HERMANN_TORTOISE_INFO, HermannTortoiseSpinner } from "../reptiles/hermann-tortoise.js";
+import { JAPANESE_GECKO_INFO, JapaneseGeckoSpinner } from "../reptiles/japanese-gecko.js";
+import { CRESTED_GECKO_INFO, CrestedGeckoSpinner } from "../reptiles/crested-gecko.js";
+import { BALL_PYTHON_INFO, BallPythonSpinner } from "../reptiles/ball-python.js";
+import {
+  WESTERN_HOGNOSE_SNAKE_INFO,
+  WesternHognoseSnakeSpinner,
+} from "../reptiles/western-hognose-snake.js";
+import {
+  BLUE_TONGUED_SKINK_INFO,
+  BlueTonguedSkinkSpinner,
+} from "../reptiles/blue-tongued-skink.js";
+import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "../reptiles/frilled-lizard.js";
+import { GREEN_IGUANA_INFO, GreenIguanaSpinner } from "../reptiles/green-iguana.js";
+import { PANTHER_CHAMELEON_INFO, PantherChameleonSpinner } from "../reptiles/panther-chameleon.js";
+import { ARMADILLO_LIZARD_INFO, ArmadilloLizardSpinner } from "../reptiles/armadillo-lizard.js";
+import {
+  JAPANESE_GRASS_LIZARD_INFO,
+  JapaneseGrassLizardSpinner,
+} from "../reptiles/japanese-grass-lizard.js";
+import { JAPANESE_SKINK_INFO, JapaneseSkinkSpinner } from "../reptiles/japanese-skink.js";
+import {
+  JAPANESE_RAT_SNAKE_INFO,
+  JapaneseRatSnakeSpinner,
+} from "../reptiles/japanese-rat-snake.js";
+import {
+  JAPANESE_POND_TURTLE_INFO,
+  JapanesePondTurtleSpinner,
+} from "../reptiles/japanese-pond-turtle.js";
+import {
+  CHINESE_SOFTSHELL_TURTLE_INFO,
+  ChineseSoftshellTurtleSpinner,
+} from "../reptiles/chinese-softshell-turtle.js";
+import {
+  LOGGERHEAD_SEA_TURTLE_INFO,
+  LoggerheadSeaTurtleSpinner,
+} from "../reptiles/loggerhead-sea-turtle.js";
+import { GREEN_BASILISK_INFO, GreenBasiliskSpinner } from "../reptiles/green-basilisk.js";
+import { UROMASTYX_INFO, UromastyxSpinner } from "../reptiles/uromastyx.js";
+import { SAVANNAH_MONITOR_INFO, SavannahMonitorSpinner } from "../reptiles/savannah-monitor.js";
+import { GREEN_TREE_PYTHON_INFO, GreenTreePythonSpinner } from "../reptiles/green-tree-python.js";
+import {
+  SALTWATER_CROCODILE_INFO,
+  SaltwaterCrocodileSpinner,
+} from "../reptiles/saltwater-crocodile.js";
+import {
+  ALDABRA_GIANT_TORTOISE_INFO,
+  AldabraGiantTortoiseSpinner,
+} from "../reptiles/aldabra-giant-tortoise.js";
+import { JAPANESE_MAMUSHI_INFO, JapaneseMamushiSpinner } from "../reptiles/japanese-mamushi.js";
+import {
+  ALLIGATOR_SNAPPING_TURTLE_INFO,
+  AlligatorSnappingTurtleSpinner,
+} from "../reptiles/alligator-snapping-turtle.js";
+import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../reptiles/water-monitor.js";
+import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../reptiles/tokay-gecko.js";
+
+/** The metadata of the reptiles, ordered by spec number. */
+export const REPTILES = [
+  LEOPARD_GECKO_INFO,
+  BEARDED_DRAGON_INFO,
+  VEILED_CHAMELEON_INFO,
+  CORN_SNAKE_INFO,
+  HERMANN_TORTOISE_INFO,
+  JAPANESE_GECKO_INFO,
+  CRESTED_GECKO_INFO,
+  BALL_PYTHON_INFO,
+  WESTERN_HOGNOSE_SNAKE_INFO,
+  BLUE_TONGUED_SKINK_INFO,
+  FRILLED_LIZARD_INFO,
+  GREEN_IGUANA_INFO,
+  PANTHER_CHAMELEON_INFO,
+  ARMADILLO_LIZARD_INFO,
+  JAPANESE_GRASS_LIZARD_INFO,
+  JAPANESE_SKINK_INFO,
+  JAPANESE_RAT_SNAKE_INFO,
+  JAPANESE_POND_TURTLE_INFO,
+  CHINESE_SOFTSHELL_TURTLE_INFO,
+  LOGGERHEAD_SEA_TURTLE_INFO,
+  GREEN_BASILISK_INFO,
+  UROMASTYX_INFO,
+  SAVANNAH_MONITOR_INFO,
+  GREEN_TREE_PYTHON_INFO,
+  SALTWATER_CROCODILE_INFO,
+  ALDABRA_GIANT_TORTOISE_INFO,
+  JAPANESE_MAMUSHI_INFO,
+  ALLIGATOR_SNAPPING_TURTLE_INFO,
+  WATER_MONITOR_INFO,
+  TOKAY_GECKO_INFO,
+] as const satisfies readonly SpeciesInfo[];
+
+/** IDs of the reptiles. */
+export type ReptileId = (typeof REPTILES)[number]["id"];
+
+/** Props of `ReptileSpinner`. */
+export type ReptileSpinnerByNameProps = SpinnerByNameProps<ReptileId>;
+
+const SPINNERS: Record<ReptileId, AnySpinner> = {
+  "leopard-gecko": LeopardGeckoSpinner as AnySpinner,
+  "bearded-dragon": BeardedDragonSpinner as AnySpinner,
+  "veiled-chameleon": VeiledChameleonSpinner as AnySpinner,
+  "corn-snake": CornSnakeSpinner as AnySpinner,
+  "hermann-tortoise": HermannTortoiseSpinner as AnySpinner,
+  "japanese-gecko": JapaneseGeckoSpinner as AnySpinner,
+  "crested-gecko": CrestedGeckoSpinner as AnySpinner,
+  "ball-python": BallPythonSpinner as AnySpinner,
+  "western-hognose-snake": WesternHognoseSnakeSpinner as AnySpinner,
+  "blue-tongued-skink": BlueTonguedSkinkSpinner as AnySpinner,
+  "frilled-lizard": FrilledLizardSpinner as AnySpinner,
+  "green-iguana": GreenIguanaSpinner as AnySpinner,
+  "panther-chameleon": PantherChameleonSpinner as AnySpinner,
+  "armadillo-lizard": ArmadilloLizardSpinner as AnySpinner,
+  "japanese-grass-lizard": JapaneseGrassLizardSpinner as AnySpinner,
+  "japanese-skink": JapaneseSkinkSpinner as AnySpinner,
+  "japanese-rat-snake": JapaneseRatSnakeSpinner as AnySpinner,
+  "japanese-pond-turtle": JapanesePondTurtleSpinner as AnySpinner,
+  "chinese-softshell-turtle": ChineseSoftshellTurtleSpinner as AnySpinner,
+  "loggerhead-sea-turtle": LoggerheadSeaTurtleSpinner as AnySpinner,
+  "green-basilisk": GreenBasiliskSpinner as AnySpinner,
+  uromastyx: UromastyxSpinner as AnySpinner,
+  "savannah-monitor": SavannahMonitorSpinner as AnySpinner,
+  "green-tree-python": GreenTreePythonSpinner as AnySpinner,
+  "saltwater-crocodile": SaltwaterCrocodileSpinner as AnySpinner,
+  "aldabra-giant-tortoise": AldabraGiantTortoiseSpinner as AnySpinner,
+  "japanese-mamushi": JapaneseMamushiSpinner as AnySpinner,
+  "alligator-snapping-turtle": AlligatorSnappingTurtleSpinner as AnySpinner,
+  "water-monitor": WaterMonitorSpinner as AnySpinner,
+  "tokay-gecko": TokayGeckoSpinner as AnySpinner,
+};
+
+/**
+ * Picks one of the reptiles by name.
+ *
+ * It imports all of them, so if you know which species you use, importing the per-species component
+ * (such as `LeopardGeckoSpinner`) makes the bundle smaller.
+ */
+export function ReptileSpinner(props: ReptileSpinnerByNameProps) {
+  return spinnerByName(SPINNERS, props);
+}

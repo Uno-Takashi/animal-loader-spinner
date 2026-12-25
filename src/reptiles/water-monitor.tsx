@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Asian water monitor (Varanus salvator). Spec: specs/030-water-monitor/spec.md
 //
@@ -16,6 +16,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const WATER_MONITOR_INFO = {
   id: "water-monitor",
+  group: "reptiles",
   nameJa: "ミズオオトカゲ",
   nameEn: "Asian water monitor",
   scientificName: "Varanus salvator",
@@ -256,7 +257,7 @@ const ART = (
  * lash) and a morph.
  */
 export function WaterMonitorSpinner(
-  props: ReptileSpinnerProps<WaterMonitorMorph, WaterMonitorBehavior>,
+  props: AnimalSpinnerProps<WaterMonitorMorph, WaterMonitorBehavior>,
 ) {
   return (
     <SpinnerFrame

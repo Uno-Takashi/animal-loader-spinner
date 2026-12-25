@@ -48,6 +48,14 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./reptiles": {
+      "types": "./dist/reptiles.d.ts",
+      "default": "./dist/reptiles.js"
+    },
+    "./reptiles/*": {
+      "types": "./dist/reptiles/*.d.ts",
+      "default": "./dist/reptiles/*.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

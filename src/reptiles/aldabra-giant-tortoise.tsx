@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Aldabra giant tortoise (Aldabrachelys gigantea). Spec: specs/027-aldabra-giant-tortoise/spec.md
 //
@@ -17,6 +17,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const ALDABRA_GIANT_TORTOISE_INFO = {
   id: "aldabra-giant-tortoise",
+  group: "reptiles",
   nameJa: "アルダブラゾウガメ",
   nameEn: "Aldabra giant tortoise",
   scientificName: "Aldabrachelys gigantea",
@@ -232,7 +233,7 @@ const ART = (
  * up / withdraw the head) can be chosen. There is only the wild-type morph.
  */
 export function AldabraGiantTortoiseSpinner(
-  props: ReptileSpinnerProps<AldabraGiantTortoiseMorph, AldabraGiantTortoiseBehavior>,
+  props: AnimalSpinnerProps<AldabraGiantTortoiseMorph, AldabraGiantTortoiseBehavior>,
 ) {
   return (
     <SpinnerFrame

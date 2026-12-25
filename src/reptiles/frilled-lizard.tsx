@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Frilled lizard (Chlamydosaurus kingii). Spec: specs/012-frilled-lizard/spec.md
 //
@@ -14,6 +14,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const FRILLED_LIZARD_INFO = {
   id: "frilled-lizard",
+  group: "reptiles",
   nameJa: "エリマキトカゲ",
   nameEn: "Frilled lizard",
   scientificName: "Chlamydosaurus kingii",
@@ -199,7 +200,7 @@ const ART = (
  * one morph (the wild type).
  */
 export function FrilledLizardSpinner(
-  props: ReptileSpinnerProps<FrilledLizardMorph, FrilledLizardBehavior>,
+  props: AnimalSpinnerProps<FrilledLizardMorph, FrilledLizardBehavior>,
 ) {
   return (
     <SpinnerFrame

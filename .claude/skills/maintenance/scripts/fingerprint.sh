@@ -40,7 +40,7 @@ cmd_write() {
 
   files=$(wc -l <"$out/dist.sha256")
   bytes=$(awk '{ n += $2 } END { print n + 0 }' "$out/dist.sha256")
-  largest=$(awk '$1 ~ /Spinner$/ && $3 == "kB" && $1 != "ReptileSpinner" && $2 + 0 > max { max = $2 + 0; name = $1 }
+  largest=$(awk '$1 ~ /Spinner$/ && $3 == "kB" && !/not subject to the limit/ && $2 + 0 > max { max = $2 + 0; name = $1 }
                  END { if (name) printf "%s %.2f kB", name, max }' "$out/size.txt")
   echo "dist/: $files files, $bytes bytes · largest species: ${largest:-?} · written to $out/"
 }

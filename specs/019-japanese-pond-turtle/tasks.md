@@ -109,5 +109,5 @@ Showcase with `behavior:swim`, check the difference in motion
 - T001, T002, T006 and T008 are in the same test file. They can be written alongside the implementation
 - T005 → T011 (same file)
 - T012 → T013 → T014 (last)
-- Registering the species (`src/species.ts` and so on) is not included in these tasks. Whoever integrates the
+- Registering the species (`pnpm run registry`) is not included in these tasks. Whoever integrates the
   branches does it after the species branches are merged into `main`

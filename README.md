@@ -39,7 +39,7 @@ yarn add animal-loader-spinner
 
 - **React 18 or later.** `react` is the only peer dependency and there is no other runtime dependency. Each
   change is checked with React 18.0, 18.3 and 19.
-- **ES modules.** The package is one ES module file. `import` works everywhere. `require("animal-loader-spinner")`
+- **ES modules.** `import` works everywhere. `require("animal-loader-spinner")`
   works where the runtime can require an ES module (Node.js 22.12 or later, or 20.19 or later in the 20
   line; checked on Node.js 26); on an older runtime use `await import("animal-loader-spinner")`.
 - **Types** (optional) are included. They need TypeScript 5.0 or later, with `moduleResolution` set to
@@ -73,12 +73,38 @@ export const Data = ({ isLoading }: { isLoading: boolean }) => (
 );
 ```
 
+### Import by group or by species
+
+The package, each group of animals and each species have an import path of their own. All three give the same
+component, so pick the one that reads best:
+
 ```tsx
-// Pick the species by name (this imports every species, so the bundle gets larger)
-import { ReptileSpinner, SPECIES, type SpeciesId } from "animal-loader-spinner";
+import { LeopardGeckoSpinner } from "animal-loader-spinner"; // everything
+import { BallPythonSpinner } from "animal-loader-spinner/reptiles"; // one group
+import { TokayGeckoSpinner } from "animal-loader-spinner/reptiles/tokay-gecko"; // one species
+
+export const Three = () => (
+  <>
+    <LeopardGeckoSpinner />
+    <BallPythonSpinner />
+    <TokayGeckoSpinner />
+  </>
+);
+```
+
+The bundle of your app is the same size either way. The path of a species also keeps a development server or
+Node.js, which do not drop unused code, from loading the others. The path is `<group>/<id>`; both are in the
+[species tables](#species).
+
+### Pick the species by name
+
+```tsx
+// This imports every species, so the bundle gets larger. `ReptileSpinner` and `REPTILES`, from
+// "animal-loader-spinner/reptiles", do the same for one group.
+import { AnimalSpinner, SPECIES, type SpeciesId } from "animal-loader-spinner";
 
 export const ByName = ({ species }: { species: SpeciesId }) => (
-  <ReptileSpinner species={species} variant="mono" />
+  <AnimalSpinner species={species} variant="mono" />
 );
 
 // The metadata of every species: names, behaviors and morphs
@@ -122,7 +148,11 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 Species available: 30. For behaviors and morphs, the first one is the default.
 
-| Species                                                                                                                                                 | Scientific name             | Component                                                         | Behaviors (`behavior`)                                                                                           | Morphs (`morph`)                                                                                                                                                   |
+### Reptiles
+
+Import path: `animal-loader-spinner/reptiles`, or `animal-loader-spinner/reptiles/<id>` for one species.
+
+| Species                                                                                                                                                 | Scientific name             | Component and id                                                  | Behaviors (`behavior`)                                                                                           | Morphs (`morph`)                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Leopard gecko](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/002-leopard-gecko/spec.md)<br>ヒョウモントカゲモドキ               | _Eublepharis macularius_    | `LeopardGeckoSpinner`<br>`"leopard-gecko"`                        | `tail-wave` (Tail wave)<br>`tongue-flick` (Tongue flick)                                                         | `normal` (Normal (High Yellow))<br>`albino` (Albino)<br>`mack-snow` (Mack Snow)<br>`blizzard` (Blizzard)<br>`tangerine` (Tangerine)<br>`black-night` (Black Night) |
 | [Central bearded dragon](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/003-bearded-dragon/spec.md)<br>フトアゴヒゲトカゲ         | _Pogona vitticeps_          | `BeardedDragonSpinner`<br>`"bearded-dragon"`                      | `arm-wave` (Arm wave)<br>`head-bob` (Head bob)<br>`gaping` (Gaping)                                              | `normal` (Normal)<br>`hypo` (Hypo)<br>`red` (Red)<br>`citrus` (Citrus)<br>`zero` (Zero)                                                                            |

@@ -86,7 +86,7 @@ src/reptiles/armadillo-lizard.stories.tsx  # Playground, Mono, Showcase, Behavio
 tests/reptiles/armadillo-lizard.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
+The generated files (`src/index.ts`, `src/<group>.ts`, `src/registry/`, the species table in
 `README.md`) are not part of this branch; the integrator regenerates them after the species branches are
 merged.
 

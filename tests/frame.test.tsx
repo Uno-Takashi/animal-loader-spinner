@@ -389,13 +389,13 @@ describe('US5: Everyone can tell that it is "waiting"', () => {
 // reason for the type.
 describe("Types: what cannot work is not accepted", () => {
   it("dangerouslySetInnerHTML is left out of the props, because the frame has children and React throws", () => {
-    // @ts-expect-error -- not in ReptileSpinnerProps
+    // @ts-expect-error -- not in AnimalSpinnerProps
     const element = <EggSpinner dangerouslySetInnerHTML={{ __html: "x" }} />;
     expect(() => renderToStaticMarkup(element)).toThrow(/dangerouslySetInnerHTML/);
   });
 
   it("the HTML attribute prefix is left out of the props, because it does not reach the outer element", () => {
-    // @ts-expect-error -- not in ReptileSpinnerProps
+    // @ts-expect-error -- not in AnimalSpinnerProps
     render(<EggSpinner prefix="og: https://ogp.me/ns#" />);
     expect(frame().hasAttribute("prefix")).toBe(false);
     expect(frame().querySelector("svg")?.getAttribute("class")).toContain("rs-egg-b-wobble");

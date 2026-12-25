@@ -47,15 +47,15 @@ Versions follow Semantic Versioning; what counts as a patch, a minor and a break
 The package is what `pnpm pack` writes: the files named by `files` in `package.json` (`dist`), plus the
 three files every package carries.
 
-| In the package                                                       | Not in the package                                                            |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `package.json`                                                       | `src/` (sources, stories, sample artwork)                                     |
-| `README.md` (it becomes the package's page on npmjs.com)             | `tests/`, `scripts/`, `.storybook/`                                           |
-| `LICENSE`                                                            | `specs/`, `docs/`, `CHANGELOG.md`, `AGENTS.md`                                |
-| `dist/index.js` (the only JavaScript file; ES modules, not minified) | `.github/`, `.claude/`, `.specify/`, `.devcontainer/` and every other dotfile |
-| `dist/**/*.d.ts` (the type definitions)                              | Source maps                                                                   |
+| In the package                                                 | Not in the package                                                            |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `package.json`                                                 | `src/` (sources, stories, sample artwork)                                     |
+| `README.md` (it becomes the package's page on npmjs.com)       | `tests/`, `scripts/`, `.storybook/`                                           |
+| `LICENSE`                                                      | `specs/`, `docs/`, `CHANGELOG.md`, `AGENTS.md`                                |
+| `dist/**/*.js` (ES modules, one per source file, not minified) | `.github/`, `.claude/`, `.specify/`, `.devcontainer/` and every other dotfile |
+| `dist/**/*.d.ts` (the type definitions)                        | Source maps                                                                   |
 
-At the time of writing that is 43 files, 126 kB packed and 522 kB unpacked.
+At the time of writing that is 83 files, 148 kB packed and 622 kB unpacked.
 
 Two checks hold this, in `Package / Build` and in `gates.sh`:
 

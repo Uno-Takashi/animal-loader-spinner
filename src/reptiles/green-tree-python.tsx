@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Green tree python (Morelia viridis). Spec: specs/025-green-tree-python/spec.md
 //
@@ -17,6 +17,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const GREEN_TREE_PYTHON_INFO = {
   id: "green-tree-python",
+  group: "reptiles",
   nameJa: "ミドリニシキヘビ",
   nameEn: "Green tree python",
   scientificName: "Morelia viridis",
@@ -221,7 +222,7 @@ const ART = (
  * flick) and a morph (the green adult or the yellow juvenile) can be chosen.
  */
 export function GreenTreePythonSpinner(
-  props: ReptileSpinnerProps<GreenTreePythonMorph, GreenTreePythonBehavior>,
+  props: AnimalSpinnerProps<GreenTreePythonMorph, GreenTreePythonBehavior>,
 ) {
   return (
     <SpinnerFrame

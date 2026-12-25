@@ -83,7 +83,7 @@ Never, whatever the reason (there is nothing to ask; report what was needed inst
   `npm unpublish` or `npm login`, read `~/.npmrc`, ask for or store an npm token. A release is done by the
   skill `release`, after the ask of §6.
 - Push to `main`.
-- Edit generated files by hand: `src/species.ts`, `src/registry.ts`, `src/index.ts` and the species
+- Edit generated files by hand: `src/index.ts`, `src/<group>.ts`, `src/registry/` and the species
   table in `README.md` (regenerate with `pnpm run registry`); `.specify/` except the constitution, and
   `.claude/skills/speckit-*` (regenerate with the Spec Kit CLI, [toolchain.md](toolchain.md)).
 

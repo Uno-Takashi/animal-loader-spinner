@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Japanese five-lined skink (Plestiodon japonicus). Spec: specs/017-japanese-skink/spec.md
 //
@@ -22,6 +22,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const JAPANESE_SKINK_INFO = {
   id: "japanese-skink",
+  group: "reptiles",
   nameJa: "ニホントカゲ",
   nameEn: "Japanese five-lined skink",
   scientificName: "Plestiodon japonicus",
@@ -308,7 +309,7 @@ const ART = (
  * life stage (juvenile / adult female / adult male).
  */
 export function JapaneseSkinkSpinner(
-  props: ReptileSpinnerProps<JapaneseSkinkMorph, JapaneseSkinkBehavior>,
+  props: AnimalSpinnerProps<JapaneseSkinkMorph, JapaneseSkinkBehavior>,
 ) {
   return (
     <SpinnerFrame

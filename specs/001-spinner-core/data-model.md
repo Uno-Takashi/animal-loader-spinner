@@ -3,7 +3,7 @@
 No data is stored. What is defined here is the props the components take and the static definitions the
 library holds.
 
-## Spinner props (`ReptileSpinnerProps`)
+## Spinner props (`AnimalSpinnerProps`)
 
 | Field                                  | Type                 | Default                     | Meaning                                                                                                                             | Invalid values                                                                                            |
 | -------------------------------------- | -------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -58,6 +58,7 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
 | Field            | Type             | Meaning                                                                                                      |
 | ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------ |
 | `id`             | `string`         | Identifier (kebab-case). The same as the "species identifier" in the per-species spec                        |
+| `group`          | `AnimalGroup`    | The group of animals: the folder of the species' file and a step of its import path (`reptiles`)             |
 | `nameJa`         | `string`         | Japanese name                                                                                                |
 | `nameEn`         | `string`         | English name                                                                                                 |
 | `scientificName` | `string`         | Scientific name                                                                                              |
@@ -69,6 +70,8 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
   added.
 - `SPECIES` is a read-only array of `SpeciesInfo`, ordered by spec number. `scripts/gen-registry.mjs`
   generates it from the `<SPECIES>_INFO` held by each species' file (`src/<group>/<id>.tsx`).
+- `REPTILES` is the same list for one group, and `ReptileId` the union of its identifiers. Every other group gets
+  its own. `AnimalGroup` is the union of the groups (`src/core/groups.ts`).
 - Relationship: one species has one spinner component (`<species name in PascalCase>Spinner`) and one
   palette.
 

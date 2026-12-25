@@ -95,17 +95,19 @@ specs/001-spinner-core/
 
 ```text
 src/
-├── index.ts                  # Every public name. Generated file
+├── index.ts                  # The package's entry: every public name. Generated file
 ├── core/
 │   ├── groups.ts             # The groups of animals (GROUPS, AnimalGroup)
-│   ├── types.ts              # ReptileSpinnerProps, SpinnerVariant, SpeciesInfo, Palette
+│   ├── types.ts              # AnimalSpinnerProps, SpinnerVariant, SpeciesInfo, Palette
+│   ├── byName.ts             # Picks a species' component by name (used by registry/)
 │   ├── normalize.ts          # Normalization of size and speedMultiplier
 │   ├── palette.ts            # The palette and the color props as CSS custom properties
 │   ├── baseCss.ts            # CSS common to every species (reduced motion, brightness change)
 │   └── SpinnerFrame.tsx      # The frame (span[role=status] > svg > style + artwork). Turns the morph and behavior into SVG classes
-├── species.ts                # The species list (SPECIES, SpeciesId). Generated file
-├── registry.ts               # Species identifier → component. Generated file
-├── ReptileSpinner.tsx        # The generic component that selects a species by name
+├── <group>.ts                # The entry of a group (`reptiles.ts`): every name of its species. Generated file
+├── registry/                 # Generated files
+│   ├── all.ts                # Every species: SPECIES, SpeciesId, AnimalSpinner (picks a species by name)
+│   └── <group>.ts            # The same for one group: REPTILES, ReptileId, ReptileSpinner
 ├── <group>/                  # One folder per group of animals (`reptiles`), listed in core/groups.ts
 │   ├── <species>.tsx         # Artwork and motion of each species (added by the per-species specs)
 │   └── <species>.stories.tsx # Story of each species (added by the per-species specs)
@@ -137,7 +139,8 @@ tests/
 ```
 
 **Build output** (`dist/`, the only directory that ships besides `package.json`, `README.md` and
-`LICENSE`): `index.js` (ESM from `vite build`, not minified, no source map) and the type definitions from
+`LICENSE`): one module per source file (ESM from `vite build` with `preserveModules`, not minified, no source
+map), at the path the import has, and the type definitions from
 `tsc -p tsconfig.build.json` (`index.d.ts` and one `.d.ts` per source file, emitted with `module` and
 `moduleResolution` `nodenext`; stories and fixtures are excluded). `check:package` checks the result with
 publint and arethetypeswrong, `check:pack` checks the file list of the packed archive, and `check:consumer`

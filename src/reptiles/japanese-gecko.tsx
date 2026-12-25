@@ -1,5 +1,5 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
-import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
 // Schlegel's Japanese gecko (Gekko japonicus). Spec: specs/007-japanese-gecko/spec.md
 //
@@ -14,6 +14,7 @@ import type { Palette, ReptileSpinnerProps, SpeciesInfo } from "../core/types.js
 /** Species metadata. */
 export const JAPANESE_GECKO_INFO = {
   id: "japanese-gecko",
+  group: "reptiles",
   nameJa: "ニホンヤモリ",
   nameEn: "Schlegel's Japanese gecko",
   scientificName: "Gekko japonicus",
@@ -292,7 +293,7 @@ const ART = (
 
 /** Schlegel's Japanese gecko spinner. You can pick a behavior (wall walk / eye lick / ambush). */
 export function JapaneseGeckoSpinner(
-  props: ReptileSpinnerProps<JapaneseGeckoMorph, JapaneseGeckoBehavior>,
+  props: AnimalSpinnerProps<JapaneseGeckoMorph, JapaneseGeckoBehavior>,
 ) {
   return (
     <SpinnerFrame

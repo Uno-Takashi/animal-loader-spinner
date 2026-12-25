@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { ReptileSpinnerProps, SpeciesInfo } from "../core/types.js";
+import type { AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 import { spinnerArgs } from "./argTypes.js";
 import { Showcase as ShowcaseGrid } from "./Showcase.js";
 import { speciesArgTypes, speciesDocs } from "./speciesDocs.js";
@@ -12,7 +12,7 @@ import { Variations } from "./Variations.js";
 // the documents use (`reptiles-<species>--showcase`, `--behaviors`, `--morphs`, …) come from them.
 
 type Spinner<Morph extends string, Behavior extends string> = ComponentType<
-  ReptileSpinnerProps<Morph, Behavior>
+  AnimalSpinnerProps<Morph, Behavior>
 >;
 
 /**
@@ -58,7 +58,7 @@ export function showcaseStory<Morph extends string, Behavior extends string>(
       controls: { include: ["behavior", "morph", "speedMultiplier"] },
       ...(info && { docs: { description: { story: showcaseDescription(info) } } }),
     },
-    render: (args: ReptileSpinnerProps<Morph, Behavior>) => (
+    render: (args: AnimalSpinnerProps<Morph, Behavior>) => (
       <ShowcaseGrid
         Spinner={Spinner}
         speedMultiplier={args.speedMultiplier}
@@ -77,7 +77,7 @@ export function variationsStory<Morph extends string, Behavior extends string>(
 ) {
   return {
     parameters: { layout: "fullscreen", controls: { disable: true } },
-    render: (args: ReptileSpinnerProps<Morph, Behavior>) => (
+    render: (args: AnimalSpinnerProps<Morph, Behavior>) => (
       <Variations
         Spinner={Spinner}
         info={info}
