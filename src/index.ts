@@ -16,3 +16,4 @@ export * from "./amphibians.js";
 export * from "./mammals.js";
 export * from "./insects.js";
 export * from "./birds.js";
+export * from "./fishes.js";

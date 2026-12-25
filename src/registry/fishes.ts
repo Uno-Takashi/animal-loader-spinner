@@ -1,0 +1,29 @@
+// Generated file. Do not edit by hand. After adding a species file (src/<group>/), regenerate it with `pnpm run registry`.
+
+import { spinnerByName } from "../core/byName.js";
+import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
+import type { SpeciesInfo } from "../core/types.js";
+import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
+
+/** The metadata of the fishes, ordered by spec number. */
+export const FISHES = [GARDEN_EEL_INFO] as const satisfies readonly SpeciesInfo[];
+
+/** IDs of the fishes. */
+export type FishId = (typeof FISHES)[number]["id"];
+
+/** Props of `FishSpinner`. */
+export type FishSpinnerByNameProps = SpinnerByNameProps<FishId>;
+
+const SPINNERS: Record<FishId, AnySpinner> = {
+  "garden-eel": GardenEelSpinner as AnySpinner,
+};
+
+/**
+ * Picks one of the fishes by name.
+ *
+ * It imports all of them, so if you know which species you use, importing the per-species component
+ * (such as `GardenEelSpinner`) makes the bundle smaller.
+ */
+export function FishSpinner(props: FishSpinnerByNameProps) {
+  return spinnerByName(SPINNERS, props);
+}

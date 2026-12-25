@@ -7,6 +7,7 @@ export const ja: Messages = {
     mammals: "哺乳類",
     insects: "昆虫",
     birds: "鳥類",
+    fishes: "魚類",
   },
   names: {
     Gallery: "ギャラリー",

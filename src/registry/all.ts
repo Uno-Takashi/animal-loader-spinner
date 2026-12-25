@@ -67,6 +67,7 @@ import { AXOLOTL_INFO, AxolotlSpinner } from "../amphibians/axolotl.js";
 import { CAT_INFO, CatSpinner } from "../mammals/cat.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../birds/humboldt-penguin.js";
+import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 
 /** The metadata of every species, ordered by spec number. */
 export const SPECIES = [
@@ -104,6 +105,7 @@ export const SPECIES = [
   CAT_INFO,
   RHINOCEROS_BEETLE_INFO,
   HUMBOLDT_PENGUIN_INFO,
+  GARDEN_EEL_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of every species. */
@@ -147,6 +149,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   cat: CatSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "humboldt-penguin": HumboldtPenguinSpinner as AnySpinner,
+  "garden-eel": GardenEelSpinner as AnySpinner,
 };
 
 /**
