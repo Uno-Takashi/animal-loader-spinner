@@ -101,12 +101,12 @@ replaces the body ([data-model.md](../001-spinner-core/data-model.md), Palette).
 ## Project Structure
 
 ```text
-src/spinners/JapaneseSkink.tsx          # artwork, palette, CSS, component (JapaneseSkinkSpinner)
-src/spinners/JapaneseSkink.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/japaneseSkink.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/japanese-skink.tsx          # artwork, palette, CSS, component (JapaneseSkinkSpinner)
+src/reptiles/japanese-skink.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/japanese-skink.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated registry files (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table
+The generated registry files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table
 in `README.md`) are not part of this branch; the integrator regenerates them after the merge.
 
 ## Complexity Tracking

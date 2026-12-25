@@ -77,12 +77,12 @@ are no overrides.
 ## Project Structure
 
 ```text
-src/spinners/HermannTortoise.tsx          # metadata, palette, CSS, artwork, component (HermannTortoiseSpinner)
-src/spinners/HermannTortoise.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
-tests/spinners/hermannTortoise.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/hermann-tortoise.tsx          # metadata, palette, CSS, artwork, component (HermannTortoiseSpinner)
+src/reptiles/hermann-tortoise.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
+tests/reptiles/hermann-tortoise.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-Registering the species (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+Registering the species (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 the README) is not part of this PR (because the work runs in parallel, whoever integrates the branches runs
 `pnpm run registry` later).
 

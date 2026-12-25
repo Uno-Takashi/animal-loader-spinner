@@ -6,8 +6,9 @@ import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 import type { ReptileSpinnerProps, SpeciesInfo } from "../src/core/types";
 import * as api from "../src/index";
+import { GROUPS } from "../src/core/groups";
 import { SPECIES } from "../src/species";
-import { expectDelaysApply, speciesCss, styleSelectors } from "./spinners/helpers";
+import { expectDelaysApply, speciesCss, styleSelectors } from "./helpers";
 
 // Species metadata (SpeciesInfo in specs/001-spinner-core/data-model.md).
 
@@ -18,7 +19,7 @@ const pascal = (id: string) =>
     .join("");
 
 describe("Species registry (generated files)", () => {
-  it("src/species.ts, src/spinners/registry.ts and src/index.ts match what is regenerated from the registered species files", () => {
+  it("src/species.ts, src/registry.ts and src/index.ts match what is regenerated from the registered species files", () => {
     // If they are stale, the script exits non-zero and this throws (regenerate with
     // pnpm run registry).
     // Files of species that are not registered yet are fine (so that the PR adding a species and
@@ -58,14 +59,17 @@ describe("Species registry (generated files)", () => {
 });
 
 describe("How species files are written", () => {
-  const files = readdirSync("src/spinners").filter(
-    (file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx",
+  // As `<group>/<id>`, from the folders and not from the registry.
+  const files = GROUPS.flatMap((group) =>
+    readdirSync(`src/${group}`)
+      .filter((file) => file.endsWith(".tsx") && !file.endsWith(".stories.tsx"))
+      .map((file) => `${group}/${file.replace(/\.tsx$/, "")}`),
   );
 
   it.each(files.map((file) => [file] as const))(
     "%s: no expressions embedded in the CSS template literal (keeps the CSS of unused species out of what the consumer ships)",
     (file) => {
-      const source = readFileSync(`src/spinners/${file}`, "utf8");
+      const source = readFileSync(`src/${file}.tsx`, "utf8");
       const css = /const CSS = `([^`]*)`/.exec(source)?.[1];
       expect(css, "const CSS = `…` is missing").toBeDefined();
       expect(css).not.toContain("${");
@@ -75,7 +79,7 @@ describe("How species files are written", () => {
   it.each(files.map((file) => [file] as const))(
     "%s: no template literal with an expression anywhere in the code (a path built from a shared constant in a JSX prop keeps the whole artwork in every consumer bundle)",
     (file) => {
-      const code = readFileSync(`src/spinners/${file}`, "utf8")
+      const code = readFileSync(`src/${file}.tsx`, "utf8")
         .split("\n")
         .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
         .join("\n");
@@ -88,12 +92,10 @@ describe("How species files are written", () => {
   it.each(files.map((file) => [file] as const))(
     "%s: its test runs the contract shared by every species",
     (file) => {
-      const name = file.replace(/\.tsx$/, "");
-      const test = `tests/spinners/${name.charAt(0).toLowerCase()}${name.slice(1)}.test.tsx`;
+      const name = pascal(file.slice(file.indexOf("/") + 1));
+      const test = `tests/${file}.test.tsx`;
       expect(existsSync(test), test).toBe(true);
-      const info = /export const (\w+_INFO)\b/.exec(
-        readFileSync(`src/spinners/${file}`, "utf8"),
-      )?.[1];
+      const info = /export const (\w+_INFO)\b/.exec(readFileSync(`src/${file}.tsx`, "utf8"))?.[1];
       expect(readFileSync(test, "utf8")).toMatch(
         new RegExp(`^ *describeSpinnerContract\\(${name}Spinner, ${info}, \\{`, "m"),
       );
@@ -103,7 +105,7 @@ describe("How species files are written", () => {
   it("every species file has a CSS prefix of its own (class and keyframes names are shared across the whole document)", () => {
     const prefixes = files.map((file) => {
       const found = [
-        ...readFileSync(`src/spinners/${file}`, "utf8").matchAll(/\bprefix="([^"]*)"/g),
+        ...readFileSync(`src/${file}.tsx`, "utf8").matchAll(/\bprefix="([^"]*)"/g),
       ].map((m) => m[1] ?? "");
       expect(found.length, `prefix="…" in ${file}`).toBe(1);
       return found[0] ?? "";
@@ -115,7 +117,7 @@ describe("How species files are written", () => {
   it("every per-species spec in specs/ has a species file, and every species file its spec (FR-011)", () => {
     // From the files and not from the registry: a species may be merged before the PR that registers it.
     const written = files.map(
-      (file) => /\bspec: "([^"]+)"/.exec(readFileSync(`src/spinners/${file}`, "utf8"))?.[1],
+      (file) => /\bspec: "([^"]+)"/.exec(readFileSync(`src/${file}.tsx`, "utf8"))?.[1],
     );
     const specs = readdirSync("specs").filter(
       (dir) =>
@@ -130,8 +132,8 @@ describe("How species files are written", () => {
   it.each(files.map((file) => [file] as const))(
     "%s: rendered in every behavior and morph, every selector of its CSS selects an element and no animation-delay is reset by the animation shorthand",
     async (file) => {
-      const name = file.replace(/\.tsx$/, "");
-      const exports = (await import(`../src/spinners/${name}.tsx`)) as Record<string, unknown>;
+      const [group, id] = file.split("/");
+      const exports = (await import(`../src/${group}/${id}.tsx`)) as Record<string, unknown>;
       const named = (suffix: string) =>
         Object.entries(exports)
           .filter(([key]) => key.endsWith(suffix))

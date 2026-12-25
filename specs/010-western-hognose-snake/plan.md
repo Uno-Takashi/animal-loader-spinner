@@ -97,12 +97,12 @@ inside of the mouth are paper.
 ## Project Structure
 
 ```text
-src/spinners/WesternHognoseSnake.tsx          # metadata, palette, CSS, artwork, component (WesternHognoseSnakeSpinner)
-src/spinners/WesternHognoseSnake.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/westernHognoseSnake.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/western-hognose-snake.tsx          # metadata, palette, CSS, artwork, component (WesternHognoseSnakeSpinner)
+src/reptiles/western-hognose-snake.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/western-hognose-snake.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The registry (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in the README)
+The registry (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in the README)
 consists of generated files; whoever integrates the species branches regenerates them.
 
 ## Complexity Tracking

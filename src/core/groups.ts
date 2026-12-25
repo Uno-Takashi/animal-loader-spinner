@@ -1,0 +1,10 @@
+/**
+ * The groups of animals (specs/001-spinner-core/spec.md, FR-042). A group is a folder under `src/` with
+ * one file per species, and a step of the import path. A group is added here together with its first
+ * species. The scripts in `scripts/` read this file too, so it holds nothing but plain TypeScript that
+ * Node.js can run by removing the types.
+ */
+export const GROUPS = ["reptiles"] as const;
+
+/** The group of a species. */
+export type AnimalGroup = (typeof GROUPS)[number];

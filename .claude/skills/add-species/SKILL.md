@@ -1,12 +1,12 @@
 ---
 name: add-species
-description: Use when adding a new animal spinner to animal-loader-spinner ("add a species", "make a spinner for X", "種を足す", "〇〇のスピナーを作って"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/spinners/helpers.ts, the registry, and working in parallel in a git worktree.
+description: Use when adding a new animal spinner to animal-loader-spinner ("add a species", "make a spinner for X", "種を足す", "〇〇のスピナーを作って"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/helpers.ts, the registry, and working in parallel in a git worktree.
 ---
 
 # Add a species (animal-loader-spinner)
 
 1 species = 1 spec = 1 component = 1 PR. The models to follow are `specs/002-leopard-gecko/` and
-`src/spinners/LeopardGecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
+`src/reptiles/leopard-gecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
 `specs/001-spinner-core/` and `src/core/`. It is not repeated here.
 
 | §   | Stage                  | Output                                                                                                 |
@@ -14,19 +14,22 @@ description: Use when adding a new animal spinner to animal-loader-spinner ("add
 | 0   | Workspace              | A worktree (when working in parallel), installed dependencies                                          |
 | 1   | Spec                   | `specs/<NNN>-<id>/spec.md`, `checklists/requirements.md`                                               |
 | 2   | Plan and tasks         | `specs/<NNN>-<id>/plan.md`, `tasks.md`                                                                 |
-| 3   | Implementation         | `src/spinners/<Species>.tsx`                                                                           |
-| 4   | Story                  | `src/spinners/<Species>.stories.tsx`                                                                   |
-| 5   | Tests                  | `tests/spinners/<species>.test.tsx`                                                                    |
+| 3   | Implementation         | `src/<group>/<id>.tsx`                                                                                 |
+| 4   | Story                  | `src/<group>/<id>.stories.tsx`                                                                         |
+| 5   | Tests                  | `tests/<group>/<id>.test.tsx`                                                                          |
 | 6   | Visual check           | Stop the Showcase, capture it, look at the images and fix (as many times as it takes)                  |
 | 7   | Checks                 | format, lint, typecheck, test, build, check:size                                                       |
 | 8   | Registry and changelog | `pnpm run registry`, and a line in `CHANGELOG.md` (when working in parallel, the integrator does both) |
 | 9   | PR                     | The skill `open-pull-request`. Attach videos and stills in color and mono                              |
 
-Naming rules: the identifier `<id>` is the English name in kebab-case (`bearded-dragon`); the file and the
-component are PascalCase (`BeardedDragon.tsx`, `BeardedDragonSpinner`); constants are UPPER_SNAKE
+Naming rules: the identifier `<id>` is the English name in kebab-case (`bearded-dragon`), and the file
+is named after it (`bearded-dragon.tsx`); the component is PascalCase (`BeardedDragonSpinner`); constants are UPPER_SNAKE
 (`BEARDED_DRAGON_INFO`); types are `BeardedDragonMorph` and `BeardedDragonBehavior`; the CSS prefix is
 `rs-<2–3 letter abbreviation>-` (`rs-bd-`; it must not collide with another species. Check with
-`grep -rhoE "rs-[a-z]+-" src/spinners | sort -u`).
+`grep -rhoE "rs-[a-z]+-" src | sort -u`).
+
+`<group>` is the group of the animal, a folder under `src/` listed in `src/core/groups.ts` (`reptiles`). The first
+species of a new group adds the group there.
 
 ## 0. Workspace
 
@@ -52,11 +55,11 @@ devcontainer exec --workspace-folder <repository root> bash -lc \
   not work inside the container (run the scripts in §7 individually).
 - Put captured images in the worktree's `.captures/` (git ignores it; they can be read directly from the
   host).
-- **When working in parallel, do not touch shared files**: `src/species.ts`, `src/spinners/registry.ts`,
+- **When working in parallel, do not touch shared files**: `src/species.ts`, `src/registry.ts`,
   `src/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`, `CHANGELOG.md`.
   Touch only the
-  four places that belong to your species (`specs/<NNN>-<id>/`, `src/spinners/<Species>.tsx`,
-  `<Species>.stories.tsx`, `tests/spinners/<species>.test.tsx`).
+  four places that belong to your species (`specs/<NNN>-<id>/`, `src/<group>/<id>.tsx`,
+  `<id>.stories.tsx`, `tests/<group>/<id>.test.tsx`).
 
 ## 1. Spec (what and why)
 
@@ -93,7 +96,7 @@ Write `plan.md` and `tasks.md` with the same structure as `specs/002-leopard-gec
 "Artwork design" (a table of part, position, how it is drawn) and "Motion design" (a table of motion,
 target, keyframes, period, content). If things change during implementation, update the plan too.
 
-## 3. Implementation (`src/spinners/<Species>.tsx`)
+## 3. Implementation (`src/<group>/<id>.tsx`)
 
 What the file exports (`scripts/gen-registry.mjs` reads this shape):
 
@@ -160,7 +163,7 @@ rest of the file, and stops when it refers to another constant.
   every export silently typed `any`. In the species file, `pnpm run build` (TS2835),
   `tests/package.test.ts` and `pnpm run check:package` (arethetypeswrong) each fail on a missing
   extension; in the story, which is not part of the declaration build, `tests/package.test.ts` is the one
-  that fails. Files under `tests/` are not shipped and keep importing `../../src/spinners/<Species>` as
+  that fails. Files under `tests/` are not shipped and keep importing `../../src/<group>/<id>` as
   the model test does.
 
 ### Rules for behaviors (`behavior`)
@@ -231,7 +234,7 @@ rest of the file, and stops when it refers to another constant.
 
 ### Rules for CSS
 
-Where they are checked: `expectSpinnerConventions` in `tests/spinners/helpers.ts`, which every species test
+Where they are checked: `expectSpinnerConventions` in `tests/helpers.ts`, which every species test
 runs through `describeSpinnerContract` (§5), checks every rule below that can be read from the CSS text (the
 prefix, `<` `>` `&`, the form of a motion and of a delay, keyframes names, periods and cycles, no motion under a
 morph class, what keyframes set, `transform-origin`).
@@ -280,7 +283,7 @@ judged by eye.
 ### How to build motion (common shapes)
 
 - **A travelling wave (a tail, a body undulation)**: make the segments nested `<g>` elements and delay the
-  same keyframes more the further out the segment is (the tail in `LeopardGecko.tsx`).
+  same keyframes more the further out the segment is (the tail in `leopard-gecko.tsx`).
 - **Following a path (a snake)**: on a closed `path`, make a line as long as the body with
   `stroke-dasharray` and animate `stroke-dashoffset`. For the pattern, overlay fine dashes on the same path.
   The head travels along the same path with `offset-path` + `offset-rotate:auto`.
@@ -290,13 +293,13 @@ judged by eye.
   joints, nest `<g>` elements.
 - **Happening in sequence**: within keyframes one cycle long, allot the time in % (`0%,40%{…}50%{…}`).
 
-## 4. Story (`src/spinners/<Species>.stories.tsx`)
+## 4. Story (`src/<group>/<id>.stories.tsx`)
 
-Copy `src/spinners/LeopardGecko.stories.tsx` and change the three names (the species, the component and
-`<SPECIES>_INFO`). `title` is `Spinners/<Species>`, and there are five stories: `Playground`, `Mono`,
+Copy `src/reptiles/leopard-gecko.stories.tsx` and change the three names (the species, the component and
+`<SPECIES>_INFO`). `title` is `<Group>/<Species>` (`Reptiles/BeardedDragon`), and there are five stories: `Playground`, `Mono`,
 `Showcase`, `Behaviors`, `Morphs` (omit `Morphs` if there is only one morph). Once the species is
 registered, `tests/stories.test.ts` checks the title and these stories. The story id is
-`spinners-<lowercase species name>--showcase` (`BeardedDragon` → `spinners-beardeddragon--showcase`).
+`<group>-<lowercase species name>--showcase` (`BeardedDragon` → `reptiles-beardeddragon--showcase`).
 
 Everything the species have in common comes from `src/stories/speciesStories.tsx`, built from
 `<SPECIES>_INFO`: `speciesMeta` (the controls, the default args and the description at the top of the Docs
@@ -310,12 +313,12 @@ species has more than one) and `variationsStory` (the `Behaviors` and `Morphs` l
   from them.
 - The doc comment (`/** … */`) above `Playground`, `Mono`, `Behaviors` and `Morphs` is that story's
   description on the Docs page. Reword the one above `Morphs` when the species' morphs are not breeds (as
-  in `JapaneseSkink.stories.tsx`: life stages). The Showcase's description is written by `showcaseStory`, so
+  in `japanese-skink.stories.tsx`: life stages). The Showcase's description is written by `showcaseStory`, so
   it has no doc comment.
 
-## 5. Tests (`tests/spinners/<species>.test.tsx`)
+## 5. Tests (`tests/<group>/<id>.test.tsx`)
 
-Using `tests/spinners/leopardGecko.test.tsx` as the model, write tests for those of the spec's functional
+Using `tests/reptiles/leopard-gecko.test.tsx` as the model, write tests for those of the spec's functional
 requirements **that can be checked structurally**.
 
 **Start with the contract shared by every species.** Call it once, first thing inside the species'
@@ -336,7 +339,7 @@ describe("Leopard gecko", () => {
   });
 ```
 
-`tests/spinners/contract.ts` then checks the metadata, the conventions for the CSS, the names in both languages,
+`tests/contract.ts` then checks the metadata, the conventions for the CSS, the names in both languages,
 the defaults and the fallback for unknown names, that every behavior and morph can be selected, the common
 props, that every color token the CSS uses has a value in every morph (color and mono), that each morph has a
 primary color of its own, that a morph changes neither the artwork nor the motion, and what the color props
@@ -347,7 +350,7 @@ token that repeats the primary color on purpose; the default is to point it at `
 
 After that come the tests of this species alone. `setup(props)` renders the spinner and returns
 `{ frame, svg, css }`; it can be called several times in one test. `keyframes`, `stops`, `channels`, `lightness`,
-`expectStrictlyDecreasing` and `appliedMotion` in `tests/spinners/helpers.ts` read the CSS and the colors; look
+`expectStrictlyDecreasing` and `appliedMotion` in `tests/helpers.ts` read the CSS and the colors; look
 there before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
 write it as a comment.
@@ -366,12 +369,12 @@ automatically. Look at it with your own eyes in §6.
 ## 6. Visual check (as many times as it takes)
 
 ```bash
-# Inside the container. <story> is spinners-<lowercase species name>--showcase
+# Inside the container. <story> is <group>-<lowercase species name>--showcase
 pnpm run build-storybook
 pnpm run capture --story <story> --out .captures --name <id> --no-video --at 0,1,2,3
 # Capture with a different behavior and morph (--args is the args of the Storybook URL)
 pnpm run capture --story <story> --args "behavior:<behavior>" --out .captures --name <id>-<behavior> --no-video --at 0,1,2,3
-# The stories that line up everything selectable (spinners-<lowercase species name>--behaviors / --morphs)
+# The stories that line up everything selectable (<group>-<lowercase species name>--behaviors / --morphs)
 pnpm run capture --story <…>--behaviors --out .captures --name <id>-behaviors --no-video --viewport 640x480 --at 0.5,1.5,2.5
 pnpm run capture --story <…>--morphs --out .captures --name <id>-morphs --no-video --viewport 640x480
 ```
@@ -417,7 +420,7 @@ exceeds 5 kB, simplify the artwork (fewer digits in coordinates, fewer parts, fe
 ## 8. Registry and changelog
 
 ```bash
-pnpm run registry        # regenerates src/species.ts, src/spinners/registry.ts, src/index.ts and the species table in README.md
+pnpm run registry        # regenerates src/species.ts, src/registry.ts, src/index.ts and the species table in README.md
 pnpm run test            # the species list, generic component and story file tests must pass with the new species
 ```
 
@@ -442,7 +445,7 @@ the PR template.
 When working in parallel, do not commit the registration or the changelog line (the generated files and
 `CHANGELOG.md` would conflict; the integrator writes the lines for the species being registered). Running
 `pnpm run registry` locally to check is fine, but restore the files with
-`git checkout -- src/species.ts src/spinners/registry.ts src/index.ts README.md` before committing. The
+`git checkout -- src/species.ts src/registry.ts src/index.ts README.md` before committing. The
 integrator opens the registry PR after the species branches have been merged into `main`. `registry:check`
 (and the tests) pass even when there are species files that are not registered yet.
 

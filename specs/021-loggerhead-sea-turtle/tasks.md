@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the spinner core's (001) frame, catalog, capture script and the checks shared by all species
-(`tests/spinners/helpers.ts`). No additional setup.
+(`tests/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -31,10 +31,10 @@ shot
 
 ### Tests for User Story 1
 
-- [x] T001 [P] [US1] In `tests/spinners/loggerheadSeaTurtle.test.tsx`, write tests that the two fore flippers
+- [x] T001 [P] [US1] In `tests/reptiles/loggerhead-sea-turtle.test.tsx`, write tests that the two fore flippers
       share one timing and mirror each other (FR-009); that a flipper sweeps back and forward once per beat and
       shortens at both ends, and that the hind flippers only sway (FR-010)
-- [x] T002 [P] [US1] In `tests/spinners/loggerheadSeaTurtle.test.tsx`, write tests for the large head
+- [x] T002 [P] [US1] In `tests/reptiles/loggerhead-sea-turtle.test.tsx`, write tests for the large head
       (FR-002); the heart-shaped carapace (FR-003); the 5 vertebral and 5 pairs of costal scutes and the 25
       scutes of the rim (FR-004); the four flippers without feet, toes, webbing or claws (FR-005); that nothing
       is drawn in under the shell (FR-006); that the shell lies on top and does not change shape on its own
@@ -42,13 +42,13 @@ shot
 
 ### Implementation for User Story 1
 
-- [x] T003 [US1] In `src/spinners/LoggerheadSeaTurtle.tsx`, draw the artwork seen from directly above (tail,
+- [x] T003 [US1] In `src/reptiles/loggerhead-sea-turtle.tsx`, draw the artwork seen from directly above (tail,
       hind flippers, fore flippers, head, the shell laid on top of them, the seams of the scutes) (FR-001 to
       FR-008, FR-019)
-- [x] T004 [US1] In `src/spinners/LoggerheadSeaTurtle.tsx`, write the CSS for the beat (`rs-ls-flap`), the
+- [x] T004 [US1] In `src/reptiles/loggerhead-sea-turtle.tsx`, write the CSS for the beat (`rs-ls-flap`), the
       shortening of the blade (`rs-ls-bank`), the trailing hind flippers (`rs-ls-trail`) and the surge
       (`rs-ls-surge`) of the "swim" behavior (FR-009, FR-010, FR-017)
-- [x] T005 [P] [US1] In `src/spinners/LoggerheadSeaTurtle.stories.tsx`, write the Playground, Mono and
+- [x] T005 [P] [US1] In `src/reptiles/loggerhead-sea-turtle.stories.tsx`, write the Playground, Mono and
       Showcase stories
 
 **Checkpoint**: The motion repeats seamlessly every 2 seconds
@@ -61,11 +61,11 @@ cut-out seams and eyes on a single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion
 are visible
 
-- [x] T006 [P] [US2] In `tests/spinners/loggerheadSeaTurtle.test.tsx`, write tests for the color palette
+- [x] T006 [P] [US2] In `tests/reptiles/loggerhead-sea-turtle.test.tsx`, write tests for the color palette
       (reddish brown, no green) and the mono assignment (the shell, the skin, the scales and the ripples are ink;
       the seams and the eyes are paper) (FR-015, FR-016)
 - [x] T007 [US2] Decide the palette (shell, seam, skin, scale, eye, water) in
-      `src/spinners/LoggerheadSeaTurtle.tsx`, and confirm in Showcase that it is distinguishable on both a white
+      `src/reptiles/loggerhead-sea-turtle.tsx`, and confirm in Showcase that it is distinguishable on both a white
       and a dark background
 
 ## Phase 4b: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -75,19 +75,19 @@ are visible
 **Independent Test**: With the `Behaviors` story (which lays out everything that can be chosen) and Showcase
 frozen for each behavior, check the differences in motion
 
-- [x] T008 [P] [US3] In `tests/spinners/loggerheadSeaTurtle.test.tsx`, write tests for the order of the
+- [x] T008 [P] [US3] In `tests/reptiles/loggerhead-sea-turtle.test.tsx`, write tests for the order of the
       stages of "surface to breathe" (FR-011); the ripples being hidden elsewhere and there being no bubbles
       (FR-012); the head only moving forward (FR-006); the alternating fore flippers and the diagonal pairing of
       "crawl up the beach" (FR-013); that the motions of the behaviors are not mixed (FR-014); the single morph
       (FR-018); and the handling of unknown names
 - [x] T009 [US3] Write the behaviors and the morph into the metadata in
-      `src/spinners/LoggerheadSeaTurtle.tsx`
-- [x] T010 [US3] In `src/spinners/LoggerheadSeaTurtle.tsx`, add the ripples (hidden by default) and the
+      `src/reptiles/loggerhead-sea-turtle.tsx`
+- [x] T010 [US3] In `src/reptiles/loggerhead-sea-turtle.tsx`, add the ripples (hidden by default) and the
       motion of the "surface to breathe" behavior (`rs-ls-rise`, `rs-ls-scull`, `rs-ls-lift`, `rs-ls-ring`)
-- [x] T011 [US3] In `src/spinners/LoggerheadSeaTurtle.tsx`, add the motion of the "crawl up the beach"
+- [x] T011 [US3] In `src/reptiles/loggerhead-sea-turtle.tsx`, add the motion of the "crawl up the beach"
       behavior (`rs-ls-step` with a half-cycle delay for the right fore and the left hind flipper,
       `rs-ls-waddle`)
-- [x] T012 [P] [US3] In `src/spinners/LoggerheadSeaTurtle.stories.tsx`, add the behavior control and the
+- [x] T012 [P] [US3] In `src/reptiles/loggerhead-sea-turtle.stories.tsx`, add the behavior control and the
       `Behaviors` story (no `Morphs` story: there is only one morph)
 
 ## Phase 5: Polish
@@ -103,7 +103,7 @@ frozen for each behavior, check the differences in motion
 
 ## Dependencies & Execution Order
 
-- T001, T002, T006, T008 use the checks in `tests/spinners/helpers.ts` (already there)
+- T001, T002, T006, T008 use the checks in `tests/helpers.ts` (already there)
 - T003 → T004 → T007 → T009 → T010 → T011 (same file)
 - T005 → T012 (same file)
 - T013 comes after T011 and T012. T014 and T015 come last

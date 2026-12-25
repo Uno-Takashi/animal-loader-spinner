@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the frame, the catalog and the capture script of the spinner core (001), and the checks for the
-conventions shared by every species (`tests/spinners/helpers.ts`). No additional setup.
+conventions shared by every species (`tests/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -35,7 +35,7 @@ closing. The 2 frames from `--at 0,4` are the same picture
 
 ### Tests for User Story 1
 
-- [x] T002 [P] [US1] In `tests/spinners/frilledLizard.test.tsx`, write tests that the tail is longer than the
+- [x] T002 [P] [US1] In `tests/reptiles/frilled-lizard.test.tsx`, write tests that the tail is longer than the
       head and body together and that there are four slender limbs (FR-002), that the rest pose has the frill
       hidden and the mouth closed (FR-003), that the mouth opens once per cycle and the frill spreads only while
       it is open (FR-004, FR-009), that the erected frill is at least twice as tall as the head is long and has
@@ -43,13 +43,13 @@ closing. The 2 frames from `--at 0,4` are the same picture
 
 ### Implementation for User Story 1
 
-- [x] T003 [US1] In `src/spinners/FrilledLizard.tsx`, draw the artwork seen from the side (tail, hind legs,
+- [x] T003 [US1] In `src/reptiles/frilled-lizard.tsx`, draw the artwork seen from the side (tail, hind legs,
       forelimbs, torso, folded frill, spread frill with ridges, lower jaw with the inside of the mouth, head, eye)
       (FR-001 to FR-003, FR-005, FR-011)
-- [x] T004 [US1] In `src/spinners/FrilledLizard.tsx`, write the CSS for the gape (`rs-fl-gape`), the frill
+- [x] T004 [US1] In `src/reptiles/frilled-lizard.tsx`, write the CSS for the gape (`rs-fl-gape`), the frill
       (`rs-fl-spread`), the tail lash (`rs-fl-lash`) and the breathing (`rs-fl-breathe`) (FR-004, FR-006, FR-009,
       FR-014)
-- [x] T005 [P] [US1] In `src/spinners/FrilledLizard.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T005 [P] [US1] In `src/reptiles/frilled-lizard.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds
@@ -62,11 +62,11 @@ mouth and eye on a single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline, the erected frill
 and the head in front of it are visible
 
-- [x] T006 [P] [US2] In `tests/spinners/frilledLizard.test.tsx`, write tests for the color palette (FR-012)
+- [x] T006 [P] [US2] In `tests/reptiles/frilled-lizard.test.tsx`, write tests for the color palette (FR-012)
       and the mono assignment (the body and the frill are ink; the ridges, the mouth, the eye and the separating
       edges are paper. FR-013)
 - [x] T007 [US2] Decide the palette (body, ridges, frill, mouth, eye, separating edge) in
-      `src/spinners/FrilledLizard.tsx`, lay the separating edge under the head, the jaw and the spread frill, and
+      `src/reptiles/frilled-lizard.tsx`, lay the separating edge under the head, the jaw and the spread frill, and
       confirm in Showcase that it is distinguishable on both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior (Priority: P3)
@@ -76,16 +76,16 @@ and the head in front of it are visible
 **Independent Test**: With the `Behaviors` story (which lays out everything that can be chosen), check the
 differences in motion
 
-- [x] T008 [P] [US3] In `tests/spinners/frilledLizard.test.tsx`, write tests for the motion of each behavior
+- [x] T008 [P] [US3] In `tests/reptiles/frilled-lizard.test.tsx`, write tests for the motion of each behavior
       (the front of the body raised for the whole run, the hanging forelimbs, the alternating stride; the crouch
       held for more than half of the freeze; FR-007, FR-008), that the frill and the gape belong only to the
       frill display (FR-009, FR-010), that only the lizard is drawn (FR-011), the single morph (FR-015) and the
       handling of unknown names
-- [x] T009 [US3] Write the behaviors and the morph into the metadata in `src/spinners/FrilledLizard.tsx`, and
+- [x] T009 [US3] Write the behaviors and the morph into the metadata in `src/reptiles/frilled-lizard.tsx`, and
       put the motion rules under the behavior classes (`rs-fl-b-<behavior>`)
-- [x] T010 [US3] In `src/spinners/FrilledLizard.tsx`, add the motion of the "bipedal run" behavior
+- [x] T010 [US3] In `src/reptiles/frilled-lizard.tsx`, add the motion of the "bipedal run" behavior
       (`rs-fl-rear`, `rs-fl-dangle`, `rs-fl-stride`, `rs-fl-hold`) and of the "freeze" behavior (`rs-fl-crouch`)
-- [x] T011 [P] [US3] In `src/spinners/FrilledLizard.stories.tsx`, add the `Behaviors` story (no `Morphs`
+- [x] T011 [P] [US3] In `src/reptiles/frilled-lizard.stories.tsx`, add the `Behaviors` story (no `Morphs`
       story: there is one morph)
 
 ## Phase 6: Polish

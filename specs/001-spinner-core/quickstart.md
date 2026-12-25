@@ -57,7 +57,7 @@ Published at: <https://uno-takashi.github.io/animal-loader-spinner/> (`Storybook
 
 ```bash
 pnpm run build-storybook
-pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots   # webm and png
+pnpm run capture --story reptiles-leopardgecko--showcase --out /tmp/shots   # webm and png
 pnpm run capture --story core-common-props--showcase --out /tmp/shots        # sample artwork that belongs to no species
 ```
 
@@ -67,7 +67,7 @@ and dark background — side by side. Upload them to the PR artifact "Screenshot
 ## 5. Reduced motion (US5, SC-007)
 
 ```bash
-pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots --name reduced --reduced-motion
+pnpm run capture --story reptiles-leopardgecko--showcase --out /tmp/shots --name reduced --reduced-motion
 ```
 
 Expected: a video in which each part of the artwork is stopped and only the overall brightness changes

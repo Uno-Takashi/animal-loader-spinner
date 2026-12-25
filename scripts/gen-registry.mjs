@@ -1,5 +1,5 @@
 // Generates the species registry (the list, the lookup table for the generic component, and the
-// public names) from the species files in src/spinners/.
+// public names) from the species files in the folders of the groups (src/<group>/, src/core/groups.ts).
 //
 //   node scripts/gen-registry.mjs          generate and write
 //   node scripts/gen-registry.mjs --check  without writing, check that the output for the
@@ -8,11 +8,11 @@
 // Any other argument is an error, so that a mistyped --check does not write.
 //
 // --check passes even when there are species files that are not registered yet (present in
-// src/spinners/ but not listed in the generated files). This lets the PR that adds a species file
+// src/<group>/ but not listed in the generated files). This lets the PR that adds a species file
 // be separate from the PR that registers and publishes it (the generated files do not collide
 // even when species are added in parallel). It fails if a registered species has no file.
 //
-// A species file (src/spinners/<Species>.tsx), named after its id in PascalCase, exports these two:
+// A species file (src/<group>/<id>.tsx), named after its id, exports these two:
 //   export const <SPECIES>_INFO = { id, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
 //   export function <Species>Spinner(props: ReptileSpinnerProps) { … }
 // The first is evaluated on its own, without the rest of the file, so it is a plain object literal: no
@@ -24,7 +24,7 @@
 //
 // What it generates (do not edit by hand):
 //   src/species.ts            SPECIES, SpeciesId
-//   src/spinners/registry.ts  SPINNERS (species ID → component)
+//   src/registry.ts           SPINNERS (species ID → component)
 //   src/index.ts              every public name
 //   README.md                 the "Species" table (between <!-- species:start --> and
 //                             <!-- species:end -->)
@@ -33,6 +33,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { runInNewContext } from "node:vm";
 import { format } from "oxfmt";
+import { GROUPS } from "../src/core/groups.ts";
 
 let check = false;
 try {
@@ -49,9 +50,8 @@ Usage: node scripts/gen-registry.mjs          generate and write
   process.exit(2);
 }
 
-const DIR = "src/spinners";
 const HEADER =
-  "// Generated file. Do not edit by hand. After adding a species file (src/spinners/), regenerate it with `pnpm run registry`.\n";
+  "// Generated file. Do not edit by hand. After adding a species file (src/<group>/), regenerate it with `pnpm run registry`.\n";
 
 const KEBAB = /^[a-z]+(-[a-z]+)*$/;
 const isText = (value) => typeof value === "string" && value.trim() !== "";
@@ -62,13 +62,13 @@ const pascal = (id) =>
     .join("");
 
 /** What is wrong with the metadata of one species, as lines for the error message. */
-function infoProblems(data, name) {
+function infoProblems(data, stem) {
   const problems = [];
   const idOk = isText(data.id) && KEBAB.test(data.id);
   if (!idOk) problems.push('missing `id: "<kebab-case>"`');
-  if (idOk && pascal(data.id) !== name) {
+  if (idOk && data.id !== stem) {
     problems.push(
-      `the file name (${name}) and the id (${data.id}) do not match: expected ${pascal(data.id)}.tsx`,
+      `the file name (${stem}) and the id (${data.id}) do not match: expected ${data.id}.tsx`,
     );
   }
   if (!isText(data.spec) || !/^\d{3}-/.test(data.spec) || !KEBAB.test(data.spec.slice(4))) {
@@ -93,11 +93,16 @@ function infoProblems(data, name) {
   return problems;
 }
 
-const all = readdirSync(DIR)
-  .filter((file) => /^[A-Z]\w*\.tsx$/.test(file) && file !== "ReptileSpinner.tsx")
-  .map((file) => {
-    const name = file.replace(/\.tsx$/, "");
-    const source = readFileSync(join(DIR, file), "utf8");
+const all = GROUPS.flatMap((group) =>
+  readdirSync(join("src", group))
+    .filter((file) => file.endsWith(".tsx") && !file.endsWith(".stories.tsx"))
+    .map((file) => `${group}/${file.replace(/\.tsx$/, "")}`),
+)
+  .map((path) => {
+    const file = `src/${path}.tsx`;
+    const stem = path.slice(path.indexOf("/") + 1);
+    const name = pascal(stem);
+    const source = readFileSync(file, "utf8");
     const component = `${name}Spinner`;
     const problems = [];
     let data = {};
@@ -112,7 +117,7 @@ const all = readdirSync(DIR)
     } else {
       try {
         data = runInNewContext(`(${literal})`);
-        problems.push(...infoProblems(data, name));
+        problems.push(...infoProblems(data, stem));
       } catch (error) {
         problems.push(`\`${info}\` must be a plain object literal (${error.message})`);
       }
@@ -125,22 +130,21 @@ const all = readdirSync(DIR)
         problems.push(`missing \`export type ${type} =\``);
     }
     if (problems.length > 0) {
-      console.error(`${join(DIR, file)}:\n  - ${problems.join("\n  - ")}`);
+      console.error(`${file}:\n  - ${problems.join("\n  - ")}`);
       process.exit(1);
     }
-    return { ...data, name, info, component };
+    return { ...data, path, name, info, component };
   })
   // Ordered by spec number.
   .sort((a, b) => a.spec.localeCompare(b.spec));
 
-// The file name follows from the id, so two files cannot share an id. Species are added in parallel,
-// though, and two branches can pick the same spec number.
+// Species are added in parallel, and two branches can pick the same spec number.
 for (const [i, species] of all.entries()) {
   const previous = all[i - 1];
   if (previous?.spec.slice(0, 3) === species.spec.slice(0, 3)) {
     console.error(
       `Two species have the spec number ${species.spec.slice(0, 3)}: ` +
-        `${previous.name}.tsx (${previous.spec}) and ${species.name}.tsx (${species.spec})`,
+        `${previous.path}.tsx (${previous.spec}) and ${species.path}.tsx (${species.spec})`,
     );
     process.exit(1);
   }
@@ -157,21 +161,21 @@ if (check) {
     // If it does not exist, treat it as nothing registered
   }
   const registered = new Set(
-    [...current.matchAll(/from "\.\/spinners\/(\w+)\.js"/g)].map((match) => match[1]),
+    [...current.matchAll(/_INFO \} from "\.\/([^"]+)\.js"/g)].map((match) => match[1]),
   );
-  const missing = [...registered].filter((name) => !all.some((s) => s.name === name));
+  const missing = [...registered].filter((path) => !all.some((s) => s.path === path));
   if (missing.length > 0) {
     console.error(`Registered, but the species file is missing: ${missing.join(", ")}`);
     process.exit(1);
   }
-  unregistered = all.filter((s) => !registered.has(s.name));
+  unregistered = all.filter((s) => !registered.has(s.path));
 }
 const species = check ? all.filter((s) => !unregistered.includes(s)) : all;
 
 const files = {
   "src/species.ts": `${HEADER}
 import type { SpeciesInfo } from "./core/types.js";
-${species.map((s) => `import { ${s.info} } from "./spinners/${s.name}.js";`).join("\n")}
+${species.map((s) => `import { ${s.info} } from "./${s.path}.js";`).join("\n")}
 
 /** The available species, ordered by spec number. */
 export const SPECIES = [${species.map((s) => s.info).join(", ")}] as const satisfies readonly SpeciesInfo[];
@@ -179,11 +183,11 @@ export const SPECIES = [${species.map((s) => s.info).join(", ")}] as const satis
 /** IDs of the available species. */
 export type SpeciesId = (typeof SPECIES)[number]["id"];
 `,
-  "src/spinners/registry.ts": `${HEADER}
+  "src/registry.ts": `${HEADER}
 import type { ComponentType } from "react";
-import type { ReptileSpinnerProps } from "../core/types.js";
-import type { SpeciesId } from "../species.js";
-${species.map((s) => `import { ${s.component} } from "./${s.name}.js";`).join("\n")}
+import type { ReptileSpinnerProps } from "./core/types.js";
+import type { SpeciesId } from "./species.js";
+${species.map((s) => `import { ${s.component} } from "./${s.path}.js";`).join("\n")}
 
 // Each per-species component narrows the morph and behavior names to those of its species. The
 // generic component takes the names as strings, and the frame (SpinnerFrame) falls back to the
@@ -206,11 +210,11 @@ export type {
 } from "./core/types.js";
 export { SPECIES } from "./species.js";
 export type { SpeciesId } from "./species.js";
-export { ReptileSpinner } from "./spinners/ReptileSpinner.js";
-export type { ReptileSpinnerByNameProps } from "./spinners/ReptileSpinner.js";
+export { ReptileSpinner } from "./ReptileSpinner.js";
+export type { ReptileSpinnerByNameProps } from "./ReptileSpinner.js";
 
 // Per-species components (in spec number order).
-${species.map((s) => `export { ${s.component} } from "./spinners/${s.name}.js";\nexport type { ${s.name}Behavior, ${s.name}Morph } from "./spinners/${s.name}.js";`).join("\n")}
+${species.map((s) => `export { ${s.component} } from "./${s.path}.js";\nexport type { ${s.name}Behavior, ${s.name}Morph } from "./${s.path}.js";`).join("\n")}
 `,
 };
 

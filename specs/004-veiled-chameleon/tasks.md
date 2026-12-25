@@ -15,7 +15,7 @@ videos and stills attached to the PR.
 ## Phase 1: Setup
 
 Uses the frame, the catalog and the capture script of the spinner core (001), and the checks shared by every
-species (`tests/spinners/helpers.ts`). No additional setup.
+species (`tests/helpers.ts`). No additional setup.
 
 ## Phase 2: Foundational
 
@@ -34,7 +34,7 @@ seconds and 4 seconds are the same picture
 
 ### Tests for User Story 1
 
-- [x] T002 [P] [US1] In `tests/spinners/veiledChameleon.test.tsx`, write tests that the feet are 2 bundles and
+- [x] T002 [P] [US1] In `tests/reptiles/veiled-chameleon.test.tsx`, write tests that the feet are 2 bundles and
       are outside the rocking group (FR-003), that the tail is a spiral of nested segments that gets thinner
       toward the tip (FR-004), for the structure of the eye (FR-005), that only the pupil goes around with stops
       (FR-005), that the tail loosens once (FR-006), and that the body rocks around the height of the branch
@@ -42,11 +42,11 @@ seconds and 4 seconds are the same picture
 
 ### Implementation for User Story 1
 
-- [x] T003 [US1] In `src/spinners/VeiledChameleon.tsx`, draw the artwork seen directly from the side (branch,
+- [x] T003 [US1] In `src/reptiles/veiled-chameleon.tsx`, draw the artwork seen directly from the side (branch,
       feet, limbs, torso, head with casque, eye, mouth, 3-segment tail) (FR-001 to FR-004)
-- [x] T004 [US1] In `src/spinners/VeiledChameleon.tsx`, write the CSS for the "look around" behavior
+- [x] T004 [US1] In `src/reptiles/veiled-chameleon.tsx`, write the CSS for the "look around" behavior
       (`rs-vc-look`, `rs-vc-loosen`, `rs-vc-rock`) (FR-005 to FR-007, FR-011)
-- [x] T005 [P] [US1] In `src/spinners/VeiledChameleon.stories.tsx`, write the Playground, Mono and Showcase
+- [x] T005 [P] [US1] In `src/reptiles/veiled-chameleon.stories.tsx`, write the Playground, Mono and Showcase
       stories
 
 **Checkpoint**: The motion repeats seamlessly every 4 seconds
@@ -59,11 +59,11 @@ with cut-out bands on a single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
 visible
 
-- [x] T006 [P] [US2] In `tests/spinners/veiledChameleon.test.tsx`, write tests for the color palette (FR-008),
+- [x] T006 [P] [US2] In `tests/reptiles/veiled-chameleon.test.tsx`, write tests for the color palette (FR-008),
       that the color of the bands changes smoothly and only slightly (FR-008, FR-009), the mono assignment
       (FR-010), and that the background color is not used on the body (FR-009)
 - [x] T007 [US2] Decide the palette (body, bands, bright bands, pupil, branch) and the motion of the band
-      color (`rs-vc-tint`) in `src/spinners/VeiledChameleon.tsx`, and confirm in Showcase that it is
+      color (`rs-vc-tint`) in `src/reptiles/veiled-chameleon.tsx`, and confirm in Showcase that it is
       distinguishable on both a white and a dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
@@ -74,20 +74,20 @@ be chosen
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and colors
 
-- [x] T008 [P] [US3] In `tests/spinners/veiledChameleon.test.tsx`, write tests for the motion of each behavior
+- [x] T008 [P] [US3] In `tests/reptiles/veiled-chameleon.test.tsx`, write tests for the motion of each behavior
       (the speed and count of the tongue FR-013, leaning in FR-014, the bands only brightening and never darkening
       FR-015, the torso, the tail and the rocking FR-016), that the motions of other behaviors are not mixed in
       (FR-012, FR-014, FR-016), the patches and palette of the morphs (FR-017 to FR-019) and the handling of
       unknown names
-- [x] T009 [US3] Write the behaviors and the morphs into the metadata in `src/spinners/VeiledChameleon.tsx`,
+- [x] T009 [US3] Write the behaviors and the morphs into the metadata in `src/reptiles/veiled-chameleon.tsx`,
       and put the motion rules under the behavior classes (`rs-vc-b-<behavior>`)
-- [x] T010 [US3] In `src/spinners/VeiledChameleon.tsx`, add the tongue (hidden by default) and the motion of
+- [x] T010 [US3] In `src/reptiles/veiled-chameleon.tsx`, add the tongue (hidden by default) and the motion of
       the "tongue strike" behavior (`rs-vc-lean`, `rs-vc-shoot`, `rs-vc-tip`)
-- [x] T011 [US3] In `src/spinners/VeiledChameleon.tsx`, add the motion of the "colour display" behavior
+- [x] T011 [US3] In `src/reptiles/veiled-chameleon.tsx`, add the motion of the "colour display" behavior
       (`rs-vc-flare`, `rs-vc-flat`, `rs-vc-curl` and the fast `rs-vc-rock`)
-- [x] T012 [US3] In `src/spinners/VeiledChameleon.tsx`, add the patches that have lost their pigment (tip of
+- [x] T012 [US3] In `src/reptiles/veiled-chameleon.tsx`, add the patches that have lost their pigment (tip of
       the casque, jaw, lower limbs, feet) and the palette difference of the "Translucent" morph
-- [x] T013 [P] [US3] In `src/spinners/VeiledChameleon.stories.tsx`, add the behavior and morph controls and
+- [x] T013 [P] [US3] In `src/reptiles/veiled-chameleon.stories.tsx`, add the behavior and morph controls and
       the `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish

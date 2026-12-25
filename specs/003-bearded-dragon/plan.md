@@ -101,12 +101,12 @@ the species CSS.
 ## Project Structure
 
 ```text
-src/spinners/BeardedDragon.tsx          # metadata, palette, CSS, artwork, component (BeardedDragonSpinner)
-src/spinners/BeardedDragon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/beardedDragon.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/bearded-dragon.tsx          # metadata, palette, CSS, artwork, component (BeardedDragonSpinner)
+src/reptiles/bearded-dragon.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/bearded-dragon.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The species registration (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species table
+The species registration (`src/species.ts`, `src/registry.ts`, `src/index.ts` and the species table
 in the README) consists of generated files and is not committed during parallel work. The integrator
 regenerates it with `pnpm run registry` after merging the branches.
 

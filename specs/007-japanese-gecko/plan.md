@@ -101,12 +101,12 @@ is no `Palette.morphs`.
 ## Project Structure
 
 ```text
-src/spinners/JapaneseGecko.tsx          # artwork, palette, CSS, component (JapaneseGeckoSpinner)
-src/spinners/JapaneseGecko.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
-tests/spinners/japaneseGecko.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/japanese-gecko.tsx          # artwork, palette, CSS, component (JapaneseGeckoSpinner)
+src/reptiles/japanese-gecko.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: there is only one morph)
+tests/reptiles/japanese-gecko.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The species list, the generic component and the public exports (`src/species.ts`, `src/spinners/registry.ts`,
+The species list, the generic component and the public exports (`src/species.ts`, `src/registry.ts`,
 `src/index.ts`) are generated files and are regenerated in the registry PR. They are not committed on this
 branch.
 

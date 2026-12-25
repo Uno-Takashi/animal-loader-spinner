@@ -83,12 +83,12 @@ one morph, so `Palette.morphs` is not used.
 ## Project Structure
 
 ```text
-src/spinners/FrilledLizard.tsx          # metadata, palette, CSS, artwork, component (FrilledLizardSpinner)
-src/spinners/FrilledLizard.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: one morph)
-tests/spinners/frilledLizard.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/frilled-lizard.tsx          # metadata, palette, CSS, artwork, component (FrilledLizardSpinner)
+src/reptiles/frilled-lizard.stories.tsx  # Playground, Mono, Showcase, Behaviors (no Morphs: one morph)
+tests/reptiles/frilled-lizard.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The species registration (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species table
+The species registration (`src/species.ts`, `src/registry.ts`, `src/index.ts` and the species table
 in the README) consists of generated files and is not committed during parallel work. The integrator
 regenerates it with `pnpm run registry` after merging the branches.
 

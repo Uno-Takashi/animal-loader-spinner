@@ -387,7 +387,7 @@ pattern for the species of each group (`./reptiles/*`). The build keeps one Java
   server, `require`, a server).
 - A pattern keeps `package.json` the same when a species is added. It works only when the JavaScript, the type
   definitions and the import path have the same name, so the source files take the species identifier as their
-  name (`leopard-gecko.tsx`, not `LeopardGecko.tsx`).
+  name (`leopard-gecko.tsx`, not `leopard-gecko.tsx`).
 - The species path names the species, not the family: there are four geckos, and more can come.
 - One file per module also means that the shared frame is loaded once, whichever paths an app mixes.
 

@@ -86,12 +86,12 @@ Other colors: eye and mouth `#3b2516`, tongue `#e58a9b`, branch `#7d5a3c`.
 ## Project Structure
 
 ```text
-src/spinners/CrestedGecko.tsx          # artwork, palette, CSS, component (CrestedGeckoSpinner)
-src/spinners/CrestedGecko.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
-tests/spinners/crestedGecko.test.tsx   # the spec requirements that can be checked structurally
+src/reptiles/crested-gecko.tsx          # artwork, palette, CSS, component (CrestedGeckoSpinner)
+src/reptiles/crested-gecko.stories.tsx  # Playground, Mono, Showcase, Behaviors, Morphs
+tests/reptiles/crested-gecko.test.tsx   # the spec requirements that can be checked structurally
 ```
 
-The generated files (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`, the species table in
+The generated files (`src/species.ts`, `src/registry.ts`, `src/index.ts`, the species table in
 `README.md`) are rebuilt by the integrator with `pnpm run registry` after this branch is merged.
 
 ## Complexity Tracking

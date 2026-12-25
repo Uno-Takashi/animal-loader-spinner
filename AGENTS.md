@@ -64,7 +64,7 @@ devcontainer exec --workspace-folder . <command>           # run inside
 
 ## Adding a species
 
-1 species = 1 spec (`specs/<NNN>-<id>/`) = 1 component (`src/spinners/<Species>.tsx`) = 1 PR. The steps are
+1 species = 1 spec (`specs/<NNN>-<id>/`) = 1 component (`src/<group>/<id>.tsx`) = 1 PR. The steps are
 in the skill `add-species` (spec and sources → plan and tasks → implementation → story → tests → visual
 check → checks → registry → PR). The rules for artwork and CSS are there too.
 
@@ -73,7 +73,7 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 - Every species has one or more behaviors (`behavior`) and one or more morphs (`morph`). Add **only morphs
   that really exist and behaviors observed in that species**, after writing them into the per-species spec
   with sources.
-- `src/species.ts`, `src/spinners/registry.ts`, `src/index.ts` and the species table in `README.md` are
+- `src/species.ts`, `src/registry.ts`, `src/index.ts` and the species table in `README.md` are
   generated files. Do not edit them by hand; regenerate them with `pnpm run registry`.
 - Relative imports under `src/` are written with the `.js` extension (`from "../core/types.js"`, although
   the file is `types.ts`). `tsc` copies them into the shipped type definitions as written, and consumers on
@@ -106,7 +106,7 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 | `pnpm run check:package`                    | publint (`exports` and the files they point to), then arethetypeswrong (packs the built package and resolves its type definitions the way a consumer's TypeScript does)                                                                                                                                                                                                                                                                                     |
 | `pnpm run check:pack`                       | Packs the built package and compares the tarball's files with the list of what is meant to ship (`package.json`, `README.md`, `LICENSE`, `dist/index.js`, `dist/**/*.d.ts`), prints them with their sizes, and checks the packed README as the npm page will show it (absolute links, install commands). `--tarball <file>` checks one that is already packed                                                                                               |
 | `pnpm run check:consumer`                   | Installs the packed package into three throwaway projects in a temporary directory (React 19; the last React 18; the oldest supported React, `@types/react` and TypeScript) and there renders every spinner on the server, type-checks under `bundler`, `node16` and `nodenext`, loads it with `import` and `require`, bundles one species, and compiles the README's examples. Needs the network; `--keep` keeps the projects, `--only <project>` runs one |
-| `pnpm run registry` / `registry:check`      | Regenerates the species registry (`src/species.ts`, `src/spinners/registry.ts`, `src/index.ts`) and the species table in `README.md` from the species files / checks that it is not stale                                                                                                                                                                                                                                                                   |
+| `pnpm run registry` / `registry:check`      | Regenerates the species registry (`src/species.ts`, `src/registry.ts`, `src/index.ts`) and the species table in `README.md` from the species files / checks that it is not stale                                                                                                                                                                                                                                                                            |
 | `pnpm run storybook` / `build-storybook`    | Runs the catalog (Storybook) on :6006 / builds it into `storybook-static/`                                                                                                                                                                                                                                                                                                                                                                                  |
 | `pnpm run capture --story <id> --out <dir>` | Records and captures a story of the built Storybook (webm and png)                                                                                                                                                                                                                                                                                                                                                                                          |
 
@@ -156,9 +156,9 @@ The Dev Container has headless Chromium (the `playwright` devDependency and `pla
 ```bash
 W=<scratchpad>/pr                       # keep captures outside the repository (do not commit them)
 pnpm run build-storybook
-pnpm run capture --story spinners-leopardgecko--showcase --out "$W"          # webm and png
-pnpm run capture --story spinners-leopardgecko--showcase --out "$W" --no-video --at 0,1,2,3   # the pose at fixed times
-pnpm run capture --story spinners-leopardgecko--showcase --out "$W" --name reduced --reduced-motion
+pnpm run capture --story reptiles-leopardgecko--showcase --out "$W"          # webm and png
+pnpm run capture --story reptiles-leopardgecko--showcase --out "$W" --no-video --at 0,1,2,3   # the pose at fixed times
+pnpm run capture --story reptiles-leopardgecko--showcase --out "$W" --name reduced --reduced-motion
 ```
 
 - Each species' stories include `Showcase` (color and mono × light and dark background). Attach the video
