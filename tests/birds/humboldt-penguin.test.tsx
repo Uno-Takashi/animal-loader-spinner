@@ -1,324 +1,346 @@
 import { describe, expect, it } from "vitest";
-import {
-  HUMBOLDT_PENGUIN_INFO,
-  type HumboldtPenguinBehavior,
-  HumboldtPenguinSpinner,
-} from "../../src/birds/humboldt-penguin";
+import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../../src/birds/humboldt-penguin";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, keyframes, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup } from "../helpers";
+import {
+  type Point,
+  type Time,
+  boxOf,
+  distance,
+  expectPlanted,
+  expectSeamless,
+  isInside,
+  isOver,
+  moments,
+  poseOf,
+  runs,
+  strokesOf,
+  turnOf,
+} from "../pose";
 
-// The requirements in specs/035-humboldt-penguin/spec.md that can be verified from the structure. The
-// look is verified with the videos and stills attached to the PR.
+// The requirements in specs/035-humboldt-penguin/spec.md that can be verified from the structure and from where
+// the parts are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(HumboldtPenguinSpinner);
 
-interface Step {
-  /** Percent of the period. */
-  at: number;
-  value: string;
+/** The behaviors with the seconds after which everything but the blink repeats. */
+const PERIODS = { hurdle: 3.8, bray: 6, waddle: 0.75 };
+const BEHAVIORS = ["hurdle", "bray", "waddle"] as const;
+const TRAVELLING = ["hurdle", "waddle"] as const;
+
+/** The bird, the hurdle and the ground of a behavior. Times are in seconds. */
+function scene(behavior: keyof typeof PERIODS) {
+  const pose = poseOf(setup({ behavior }).frame);
+  const times = moments(PERIODS[behavior], 0.01);
+  const foot = (name: string) => {
+    const toe = (t: Time) => pose.point(`.rs-hp-${name}`, [52.6, 90], t);
+    const level = Math.max(...times.map((t) => toe(t)[1]));
+    // A foot turns around its toes as it leaves the ground
+    return { name, toe, level, isDown: (t: number) => level - toe(t)[1] < 0.15 };
+  };
+  const feet = [foot("p"), foot("q")] as const;
+  return {
+    pose,
+    times,
+    feet,
+    /** The stretches of time in which no foot is on the ground. */
+    air: runs(times, (t) => !feet.some(({ isDown }) => isDown(t))).filter(({ is }) => is),
+    ground: (t: number) => pose.matrix(".rs-hp-mark", t)[4],
+    hip: (t: number) => pose.point(".rs-hp-k", [40, 76], t)[1],
+    bird: (t: Time) => pose.strokes(".rs-hp-h", t).flat(),
+    /** How far a part is turned in the frame, and by its own motion alone. */
+    turn: (part: string, t: Time) => turnOf(pose.matrix(`.rs-hp-${part}`, t)),
+    own: (part: string, t: Time) => turnOf(pose.own(`.rs-hp-${part}`, t)),
+  };
 }
 
-/** The keyframes as a list of times and declarations, in order of time. */
-function timeline(css: string, name: string): Step[] {
-  return [...keyframes(css, name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)]
-    .flatMap(([, times = "", value = ""]) =>
-      times.split(",").map((time) => ({ at: Number.parseFloat(time), value })),
-    )
-    .sort((a, b) => a.at - b.at);
+/** Fails unless a value lies between two others. */
+function expectBetween(value: number | undefined, low: number, high: number, where?: string) {
+  expect(value, where).toBeGreaterThan(low);
+  expect(value, where).toBeLessThan(high);
 }
-
-/** The number in `<fn>(…)` of a declaration, NaN if it is not there. */
-function amount(step: Step | undefined, fn: string): number {
-  return Number(new RegExp(`${fn}\\((-?[\\d.]+)`).exec(step?.value ?? "")?.[1]);
-}
-
-/** The times of the first and the last keyframe that is away from the value of the first one. */
-function away(
-  steps: Step[],
-  fn: string,
-): { from: number; first: number; last: number; to: number } {
-  const rest = amount(steps[0], fn);
-  const moved = steps.flatMap((step, i) => (amount(step, fn) === rest ? [] : [i]));
-  expect(moved.length).toBeGreaterThan(0);
-  const [i, j] = [moved[0] ?? 0, moved.at(-1) ?? 0];
-  const at = (index: number) => steps[index]?.at ?? Number.NaN;
-  return { from: at(i - 1), first: at(i), last: at(j), to: at(j + 1) };
-}
-
-/** The path mirrored at the middle of the picture (absolute commands with coordinates in pairs). */
-function mirrored(d: string): number[] {
-  return (d.match(/[\d.]+/g) ?? []).map((n, i) => (i % 2 === 0 ? 100 - Number(n) : Number(n)));
-}
-
-/** The keyframes each part runs in a behavior. */
-function motions(behavior: HumboldtPenguinBehavior): Record<string, string | undefined> {
-  const { frame, css } = setup({ behavior });
-  return Object.fromEntries(
-    ["over-r", "over-l", "left", "right", "fl", "fr", "head", "jaw", "chest", "trunk", "bird"].map(
-      (part) => {
-        const element = frame.querySelector(`.rs-hp-${part}`);
-        expect(element, part).not.toBeNull();
-        return [part, appliedMotion(element as Element, css)?.name];
-      },
-    ),
-  );
-}
+const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+const token = (props: Parameters<typeof setup>[0], name: string) =>
+  setup(props).frame.style.getPropertyValue(`--rs-${name}`);
 
 describe("Humboldt penguin", () => {
   describeSpinnerContract(HumboldtPenguinSpinner, HUMBOLDT_PENGUIN_INFO, {
     spec: "035-humboldt-penguin",
     scientificName: "Spheniscus humboldti",
-    behaviors: { waddle: 2.5, bray: 6, jump: 3 },
+    behaviors: { hurdle: 3.8, bray: 6, waddle: 3 },
     morphs: ["normal", "juvenile"],
     primary: "body",
     secondary: "belly",
   });
 
-  it("FR-001 to FR-004, FR-012: the artwork has the parts of the plan and nothing else", () => {
-    const { svg } = setup();
-    const count: Record<string, number> = {};
-    for (const shape of svg?.querySelectorAll("path,ellipse,circle,line,polygon,rect,use") ?? []) {
-      const name = shape.getAttribute("class") ?? shape.parentElement?.getAttribute("class") ?? "";
-      count[name] = (count[name] ?? 0) + 1;
-    }
-    expect(count).toEqual({
-      "rs-hp-foot rs-hp-left": 1,
-      "rs-hp-foot rs-hp-right": 1,
-      "rs-hp-flipper rs-hp-fl": 1, // one stiff piece each: no elbow
-      "rs-hp-flipper rs-hp-fr": 1,
-      "rs-hp-body rs-hp-chest": 1,
-      "rs-hp-body rs-hp-throat": 1,
-      "rs-hp-body": 3, // lower bill, head, upper bill
-      "rs-hp-belly rs-hp-chest": 1,
-      "rs-hp-neck rs-hp-throat": 1,
-      "rs-hp-band": 1, // one band, not the two of the Magellanic penguin
-      "rs-hp-dot": 7,
-      "rs-hp-mouth": 1,
-      "rs-hp-gape": 1,
-      "rs-hp-border": 1,
-      "rs-hp-skin": 1,
-      "rs-hp-bar": 1,
-      "rs-hp-eye": 1,
-    });
+  it("FR-001, FR-002, FR-004: trunk and tail in one piece, one band down the flank, spots, stiff flippers", () => {
+    const { pose } = scene("hurdle");
+    const outline = pose.strokes(".rs-hp-k > .rs-hp-f", "rest").flat();
+    const tail = outline.reduce((a, b) => (b[0] < a[0] ? b : a));
+    expect(tail[0]).toBeLessThan(pose.box(".rs-hp-p", "rest").left - 10);
+    expect(tail[1]).toBeGreaterThan(pose.point(".rs-hp-k", [40, 76], "rest")[1]);
+    // One band, not the two of the Magellanic penguin, from the front of the breast to the thigh
+    const [front, band] = [".rs-hp-k > .rs-hp-w", ".rs-hp-band"].map((s) => pose.box(s, "rest"));
+    expect(band?.top).toBeLessThan((front?.top ?? 0) + 10);
+    expect(band?.bottom).toBeGreaterThan((front?.bottom ?? 0) - 5);
+    expect(band?.right).toBeGreaterThan((front?.right ?? 0) - 1);
+    expect(pose.strokes(".rs-hp-dots", "rest").length).toBeGreaterThanOrEqual(4);
+    for (const wing of ["l", "r"]) expect(pose.all(`.rs-hp-${wing} .rs-hp-f`)).toHaveLength(1);
   });
 
-  it("FR-004: the flippers and the feet are pairs, and the feet stand outside the turning body", () => {
-    const { frame } = setup();
-    const path = (part: string) => frame.querySelector(`.rs-hp-${part}`)?.getAttribute("d") ?? "";
-    for (const [one, other] of [
-      ["fl", "fr"],
-      ["left", "right"],
-    ] as const) {
-      const numbers = (path(other).match(/[\d.]+/g) ?? []).map(Number);
-      expect(numbers.length).toBeGreaterThan(10);
-      mirrored(path(one)).forEach((n, i) => expect(n).toBeCloseTo(numbers[i] ?? Number.NaN, 5));
+  it("FR-003: a white border around the face, bare skin at the base of a dark bill with a pale bar", () => {
+    const { pose } = scene("hurdle");
+    const face = (selector: string) => {
+      const found = pose.all(`.rs-hp-d ${selector}`).filter((e) => !e.closest(".rs-hp-j"));
+      return found.map((e) => boxOf(strokesOf(e).flat()));
+    };
+    const [border, ...borders] = face(".rs-hp-pale:not(.rs-hp-thin)");
+    const [skin, ...skins] = face(".rs-hp-skin");
+    const [bar, ...bars] = face(".rs-hp-thin");
+    expect([...borders, ...skins, ...bars]).toHaveLength(0);
+    expect(border?.left).toBeLessThan((skin?.left ?? 0) - 3);
+    expect(bar?.left).toBeGreaterThan(skin?.right ?? 100);
+    expect(face(".rs-hp-f").filter(({ right }) => right > (bar?.right ?? 100) + 2)).toHaveLength(1);
+  });
+
+  it.each(BEHAVIORS)("FR-006: in %s a foot on the ground moves exactly with it", (behavior) => {
+    const { pose, times, feet, air, ground } = scene(behavior);
+    for (const { name, toe, level, isDown } of feet) {
+      const stands = runs(times, isDown).filter(({ is }) => is);
+      // Without the instants in which it is set down and leaves
+      for (const { from, to } of stands.filter(({ from, to }) => to - from > 0.03))
+        expectPlanted(toe, ground, { from: from + 0.01, to: to - 0.02, slack: 0.3 });
+      const seconds = stands.reduce((sum, { from, to }) => sum + to - from, 0);
+      expect(seconds / PERIODS[behavior]).toBeGreaterThan(0.5);
+      for (const t of times)
+        expect(pose.box(`.rs-hp-${name}`, t).bottom - level, `sinks at ${t}`).toBeLessThan(0.3);
     }
-    for (const foot of frame.querySelectorAll(".rs-hp-foot")) {
-      expect(foot.closest(".rs-hp-over-r, .rs-hp-over-l, .rs-hp-trunk")).toBeNull();
-    }
-    for (const flipper of frame.querySelectorAll(".rs-hp-flipper")) {
-      expect(flipper.closest(".rs-hp-over-r .rs-hp-over-l")).not.toBeNull();
+    expect(air).toHaveLength(behavior === "hurdle" ? 1 : 0);
+    // The ground never stops or runs backward
+    if (behavior !== "bray")
+      for (const t of times.slice(1)) expect(ground(t)).toBeLessThan(ground(t - 0.01) - 0.05);
+  });
+
+  it.each(BEHAVIORS)("FR-004: in %s the legs always end in the body", (behavior) => {
+    const { pose, times } = scene(behavior);
+    const drawn = strokesOf(pose.all(".rs-hp-foot")[0]).flat();
+    const corners = drawn.filter(([, y]) => y === boxOf(drawn).top);
+    expect(spread(corners.map(([x]) => x))).toBeGreaterThan(3);
+    for (const t of times) {
+      const trunk = pose.strokes(".rs-hp-k > .rs-hp-f", t).flat();
+      for (const foot of pose.all(".rs-hp-foot"))
+        for (const corner of corners)
+          expect(isInside(pose.point(foot, corner, t), trunk), `at ${t}`).toBe(true);
     }
   });
 
-  it("FR-005: the body tips over one foot and then the other, and changes foot only when upright", () => {
-    const { css } = setup();
-    const overRight = timeline(css, "rs-hp-tip-r");
-    const overLeft = timeline(css, "rs-hp-tip-l");
-    const right = away(overRight, "rotate");
-    const left = away(overLeft, "rotate");
-    expect(right).toMatchObject({ from: 0, to: 50 });
-    expect(left).toMatchObject({ from: 50, to: 100 });
-    const peak = (steps: Step[], at: number) =>
-      amount(
-        steps.find((step) => step.at === at),
-        "rotate",
-      );
-    expect(peak(overRight, right.first)).toBeGreaterThanOrEqual(6);
-    expect(peak(overRight, right.first)).toBeLessThanOrEqual(12);
-    expect(peak(overLeft, left.first)).toBe(-peak(overRight, right.first));
-    // Each pivot is on the ground under the foot it is named after.
-    const pivot = (name: string) =>
-      Number(new RegExp(`\\.rs-hp-${name}\\{transform-origin:([\\d.]+)px`).exec(css)?.[1]);
-    expect(pivot("over-r")).toBe(pivot("right"));
-    expect(pivot("over-l")).toBe(pivot("left"));
-    expect(pivot("over-r")).toBeGreaterThan(pivot("over-l"));
+  it("FR-005, SC-001: one hop, off both feet and onto both, up and down like a thrown body", () => {
+    const { pose, times, feet, air } = scene("hurdle");
+    const { from, to } = air[0] as (typeof air)[0];
+    expectBetween(to - from, 0.3, 0.45);
+    // Side by side from the crouch until after the landing
+    const apart = (t: number) => feet[1].toe(t)[0] - feet[0].toe(t)[0];
+    for (const t of times.filter((t) => t > from - 0.4 && t < to + 0.2))
+      expect(apart(t), `at ${t}`).toBeCloseTo(apart(from), 1);
+    const height = (share: number) =>
+      -pose.own(".rs-hp-h", from - 0.005 + share * (to - from + 0.01))[5];
+    expect(height(0.5)).toBeGreaterThan(20);
+    for (const share of [0.1, 0.3, 0.4, 0.6, 0.7, 0.9])
+      expect(height(share) / height(0.5)).toBeCloseTo(4 * share * (1 - share), 1);
   });
 
-  it("FR-005, FR-006: a foot is up only while the other carries the body, and is down before it is upright", () => {
-    const { css } = setup();
-    for (const [foot, tip] of [
-      ["step-l", "tip-r"], // the left foot is lifted while the body is over the right one
-      ["step-r", "tip-l"],
-    ] as const) {
-      const step = away(timeline(css, `rs-hp-${foot}`), "translateY");
-      const lean = away(timeline(css, `rs-hp-${tip}`), "rotate");
-      expect(step.from).toBeGreaterThan(lean.from); // the body leans first
-      expect(step.to).toBeLessThanOrEqual(lean.to);
-      expect(lean.to - step.to).toBeLessThanOrEqual(5);
-      const steps = timeline(css, `rs-hp-${foot}`);
-      expect(Math.min(...steps.map((s) => amount(s, "translateY")))).toBeLessThanOrEqual(-4);
-      // Everywhere else the foot is exactly in its place: it does not slide.
-      for (const s of steps.filter(({ at }) => at <= step.from || at >= step.to)) {
-        expect(s.value).toBe("transform:translateY(0) rotate(0deg) scale(1)");
+  it("FR-005: it crouches, gets more upright in the air and gives way, with still flippers", () => {
+    const { times, hip, turn, own } = scene("hurdle");
+    expect(turn("k", 2.65)).toBeGreaterThan(turn("k", 1) + 20);
+    expect(hip(2.65)).toBeGreaterThan(hip(1) + 2);
+    expect(turn("k", 3.2)).toBeLessThan(turn("k", 2.88) - 5);
+    expect(hip(3.4)).toBeGreaterThan(hip(1) + 2);
+    // It looks down at the bar before it crouches, but never up or straight down
+    expect(turn("j", 2.24)).toBeGreaterThan(turn("j", 1.8) + 5);
+    for (const t of times) expectBetween(turn("j", t), 0, 35, `bill at ${t}`);
+    // The near flipper trails behind the flank, the far one shows in front of the belly
+    const held = { l: own("l", 2.87), r: own("r", 2.87) };
+    expectBetween(held.l, 10, 30);
+    expectBetween(held.r, -60, -25);
+    for (const t of times.filter((t) => t > 2.6 && t < 3.3))
+      for (const wing of ["l", "r"] as const) expect(own(wing, t)).toBeCloseTo(held[wing], 5);
+  });
+
+  it("FR-007: a low striped bar between two posts, of which only the near one is before the bird", () => {
+    const { pose, bird, feet } = scene("hurdle");
+    const [behind, front] = pose.all(".rs-hp-hu") as [Element, Element];
+    const box = (half: Element, name: string) =>
+      pose.box(half.querySelector(`.rs-hp-${name}`) as Element, 0);
+    const [bar, far, near] = [box(behind, "bar"), box(behind, "post"), box(front, "post")];
+    expect(distance([bar.left, bar.bottom], [near.x, near.top])).toBeLessThan(3);
+    expect(Math.abs(bar.top - far.top)).toBeLessThan(3);
+    const [{ level }] = feet;
+    expectBetween((level - bar.y) / (level - boxOf(bird(1.9)).top), 0.18, 0.27);
+    expect(pose.value(pose.all(".rs-hp-bar")[0] as Element, "stroke-dasharray", 0)).toBeDefined();
+    expect(token({}, "stripe")).not.toBe(token({}, "post"));
+    const [body] = pose.all(".rs-hp-h") as [Element];
+    expect(isOver(body, behind)).toBe(true);
+    expect(isOver(front, body)).toBe(true);
+    expect(front.querySelector(".rs-hp-bar")).toBeNull();
+  });
+
+  it("FR-007: feet, belly and tail pass over the bar and never touch it", () => {
+    const { pose, times, bird } = scene("hurdle");
+    const over: number[] = [];
+    for (const t of times)
+      for (const bar of pose.all(".rs-hp-bar")) {
+        // The bird walks in the middle of the path, and so meets the middle of the slanting bar
+        const { x, y } = pose.box(bar, t);
+        const above = bird(t).filter((p) => Math.abs(p[0] - x) < 2.1);
+        if (above.length === 0) continue;
+        over.push(t);
+        // 1.6 is half the width of the bar
+        expect(y - 1.6 - boxOf(above).bottom, `at ${t}`).toBeGreaterThan(1);
       }
-    }
+    // From before it takes off, when the breast reaches over it, until the tail is past it
+    expect(over[0]).toBeLessThan(2.87);
+    expectBetween(over.at(-1), 3.15, 3.4);
   });
 
-  it("FR-006: the head turns against the body, and the flipper of the lifted side is farther out", () => {
-    const { frame, css } = setup();
-    const at = (part: string, time: number) => {
-      const motion = appliedMotion(frame.querySelector(`.rs-hp-${part}`) as Element, css);
-      const steps = timeline(css, motion?.name ?? "");
-      const seconds = motion?.seconds ?? Number.NaN;
-      const phase = ((time * seconds - (motion?.delay ?? 0)) / seconds) % 1;
-      // The nearest keyframe is enough: these swing between two poses.
-      const nearest = [...steps].sort(
-        (a, b) => Math.abs(a.at / 100 - phase) - Math.abs(b.at / 100 - phase),
-      )[0];
-      return amount(nearest, "rotate");
+  it("FR-007, SC-002: the hurdle comes and goes through the edges of the frame", () => {
+    const { pose } = scene("hurdle");
+    const shown = (t: number) => {
+      const boxes = pose.all(".rs-hp-hu path").map((path) => pose.box(path, t));
+      return boxes.filter((b) => b.right > -2 && b.left < 102).map((b) => b.left);
     };
-    expect(at("head", 0.25)).toBeLessThan(0); // the body is over the right foot, turned clockwise
-    expect(at("head", 0.75)).toBeGreaterThan(0);
-    expect(Math.abs(at("head", 0.25))).toBeLessThan(9);
-    expect(at("fl", 0.25)).toBeGreaterThan(-at("fr", 0.25));
-    expect(-at("fr", 0.75)).toBeGreaterThan(at("fl", 0.75));
-    expect(at("fl", 0.75)).toBeGreaterThanOrEqual(15); // never folded to the body
+    // The two hurdles are one travel apart: the second has taken the place of the first
+    const [first, last] = [shown(0), shown(PERIODS.hurdle - 1e-6)];
+    expect(first.length).toBeGreaterThan(0);
+    expect(last).toHaveLength(first.length);
+    first.forEach((left, i) => expect(last[i]).toBeCloseTo(left, 1));
   });
 
-  it("FR-007: bill up, then flippers out, calls with the bill up, flippers down, bill down", () => {
-    const { css } = setup({ behavior: "bray" });
-    const head = away(timeline(css, "rs-hp-skyward"), "rotate");
-    const neck = away(timeline(css, "rs-hp-stretch"), "scale");
-    const flippers = away(timeline(css, "rs-hp-spread-l"), "rotate");
-    const calls = away(timeline(css, "rs-hp-call"), "rotate");
-    expect(neck).toEqual(head);
-    expect(head.from).toBeLessThan(flippers.from);
-    expect(head.first).toBeLessThan(flippers.first);
-    expect(calls.from).toBeGreaterThanOrEqual(flippers.first);
-    expect(calls.to).toBeLessThanOrEqual(flippers.last + 1);
-    expect(flippers.last).toBeLessThan(head.last);
-    expect(flippers.to).toBeLessThan(head.to);
-    const bill = timeline(css, "rs-hp-skyward").map((step) => amount(step, "rotate"));
-    expect(Math.min(...bill)).toBeGreaterThanOrEqual(-100);
-    expect(Math.min(...bill)).toBeLessThanOrEqual(-80);
+  it.each(TRAVELLING)("SC-002: in %s the marks and the fence close without a jump", (behavior) => {
+    const { pose, ground } = scene(behavior);
+    const end = PERIODS[behavior] - 1e-6;
+    for (const line of [".rs-hp-mark", ".rs-hp-picket"]) {
+      const dashes = (pose.value(line, "stroke-dasharray", 0) ?? "").split(" ").map(Number);
+      const length = dashes.reduce((a, b) => a + b) * pose.matrix(line, 0)[0];
+      const count = (ground(0) - ground(end)) / length;
+      expect(Math.round(count)).toBeGreaterThan(0);
+      expect(count).toBeCloseTo(Math.round(count), 3);
+      expect(pose.box(line, 0).left).toBeLessThan(-4);
+      expect(pose.box(line, end).right).toBeGreaterThan(104);
+    }
   });
 
-  it("FR-007, FR-009: the open mouth has a hollow front edge, and ink in its corner in mono", () => {
-    const edge = (part: string) => {
-      const { frame } = setup({ behavior: "bray" });
-      const shape = frame.querySelector(`.rs-hp-${part}`);
-      expect(shape?.closest(".rs-hp-jaw"), part).not.toBeNull(); // opens with the lower bill
-      const d = shape?.getAttribute("d") ?? "";
-      const [, start = "", curve = ""] = /([\d. ]+)C([\d. ]+)/.exec(d) ?? [];
-      const [x0 = Number.NaN] = start.trim().split(" ").map(Number);
-      const [x1 = Number.NaN, , x2 = Number.NaN, , x3 = Number.NaN] = curve.split(" ").map(Number);
-      return { tips: Math.min(x0, x3), middle: (x0 + 3 * x1 + 3 * x2 + x3) / 8 };
+  it.each(BEHAVIORS)("SC-002: in %s the bird stays in the frame and never jumps", (behavior) => {
+    const { pose, times, bird } = scene(behavior);
+    expectSeamless(pose, ".rs-hp-g");
+    let before = bird(0);
+    for (const t of times) {
+      const now = bird(t);
+      const { left, right, top, bottom } = boxOf(now);
+      expect(Math.min(left, top, 100 - right, 100 - bottom), `at ${t}`).toBeGreaterThan(1);
+      const step = Math.max(...now.map((p, i) => distance(p, before[i] as Point)));
+      expect(step, `at ${t}`).toBeLessThan(5);
+      before = now;
+    }
+  });
+
+  it("FR-008: bill to the sky, flippers out, three calls, flippers down, bill down", () => {
+    const { pose, times, turn, own } = scene("bray");
+    /** From when to when a part is out of its rest. */
+    const away = (part: string) => {
+      const least = spread(times.map((t) => own(part, t))) / 100;
+      const moved = times.filter((t) => Math.abs(own(part, t) - own(part, 0)) > least);
+      return [moved[0] as number, moved.at(-1) as number] as const;
     };
-    const [mouth, gape] = [edge("mouth"), edge("gape")];
-    expect(mouth.middle).toBeLessThan(mouth.tips - 1.5);
-    expect(gape.middle).toBeGreaterThan(62.4); // past the bare skin, which ends at x 62
-    expect(gape.middle).toBeLessThan(mouth.middle - 1); // and mouth is left in front of it
-    for (const morph of ["normal", "juvenile"] as const) {
-      const color = setup({ morph }).frame.style;
-      expect(color.getPropertyValue("--rs-gape")).toBe("var(--rs-skin)");
-      const mono = setup({ morph, variant: "mono" }).frame.style;
-      expect(mono.getPropertyValue("--rs-gape")).toBe("var(--rs-ink)");
-      expect(mono.getPropertyValue("--rs-skin")).toBe("var(--rs-paper)");
+    const [head, jaw] = [away("d:last-child"), away("j")];
+    for (const wing of [away("l"), away("r")]) {
+      const order = [head[0], wing[0], jaw[0], jaw[1], wing[1], head[1]];
+      expect(order).toEqual([...new Set(order)].sort((a, b) => a - b));
     }
-  });
-
-  it("FR-007: three calls; at each the bill opens, the chest falls in and the flippers beat down", () => {
-    const { css } = setup({ behavior: "bray" });
-    const jaw = timeline(css, "rs-hp-call");
-    const open = jaw.filter((step) => amount(step, "rotate") > 0).map((step) => step.at);
-    expect(open).toHaveLength(6);
-    const chest = timeline(css, "rs-hp-heave");
-    const flipper = timeline(css, "rs-hp-spread-l");
-    const other = timeline(css, "rs-hp-spread-r");
-    const out = Math.max(...flipper.map((step) => amount(step, "rotate")));
-    expect(out).toBeGreaterThanOrEqual(80);
-    expect(out).toBeLessThanOrEqual(90);
-    for (let i = 0; i < open.length; i += 2) {
-      const during = (step: Step) => step.at >= (open[i] ?? 0) && step.at <= (open[i + 1] ?? 0);
-      expect(chest.filter(during).map((step) => amount(step, "scaleX") < 1)).toEqual([true]);
-      const beat = flipper.filter(during).map((step) => amount(step, "rotate"));
-      expect(beat).toHaveLength(1);
-      expect(beat[0]).toBeLessThan(out);
-      expect(beat[0]).toBeGreaterThan(out - 30); // slow, small beats: no flapping
+    // The near flipper to the back, the far one to the front
+    expect(own("l", 2)).toBeGreaterThan(own("l", 0) + 15);
+    expect(own("r", 2)).toBeLessThan(own("r", 0) - 15);
+    const calls = runs(times, (t) => own("j", t) >= 20).filter(({ is }) => is);
+    expect(calls).toHaveLength(3);
+    for (const { from, to } of calls) {
+      expectBetween(turn("d:last-child", from), -90, -60);
+      expect(pose.own(".rs-hp-n", from)[3]).toBeGreaterThan(1.05); // stretched
+      const call = times.filter((t) => t > from - 0.2 && t < to + 0.2);
+      expect(Math.max(...call.map((t) => own("j", t)))).toBeGreaterThanOrEqual(28);
+      for (const wing of ["l", "r"])
+        expect(spread(call.map((t) => own(wing, t))), `${wing} at ${from}`).toBeGreaterThan(8);
     }
-    expect(other.map((step) => [step.at, -amount(step, "rotate")])).toEqual(
-      flipper.map((step) => [step.at, amount(step, "rotate")]),
+    // The pink inside fills the open bill, but ends before its tip
+    const [mouth, lower] = [".rs-hp-skin", ".rs-hp-f"].map((selector) =>
+      boxOf(strokesOf(pose.all(`.rs-hp-j ${selector}`)[0]).flat()),
     );
+    expect(mouth?.top).toBeLessThan((lower?.top ?? 0) - 4);
+    expect(mouth?.right).toBeLessThan((lower?.right ?? 0) - 1);
   });
 
-  it("FR-008: one jump, with the feet together and the flippers still, between two crouches", () => {
-    expect(motions("jump")).toEqual({
-      "over-r": undefined,
-      "over-l": undefined,
-      left: undefined,
-      right: undefined,
-      fl: undefined,
-      fr: undefined,
-      head: "rs-hp-look",
-      jaw: undefined,
-      chest: undefined,
-      trunk: "rs-hp-crouch",
-      bird: "rs-hp-fly",
-    });
-    const { css } = setup({ behavior: "jump" });
-    const flight = timeline(css, "rs-hp-fly");
-    const air = away(flight, "translateY");
-    expect(air.first).toBe(air.last); // one peak
-    expect(air.first - air.from).toBeCloseTo(air.to - air.first, 5);
-    const down = timeline(css, "rs-hp-crouch").filter((step) => amount(step, "translateY") > 0);
-    const before = down.filter((step) => step.at < air.from);
-    const after = down.filter((step) => step.at > air.to);
-    expect(before.length).toBeGreaterThan(0);
-    expect(after.length).toBeGreaterThan(0);
-    expect(before.length + after.length).toBe(down.length); // never crouched in the air
-    // Legs stretched from the moment the feet leave the ground until they are back on it.
-    for (const at of [air.from, air.to]) {
-      const step = timeline(css, "rs-hp-crouch").find((s) => s.at === at);
-      expect(amount(step, "translateY")).toBeLessThan(0);
+  it.each(["bray", "waddle"] as const)("FR-008, FR-009: %s has no hurdle, no hop", (behavior) => {
+    const { pose } = scene(behavior);
+    for (const half of pose.all(".rs-hp-hu")) expect(pose.opacity(half, 0)).toBe(0);
+    expect(pose.motion(".rs-hp-h")).toBeUndefined();
+  });
+
+  it.each(TRAVELLING)("FR-009: in %s the body rises and rocks with each step", (behavior) => {
+    const { times, turn, own, hip } = scene(behavior);
+    const step = times.filter((t) => t < 0.375);
+    expectBetween(spread(step.map((t) => turn("k", t))), 3, 7);
+    expect(spread(step.map(hip))).toBeGreaterThan(1.5);
+    // The head goes with the body, without bobbing like a pigeon's
+    for (const part of ["n", "d:last-child"])
+      expect(spread(step.map((t) => own(part, t)))).toBeLessThan(1);
+  });
+
+  it("FR-013: it blinks once per cycle in every behavior", () => {
+    for (const { id, cycleSeconds } of HUMBOLDT_PENGUIN_INFO.behaviors) {
+      const { pose } = scene(id);
+      const lids = runs(moments(cycleSeconds, 0.01), (t) => pose.own(".rs-hp-eye", t)[3] < 0.25);
+      expect(lids.filter(({ is }) => is)).toHaveLength(1);
     }
   });
 
-  it("FR-005 to FR-008: each behavior moves only its own parts", () => {
-    const moved = (behavior: HumboldtPenguinBehavior) =>
-      Object.entries(motions(behavior))
-        .filter(([, name]) => name !== undefined)
-        .map(([part]) => part);
-    expect(moved("waddle")).toEqual(["over-r", "over-l", "left", "right", "fl", "fr", "head"]);
-    expect(moved("bray")).toEqual(["fl", "fr", "head", "jaw", "chest"]);
+  it("under reduced motion it stands upright with the bill closed, in front of the hurdle", () => {
+    const { pose, bird, turn, own } = scene("hurdle");
+    expect(own("j", "rest")).toBe(0);
+    expectBetween(turn("k", "rest"), -1, 15);
+    const parts = pose.all(".rs-hp-hu path").map((path) => pose.box(path, "rest"));
+    const shown = parts.filter(({ right }) => right > 0);
+    expect(shown).toHaveLength(3);
+    for (const { left } of shown) expect(left).toBeGreaterThan(boxOf(bird("rest")).right - 5);
   });
 
-  it("FR-009, FR-010: only the adult has the breast band; mono keeps it and cuts out the white", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    const mono = { variant: "mono" } as const;
-    const [ink, paper] = [token(mono, "body"), token(mono, "belly")];
-    expect(ink).not.toBe(paper);
-    for (const name of ["band", "foot", "eye"]) expect(token(mono, name)).toBe(ink);
-    for (const name of ["collar", "skin"]) expect(token(mono, name)).toBe(paper);
-    expect(token({}, "band")).toBe("var(--rs-body)");
-    expect(token({ morph: "juvenile" }, "band")).toBe("var(--rs-belly)");
-    expect(token({ ...mono, morph: "juvenile" }, "band")).toBe(paper);
+  it("FR-007, FR-010: neither path nor fence in mono", () => {
+    const scenery = ".rs-hp-path, .rs-hp-rail, .rs-hp-picket";
+    expect(setup().frame.querySelectorAll(scenery)).toHaveLength(3);
+    expect(setup({ variant: "mono" }).frame.querySelectorAll(scenery)).toHaveLength(0);
   });
 
-  it("FR-003, FR-012: the feet are dark, not orange, and the bare skin is pink", () => {
-    for (const morph of ["normal", "juvenile"] as const) {
-      const style = setup({ morph }).frame.style;
-      const rgb = (name: string) =>
-        [1, 3, 5].map((i) =>
-          Number.parseInt(style.getPropertyValue(`--rs-${name}`).slice(i, i + 2), 16),
-        );
-      const foot = rgb("foot");
-      expect(Math.max(...foot)).toBeLessThan(0x80);
-      expect(Math.max(...foot) - Math.min(...foot)).toBeLessThan(0x20);
-      const [red = 0, green = 0, blue = 0] = rgb("skin");
-      expect(red).toBeGreaterThan(green);
-      expect(Math.abs(green - blue)).toBeLessThan(0x20);
-    }
+  it.each([
+    ["normal", "body", "belly"],
+    ["juvenile", "belly", "body"],
+  ] as const)("FR-003, FR-010 to FR-012: the colors of %s", (morph, band, throat) => {
+    const mono = (name: string) => token({ morph, variant: "mono" }, name);
+    expect(token({ morph }, "band")).toBe(`var(--rs-${band})`);
+    expect([mono("band"), mono("throat")]).toEqual([mono(band), mono(throat)]);
+    expect(mono("body")).not.toBe(mono("belly"));
+    for (const name of ["rim", "foot", "far", "eye", "post", "mark"])
+      expect(mono(name), name).toBe(mono("body"));
+    for (const name of ["pale", "skin", "stripe"]) expect(mono(name), name).toBe(mono("belly"));
+    // Dark feet, not orange ones, and pink skin
+    expect(Math.max(...channels(token({ morph }, "foot")))).toBeLessThan(0x80);
+    const [red, green, blue] = channels(token({ morph }, "skin"));
+    expect(red).toBeGreaterThan(Math.max(0xa0, green));
+    expect(Math.abs(green - blue)).toBeLessThan(0x20);
+  });
+
+  it("FR-003, FR-011: the throat and the border of the face are white, in the juvenile dull", () => {
+    const young = { morph: "juvenile" } as const;
+    expect(token({}, "throat")).toBe("var(--rs-belly)");
+    expect(lightness(token(young, "throat"))).toBeLessThan(lightness(token({}, "belly")) - 0x100);
+    const border = (props: Parameters<typeof setup>[0]) =>
+      lightness(token(props, "pale")) - lightness(token(props, "body"));
+    expectBetween(border(young), 0x40, border({}) / 3);
   });
 });

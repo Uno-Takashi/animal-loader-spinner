@@ -34,7 +34,7 @@ What makes this species distinctive (what the motion and the shape take in):
 - **Two-toned wings**: tawny coverts, dark flight feathers, and outer feathers that stand apart like fingers.
 
 The closest spinners are the frilled lizard ([012](../012-frilled-lizard/spec.md)), seen from the side with a disc around
-its head, and the Humboldt penguin ([035](../035-humboldt-penguin/spec.md)), also from the front, with stiff
+its head, and the Humboldt penguin ([035](../035-humboldt-penguin/spec.md)), seen from the side, with stiff
 flippers without a joint. The vulture's wings unfold at three joints and make it more than twice as wide.
 
 ## Behavior options (`behavior`)
