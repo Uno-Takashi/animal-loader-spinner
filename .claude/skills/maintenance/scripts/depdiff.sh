@@ -10,7 +10,7 @@
 #
 # `npm` only downloads and unpacks; nothing from a tarball is run. The two trees are left in
 # .maintenance/depdiff/<name>-<old>..<new>/{old,new} (the `/` of a scoped name is written `__`; git,
-# ESLint, Prettier and yamllint ignore .maintenance/). Read on with
+# oxlint, oxfmt and yamllint ignore .maintenance/). Read on with
 # `git diff --no-index <dir>/old/<path> <dir>/new/<path>`.
 set -euo pipefail
 

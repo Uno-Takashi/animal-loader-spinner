@@ -17,9 +17,9 @@ here.
 
 | Class | Packages | Read | Weighs most |
 | --- | --- | --- | --- |
-| Builds `dist/` | `vite` (with rolldown and oxc, which it brings), `typescript` (emits the `.d.ts`), `prettier` (formats the generated registry through `scripts/gen-registry.mjs`) | §1–§5; the diff where options are read and output is written | `fingerprint.sh diff` against the control |
+| Builds `dist/` | `vite` (with rolldown and oxc, which it brings), `typescript` (emits the `.d.ts`), `oxfmt` (formats the generated registry through `scripts/gen-registry.mjs`) | §1–§5; the diff where options are read and output is written | `fingerprint.sh diff` against the control |
 | Builds the catalog | `storybook`, `@storybook/*`, `react`, `react-dom`, Vite again, and `esbuild` (a dependency of `storybook`; here it also measures in `check:size`) | §1–§5; the migration guide | `build-storybook` and a Showcase still before and after |
-| Only checks | `eslint` and its plugins, `typescript-eslint`, `globals`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `@arethetypeswrong/cli`, `playwright` (captures), `@types/*` | §1, §3 (the release notes: new default rules), §4 | The gates. A new finding is fixed in the same PR |
+| Only checks | `oxlint`, `vitest`, `jsdom`, `@testing-library/react`, `publint`, `@arethetypeswrong/cli`, `playwright` (captures), `@types/*` | §1, §3 (the release notes: new default rules), §4 | The gates. A new finding is fixed in the same PR |
 | Transitive | Whatever `depdiff.sh lock` lists beyond the title | §1, who brings it (`pnpm why`), the tarball diff, §4 | — |
 | A security fix | Any of the above | As its class, plus: find the fixing commit and see what else came with it | — |
 | An action, a Dev Container feature | `uses:`, `devcontainer.json` | §3 (inputs, defaults, the Node the runner needs), §5 | The PR's CI; [toolchain.md](toolchain.md) |
@@ -53,7 +53,7 @@ pnpm why <name> --prod      # must print nothing: nothing third-party ships
 
 ```bash
 # host. Imports first, then configuration, scripts and documents (packages are also named as strings)
-grep -rnE "from ['\"]<name>(/[^'\"]*)?['\"]|import\(['\"]<name>" src tests scripts .storybook vite.config.ts eslint.config.js
+grep -rnE "from ['\"]<name>(/[^'\"]*)?['\"]|import\(['\"]<name>" src tests scripts .storybook vite.config.ts
 grep -rn "<name>" package.json pnpm-workspace.yaml tsconfig*.json .storybook .github .devcontainer AGENTS.md
 ```
 
@@ -65,7 +65,7 @@ Places where a break is easy to miss here:
 - **`vite.config.ts`**: library mode, `rolldownOptions.external`, `minify: false`. A change in how the bundle
   is written shows only in `dist/`: the fingerprint, `check:size` (one species prefix per bundle, the size
   limit) and `check:package` see it.
-- **`scripts/gen-registry.mjs`** formats with Prettier's API. Different output makes the committed generated
+- **`scripts/gen-registry.mjs`** formats with oxfmt's API. Different output makes the committed generated
   files stale: `tests/species.test.ts` fails. Regenerate, never edit.
 - **`scripts/check-size.mjs`** calls esbuild's `build`. esbuild is also an optional peer of Vite, so it stays
   inside Vite's peer range (`pins.sh`), and a dependency of `storybook` with a range of its own: a version
@@ -131,7 +131,7 @@ Set what the update requires (`engines`, peers) against what runs here (`pins.sh
 - **Node**: the container and CI run the line in `pins.sh`. If `engines.node` of the new version excludes
   it, bring the line up by [toolchain.md](toolchain.md) or defer.
 - **Peers**: look for `unmet peer` in the install log of the gates (`grep -n peer .maintenance/<run>/*pnpm_install.log`).
-  TypeScript against typescript-eslint and esbuild against Vite are checked by `pins.sh`.
+  esbuild against Vite is checked by `pins.sh`.
 - **An action**: the inputs used here still exist in the new `action.yml`, and the defaults relied on are
   unchanged. A workflow that does not run on PRs can only be checked by reading.
 - **A new React major** in the lockfile: the tests then run on it. The peer range stays, and the consumer
