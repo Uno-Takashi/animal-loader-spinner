@@ -148,8 +148,8 @@ export function BeardedDragonSpinner(
 }
 ```
 
-Keep `id`, `nameJa`, `nameEn` in that order, next to each other, in every behavior and morph entry:
-`scripts/gen-registry.mjs` reads them as text and stops when `nameEn` does not come right after `nameJa`.
+`<SPECIES>_INFO` is a plain object literal: `scripts/gen-registry.mjs` evaluates it on its own, without the
+rest of the file, and stops when it refers to another constant.
 
 ### Rule for imports
 
