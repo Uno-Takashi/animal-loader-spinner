@@ -37,6 +37,7 @@ below) are shown. The artwork and motion of each species are handled in the task
 | Pattern-free morphs  | A palette without a pattern stays without it when `color` is passed (FR-028; `Palette` in `data-model.md`)                                                                                     | T077–T082  |
 | Distribution         | Everything the npm registry needs except the release workflow: the package's metadata, the changelog, the README as the registry's page, the pack check and the consumer check (FR-032–FR-038) | T083–T092  |
 | Release              | The release workflow (`Package / Release`) and the `release` skill (FR-039–FR-041)                                                                                                             | T093–T100  |
+| Import by group      | One module per species, entries per group and species, names after animals (FR-042–FR-046)                                                                                                     | T101–T106  |
 
 ---
 
@@ -344,6 +345,26 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ---
 
+## Phase 15: User Story 8 - Import by group or by species (Priority: P2)
+
+**Goal**: The package can be imported as a whole, by group and by species (FR-042–FR-046), and nothing in the code assumes that every animal is a reptile. The design is in `research.md` §14
+
+**Independent Test**: Install the packed package into the projects of `check:consumer`, import every species at the three depths, and confirm that each gives the same component, that each type-checks, and that one species' path loads no other species (SC-018)
+
+### Files by group
+
+- [ ] T101 [US8] Move each species' files so that the source path is the import path: `src/spinners/<Species>.tsx` → `src/<group>/<species>.tsx`, its stories next to it, and `tests/spinners/<species>.test.tsx` → `tests/<group>/<species>.test.tsx`. Artwork, motion and `dist/index.js`'s public names do not change
+- [ ] T102 [US8] Name the shared types and the generic component after animals instead of reptiles (`AnimalSpinnerProps`, `AnimalSpinner`, `AnimalSpinnerByNameProps`), and add `group` (`data-model.md`, `SpeciesInfo.group`) to every species' metadata
+
+### Entries
+
+- [ ] T103 [US8] In `scripts/gen-registry.mjs`, generate for each group its entry (`src/<group>/index.ts`: the species, the metadata list and the component that picks one of them by name), and the package's entry from the groups. Stop when a species' `group` is not its folder
+- [ ] T104 [US8] In `vite.config.ts`, keep one module per source file; in `package.json`, add the entry and the pattern of each group to `exports`; in `tests/package.test.ts`, hold `exports` to the groups that exist
+- [ ] T105 [US8] Extend the checks to every entry: `check:size` (each species at the three depths), `check:pack` (each module has its type definitions), `check:consumer` (the same component at each depth, types, `require`, and no other species' file loaded)
+- [ ] T106 [P] [US8] In the catalog, group the species' pages by group of animals, and in `README.md` generate one table per group and document the three depths
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -358,6 +379,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - **Props (Phase 11)**: Independent of Phase 10. Changes only `src/core/` and the core tests
 - **Distribution (Phase 13)**: After Consumers (Phase 10): the consumer check would fail without it. Before the first version is published
 - **Release (Phase 14)**: After Distribution (Phase 13): the workflow runs its two checks on the tarball it publishes, and the tests it runs read the changelog
+- **Groups (Phase 15)**: After every reptile is registered. Before the first species of another group, and before the first version is published: the paths are part of the public contract
 
 ### User Story Dependencies
 
