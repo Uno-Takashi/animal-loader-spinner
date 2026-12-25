@@ -30,7 +30,8 @@ What makes this species distinctive (what the motion and the shape take in):
   origin of _ciliatus_ in the scientific name and of "crested" in the English name).
 - **Licks its eyes**: it has no eyelids; a transparent scale covers each eye. Instead of blinking, it licks
   the surface of the eye with its tongue to keep it clean and moist.
-- **Leaps from branch to branch**: it lives in trees and moves by jumping from one branch to another.
+- **Leaps through the trees**: it lives in trees and crosses the gaps between branches by jumping.
+  It can land on a vertical surface and stay there, holding on with its adhesive pads.
 - **Holds on with the tip of its tail too**: the tail is prehensile and can support the body. Its tip has an
   adhesive pad built like the pads under the toes.
 - **Wide toes**: adhesive toe pads (lamellae, the folds under the toes used for sticking to surfaces) and
@@ -39,10 +40,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID         | Name     | Description                                                                                                                                        | Default |
-| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `eye-lick` | Eye lick | Perched on the branch, it extends its tongue from the tip of the mouth, wipes the surface of the eye and retracts it. Twice per cycle              | ✔       |
-| `leap`     | Leap     | It crouches, lets go of the branch with the tip of its tail, leaps, lands on the next branch and hooks the tail tip under it again. Once per cycle |         |
+| ID         | Name     | Description                                                                                                                                                                       | Default |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `eye-lick` | Eye lick | Clinging to the trunk, it extends its tongue from the tip of the mouth, wipes the surface of the eye and retracts it. Twice per cycle                                             | ✔       |
+| `leap`     | Leap     | It lets go of the trunk with the tip of its tail, pushes off, lands on the next trunk and hooks the tail tip around it again. Twice per cycle: to the trunk on the left, and back |         |
 
 In either behavior, it never blinks (it has no eyelids). The torso rises and falls slightly as it breathes.
 
@@ -65,9 +66,9 @@ and the motion are the same.
 
 ### User Story 1 - Recognizable as a crested gecko by its "eyelashes" and the tongue that licks its eye (Priority: P1)
 
-A person looking at the spinner sees a crested gecko perched on a branch, directly from the side. The
-projections that run from above the eye down the back line its outline, and the tip of its tail is hooked
-under the branch. Now and then it extends its tongue and licks its eye. The motion repeats without a break
+A person looking at the spinner sees a crested gecko clinging upright to a trunk, head up, directly from
+the side. The projections that run from above the eye down the back line its outline, and the tip of its tail
+is hooked around the trunk. Now and then it extends its tongue and licks its eye. The motion repeats without a break
 and conveys that something is loading.
 
 **Why this priority**: The eyelash-like crest and the licking of an eye that has no eyelid are the features
@@ -91,9 +92,9 @@ retracts twice, that the eye never closes, and that the pose does not jump at th
 
 ### User Story 2 - Reads as the same species in color and in mono (Priority: P2)
 
-In color it is drawn with a tan body on a brown branch; in mono it is drawn as a single-color silhouette
+In color it is drawn with a tan body on a brown trunk; in mono it is drawn as a single-color silhouette
 with the eye cut out. In both, the outline (a large head lined with projections, wide toes, a tail hooked
-under the branch) identifies it as a crested gecko.
+around the trunk) identifies it as a crested gecko.
 
 **Why this priority**: It makes the two variants required by the spinner core work for this species.
 
@@ -103,7 +104,7 @@ outline and the motion of the tongue are visible.
 **Acceptance Scenarios**:
 
 1. **Given** the color variant, **When** it is viewed, **Then** the body is a single tan color, the eye is
-   dark, the tongue is pink and the branch is a brown darker than the body.
+   dark, the tongue is pink and the trunk is a brown darker than the body.
 2. **Given** the mono variant, **When** it is viewed on a light and a dark background, **Then** the
    silhouette stands out from the background on both, and the row of projections and the motion of the
    tongue can be seen.
@@ -123,12 +124,12 @@ change and that the shape does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** a spinner with the "leap" behavior, **When** one cycle is watched, **Then** these happen once, in
-   this order: it crouches → the tail tip leaves the branch → it leaps with its limbs stretched forward and
-   backward → it lands on the next branch → the tail tip hooks under the branch.
-2. **Given** a spinner with the "leap" behavior, **When** it is watched while in the air, **Then** the branch
-   it left goes away behind it, the gap between the branches passes under the body, and the next branch
-   comes in from the front.
+1. **Given** a spinner with the "leap" behavior, **When** one cycle is watched, **Then** these happen twice, in
+   this order: the tail tip leaves the trunk → it pushes off and turns toward the other side → it flies with
+   its limbs stretched forward and backward → it lands on the next trunk → the tail tip hooks around it. The
+   second leap brings it back to where it started.
+2. **Given** a spinner with the "leap" behavior, **When** it is watched while in the air, **Then** the trunk
+   it left goes away behind it, and the next trunk comes in from the front.
 3. **Given** a spinner with the "leap" behavior, **When** one cycle is watched, **Then** the tongue does not
    come out.
 4. **Given** a spinner with a morph specified, **When** it is viewed, **Then** it has the appearance given in
@@ -143,11 +144,11 @@ change and that the shape does not.
 ### Edge Cases
 
 - At small sizes (around 16 pixels) the projections, the toes and the pattern may blur together. The
-  silhouette of a large-headed lizard on a branch, and the tongue going in and out (or the leap), must
+  silhouette of a large-headed lizard on a trunk, and the tongue going in and out (or the leap), must
   remain.
-- With reduced motion (prefers-reduced-motion), it stops in a pose with its limbs on the branch, the tail
-  tip hooked under the branch and the tongue retracted.
-- In the leap, it must stay inside the frame both at the moment the body is highest and at the moment the
+- With reduced motion (prefers-reduced-motion), it stops in a pose with its limbs on one trunk, the tail
+  tip hooked around it and the tongue retracted.
+- In the leap, it must stay inside the frame both when the body leans over in the air and at the moment the
   tail is let go.
 - Even with a higher speed multiplier, the tongue must not look like it is "kept out" (the time it is out is
   less than half of the cycle).
@@ -156,8 +157,8 @@ change and that the shape does not.
 
 ### Functional Requirements
 
-- **FR-001**: The spinner MUST draw the crested gecko perched on a branch, as seen directly from the side
-  (head to the right).
+- **FR-001**: The spinner MUST draw the crested gecko clinging to an upright trunk with its head up, as
+  seen directly from the side (at rest the belly and the trunk are to the right, the crest to the left).
 - **FR-002**: The head MUST be drawn as a large wedge that narrows to the snout, with eyelash-like
   projections lining its outline from above the eye to the back of the head, tallest above the eye. The
   projections MUST continue from the neck along the back, growing smaller. The tail MUST NOT carry
@@ -167,25 +168,25 @@ change and that the shape does not.
 - **FR-004**: The toes MUST be drawn as wide lines that spread out (it has adhesive toe pads). The toes MUST
   NOT be thin lines only.
 - **FR-005**: The tail MUST be a single tail that tapers from base to tip, and at rest its tip MUST be hooked
-  under the branch. A short regrown tail or a forked tail MUST NOT be drawn (a dropped tail does not regrow).
+  around the trunk. A short regrown tail or a forked tail MUST NOT be drawn (a dropped tail does not regrow).
 - **FR-006**: In the "eye lick" behavior, the tongue MUST come out of the tip of the mouth, reach the surface
   of the eye, wipe it and retract (signature behavior). Twice per cycle. The tongue MUST NOT stay out.
-- **FR-007**: In the "eye lick" behavior, the limbs and the tail tip MUST NOT leave the branch, and the
-  branch MUST NOT move (no leaping motion is mixed in).
-- **FR-008**: In the "leap" behavior, it MUST move once per cycle in this order: crouch → let go of the
-  branch with the tail tip → leap with the limbs stretched forward and backward → land on the next branch →
-  hook the tail tip under the branch again. For at least a third of the cycle it MUST be at rest on the
-  branch.
-- **FR-009**: In the "leap" behavior, the view MUST follow the body: while it is in the air, the branch it
-  left MUST go away behind it and the next branch MUST come in from the front. The body MUST NOT move
-  backward (which would look like leaping backward).
+- **FR-007**: In the "eye lick" behavior, the limbs and the tail tip MUST NOT leave the trunk, the trunk
+  MUST NOT move, and only one trunk may be seen (no leaping motion is mixed in).
+- **FR-008**: In the "leap" behavior, it MUST leap twice per cycle, to the next trunk and back, each time in
+  this order: let go of the trunk with the tail tip → push off → fly with the limbs stretched forward and
+  backward → land on the next trunk, the belly toward it → hook the tail tip around it. For at least a third
+  of the cycle it MUST be at rest on a trunk.
+- **FR-009**: In the "leap" behavior, the view MUST follow the body: while it is in the air, the trunk it left
+  MUST go away behind it and the next trunk MUST come in from the front. It MUST fly head first. It MUST turn
+  toward the next trunk as it pushes off, and MUST NOT change its orientation in the middle of the flight.
 - **FR-010**: In the "leap" behavior, the tongue MUST NOT come out.
 - **FR-011**: The following MUST NOT be drawn: eyelids and blinking; the tongue shot out to catch prey (the
   tongue comes out only to lick the eye); gliding with spread membranes (the sources describe only
   jumping); prey or fruit (lapping food up with the tongue could not be confirmed in the sources).
 - **FR-012**: The color default (Normal) MUST be drawn with a body in a single tan color, a dark eye, a pink
-  tongue and a branch in a brown darker than the body.
-- **FR-013**: Mono MUST fill the body and the branch with a single color and draw the eye and the pattern (of
+  tongue and a trunk in a brown darker than the body.
+- **FR-013**: Mono MUST fill the body and the trunk with a single color and draw the eye and the pattern (of
   a morph) in the paper (cut-out) color.
 - **FR-014**: In every behavior, one cycle MUST last 2–6 seconds at 1× speed.
 - **FR-015**: The "Normal" morph MUST NOT draw a pattern on the body (in mono too, no pattern is cut out).
@@ -205,7 +206,7 @@ change and that the shape does not.
 ### Key Entities
 
 - **Crested gecko spinner**: one of the "spinners" of the spinner core. Its species ID is `crested-gecko`.
-- **Palette**: body (tan), pattern (per morph), eye (dark), tongue (pink), branch (brown).
+- **Palette**: body (tan), pattern (per morph), eye (dark), tongue (pink), trunk (brown).
 
 ## Success Criteria _(mandatory)_
 
@@ -213,8 +214,8 @@ change and that the shape does not.
 
 - **SC-001**: One cycle of the "eye lick" behavior contains two licks in which the tongue reaches the eye and
   retracts, and the tongue is out for less than half of the cycle.
-- **SC-002**: One cycle of the "leap" behavior contains one leap, and the branches change places while it is
-  in the air.
+- **SC-002**: One cycle of the "leap" behavior contains two leaps, there and back, and the trunks change
+  places while it is in the air.
 - **SC-003**: Every part is in the same position at the start and the end of the cycle (no jump at the seam).
 - **SC-004**: The artwork contains no eyelids, no blink, no prey, no fruit, no gliding membrane and no
   regrown tail.
@@ -240,8 +241,11 @@ change and that the shape does not.
   looks.
 - The frequency of the eye licks, and the frequency, speed and height of the leap, are a stylization for the
   design, not a reproduction of the real thing.
-- The branches changing places in the leap express that the view follows the body. The kind of tree and its
-  leaves are not drawn.
+- The trunks changing places in the leap express that the view follows the body. The kind of tree and its
+  leaves are not drawn, and the trunk is drawn as thin as a sapling or an upright branch so that the body
+  stays the subject.
+- The turn at the start of the leap is a stylization: the drawing narrows and widens again, mirrored. The body then flies with the head about 35° above
+  the horizontal, the mean angle measured at first contact with a vertical surface.
 - The eye is drawn as a single-color circle; the vertical slit pupil is not drawn (it would not survive at
   small sizes).
 - Only the two limbs on the near side are drawn.
@@ -274,6 +278,15 @@ change and that the shape does not.
   checked against Crossref. The abstract and the discussion were read at
   [PMC8206695](https://pmc.ncbi.nlm.nih.gov/articles/PMC8206695/); the article says nothing about jumping.
   The publisher's page and the PMC page refuse plain automated fetching (403 / a browser check))
+- Jumping in its natural habitat (a personal communication cited there); landing on a smooth vertical surface
+  and holding on by the adhesive system; full extension of the hind limbs at take-off, after which the
+  forelimbs are brought forward; no change of the body's orientation in the air in response to the landing
+  surface; the snout (67 %) or a forelimb (33 %) touching a vertical surface first, with the head at
+  35.0 ± 3.6°; the body bending most on the vertical surface:
+  Higham, T. E., Hofmann, M. N. S., Modert, M., Thielen, M., Speck, T. (2021) "Jumping with adhesion: landing
+  surface incline alters impact force and body kinematics in crested geckos." _Scientific Reports_ 11, 23043.
+  [doi:10.1038/s41598-021-02033-4](https://doi.org/10.1038/s41598-021-02033-4) (the text was read in Europe
+  PMC, PMC8630229, up to the results on landing velocity. Four males jumped from a **horizontal** platform)
 - The genus name _Correlophus_ (formerly _Rhacodactylus_): Bauer, A. M., Jackman, T. R., Sadlier, R. A.,
   Whitaker, A. H. (2012) "Revision of the giant geckos of New Caledonia (Reptilia: Diplodactylidae:
   _Rhacodactylus_)." _Zootaxa_ 3404(1), 1–52.
@@ -301,10 +314,13 @@ What could not be confirmed:
 - **Lapping up fruit or nectar with the tongue** (a behavior that was a candidate, "licking fruit"). The
   sources above say that fruit and nectar are part of the diet, but no source describing an observation of
   feeding by lapping was found. It is therefore not included as a behavior.
-- No primary ethological literature was checked (measurements of how often the eyes are licked, or of the
-  distance and posture of a jump). Licking the eyes and jumping rest on the two explainers above (Wikipedia
-  and the Animal Diversity Web).
-- The **order** in which the tail tip leaves the branch before the leap and hooks under it again after the
+- **Resting upright on a trunk with the head up**, and **jumping from one trunk to another**. The sources say
+  that it lives in trees, jumps between branches and can land on a vertical surface; none describes this
+  posture, a take-off from a vertical surface, or how it turns toward the next trunk. The pose was chosen by the project's owner from drawn
+  alternatives.
+- No measurement of how often the eyes are licked was found. Licking the eyes rests on the two explainers
+  above (Wikipedia and the Animal Diversity Web).
+- The **order** in which the tail tip leaves the trunk before the leap and hooks around the next one after the
   landing is not in the sources. It is a stylization that joins holding on with the tail (sourced) and
   jumping (sourced) into one motion.
 - The definitions of the trade names "Normal" and "Buckskin" were not checked. The default morph is the

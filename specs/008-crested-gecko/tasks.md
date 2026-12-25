@@ -97,6 +97,20 @@ chosen), check the differences in motion and colors
 - [ ] T014 Register the species (`pnpm run registry`) and capture the Showcase video and stills and a video
       with reduced motion for the PR's artifacts (done by the integrator after the species branches are merged)
 
+## Phase 7: Clinging to a trunk
+
+The species was first drawn on a horizontal branch (T001–T014). The project's owner asked for an upright pose
+and chose this one from drawn alternatives.
+
+- [x] T015 Update `spec.md` and `plan.md`: the upright pose, the leap from trunk to trunk, and the source on
+      landing on a vertical surface
+- [x] T016 In `src/reptiles/crested-gecko.tsx`, stand the body up on a trunk and rewrite the leap
+      (`rs-cg-jump`, `rs-cg-kick`, `rs-cg-free`, `rs-cg-go`, `rs-cg-come`)
+- [x] T017 [P] In `tests/reptiles/crested-gecko.test.tsx`, test the pose (FR-001, FR-005) and the leap (FR-008,
+      FR-009)
+- [x] T018 Capture both behaviors over the whole cycle, the morphs, mono, small sizes and reduced motion, and
+      look at them
+
 ## Dependencies & Execution Order
 
 - T001 → T002, T003 (the spec comes first)
