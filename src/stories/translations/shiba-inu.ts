@@ -15,7 +15,7 @@ export const shibaInu: SpeciesTranslations<typeof SHIBA_INU_INFO> = {
       },
       "sniff-trail": { name: "循味追踪", description: "鼻子贴近地面，边走边嗅所追踪的脚印。" },
     },
-    morphs: { red: "赤色", "black-tan": "黑色（黑褐色）", sesame: "胡麻色", white: "白色" },
+    morphs: { red: "赤色", "black-tan": "黑色（带棕褐色斑）", sesame: "胡麻色", white: "白色" },
   },
   ko: {
     name: "개(시바견)",
@@ -32,7 +32,7 @@ export const shibaInu: SpeciesTranslations<typeof SHIBA_INU_INFO> = {
       },
       "sniff-trail": {
         name: "냄새 따라가기",
-        description: "코를 땅에 바싹 대고 따라가는 발자국의 냄새를 맡으며 걷는다.",
+        description: "코를 땅에 닿을 듯이 낮추고, 발자국의 냄새를 맡으며 따라 걷는다.",
       },
     },
     morphs: { red: "적색", "black-tan": "흑색(블랙탄)", sesame: "호마색(참깨)", white: "백색" },
@@ -96,7 +96,7 @@ export const shibaInu: SpeciesTranslations<typeof SHIBA_INU_INFO> = {
           "Geht mit der Nase dicht am Boden und beschnuppert die Fußspuren, denen er folgt.",
       },
     },
-    morphs: { red: "Rot", "black-tan": "Schwarz mit Loh", sesame: "Sesam", white: "Weiß" },
+    morphs: { red: "Rot", "black-tan": "Schwarzloh", sesame: "Sesam", white: "Weiß" },
   },
   "pt-BR": {
     name: "Cachorro (Shiba Inu)",

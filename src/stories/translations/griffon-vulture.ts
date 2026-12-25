@@ -16,7 +16,7 @@ export const griffonVulture: SpeciesTranslations<typeof GRIFFON_VULTURE_INFO> = 
           "把脖子缩进领圈般的羽毛里，双翅贴紧身体，蹲伏下来。这是寒冷时减少热量散失的姿势。",
       },
     },
-    morphs: { normal: "普通" },
+    morphs: { normal: "原色" },
   },
   ko: {
     name: "그리폰독수리",
@@ -40,7 +40,7 @@ export const griffonVulture: SpeciesTranslations<typeof GRIFFON_VULTURE_INFO> = 
       "spread-wings": {
         name: "Abrir las alas",
         description:
-          "Se yergue con el cuello estirado, abre mucho las dos alas y las mantiene así. Lo hace para perder calor cuando hace calor y para secarse el plumaje después de bañarse.",
+          "Se yergue con el cuello estirado, abre mucho las dos alas y las mantiene así. Lo hace para refrescarse cuando hace calor y para secarse el plumaje después de bañarse.",
       },
       tuck: {
         name: "Encoger el cuello",
@@ -77,7 +77,7 @@ export const griffonVulture: SpeciesTranslations<typeof GRIFFON_VULTURE_INFO> = 
       tuck: {
         name: "Hals einziehen",
         description:
-          "Zieht den Hals in die Halskrause ein, hält die Flügel am Körper und lässt sich auf die Beine nieder. So spart er bei Kälte Wärme.",
+          "Zieht den Hals in die Halskrause ein, hält die Flügel am Körper und kauert sich nieder. So spart er bei Kälte Wärme.",
       },
     },
     morphs: { normal: "Normal" },

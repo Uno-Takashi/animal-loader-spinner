@@ -33,7 +33,8 @@ export const ASIAN_SWALLOWTAIL_INFO = {
       id: "sip",
       nameJa: "蜜を吸う",
       nameEn: "Sipping nectar",
-      descriptionJa: "花にとまり、ストローのような口を伸ばして蜜を吸う。糖の味は口の中で感じ取る。",
+      descriptionJa:
+        "花にとまり、ストローのような口を伸ばして蜜を吸う。糖の味は、その口の内側で感じ取る。",
       descriptionEn:
         "Stands on a flower and drinks nectar through its long proboscis, which tastes the sugar on the inside.",
       cycleSeconds: 5,

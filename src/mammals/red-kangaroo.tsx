@@ -42,7 +42,7 @@ export const RED_KANGAROO_INFO = {
       id: "forearm-lick",
       nameJa: "前足をなめる",
       nameEn: "Forearm lick",
-      descriptionJa: "暑いときに前足（前腕）をなめる。だ液が蒸発して、体の熱を逃がす。",
+      descriptionJa: "暑いときに前足（前腕）をなめる。唾液が蒸発して、体の熱を逃がす。",
       descriptionEn:
         "Licks its forearms when it is hot. The saliva evaporates and carries heat away from the body.",
       cycleSeconds: 5,

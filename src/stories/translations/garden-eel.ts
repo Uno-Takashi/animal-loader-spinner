@@ -18,7 +18,7 @@ export const gardenEel: SpeciesTranslations<typeof GARDEN_EEL_INFO> = {
         description: "水流变强时，身体部分缩入洞穴并弯曲，以减小水的阻力。",
       },
     },
-    morphs: { normal: "普通（成鱼）", juvenile: "幼鱼" },
+    morphs: { normal: "原色（成鱼）", juvenile: "幼鱼" },
   },
   ko: {
     name: "정원장어",
@@ -56,7 +56,7 @@ export const gardenEel: SpeciesTranslations<typeof GARDEN_EEL_INFO> = {
       brace: {
         name: "Resistir una corriente fuerte",
         description:
-          "Cuando la corriente aumenta, se hunde en parte en su madriguera y curva el cuerpo, lo que reduce la resistencia al agua.",
+          "Cuando la corriente aumenta, se hunde en parte en su madriguera y curva el cuerpo, lo que reduce la resistencia del agua.",
       },
     },
     morphs: { normal: "Normal (adulto)", juvenile: "Juvenil" },

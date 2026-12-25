@@ -24,7 +24,7 @@ export const EZO_FLYING_SQUIRREL_INFO = {
       nameJa: "滑空する",
       nameEn: "Glide",
       descriptionJa:
-        "前あしと後ろあしのあいだの飛膜をいっぱいに広げて、木の高いところから別の木へ滑空する。平たい尾が舵になる。",
+        "前足と後ろ足のあいだの飛膜をいっぱいに広げて、木の高いところから別の木へ滑空する。平たい尾が舵になる。",
       descriptionEn:
         "Spreads the membrane between its fore and hind legs and glides from high in one tree to another. The flat tail is its rudder.",
       cycleSeconds: 4,

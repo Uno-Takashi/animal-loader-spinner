@@ -16,10 +16,10 @@ export const genjiFirefly: SpeciesTranslations<typeof GENJI_FIREFLY_INFO> = {
       },
       perch: {
         name: "在叶上发光",
-        description: "雌虫停在草或树叶上，不与雄虫的节奏一致，一次一次单独地发光。",
+        description: "雌虫停在草或树叶上，不跟随雄虫的节奏，每次只单独亮一下。",
       },
     },
-    morphs: { normal: "普通（野生型）" },
+    morphs: { normal: "原色（野生型）" },
   },
   ko: {
     name: "겐지반딧불이",
@@ -59,7 +59,7 @@ export const genjiFirefly: SpeciesTranslations<typeof GENJI_FIREFLY_INFO> = {
           "La hembra se posa en la hierba o en una hoja y emite brillos sueltos, sin seguir el ritmo de los machos.",
       },
     },
-    morphs: { normal: "Normal (silvestre)" },
+    morphs: { normal: "Normal (tipo silvestre)" },
   },
   fr: {
     name: "Luciole Genji",
@@ -67,12 +67,12 @@ export const genjiFirefly: SpeciesTranslations<typeof GENJI_FIREFLY_INFO> = {
       glow: {
         name: "Luire en vol",
         description:
-          "Le mâle vole le corps fortement incliné, et l’organe lumineux du bout de l’abdomen s’éclaire lentement puis s’éteint plus lentement encore, encore et encore, pendant qu’il cherche une femelle.",
+          "Le mâle vole le corps fortement incliné, et l’organe lumineux du bout de l’abdomen s’éclaire lentement puis s’éteint plus lentement encore. Il répète ce signal pendant qu’il cherche une femelle.",
       },
       sync: {
         name: "Luire ensemble",
         description:
-          "Les mâles qui volent en groupe gardent le même rythme, et toutes leurs lumières montent et baissent ensemble.",
+          "Les mâles qui volent en groupe gardent le même rythme, et toutes leurs lumières s’intensifient et faiblissent ensemble.",
       },
       perch: {
         name: "Luire sur une feuille",
@@ -80,7 +80,7 @@ export const genjiFirefly: SpeciesTranslations<typeof GENJI_FIREFLY_INFO> = {
           "La femelle se pose sur l’herbe ou sur une feuille et émet des lueurs isolées, sans suivre le rythme des mâles.",
       },
     },
-    morphs: { normal: "Normal (sauvage)" },
+    morphs: { normal: "Normal (type sauvage)" },
   },
   de: {
     name: "Genji-Glühwürmchen",
@@ -98,7 +98,7 @@ export const genjiFirefly: SpeciesTranslations<typeof GENJI_FIREFLY_INFO> = {
       perch: {
         name: "Leuchten auf einem Blatt",
         description:
-          "Das Weibchen sitzt auf Gras oder einem Blatt und leuchtet einzeln auf, nicht im Takt der Männchen.",
+          "Das Weibchen sitzt auf Gras oder einem Blatt und gibt einzelne Lichtimpulse ab, nicht im Takt der Männchen.",
       },
     },
     morphs: { normal: "Normal (Wildform)" },
@@ -122,6 +122,6 @@ export const genjiFirefly: SpeciesTranslations<typeof GENJI_FIREFLY_INFO> = {
           "A fêmea pousa na grama ou em uma folha e emite brilhos isolados, fora do ritmo dos machos.",
       },
     },
-    morphs: { normal: "Normal (selvagem)" },
+    morphs: { normal: "Normal (tipo selvagem)" },
   },
 };

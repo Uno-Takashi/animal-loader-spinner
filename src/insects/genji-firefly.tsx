@@ -24,7 +24,7 @@ export const GENJI_FIREFLY_INFO = {
       nameJa: "飛びながら光る",
       nameEn: "Glow in flight",
       descriptionJa:
-        "オスは体を立てるように傾けて飛び、腹の先の発光器をゆっくり明るくし、さらにゆっくり消す。これをくり返してメスを探す。",
+        "オスは体を立てるように傾けて飛び、腹の先の発光器をゆっくり明るくし、さらにゆっくり消す。これを繰り返してメスを探す。",
       descriptionEn:
         "A male flies with its body tilted steeply, and the lantern at the end of its abdomen slowly brightens and more slowly fades, again and again, as it searches for a female.",
       cycleSeconds: 4,
@@ -42,7 +42,7 @@ export const GENJI_FIREFLY_INFO = {
       id: "perch",
       nameJa: "葉の上で光る",
       nameEn: "Glow on a leaf",
-      descriptionJa: "メスは草や木の葉にとまり、オスの明滅とは合わせずに、ぽつりと一度ずつ光る。",
+      descriptionJa: "メスは草や木の葉にとまり、オスの明滅には合わせずに、ぽつりと一度ずつ光る。",
       descriptionEn:
         "A female sits on grass or a leaf and gives single glows, out of step with the males.",
       cycleSeconds: 6,

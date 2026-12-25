@@ -105,7 +105,7 @@ export const goldenHamster: SpeciesTranslations<typeof GOLDEN_HAMSTER_INFO> = {
     morphs: {
       golden: "Gold",
       cream: "Creme mit schwarzen Augen",
-      banded: "Gold mit Band",
+      banded: "Gold mit weißem Band",
       sable: "Sable",
       white: "Weiß mit roten Augen",
     },

@@ -99,10 +99,10 @@ export const redPanda: SpeciesTranslations<typeof RED_PANDA_INFO> = {
       walk: {
         name: "Gehen",
         description:
-          "Geht mit waagerecht gehaltenem Schwanz und bewegt die Beine derselben Seite meist fast zusammen. Die einwärts geneigten Vorderbeine geben ihm einen watschelnden Gang.",
+          "Geht mit waagerecht gehaltenem Schwanz und bewegt die Beine derselben Seite fast gleichzeitig. Die einwärts geneigten Vorderbeine geben ihm einen watschelnden Gang.",
       },
     },
-    morphs: { styani: "Chinesischer Kleiner Panda", fulgens: "Himalaya-Kleiner-Panda" },
+    morphs: { styani: "Chinesischer Kleiner Panda", fulgens: "Westlicher Kleiner Panda" },
   },
   "pt-BR": {
     name: "Panda-vermelho",

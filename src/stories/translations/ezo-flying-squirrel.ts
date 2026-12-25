@@ -94,7 +94,7 @@ export const ezoFlyingSquirrel: SpeciesTranslations<typeof EZO_FLYING_SQUIRREL_I
       nibble: {
         name: "Knabbern",
         description:
-          "Hält auf einem Ast Nahrung, etwa das Kätzchen eines Baumes, in beiden Händen und frisst sie.",
+          "Hält auf einem Ast Nahrung, etwa ein Blütenkätzchen, in beiden Händen und frisst sie.",
       },
       peek: {
         name: "Herausschauen",

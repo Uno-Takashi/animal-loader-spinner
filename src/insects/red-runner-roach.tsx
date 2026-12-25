@@ -24,7 +24,7 @@ export const RED_RUNNER_ROACH_INFO = {
       id: "walk",
       nameJa: "歩き回る",
       nameEn: "Walking around",
-      descriptionJa: "長い触角で前を探りながら、6本の脚で歩き回る。",
+      descriptionJa: "長い触角で前を探りながら、6本のあしで歩き回る。",
       descriptionEn: "Walks around on its six legs, feeling the way ahead with its long antennae.",
       cycleSeconds: 6,
     },

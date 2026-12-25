@@ -36,7 +36,7 @@ export const cat: SpeciesTranslations<typeof CAT_INFO> = {
         description: "꼬리를 똑바로 세워 친근하게 인사한다. 꼬리 끝이 한쪽으로 살짝 굽기도 한다.",
       },
       "slow-blink": {
-        name: "느린 눈 깜빡임",
+        name: "느린 눈 깜박임",
         description:
           "사람을 마주 보고 눈을 몇 번 가늘게 떴다가 천천히 감는다. 차분하고 친근하게 교감할 때 볼 수 있다.",
       },

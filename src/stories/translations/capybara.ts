@@ -19,7 +19,7 @@ export const capybara: SpeciesTranslations<typeof CAPYBARA_INFO> = {
         description: "身体藏在水里，只把眼睛、耳朵和鼻孔露出水面，察看周围的动静。",
       },
     },
-    morphs: { normal: "普通（野生型）" },
+    morphs: { normal: "原色（野生型）" },
   },
   ko: {
     name: "카피바라",
@@ -101,7 +101,7 @@ export const capybara: SpeciesTranslations<typeof CAPYBARA_INFO> = {
           "Hebt nur Augen, Ohren und Nasenlöcher aus dem Wasser, um zu erfahren, was um es herum vorgeht, während der übrige Körper verborgen bleibt.",
       },
     },
-    morphs: { normal: "Normal (Wildtyp)" },
+    morphs: { normal: "Normal (Wildform)" },
   },
   "pt-BR": {
     name: "Capivara",
