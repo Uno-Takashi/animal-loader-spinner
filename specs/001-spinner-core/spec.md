@@ -176,6 +176,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [057-african-elephant](../057-african-elephant/spec.md)                   | African elephant (アフリカゾウ)                                        | _Loxodonta africana_        | Dust bath, Ear flap, Walk                                             | 3      |
 | [058-bottlenose-dolphin](../058-bottlenose-dolphin/spec.md)               | Bottlenose dolphin (バンドウイルカ)                                    | _Tursiops truncatus_        | Leap, Swim, Spy-hop                                                   | 2      |
 | [059-clownfish](../059-clownfish/spec.md)                                 | Ocellaris clownfish (カクレクマノミ)                                   | _Amphiprion ocellaris_      | Nestle in the anemone, Fan the eggs                                   | 4      |
+| [061-common-octopus](../061-common-octopus/spec.md)                       | Common octopus (チチュウカイマダコ)                                    | _Octopus vulgaris_          | Jet, Camouflage                                                       | 3      |
 
 ---
 

@@ -9,6 +9,7 @@ export const ptBR: Messages = {
     birds: "Aves",
     fishes: "Peixes",
     arachnids: "Aracnídeos",
+    mollusks: "Moluscos",
   },
   names: {
     Gallery: "Galeria",

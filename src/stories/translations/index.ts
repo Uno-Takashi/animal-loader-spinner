@@ -59,6 +59,7 @@ import { eagleOwl } from "./eagle-owl.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
 import { earthTiger } from "./earth-tiger.js";
+import { commonOctopus } from "./common-octopus.js";
 
 /** The translations of every registered species, by its id. */
 export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
@@ -123,4 +124,5 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
   ["earth-tiger", earthTiger],
+  ["common-octopus", commonOctopus],
 ]);

@@ -9,6 +9,7 @@ export const ko: Messages = {
     birds: "조류",
     fishes: "어류",
     arachnids: "거미류",
+    mollusks: "연체동물",
   },
   names: {
     Gallery: "갤러리",

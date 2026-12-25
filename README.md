@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 58. For behaviors and morphs, the first one is the default.
+Species available: 59. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -254,6 +254,14 @@ Import path: `animal-loader-spinner/arachnids`, or `animal-loader-spinner/arachn
 | Species                                                                                                                                                                 | Scientific name     | Component and id                       | Behaviors (`behavior`)                            | Morphs (`morph`)                                          |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
 | [Earth tiger tarantula (cobalt blue)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/037-earth-tiger/spec.md)<br>アースタイガー（コバルトブルー） | _Melopoeus lividus_ | `EarthTigerSpinner`<br>`"earth-tiger"` | `emerge` (Emerge)<br>`dig` (Dig)<br>`walk` (Walk) | `normal` (Normal (female))<br>`mature-male` (Mature male) |
+
+### Mollusks
+
+Import path: `animal-loader-spinner/mollusks`, or `animal-loader-spinner/mollusks/<id>` for one species.
+
+| Species                                                                                                                                 | Scientific name    | Component and id                             | Behaviors (`behavior`)                   | Morphs (`morph`)                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
+| [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ | _Octopus vulgaris_ | `CommonOctopusSpinner`<br>`"common-octopus"` | `jet` (Jet)<br>`camouflage` (Camouflage) | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark) |
 
 <!-- species:end -->
 
