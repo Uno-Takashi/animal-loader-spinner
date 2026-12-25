@@ -12,8 +12,10 @@ on:
     # Scheduled CodeQL scan (every Friday at 21:25 UTC).
     - cron: "25 21 * * 5"
 
+# A push to a pull request cancels the run of its previous push. Every other run has a group of its own:
+# in a shared one, merges in quick succession would leave commits on main without a finished run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions: {}
