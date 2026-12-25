@@ -43,5 +43,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/setup.ts"],
+    // Some tests follow every point of a drawing over a whole cycle: up to 2.5 s alone, and more than the
+    // default 5 s on a busy machine.
+    testTimeout: 20_000,
   },
 });
