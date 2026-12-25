@@ -1,7 +1,7 @@
 import type { Messages } from "./en.js";
 
 export const ko: Messages = {
-  groups: { reptiles: "파충류" },
+  groups: { reptiles: "파충류", amphibians: "양서류" },
   names: {
     Gallery: "갤러리",
     "All Species": "모든 종",

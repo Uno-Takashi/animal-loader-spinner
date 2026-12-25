@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 import * as api from "../src/index";
-import { AnimalSpinner, REPTILES, ReptileSpinner, SPECIES } from "../src/index";
+import { SINGULAR } from "../src/core/groups";
+import { AnimalSpinner, ReptileSpinner, SPECIES } from "../src/index";
 import type { AnimalSpinnerProps } from "../src/index";
 
 // The generic component that selects a species by name (US3), and the props common to every species
@@ -65,10 +66,14 @@ describe("AnimalSpinner", () => {
 });
 
 describe("The component of a group (FR-044)", () => {
-  it.each(REPTILES.map((s) => [s.id] as const))(
-    "ReptileSpinner draws %s as AnimalSpinner does",
-    (id) => {
-      const one = render(<ReptileSpinner species={id} variant="mono" />).container.innerHTML;
+  it.each(SPECIES.map((s) => [`${SINGULAR[s.group]}Spinner`, s.id] as const))(
+    "%s draws %s as AnimalSpinner does",
+    (name, id) => {
+      const Group = (
+        api as unknown as Record<string, ComponentType<{ species: string; variant: "mono" }>>
+      )[name];
+      if (!Group) throw new Error(`${name} is not exported`);
+      const one = render(<Group species={id} variant="mono" />).container.innerHTML;
       const all = render(<AnimalSpinner species={id} variant="mono" />).container.innerHTML;
       expect(one).toContain(`data-species="${id}"`);
       expect(one).toBe(all);

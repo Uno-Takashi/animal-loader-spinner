@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "Animal-themed loading spinners for React. Each spinner moves the way the species really behaves.",
   "keywords": [
+    "amphibian",
     "animal",
     "animals",
     "animation",
@@ -55,6 +56,14 @@
     "./reptiles/*": {
       "types": "./dist/reptiles/*.d.ts",
       "default": "./dist/reptiles/*.js"
+    },
+    "./amphibians": {
+      "types": "./dist/amphibians.d.ts",
+      "default": "./dist/amphibians.js"
+    },
+    "./amphibians/*": {
+      "types": "./dist/amphibians/*.d.ts",
+      "default": "./dist/amphibians/*.js"
     },
     "./package.json": "./package.json"
   },

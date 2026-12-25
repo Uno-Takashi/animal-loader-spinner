@@ -59,7 +59,7 @@ const preview: Preview = {
     },
     docs: { container: ThemedContainer, page: LocalizedPage },
     options: {
-      storySort: { order: ["Gallery", "Reptiles", "Core"] },
+      storySort: { order: ["Gallery", "Reptiles", "Amphibians", "Core"] },
     },
   },
 };
