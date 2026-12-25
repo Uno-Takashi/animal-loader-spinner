@@ -119,6 +119,9 @@ src/
     ├── argTypes.ts           # The controls and default args of the common props
     ├── Showcase.tsx          # The color and mono × light and dark layout, also used for PR captures
     ├── Variations.tsx        # The layout of every behavior or every morph of one species
+    ├── messages.ts           # Every text of the catalog in each language, and the default language
+    ├── scheme.ts             # Light, dark, or what the system asks for
+    ├── catalog.tsx           # Gives the layouts the picked language and appearance
     ├── theme.ts              # The frame size and the colors the layouts share
     └── fixtures/
         └── EggSpinner.tsx    # The sample artwork (an egg), also used by the core tests. Not published

@@ -28,6 +28,8 @@ const USAGE = `Usage:
   --at <s,s,...>       Also take stills with the animation paused at each time (<name>-t<s>.png)
   --args <k:v;k:v>     Story args (the args of the Storybook URL, e.g.
                        behavior:tongue-flick;morph:albino)
+  --globals <k:v;k:v>  The toolbar of the catalog (the globals of the Storybook URL, e.g.
+                       locale:ja;scheme:dark)
   --reduced-motion     Capture with reduced motion (prefers-reduced-motion) enabled
   --no-video           Do not record (stills only)
   --static <dir>       A built Storybook other than storybook-static/, such as an earlier build to
@@ -56,6 +58,7 @@ function readOptions() {
         viewport: { type: "string", default: "640x640" },
         at: { type: "string", default: "" },
         args: { type: "string" },
+        globals: { type: "string" },
         "reduced-motion": { type: "boolean", default: false },
         "no-video": { type: "boolean", default: false },
         static: { type: "string" },
@@ -157,7 +160,7 @@ const server = createServer((req, res) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const url = `http://127.0.0.1:${server.address().port}/iframe.html?id=${values.story}&viewMode=story${
   values.args ? `&args=${encodeURIComponent(values.args)}` : ""
-}`;
+}${values.globals ? `&globals=${encodeURIComponent(values.globals)}` : ""}`;
 
 const browser = await chromium.launch();
 try {

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { AnimalSpinner, SPECIES } from "../registry/all.js";
-import { BORDER, DARK, LIGHT } from "./theme.js";
+import { useCatalog } from "./catalog.js";
+import { descriptionIn, nameIn } from "./messages.js";
+import { DARK, LIGHT, paint } from "./theme.js";
 
 // Lays out every available species in color and mono. It is built from the species metadata
 // (SPECIES), so it grows automatically when a species is added.
@@ -12,14 +14,11 @@ const GRID: CSSProperties = {
   gap: 20,
   padding: 24,
   fontFamily: "system-ui, sans-serif",
-  color: LIGHT.color,
 };
 
 const CARD: CSSProperties = {
-  border: BORDER,
   borderRadius: 12,
   overflow: "hidden",
-  background: LIGHT.background,
 };
 
 const PAIR: CSSProperties = { display: "grid", gridTemplateColumns: "1fr 1fr" };
@@ -27,15 +26,17 @@ const PAIR: CSSProperties = { display: "grid", gridTemplateColumns: "1fr 1fr" };
 const CELL: CSSProperties = { display: "grid", placeItems: "center", padding: 16 };
 
 function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: number }) {
+  const { locale, page, t } = useCatalog();
+  const line = `1px solid ${page.line}`;
   return (
-    <div style={GRID}>
+    <div style={{ ...GRID, ...paint(page), minHeight: "100vh", boxSizing: "border-box" }}>
       {SPECIES.map((species) => (
-        <section key={species.id} style={CARD}>
+        <section key={species.id} style={{ ...CARD, border: line }}>
           <div style={PAIR}>
-            <div style={{ ...CELL, background: LIGHT.background }}>
+            <div style={{ ...CELL, ...paint(LIGHT) }}>
               <AnimalSpinner species={species.id} size={size} speedMultiplier={speedMultiplier} />
             </div>
-            <div style={{ ...CELL, ...DARK }}>
+            <div style={{ ...CELL, ...paint(DARK) }}>
               <AnimalSpinner
                 species={species.id}
                 variant="mono"
@@ -45,19 +46,22 @@ function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: num
               />
             </div>
           </div>
-          <div style={{ padding: "12px 16px 16px", borderTop: BORDER }}>
-            <h3 style={{ margin: 0, fontSize: 16 }}>{species.nameEn}</h3>
-            <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.7 }}>
-              {species.nameJa} · <i>{species.scientificName}</i>
+          <div style={{ padding: "12px 16px 16px", borderTop: line }}>
+            <h2 style={{ margin: 0, fontSize: 16 }}>{nameIn(locale, species)}</h2>
+            <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.8 }}>
+              <i lang="la">{species.scientificName}</i>
             </p>
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>
-              {species.behaviors[0].descriptionEn}
+              {descriptionIn(locale, species.behaviors[0])}
             </p>
-            <p style={{ margin: "8px 0 0", fontSize: 12, opacity: 0.75, lineHeight: 1.6 }}>
-              Behaviors {species.behaviors.length}:{" "}
-              {species.behaviors.map((b) => b.nameEn).join(" / ")}
+            <p style={{ margin: "8px 0 0", fontSize: 12, opacity: 0.8, lineHeight: 1.6 }}>
+              {t.behaviors} {species.behaviors.length}
+              {t.colon}
+              {species.behaviors.map((b) => nameIn(locale, b)).join(" / ")}
               <br />
-              Morphs {species.morphs.length}: {species.morphs.map((m) => m.nameEn).join(" / ")}
+              {t.morphs} {species.morphs.length}
+              {t.colon}
+              {species.morphs.map((m) => nameIn(locale, m)).join(" / ")}
             </p>
           </div>
         </section>
@@ -80,8 +84,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every species. Color on the left, mono on the right. */
 export const AllSpecies: Story = {};
 
-/** Checks whether the outline and the motion survive at small sizes (16, 24, 32 px). */
 export const Small: Story = { args: { size: 24 } };

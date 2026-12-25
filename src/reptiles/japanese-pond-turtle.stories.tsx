@@ -12,16 +12,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Try the props with the controls. */
 export const Playground: Story = {};
 
-/** Mono. */
 export const Mono: Story = { args: { variant: "mono" } };
 
-// Color and mono on light and dark backgrounds. The description is written from the metadata.
-export const Showcase: Story = showcaseStory(JapanesePondTurtleSpinner, JAPANESE_POND_TURTLE_INFO);
+export const Showcase: Story = showcaseStory(JapanesePondTurtleSpinner);
 
-/** Lays out every available behavior. */
 export const Behaviors: Story = variationsStory(
   JapanesePondTurtleSpinner,
   JAPANESE_POND_TURTLE_INFO,

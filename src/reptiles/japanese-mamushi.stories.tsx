@@ -12,23 +12,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Try the props with the controls. */
 export const Playground: Story = {};
 
-/** Mono. */
 export const Mono: Story = { args: { variant: "mono" } };
 
-// Color and mono on light and dark backgrounds. The description is written from the metadata.
-export const Showcase: Story = showcaseStory(JapaneseMamushiSpinner, JAPANESE_MAMUSHI_INFO);
+export const Showcase: Story = showcaseStory(JapaneseMamushiSpinner);
 
-/** Lays out every available behavior. */
 export const Behaviors: Story = variationsStory(
   JapaneseMamushiSpinner,
   JAPANESE_MAMUSHI_INFO,
   "behaviors",
 );
 
-/** Lays out every available morph. */
 export const Morphs: Story = variationsStory(
   JapaneseMamushiSpinner,
   JAPANESE_MAMUSHI_INFO,

@@ -1,6 +1,8 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
-import { BORDER, DARK, FRAME_SIZE, LIGHT } from "./theme.js";
+import { useCatalog } from "./catalog.js";
+import { nameIn } from "./messages.js";
+import { DARK, FRAME_SIZE, paint } from "./theme.js";
 
 // Lays out every available behavior and morph of one species. Used by the per-species stories
 // and by the capture of the images and videos attached to PRs.
@@ -18,7 +20,6 @@ const WRAP: CSSProperties = {
   padding: 16,
   width: FRAME_SIZE,
   boxSizing: "border-box",
-  ...LIGHT,
   fontFamily: "system-ui, sans-serif",
 };
 
@@ -29,11 +30,8 @@ const CARD: CSSProperties = {
   justifyItems: "center",
   gap: 6,
   padding: "10px 10px 8px",
-  border: BORDER,
   borderRadius: 10,
 };
-
-const DARK_CARD: CSSProperties = { ...CARD, ...DARK, borderColor: DARK.background };
 
 const CAPTION: CSSProperties = {
   fontSize: 11,
@@ -61,26 +59,31 @@ export function Variations<Morph extends string, Behavior extends string>({
   show,
   speedMultiplier,
 }: VariationsProps<Morph, Behavior>) {
+  const { locale, page, t } = useCatalog();
+  const wrap = { ...WRAP, ...paint(page) };
+  const card = { ...CARD, border: `1px solid ${page.line}` };
   if (show === "behaviors") {
     return (
-      <div style={WRAP}>
-        <h3 style={HEADING}>Behaviors (behavior) — left: color, right: mono</h3>
+      <div style={wrap}>
+        <h3 style={HEADING}>
+          {t.behaviors} (behavior) · {t.color} / {t.mono}
+        </h3>
         <div style={ROW}>
           {info.behaviors.map((behavior) => (
             <div key={behavior.id} style={{ display: "flex", gap: 4 }}>
-              <div style={CARD}>
+              <div style={card}>
                 <Spinner
                   behavior={behavior.id as Behavior}
                   size={SPINNER_SIZE}
                   speedMultiplier={speedMultiplier}
                 />
                 <span style={CAPTION}>
-                  {behavior.nameEn}
+                  {nameIn(locale, behavior)}
                   <br />
                   <code>{behavior.id}</code>
                 </span>
               </div>
-              <div style={DARK_CARD}>
+              <div style={{ ...card, ...paint(DARK) }}>
                 <Spinner
                   behavior={behavior.id as Behavior}
                   variant="mono"
@@ -89,7 +92,7 @@ export function Variations<Morph extends string, Behavior extends string>({
                   speedMultiplier={speedMultiplier}
                 />
                 <span style={CAPTION}>
-                  mono
+                  {t.mono}
                   <br />
                   <code>{behavior.id}</code>
                 </span>
@@ -101,18 +104,18 @@ export function Variations<Morph extends string, Behavior extends string>({
     );
   }
   return (
-    <div style={WRAP}>
-      <h3 style={HEADING}>Morphs (morph)</h3>
+    <div style={wrap}>
+      <h3 style={HEADING}>{t.morphs} (morph)</h3>
       <div style={ROW}>
         {info.morphs.map((morph) => (
-          <div key={morph.id} style={CARD}>
+          <div key={morph.id} style={card}>
             <Spinner
               morph={morph.id as Morph}
               size={SPINNER_SIZE}
               speedMultiplier={speedMultiplier}
             />
             <span style={CAPTION}>
-              {morph.nameEn}
+              {nameIn(locale, morph)}
               <br />
               <code>{morph.id}</code>
             </span>
