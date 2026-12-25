@@ -211,7 +211,7 @@ const CSS = `
 @keyframes rs-ef-trim{0%,100%{transform:scale(1)}25%,75%{transform:scale(1.03,1)}50%{transform:scale(.93,.98)}}
 @keyframes rs-ef-blink{0%,57%,63%,100%{transform:scaleY(1)}60%{transform:scaleY(.1)}}
 @keyframes rs-ef-glint{0%,57%,63%,100%{opacity:1}58.5%,61.5%{opacity:0}}
-@keyframes rs-ef-bite{0%,10%,20%,30%,40%,50%{transform:translateY(2.4px)}5%,15%,25%,35%,45%{transform:translateY(0)}58%,88%{transform:translateY(5px)}}
+@keyframes rs-ef-bite{0%,10%,20%,30%,40%,50%,100%{transform:translateY(2.4px)}5%,15%,25%,35%,45%{transform:translateY(0)}58%,88%{transform:translateY(5px)}}
 @keyframes rs-ef-chew{0%,10%,20%,30%,40%,50%,64%,70%,76%,82%,100%{transform:scaleY(0)}3.5%,13.5%,23.5%,33.5%,43.5%{transform:scaleY(1)}6.5%,16.5%,26.5%,36.5%,46.5%{transform:scaleY(.6)}67%,73%,79%{transform:scaleY(.4)}}
 @keyframes rs-ef-turn{0%,18%{transform:rotate(-8deg)}28%,60%{transform:rotate(10deg)}84%,100%{transform:rotate(-8deg)}}
 @keyframes rs-ef-nod{0%,10%,20%,30%,40%,50%,100%{transform:translateY(0) rotate(0deg)}5%,15%,25%,35%,45%{transform:translateY(1px) rotate(0deg)}62%,82%{transform:translateY(-1px) rotate(-5deg)}}

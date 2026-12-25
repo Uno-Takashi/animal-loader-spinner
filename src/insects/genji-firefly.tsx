@@ -305,10 +305,10 @@ const ART = (
         <g transform="translate(-1 1) scale(.36)">{OTHER}</g>
       </g>
       <g className="rs-gf-hover rs-gf-m2">
-        <g transform="translate(75 7) scale(.25)">{OTHER}</g>
+        <g transform="translate(74.4 7) scale(.25)">{OTHER}</g>
       </g>
       <g className="rs-gf-hover rs-gf-m3">
-        <g transform="translate(70 66) scale(.31)">{OTHER}</g>
+        <g transform="translate(68.6 66) scale(.31)">{OTHER}</g>
       </g>
       <g className="rs-gf-hover rs-gf-m4">
         <g transform="translate(3 73) scale(.24)">{OTHER}</g>

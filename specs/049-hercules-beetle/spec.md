@@ -135,7 +135,7 @@ opening and shutting its horns.
 - **FR-006**: In "pincer" the horns MUST open wide by the head tipping down, shut faster than they opened, hold, open halfway
   and shut once more. They MUST NOT cross.
 - **FR-007**: In "rear up" the horns MUST shut before the body rises and stay shut until it is down. The body MUST end up more
-  than 65 degrees steep on the hind feet and the tip of the abdomen, and stay there for at least two seconds. The front feet MUST
+  than 60 degrees steep on the hind feet and the tip of the abdomen, and stay there for at least two seconds. The front feet MUST
   leave first and land last, and no foot MUST pass through the log.
 - **FR-008**: In "bow" the front of the body MUST go down and up three times by the bending of the front legs, not faster than
   twice a second, and then pause. The horns MUST stay still.
