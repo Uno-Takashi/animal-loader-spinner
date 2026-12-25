@@ -1,9 +1,9 @@
 ---
 name: open-pull-request
-description: Use when asked to open or send a reptiles-spinner PR ("open a PR", "send a PR", "PR を作って", "PR を出して", "プルリクにして"), to attach images or videos to a PR, or to refresh a PR's artifacts after new commits. Covers GitHub Flow branch, gates.sh, Conventional Commits, a self-contained body, and GitHub pull request artifacts (Screenshots, Verification report) published with scripts/artifact.py.
+description: Use when asked to open or send a animal-loader-spinner PR ("open a PR", "send a PR", "PR を作って", "PR を出して", "プルリクにして"), to attach images or videos to a PR, or to refresh a PR's artifacts after new commits. Covers GitHub Flow branch, gates.sh, Conventional Commits, a self-contained body, and GitHub pull request artifacts (Screenshots, Verification report) published with scripts/artifact.py.
 ---
 
-# Open pull request (reptiles-spinner)
+# Open pull request (animal-loader-spinner)
 
 The steps for turning a change into a PR against `main`. GitHub Flow, with small PRs.
 **Every PR must have an image or a video attached.** They go in the PR's artifacts (GitHub's

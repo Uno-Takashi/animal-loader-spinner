@@ -15,15 +15,15 @@ pnpm audit --prod           # what a consumer would install with the package: mu
 
 ```bash
 # host. GitHub's side: is it enabled, and if so what is open
-gh api "repos/Uno-Takashi/reptiles-spinner/dependabot/alerts?state=open&per_page=100" --paginate \
+gh api "repos/Uno-Takashi/animal-loader-spinner/dependabot/alerts?state=open&per_page=100" --paginate \
   -q '.[] | [.number, .security_advisory.severity, .dependency.package.name,
              .security_vulnerability.vulnerable_version_range,
              (.security_vulnerability.first_patched_version.identifier // "no fix"),
              .dependency.scope, .security_advisory.ghsa_id] | @tsv' \
   > .maintenance/alerts.tsv 2> .maintenance/alerts.err; echo "exit=$?"
-gh api repos/Uno-Takashi/reptiles-spinner -q '.security_and_analysis | to_entries[] | "\(.key)=\(.value.status)"'
-gh api "repos/Uno-Takashi/reptiles-spinner/code-scanning/alerts?state=open&per_page=100" -q 'length'
-gh api "repos/Uno-Takashi/reptiles-spinner/secret-scanning/alerts?state=open" -q 'length'
+gh api repos/Uno-Takashi/animal-loader-spinner -q '.security_and_analysis | to_entries[] | "\(.key)=\(.value.status)"'
+gh api "repos/Uno-Takashi/animal-loader-spinner/code-scanning/alerts?state=open&per_page=100" -q 'length'
+gh api "repos/Uno-Takashi/animal-loader-spinner/secret-scanning/alerts?state=open" -q 'length'
 ```
 
 - **"Disabled" is not "zero".** Only `exit=0` makes `alerts.tsv` a list (an empty file is then zero open

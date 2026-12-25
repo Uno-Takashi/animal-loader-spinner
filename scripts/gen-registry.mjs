@@ -196,7 +196,7 @@ ${species.map((s) => `  ${JSON.stringify(s.id)}: ${s.component} as AnySpinner,`)
 };
 `,
   "src/index.ts": `${HEADER}
-// Every name reptiles-spinner exports.
+// Every name animal-loader-spinner exports.
 export type {
   BehaviorInfo,
   MorphInfo,

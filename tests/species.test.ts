@@ -44,7 +44,7 @@ describe("Species registry (generated files)", () => {
       );
     const list = (items: readonly { id: string; nameEn: string }[]) =>
       items.map((item) => `\`${item.id}\` (${item.nameEn})`).join("<br>");
-    const specs = "https://github.com/Uno-Takashi/reptiles-spinner/blob/main/specs";
+    const specs = "https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs";
     expect(rows).toEqual(
       SPECIES.map((s) => [
         `[${s.nameEn}](${specs}/${s.spec}/spec.md)<br>${s.nameJa}`,

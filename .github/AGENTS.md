@@ -7,7 +7,7 @@ All workflows live in `workflows/`.
 | `package-ci.yml`       | `Package / CI`       | format:check, lint, typecheck, test (Vitest)                                                                                                                                                                                                                                                                              | every PR, main                                                               |
 | `package-build.yml`    | `Package / Build`    | build (ESM and type definitions), check:size (compressed size of one species, tree-shaking), check:package (publint, arethetypeswrong), check:pack (the packed file list and README), check:consumer (the tarball installed into projects with React 18 and 19), Storybook build                                          | `src/**` `scripts/**` `README.md` `LICENSE` `docs/**` + the package's config |
 | `package-release.yml`  | `Package / Release`  | Releases a version: every check of `Package / CI` and `Package / Build` on the tagged commit, one tarball packed and checked (`check:pack`, `check:consumer`), then that tarball published to npm (trusted publishing, with provenance) and a GitHub release with the version's section of `CHANGELOG.md` and the tarball | tags `v*` only                                                               |
-| `storybook-deploy.yml` | `Storybook / Deploy` | Publishes the catalog (Storybook) to GitHub Pages (<https://uno-takashi.github.io/reptiles-spinner/>)                                                                                                                                                                                                                     | main only (`src/**` `.storybook/**` + the package's config), manual          |
+| `storybook-deploy.yml` | `Storybook / Deploy` | Publishes the catalog (Storybook) to GitHub Pages (<https://uno-takashi.github.io/animal-loader-spinner/>)                                                                                                                                                                                                                | main only (`src/**` `.storybook/**` + the package's config), manual          |
 | `repo-ci.yml`          | `Repo / CI`          | actionlint, shellcheck, yamllint, zizmor (workflow security), gitleaks (the whole history reachable from the checked-out commit), CodeQL (`actions`, `javascript-typescript`, `python`)                                                                                                                                   | PRs, main, weekly                                                            |
 
 - `name` is `<Scope> / <Kind>`, and the file name is `<scope>-<kind>.yml`. `CI` is lint, types and tests;
@@ -70,33 +70,33 @@ run only in CI).
 
 ## One-time repository settings
 
-| What                                                                                                                                                          | Where                                                                                                                                                                                                                                                           | If not set                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Set the Pages source to GitHub Actions                                                                                                                        | Settings → Pages (`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`)                                                                                                                                                                           | The deploy step of `Storybook / Deploy` fails with 404                                                                                                                          |
-| Create the environment `npm`: the owner as required reviewer, deployments from tags `v*` only, "Prevent self-review" off                                      | Settings → Environments, or the commands below. Before the first tag is pushed                                                                                                                                                                                  | GitHub creates an environment with no protection rules the first time a job names it, so the `publish` job of `Package / Release` would run, and publish, with nobody approving |
-| Create the npm trusted publisher: user `Uno-Takashi`, repository `reptiles-spinner`, workflow `package-release.yml`, environment `npm`, `npm publish` allowed | npmjs.com → the package's Settings → Trusted publishing ([`docs/publishing.md`](../docs/publishing.md)). By the owner, right before the tag of the second version: the package must exist first, and a new configuration expires after 2 days without a publish | `npm publish` in `Package / Release` fails (npm reports a missing or mismatched trusted publisher as "404 Not Found" or as an authentication error)                             |
+| What                                                                                                                                                               | Where                                                                                                                                                                                                                                                           | If not set                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Set the Pages source to GitHub Actions                                                                                                                             | Settings → Pages (`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`)                                                                                                                                                                           | The deploy step of `Storybook / Deploy` fails with 404                                                                                                                          |
+| Create the environment `npm`: the owner as required reviewer, deployments from tags `v*` only, "Prevent self-review" off                                           | Settings → Environments, or the commands below. Before the first tag is pushed                                                                                                                                                                                  | GitHub creates an environment with no protection rules the first time a job names it, so the `publish` job of `Package / Release` would run, and publish, with nobody approving |
+| Create the npm trusted publisher: user `Uno-Takashi`, repository `animal-loader-spinner`, workflow `package-release.yml`, environment `npm`, `npm publish` allowed | npmjs.com → the package's Settings → Trusted publishing ([`docs/publishing.md`](../docs/publishing.md)). By the owner, right before the tag of the second version: the package must exist first, and a new configuration expires after 2 days without a publish | `npm publish` in `Package / Release` fails (npm reports a missing or mismatched trusted publisher as "404 Not Found" or as an authentication error)                             |
 
 The environment `npm` from the command line (the owner, once, with the owner's `gh` credentials):
 
 ```bash
 owner_id="$(gh api users/Uno-Takashi --jq .id)"
-gh api -X PUT repos/Uno-Takashi/reptiles-spinner/environments/npm --input - <<JSON
+gh api -X PUT repos/Uno-Takashi/animal-loader-spinner/environments/npm --input - <<JSON
 {
   "reviewers": [{ "type": "User", "id": $owner_id }],
   "prevent_self_review": false,
   "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
 }
 JSON
-gh api -X POST repos/Uno-Takashi/reptiles-spinner/environments/npm/deployment-branch-policies \
+gh api -X POST repos/Uno-Takashi/animal-loader-spinner/environments/npm/deployment-branch-policies \
   -f name='v*' -f type=tag
 ```
 
 To check it (anyone; this is also what the `release` skill runs before a tag):
 
 ```bash
-gh api repos/Uno-Takashi/reptiles-spinner/environments/npm \
+gh api repos/Uno-Takashi/animal-loader-spinner/environments/npm \
   --jq '.protection_rules[] | {type, prevent_self_review, reviewers: [.reviewers[]?.reviewer.login]}'
-gh api repos/Uno-Takashi/reptiles-spinner/environments/npm/deployment-branch-policies \
+gh api repos/Uno-Takashi/animal-loader-spinner/environments/npm/deployment-branch-policies \
   --jq '.branch_policies[] | {name, type}'
 ```
 

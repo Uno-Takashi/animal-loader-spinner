@@ -458,7 +458,7 @@ compare them with what is meant to ship.
 - **Display variant (Variant)**: Color or mono. Each species has a color palette (body, markings, eyes and so
   on).
 - **Catalog**: The published page that carries the spinners of every species and the species descriptions.
-- **Package**: What a developer installs: the archive on the npm registry under the name `reptiles-spinner`.
+- **Package**: What a developer installs: the archive on the npm registry under the name `animal-loader-spinner`.
   It has a version, a manifest, the README, the license, one JavaScript file and the type definitions.
 - **Changelog**: The list, per version, of what changed for users of the package. It lives in the
   repository.
@@ -523,7 +523,7 @@ compare them with what is meant to ship.
 - The motion shows what is characteristic of the behavior as a design; it does not reproduce the actual speed
   or frequency (the speed can be changed with the multiplier).
 - Progress (what percentage is done) is not shown. The only thing shown is that something is "loading".
-- The package is distributed through the npm registry as `reptiles-spinner` (public, unscoped), and the
+- The package is distributed through the npm registry as `animal-loader-spinner` (public, unscoped), and the
   catalog is published on GitHub Pages. What is distributed, and how it is checked, is FR-032 to FR-038;
   how a version is released is FR-039 to FR-041. Who publishes a version and through which steps is written
   in `docs/publishing.md` and in the `release` skill; what npm requires changes over time, so that document

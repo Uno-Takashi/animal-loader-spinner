@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PACKAGE: reptiles-spinner
+  PACKAGE: animal-loader-spinner
 
 jobs:
   # Runs dependency code (pnpm install, vite, tsc, vitest, storybook), so it can read the repository
@@ -156,7 +156,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: npm
-      url: https://www.npmjs.com/package/reptiles-spinner
+      url: https://www.npmjs.com/package/animal-loader-spinner
     permissions:
       contents: write # create the GitHub release
       id-token: write # npm trusted publishing (OIDC), which also gives the version its provenance

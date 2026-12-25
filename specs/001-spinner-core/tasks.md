@@ -44,7 +44,7 @@ below) are shown. The artwork and motion of each species are handled in the task
 
 **Purpose**: Get to a state where it builds as a package and the checks run (PR A)
 
-- [x] T001 Create `package.json` (`name: reptiles-spinner`, `type: module`, `exports`, `sideEffects: false`, `peerDependencies: react >=18`, `packageManager`, scripts: `build` `typecheck` `lint` `format` `format:check` `test`) and `pnpm-workspace.yaml` (`minimumReleaseAge: 1440`, `allowBuilds`)
+- [x] T001 Create `package.json` (`name: animal-loader-spinner`, `type: module`, `exports`, `sideEffects: false`, `peerDependencies: react >=18`, `packageManager`, scripts: `build` `typecheck` `lint` `format` `format:check` `test`) and `pnpm-workspace.yaml` (`minimumReleaseAge: 1440`, `allowBuilds`)
 - [x] T002 [P] Create the TypeScript configuration: `tsconfig.json` (strict, for development) and `tsconfig.build.json` (emits only the type definitions of `src/` to `dist/`; excludes stories and tests)
 - [x] T003 [P] Create the ESLint and Prettier configuration: `eslint.config.js` (typescript-eslint, react-hooks), `.prettierrc.json`, `.prettierignore`
 - [x] T004 [P] Create the Vite library mode and Vitest configuration: `vite.config.ts` (entry `src/index.ts`, ESM, React externalized, jsdom) and `tests/setup.ts`
@@ -86,7 +86,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 - [x] T015 [P] [US1] Write `ReptileSpinnerProps` (the definition in `contracts/public-api.md`) in `src/core/types.ts`
 - [x] T016 [P] [US1] In `src/core/normalize.ts`, write `normalizeSize` (the handling of invalid values of `ReptileSpinnerProps.size` in `data-model.md`) and `normalizeSpeed` (the handling of invalid values of `ReptileSpinnerProps.speedMultiplier`)
-- [x] T017 [US1] Write `src/core/SpinnerFrame.tsx` (`null` when `loading` is false. Passes the size and `--rs-speed` to `span.reptiles-spinner`, and puts a `<style>` and the artwork inside `svg[viewBox="0 0 100 100"]`. Uses no hooks. `contracts/public-api.md`, "Rendered DOM")
+- [x] T017 [US1] Write `src/core/SpinnerFrame.tsx` (`null` when `loading` is false. Passes the size and `--rs-speed` to `span.animal-loader-spinner`, and puts a `<style>` and the artwork inside `svg[viewBox="0 0 100 100"]`. Uses no hooks. `contracts/public-api.md`, "Rendered DOM")
 - [x] T018 [P] [US1] Write the sample artwork `src/stories/fixtures/EggSpinner.tsx` (not public; used by the tests and the "Common props" story)
 
 **Checkpoint**: The frame works on its own and the US1 tests pass
@@ -101,7 +101,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ### Tests for User Story 2
 
-- [x] T019 [P] [US2] In `tests/frame.test.tsx`, write tests for `variant` (default `color`; `data-variant`), the mono defaults (ink is `currentColor`, paper is `var(--reptiles-spinner-paper, Canvas)`) and the replacement by `color` / `secondaryColor` (for each of color and mono; `Palette.primary` and `Palette.secondary` in `data-model.md`)
+- [x] T019 [P] [US2] In `tests/frame.test.tsx`, write tests for `variant` (default `color`; `data-variant`), the mono defaults (ink is `currentColor`, paper is `var(--animal-loader-spinner-paper, Canvas)`) and the replacement by `color` / `secondaryColor` (for each of color and mono; `Palette.primary` and `Palette.secondary` in `data-model.md`)
 
 ### Implementation for User Story 2
 
@@ -158,8 +158,8 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 ### Implementation for User Story 4 (PR E: publishing)
 
 - [x] T037 [US4] Create `.github/workflows/storybook-deploy.yml` (`Storybook / Deploy`: builds Storybook on a push to `main` and deploys it to GitHub Pages)
-- [x] T038 [US4] Set the repository's Pages source to GitHub Actions (`gh api -X POST repos/Uno-Takashi/reptiles-spinner/pages -f build_type=workflow`) and write that procedure in `.github/AGENTS.md`
-- [x] T039 [US4] After merging, confirm that `Storybook / Deploy` succeeds and that <https://uno-takashi.github.io/reptiles-spinner/> opens
+- [x] T038 [US4] Set the repository's Pages source to GitHub Actions (`gh api -X POST repos/Uno-Takashi/animal-loader-spinner/pages -f build_type=workflow`) and write that procedure in `.github/AGENTS.md`
+- [x] T039 [US4] After merging, confirm that `Storybook / Deploy` succeeds and that <https://uno-takashi.github.io/animal-loader-spinner/> opens
 
 **Checkpoint**: The catalog is published, and later species PRs add their stories here
 
@@ -253,13 +253,13 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 **Goal**: A code review found places where the frame did not do what `data-model.md` and `contracts/public-api.md` say, or where they said nothing: `size` strings in valid CSS units fell back to 64px, an empty `color` or `secondaryColor` removed the ink or paper color in mono only, a consumer's `role` replaced `role="status"` without the contract saying so, and the props type accepted attributes that cannot work
 
-**Independent Test**: Render with the inputs in question and read the outer element: `size="10dvh"` and `size="48PX"` give that size and `size="10foo"` and `size="4lh"` give 64px; mono with `color=""` and `secondaryColor=""` has `--rs-ink: currentColor` and `--rs-paper: var(--reptiles-spinner-paper, Canvas)`; `role="presentation"` replaces `status` while `data-species` cannot be replaced. The server-rendered markup of every species × variant × morph × behavior with default props is byte-identical to before
+**Independent Test**: Render with the inputs in question and read the outer element: `size="10dvh"` and `size="48PX"` give that size and `size="10foo"` and `size="4lh"` give 64px; mono with `color=""` and `secondaryColor=""` has `--rs-ink: currentColor` and `--rs-paper: var(--animal-loader-spinner-paper, Canvas)`; `role="presentation"` replaces `status` while `data-species` cannot be replaced. The server-rendered markup of every species × variant × morph × behavior with default props is byte-identical to before
 
 ### Tests for the props
 
 - [x] T068 [P] [US1] In `tests/frame.test.tsx`, add to the `size` tables the units and spellings in `data-model.md`, "Size strings" (newer units, upper case, functions in upper case → used as written; a number with a suffix that is not a length unit, and `lh` → default)
 - [x] T069 [P] [US2] In `tests/frame.test.tsx`, add tests that an empty `color` / `secondaryColor` is treated as not passed, in mono (`--rs-ink`, `--rs-paper`) and in color (the tokens keep the species' colors)
-- [x] T070 [P] [US5] In `tests/frame.test.tsx`, add a test that a `role` passed by the consumer replaces `status`, and that the class `reptiles-spinner` and `data-species` / `data-variant` / `data-morph` / `data-behavior` cannot be overridden (`contracts/public-api.md`, "What may be relied on")
+- [x] T070 [P] [US5] In `tests/frame.test.tsx`, add a test that a `role` passed by the consumer replaces `status`, and that the class `animal-loader-spinner` and `data-species` / `data-variant` / `data-morph` / `data-behavior` cannot be overridden (`contracts/public-api.md`, "What may be relied on")
 - [x] T071 [P] [US1] In `tests/ssr.test.tsx`, hydrate a shipped species as well as the sample artwork (FR-017 on what is published)
 - [x] T072 [P] Remove the assertions that cannot fail for the reason they name: the speed test in `tests/frame.test.tsx` that reads a literal from the sample artwork (FR-005 is checked per species in `tests/spinners/helpers.ts`), the second assertion of the reduced-motion test in `tests/baseCss.test.ts`, and the assumption in `tests/reptileSpinner.test.tsx` that the first entry of `SPECIES` is the leopard gecko
 

@@ -149,7 +149,7 @@ export function describeSpinnerContract<P extends ReptileSpinnerProps>(
       expect(frame.style.width).toBe("40px");
       expect(frame.style.getPropertyValue("--rs-speed")).toBe("2");
       expect(frame.textContent).toMatch(/待機中$/);
-      expect(frame.className).toBe("reptiles-spinner x");
+      expect(frame.className).toBe("animal-loader-spinner x");
       expect(frame.id).toBe("y");
 
       cleanup();

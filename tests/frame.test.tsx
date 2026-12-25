@@ -41,7 +41,7 @@ describe("US1: Place a spinner with one line", () => {
     render(<EggSpinner />);
     const el = frame();
     expect(el.tagName).toBe("SPAN");
-    expect(el.classList.contains("reptiles-spinner")).toBe(true);
+    expect(el.classList.contains("animal-loader-spinner")).toBe(true);
     expect(el.getAttribute("data-species")).toBe("egg");
     const svg = el.querySelector("svg");
     expect(svg?.getAttribute("viewBox")).toBe("0 0 100 100");
@@ -155,7 +155,7 @@ describe("US1: Place a spinner with one line", () => {
     );
     const el = screen.getByTestId("loader");
     expect(el).toBe(frame());
-    expect(el.className).toBe("reptiles-spinner mine");
+    expect(el.className).toBe("animal-loader-spinner mine");
     expect(el.id).toBe("spin");
     expect(el.style.width).toBe("10px");
     expect(el.style.height).toBe("64px");
@@ -195,7 +195,9 @@ describe("US2: Choose color or mono", () => {
     const el = frame();
     expect(el.getAttribute("data-variant")).toBe("mono");
     expect(el.style.getPropertyValue("--rs-ink")).toBe("currentColor");
-    expect(el.style.getPropertyValue("--rs-paper")).toBe("var(--reptiles-spinner-paper, Canvas)");
+    expect(el.style.getPropertyValue("--rs-paper")).toBe(
+      "var(--animal-loader-spinner-paper, Canvas)",
+    );
     expect(el.style.getPropertyValue("--rs-shell")).toBe("var(--rs-ink)");
     expect(el.style.getPropertyValue("--rs-speck")).toBe("var(--rs-paper)");
   });
@@ -225,11 +227,13 @@ describe("US2: Choose color or mono", () => {
     render(<EggSpinner variant="mono" {...props} />);
     const el = frame();
     expect(el.style.getPropertyValue("--rs-ink")).toBe("currentColor");
-    expect(el.style.getPropertyValue("--rs-paper")).toBe("var(--reptiles-spinner-paper, Canvas)");
+    expect(el.style.getPropertyValue("--rs-paper")).toBe(
+      "var(--animal-loader-spinner-paper, Canvas)",
+    );
     // The same holds for the markup written on the server, where an empty value is left out
     const html = renderToStaticMarkup(<EggSpinner variant="mono" {...props} />);
     expect(html).toContain("--rs-ink:currentColor;");
-    expect(html).toContain("--rs-paper:var(--reptiles-spinner-paper, Canvas);");
+    expect(html).toContain("--rs-paper:var(--animal-loader-spinner-paper, Canvas);");
   });
 
   it("in mono, an empty color does not hide a non-empty secondaryColor (and the other way round)", () => {
@@ -240,7 +244,7 @@ describe("US2: Choose color or mono", () => {
     render(<EggSpinner variant="mono" color="#123456" secondaryColor="" />);
     expect(frame().style.getPropertyValue("--rs-ink")).toBe("#123456");
     expect(frame().style.getPropertyValue("--rs-paper")).toBe(
-      "var(--reptiles-spinner-paper, Canvas)",
+      "var(--animal-loader-spinner-paper, Canvas)",
     );
   });
 
@@ -372,7 +376,7 @@ describe('US5: Everyone can tell that it is "waiting"', () => {
       />,
     );
     const el = frame();
-    expect(el.classList.contains("reptiles-spinner")).toBe(true);
+    expect(el.classList.contains("animal-loader-spinner")).toBe(true);
     expect(el.getAttribute("data-species")).toBe("egg");
     expect(el.getAttribute("data-variant")).toBe("color");
     expect(el.getAttribute("data-morph")).toBe("cream");

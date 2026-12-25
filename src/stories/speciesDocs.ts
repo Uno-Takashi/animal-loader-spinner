@@ -2,7 +2,7 @@ import type { ArgTypes } from "@storybook/react-vite";
 import type { SpeciesInfo } from "../core/types.js";
 import { spinnerArgTypes } from "./argTypes.js";
 
-const SPEC_URL = "https://github.com/Uno-Takashi/reptiles-spinner/blob/main/specs";
+const SPEC_URL = "https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs";
 
 /**
  * Description for a species' stories (shown at the top of the Docs page). Built from the species

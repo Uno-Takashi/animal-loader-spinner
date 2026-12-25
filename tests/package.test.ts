@@ -46,10 +46,10 @@ describe("package.json", () => {
 });
 
 describe("package.json as the registry reads it (FR-033)", () => {
-  const REPOSITORY = "https://github.com/Uno-Takashi/reptiles-spinner";
+  const REPOSITORY = "https://github.com/Uno-Takashi/animal-loader-spinner";
 
   it("says where the catalog, the issues and the source are", () => {
-    expect(pkg.homepage).toBe("https://uno-takashi.github.io/reptiles-spinner/");
+    expect(pkg.homepage).toBe("https://uno-takashi.github.io/animal-loader-spinner/");
     expect(pkg.bugs).toEqual({ url: `${REPOSITORY}/issues` });
     // npm compares this with the GitHub repository, case-sensitively, when a version is published
     // from the workflow (trusted publishing and provenance). `git+` and `.git` are the form publint
@@ -116,7 +116,7 @@ describe("CHANGELOG.md (FR-036)", () => {
   // The release notes on GitHub are cut from this file by version heading, so its shape is part of
   // how a version is published. Whether a change got its line is the checkbox in the PR template;
   // what is checked here is that the file can be read by heading.
-  const REPOSITORY = "https://github.com/Uno-Takashi/reptiles-spinner";
+  const REPOSITORY = "https://github.com/Uno-Takashi/animal-loader-spinner";
   const text = readFileSync("CHANGELOG.md", "utf8");
   const lines = text.split("\n");
   const headings = lines.filter((line) => line.startsWith("## "));

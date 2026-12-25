@@ -6,12 +6,12 @@ inside the SVG) changes without notice.
 ## Import
 
 ```tsx
-import { LeopardGeckoSpinner } from "reptiles-spinner";
+import { LeopardGeckoSpinner } from "animal-loader-spinner";
 
 <LeopardGeckoSpinner />;
 ```
 
-- The package name is `reptiles-spinner` (on the npm registry; public, unscoped). The only entry point is
+- The package name is `animal-loader-spinner` (on the npm registry; public, unscoped). The only entry point is
   `.`. ESM. Type definitions are bundled.
 - No CSS import, Provider or initialization is needed.
 - `peerDependencies`: `react >=18`. There are no other runtime dependencies.
@@ -50,8 +50,8 @@ minor version and is listed in the changelog under "Changed" (see "Versioning pr
   build.
 - The entry has two conditions, `types` first and then `default`. `default` (not `import`) is what lets
   both ways of loading reach the same file:
-  - `import { … } from "reptiles-spinner"` and `await import("reptiles-spinner")`.
-  - `require("reptiles-spinner")` on a runtime that can require ES modules (in Node.js, one where
+  - `import { … } from "animal-loader-spinner"` and `await import("animal-loader-spinner")`.
+  - `require("animal-loader-spinner")` on a runtime that can require ES modules (in Node.js, one where
     `process.features.require_module` is `true`; the module has no top-level `await`, which that needs).
     On a runtime that cannot, `require` fails with the runtime's own error; use `import()` there.
     TypeScript draws the same line for a CommonJS file (`.cts`, or `.ts` in a package that is not
@@ -62,7 +62,7 @@ minor version and is listed in the changelog under "Changed" (see "Versioning pr
   also with `skipLibCheck: false` (FR-030). They are separate `.d.ts` files next to `dist/index.js`, and
   every relative specifier inside them carries its `.js` extension.
 - No source map is shipped. The JavaScript is not minified, so it can be read and stepped through as it is.
-- Deep imports (`reptiles-spinner/dist/…`) are not part of the contract; `exports` does not expose them.
+- Deep imports (`animal-loader-spinner/dist/…`) are not part of the contract; `exports` does not expose them.
 
 ## What the package contains (FR-032)
 
@@ -139,7 +139,7 @@ same as in react-loader-spinner.
 
 ```html
 <span
-  class="reptiles-spinner (the consumer's className)"
+  class="animal-loader-spinner (the consumer's className)"
   role="status"
   data-species="leopard-gecko"
   data-variant="color"
@@ -171,10 +171,10 @@ What may be relied on:
 - `role` is `status` unless the consumer passes `role`; a `role` that is passed replaces it (for example
   `role="presentation"` for a spinner inside the consumer's own live region). Telling assistive technology
   that something is loading is then the consumer's part.
-- The class `reptiles-spinner`, and `data-species` (the species identifier), `data-variant` (`color` /
+- The class `animal-loader-spinner`, and `data-species` (the species identifier), `data-variant` (`color` /
   `mono`), `data-morph` and `data-behavior` (the morph and behavior actually used; when an unknown name is
   passed, these hold the default name). The consumer cannot override these: `className` is added after
-  `reptiles-spinner`, and a `data-species`, `data-variant`, `data-morph` or `data-behavior` that is passed is
+  `animal-loader-spinner`, and a `data-species`, `data-variant`, `data-morph` or `data-behavior` that is passed is
   ignored.
 - The outer size is a square of `size`, with `display: inline-block` and `vertical-align: middle`. The
   consumer's `style` takes precedence.
@@ -189,11 +189,11 @@ Besides `color` and `secondaryColor`, the default mono cut-out color can be chan
 
 ```css
 .dark-panel {
-  --reptiles-spinner-paper: #111;
+  --animal-loader-spinner-paper: #111;
 }
 ```
 
-- `--reptiles-spinner-paper`: the default mono cut-out color (`Canvas` when unset). When `secondaryColor` is
+- `--animal-loader-spinner-paper`: the default mono cut-out color (`Canvas` when unset). When `secondaryColor` is
   passed (and is not an empty string), that takes precedence.
 
 ## Response to the user's environment

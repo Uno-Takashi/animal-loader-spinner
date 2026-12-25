@@ -1,4 +1,4 @@
-# AGENTS.md — reptiles-spinner
+# AGENTS.md — animal-loader-spinner
 
 A library of reptile-themed spinners (loading indicators) for React. It picks species that are popular in
 Japan and builds each one's characteristic biology into the motion, accurately. Every spinner renders in
@@ -120,7 +120,7 @@ All but `check:package` say so when `dist/` is missing or older than `src/`, and
   requirements) gets a line in `CHANGELOG.md` under `## [Unreleased]`, in the PR that makes it. Tests,
   tooling and documents that do not ship get none.
 - `README.md` is also the package's page on npm, where the repository's other files are not next to it.
-  Write links and pictures as absolute URLs (`https://github.com/Uno-Takashi/reptiles-spinner/blob/main/…`),
+  Write links and pictures as absolute URLs (`https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/…`),
   and write usage examples as complete `tsx` modules: `check:pack` fails on a relative link, and
   `check:consumer` compiles every `tsx` block against the packed package.
 - The README states the oldest supported versions (React 18, TypeScript 5.0, `@types/react` 18.2.6), and

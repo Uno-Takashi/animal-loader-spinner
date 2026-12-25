@@ -50,7 +50,7 @@ Expected: in "Gallery", every species is moving in color and in mono. On each sp
 `variant`, `size`, `speedMultiplier`, `color`, `secondaryColor`, `label`, `behavior` and `morph` can be operated, and the species description
 (Japanese name, scientific name, behavior) can be read.
 
-Published at: <https://uno-takashi.github.io/reptiles-spinner/> (`Storybook / Deploy` updates it on a push to
+Published at: <https://uno-takashi.github.io/animal-loader-spinner/> (`Storybook / Deploy` updates it on a push to
 `main`).
 
 ## 4. Checking the appearance, and the images and videos attached to PRs
@@ -78,7 +78,7 @@ gently.
 A spinner can be shown in no more than 3 lines (SC-001):
 
 ```tsx
-import { LeopardGeckoSpinner } from "reptiles-spinner";
+import { LeopardGeckoSpinner } from "animal-loader-spinner";
 
 export const Loading = () => <LeopardGeckoSpinner />;
 ```
@@ -116,7 +116,7 @@ TypeScript 5.0 and `@types/react` 18.2.6.
 
 A failing row prints the command, the project's directory and the output. Before FR-030 and FR-031 were
 met, the rows `types: node16` and `types: nodenext` showed error TS2834 from
-`node_modules/reptiles-spinner/dist/*.d.ts`, and `import and require` showed
+`node_modules/animal-loader-spinner/dist/*.d.ts`, and `import and require` showed
 `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
 To try something by hand in one of the projects, keep them (`--keep`), `cd` into the directory that is
@@ -133,14 +133,14 @@ publishing:
 actionlint && uvx yamllint .                     # the workflow
 .claude/skills/open-pull-request/scripts/gates.sh  # the same checks its build job runs, and zizmor
 pnpm pack --pack-destination .captures/pack      # the tarball a release would publish
-pnpm run check:pack --tarball .captures/pack/reptiles-spinner-0.0.0.tgz
-pnpm run check:consumer --tarball .captures/pack/reptiles-spinner-0.0.0.tgz
-npm publish .captures/pack/reptiles-spinner-0.0.0.tgz --access public --dry-run   # never without --dry-run
+pnpm run check:pack --tarball .captures/pack/animal-loader-spinner-0.0.0.tgz
+pnpm run check:consumer --tarball .captures/pack/animal-loader-spinner-0.0.0.tgz
+npm publish .captures/pack/animal-loader-spinner-0.0.0.tgz --access public --dry-run   # never without --dry-run
 ```
 
 Expected: no finding, the two checks end with `OK`, and `npm publish --dry-run` lists the 43 files and says
 "(dry-run)". Each `run:` script of `.github/workflows/package-release.yml` takes its input from environment
 variables, so it can be copied into a file and run with
-`GITHUB_REF_NAME=v0.1.0 PACKAGE=reptiles-spinner RUNNER_TEMP=<dir> bash -eo pipefail <file>`. For example, the
+`GITHUB_REF_NAME=v0.1.0 PACKAGE=animal-loader-spinner RUNNER_TEMP=<dir> bash -eo pipefail <file>`. For example, the
 tag check on this repository before the first release stops with "the tag v0.1.0 is not v + the version in
 package.json (0.0.0): expected v0.0.0". The cases that were run this way are in `research.md` §13.

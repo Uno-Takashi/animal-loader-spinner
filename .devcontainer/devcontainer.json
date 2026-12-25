@@ -1,5 +1,5 @@
 {
-  "name": "reptiles-spinner Dev Container",
+  "name": "animal-loader-spinner Dev Container",
   // The base image and the apt settings are in the Dockerfile.
   "build": { "dockerfile": "Dockerfile" },
   "postCreateCommand": "bash .devcontainer/post-create.sh",

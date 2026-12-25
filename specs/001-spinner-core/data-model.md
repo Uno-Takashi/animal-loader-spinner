@@ -46,7 +46,7 @@ spinner would not be seen. `rlh` (the line height of the root element) is accept
 - `role`: the outer element has `role="status"`. A `role` passed by the consumer replaces it (for example
   `role="presentation"` when the spinner sits inside the consumer's own live region); telling assistive
   technology that something is loading is then the consumer's part.
-- `className` is added after the class `reptiles-spinner`; it does not replace it. `data-species`,
+- `className` is added after the class `animal-loader-spinner`; it does not replace it. `data-species`,
   `data-variant`, `data-morph` and `data-behavior` passed by the consumer are ignored: these four always
   hold what is actually drawn.
 - `children` and `dangerouslySetInnerHTML` are not accepted, because the component fills the outer element
