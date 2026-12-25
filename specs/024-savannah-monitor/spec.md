@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Savannah monitor (Bosc's monitor) / サバンナモニター (also "サバンナオオトカゲ") |
-| Scientific name | *Varanus exanthematicus* |
-| Classification | Squamata, Varanidae |
-| Distribution | Savannahs and grasslands of sub-Saharan Africa, from Senegal east to Sudan |
-| Why chosen | The most common monitor lizard in the pet trade; it represents the monitors in this library |
+|                              |                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Savannah monitor (Bosc's monitor) / サバンナモニター (also "サバンナオオトカゲ")            |
+| Scientific name              | _Varanus exanthematicus_                                                                    |
+| Classification               | Squamata, Varanidae                                                                         |
+| Distribution                 | Savannahs and grasslands of sub-Saharan Africa, from Senegal east to Sudan                  |
+| Why chosen                   | The most common monitor lizard in the pet trade; it represents the monitors in this library |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -42,11 +42,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `walk` | Tongue-flicking walk | Walks with the trunk bending from side to side and the diagonal limbs stepping together, while the forked tongue flicks out and back twice per cycle | ✔ |
-| `tail-lash` | Defensive tail lash | Stands its ground with the feet planted and thrashes its tail to one side and then the other. The head turns toward the side the tail strikes | |
-| `dig` | Digging | Scrapes soil away with the forelimbs, one after the other, throwing crumbs of soil back along its flanks. The hind feet stay planted | |
+| ID          | Name                 | Description                                                                                                                                          | Default |
+| ----------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `walk`      | Tongue-flicking walk | Walks with the trunk bending from side to side and the diagonal limbs stepping together, while the forked tongue flicks out and back twice per cycle | ✔       |
+| `tail-lash` | Defensive tail lash  | Stands its ground with the feet planted and thrashes its tail to one side and then the other. The head turns toward the side the tail strikes        |         |
+| `dig`       | Digging              | Scrapes soil away with the forelimbs, one after the other, throwing crumbs of soil back along its flanks. The hind feet stay planted                 |         |
 
 The three behaviors mean different things (foraging on the move / a threat / digging) and are not mixed: the
 tongue comes out only in the walk, the tail thrashes only in the tail lash, and the soil appears only in the
@@ -60,11 +60,11 @@ or farmed imports from West Africa, and successful captive reproduction is very 
 widely used trade name could be confirmed. The variation in ground color with the local soil is not drawn as
 separate options.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Grey-brown body. Rows of pale yellowish spots across the back, pale rings on the tail | ✔ |
+| ID       | Name               | Appearance                                                                            | Default |
+| -------- | ------------------ | ------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Grey-brown body. Rows of pale yellowish spots across the back, pale rings on the tail | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a monitor walking with a flicking forked tongue (Priority: P1)
 
@@ -154,7 +154,7 @@ colors) does not.
   small part of the cycle).
 - In the "tail lash" behavior the tail swings far to the side. It must stay inside the frame at every moment.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -202,7 +202,7 @@ colors) does not.
   `savannah-monitor`.
 - **Palette**: body (grey-brown), spots (pale yellowish), eyes (dark), tongue (blue), soil (earth brown).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -238,8 +238,8 @@ colors) does not.
   female digs a deep hole to lay her eggs, the most common monitor in the pet trade, wild collection and very
   rare captive reproduction:
   [Savannah monitor — Wikipedia](https://en.wikipedia.org/wiki/Savannah_monitor) (it cites Bennett &
-  Thakoordyal 2003, *The Savannah Monitor Lizard: The Truth About Varanus exanthematicus*, and Bennett 2000,
-  *Bulletin of the Chicago Herpetological Society* 35: 177–180; those two could not be opened and were not
+  Thakoordyal 2003, _The Savannah Monitor Lizard: The Truth About Varanus exanthematicus_, and Bennett 2000,
+  _Bulletin of the Chicago Herpetological Society_ 35: 177–180; those two could not be opened and were not
   read)
 - Thick and stocky, wide head, short neck and tail, rows of circular dark-edged yellow spots across the back,
   alternating brown and yellowish rings on the tail, a snake-like blue tongue, tongue-flick rates, "hiss
@@ -248,22 +248,22 @@ colors) does not.
   (a university's species account that relies on secondary sources; the defensive behavior is not confirmed
   in the primary literature)
 - Tongue-flicking to detect prey chemicals in this species: Cooper, W. E. Jr. (1989) "Prey Odor Discrimination
-  in the Varanoid Lizards *Heloderma suspectum* and *Varanus exanthematicus*." *Ethology* 81(3), 250–258.
+  in the Varanoid Lizards _Heloderma suspectum_ and _Varanus exanthematicus_." _Ethology_ 81(3), 250–258.
   [doi:10.1111/j.1439-0310.1989.tb00770.x](https://doi.org/10.1111/j.1439-0310.1989.tb00770.x); Cooper, W. E.
   Jr. (1993) "Duration of poststrike elevation in tongue-flicking rate in the savannah monitor lizard,
-  *Varanus exanthematicus*." *Ethology Ecology & Evolution* 5(1), 1–18.
+  _Varanus exanthematicus_." _Ethology Ecology & Evolution_ 5(1), 1–18.
   [doi:10.1080/08927014.1993.9523112](https://doi.org/10.1080/08927014.1993.9523112) (bibliographic details of
   both confirmed with Crossref; the full texts could not be read)
 - Monitors walk with a lateral undulatory gait and pump the throat while they move: Owerkowicz, T., Farmer,
   C. G., Hicks, J. W. & Brainerd, E. L. (1999) "Contribution of Gular Pumping to Lung Ventilation in Monitor
-  Lizards." *Science* 284(5420), 1661–1663.
+  Lizards." _Science_ 284(5420), 1661–1663.
   [doi:10.1126/science.284.5420.1661](https://doi.org/10.1126/science.284.5420.1661) (bibliographic details
-  confirmed with Crossref and the abstract read; the abstract speaks of the genus *Varanus*, and that the
+  confirmed with Crossref and the abstract read; the abstract speaks of the genus _Varanus_, and that the
   animals studied were this species could not be confirmed from it)
 - Treadmill locomotion measured in this species: Wang, T., Carrier, D. R. & Hicks, J. W. (1997) "Ventilation
-  and Gas Exchange in Lizards During Treadmill Exercise." *Journal of Experimental Biology* 200(20),
+  and Gas Exchange in Lizards During Treadmill Exercise." _Journal of Experimental Biology_ 200(20),
   2629–2639. [doi:10.1242/jeb.200.20.2629](https://doi.org/10.1242/jeb.200.20.2629) (bibliographic details
-  confirmed with Crossref and the abstract read; it names *Varanus exanthematicus*)
+  confirmed with Crossref and the abstract read; it names _Varanus exanthematicus_)
 
 What could not be confirmed:
 

@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Asian water monitor / ミズオオトカゲ (also "サルバトールモニター", "Salvator monitor") |
-| Scientific name | *Varanus salvator* |
-| Classification | Squamata, Varanidae |
-| Distribution | South and Southeast Asia, from Sri Lanka and northeastern India through mainland Southeast Asia to the Indonesian islands. It lives around rivers, lakes, swamps, mangroves and other lowland fresh and brackish wetlands |
-| Why chosen | The best-known large monitor of Asia and a staple of zoos and of the keeping of large lizards. It is the monitor that lives in the water, which sets it apart from the stocky, short-tailed monitors of dry land |
+|                              |                                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Asian water monitor / ミズオオトカゲ (also "サルバトールモニター", "Salvator monitor")                                                                                                                                    |
+| Scientific name              | _Varanus salvator_                                                                                                                                                                                                        |
+| Classification               | Squamata, Varanidae                                                                                                                                                                                                       |
+| Distribution                 | South and Southeast Asia, from Sri Lanka and northeastern India through mainland Southeast Asia to the Indonesian islands. It lives around rivers, lakes, swamps, mangroves and other lowland fresh and brackish wetlands |
+| Why chosen                   | The best-known large monitor of Asia and a staple of zoos and of the keeping of large lizards. It is the monitor that lives in the water, which sets it apart from the stocky, short-tailed monitors of dry land          |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -47,16 +47,16 @@ Do not get the meaning or the mechanics wrong:
 - Swimming is tail propulsion. The limbs do not paddle, and the trunk does not wriggle like a snake's.
 - Flicking the tongue (smelling the surroundings on land) and lashing the tail (defense when cornered) have
   different meanings. They are separate behaviors and are not mixed within one behavior.
-- The savannah monitor (*Varanus exanthematicus*) is stocky, with a short neck, a blunt snout and a short
+- The savannah monitor (_Varanus exanthematicus_) is stocky, with a short neck, a blunt snout and a short
   tail. This species must not take that outline.
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `swim` | Swimming | The limbs are held still against the sides of the body. The tail undulates from side to side without a break, the wave starting at the tail base and traveling to the tip. The head and trunk only sway slightly. The tongue stays in | ✔ |
-| `tongue-flick` | Tongue-flicking walk | It walks on land (the limbs step in diagonal pairs, the body bends slightly with each step, the tail sways gently behind) and flicks its forked tongue out and back twice per cycle | |
-| `tail-lash` | Tail lash | It stands still on its four limbs, draws the tail to one side and lashes it across quickly, once per cycle. The limbs do not step and the tongue stays in | |
+| ID             | Name                 | Description                                                                                                                                                                                                                           | Default |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `swim`         | Swimming             | The limbs are held still against the sides of the body. The tail undulates from side to side without a break, the wave starting at the tail base and traveling to the tip. The head and trunk only sway slightly. The tongue stays in | ✔       |
+| `tongue-flick` | Tongue-flicking walk | It walks on land (the limbs step in diagonal pairs, the body bends slightly with each step, the tail sways gently behind) and flicks its forked tongue out and back twice per cycle                                                   |         |
+| `tail-lash`    | Tail lash            | It stands still on its four limbs, draws the tail to one side and lashes it across quickly, once per cycle. The limbs do not step and the tongue stays in                                                                             |         |
 
 ## Morph options (`morph`)
 
@@ -65,12 +65,12 @@ natural color form that is well known under a trade name is offered next to the 
 occurring melanistic population, not a breed. Only the colors and the pattern differ; the shape and the motion
 are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | Dark olive-brown ground with rows of yellow ocelli across the back and yellow bands on the tail (the pattern of a young to young-adult animal) | ✔ |
-| `black-dragon` | Black Dragon (melanistic) | The whole body is charcoal black, without the yellow ocelli and tail bands. The melanistic water monitors of southern Thailand (formerly described as *V. s. komaini*) | |
+| ID             | Name                      | Appearance                                                                                                                                                             | Default |
+| -------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal`       | Normal                    | Dark olive-brown ground with rows of yellow ocelli across the back and yellow bands on the tail (the pattern of a young to young-adult animal)                         | ✔       |
+| `black-dragon` | Black Dragon (melanistic) | The whole body is charcoal black, without the yellow ocelli and tail bands. The melanistic water monitors of southern Thailand (formerly described as _V. s. komaini_) |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a water monitor by the way it swims (Priority: P1)
 
@@ -157,7 +157,7 @@ change and that the shape does not.
 - The tail tip and the tongue tip are the parts closest to the corners of the frame. They must stay inside the
   frame at every moment of every behavior.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -206,7 +206,7 @@ change and that the shape does not.
 - **Palette**: body (dark olive-brown), spots (yellow: ocelli and tail bands), eyes (dark), tongue (slate
   blue).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -223,7 +223,7 @@ change and that the shape does not.
 ## Assumptions
 
 - The default palette follows a young to young-adult animal of the Southeast Asian form
-  (*V. s. macromaculatus*), in which the yellow ocelli and tail bands are still distinct. Old adults, whose
+  (_V. s. macromaculatus_), in which the yellow ocelli and tail bands are still distinct. Old adults, whose
   markings have faded, and the differences between subspecies are out of scope.
 - Water (a surface, ripples, a wake) is not drawn. Swimming is conveyed by the tucked limbs and the tail wave
   alone.
@@ -247,24 +247,24 @@ change and that the shape does not.
   base), little undulation of the trunk, the tail nearly 50 % of the total length, a tail-beat frequency of
   about 1.2 Hz: Young, B. A., Dumais, J., John, N., Lyons, B., Macduff, A., Most, M., Reiser, N. A. & Reiser,
   P. J. (2016) "Functional Segregation within the Muscles of Aquatic Propulsion in the Asiatic Water Monitor
-  (*Varanus salvator*)." *Frontiers in Physiology* 7, 380.
+  (_Varanus salvator_)." _Frontiers in Physiology_ 7, 380.
   [doi:10.3389/fphys.2016.00380](https://doi.org/10.3389/fphys.2016.00380) (bibliographic details confirmed
   with Crossref; read through the [PubMed Central copy](https://pmc.ncbi.nlm.nih.gov/articles/PMC5014869/):
   "retracts and adducts the hindlimbs", "axial undulations, primarily of the tail base", "little undulatory
   displacement of the trunk"). And the meeting abstract by Young, Dumais, McMahon & Burnell,
-  ["A tale of two tails: Swimming mechanics in *Varanus salvator*"](https://sicb.org/?p=23534) (Society for
+  ["A tale of two tails: Swimming mechanics in _Varanus salvator_"](https://sicb.org/?p=23534) (Society for
   Integrative and Comparative Biology, poster P3.138; "hold their limbs still against the lateral body
   surface", "limited axial undulations anterior to the pelvis". An abstract, not a peer-reviewed paper; the
   page does not give the year)
 - Laterally compressed tail with a dorsal keel, long neck, elongated snout, nostrils near the tip of the
   snout, dark ground with yellow spots that fade with age, staying submerged for up to 30 minutes:
-  [*Varanus salvator* — Animal Diversity Web](https://animaldiversity.org/accounts/Varanus_salvator/),
+  [_Varanus salvator_ — Animal Diversity Web](https://animaldiversity.org/accounts/Varanus_salvator/),
   [Asian water monitor — Wikipedia](https://en.wikipedia.org/wiki/Asian_water_monitor)
 - Pairs of yellow ocelli forming bands across the body (prominent in the young, faded in old adults), yellow
   and black bands on the tail of juveniles, head flattened and elongate, neck elongate, tongue long and forked,
   large curved claws on all digits, tail laterally compressed and about half the total length, lashing the
   tail sideways in self-defense when cornered:
-  [*Varanus salvator* — Reptiles of Hong Kong, The University of Hong Kong](https://biosch.hku.hk/ecology/hkreptiles/lizard/Varanus_salvator.html)
+  [_Varanus salvator_ — Reptiles of Hong Kong, The University of Hong Kong](https://biosch.hku.hk/ecology/hkreptiles/lizard/Varanus_salvator.html)
   (a university field guide page, not primary literature)
 - Moving the tongue in and out to smell the surroundings, the tail used as a paddle, the tail about 1½ times
   the body length, lashing out with the tail as a weapon:
@@ -274,11 +274,11 @@ change and that the shape does not.
   [Asian water monitor — Wikipedia](https://en.wikipedia.org/wiki/Asian_water_monitor) (a historical
   description; not confirmed in a modern source)
 - The melanistic form: the black water monitors of Satun Province and the Thai–Malaysian border were described
-  as the subspecies *V. s. komaini* and are now regarded as a junior synonym and a melanistic population of
-  *V. s. macromaculatus*:
+  as the subspecies _V. s. komaini_ and are now regarded as a junior synonym and a melanistic population of
+  _V. s. macromaculatus_:
   [Asian water monitor — Wikipedia](https://en.wikipedia.org/wiki/Asian_water_monitor) (which cites Koch et
-  al. 2007; that paper was not read). Melanistic *V. salvator* kept and reproducing in captivity: Abruzzi, T.
-  (2021) ["Project *Varanus salvatorii*" — Reptiles Magazine](https://reptilesmagazine.com/project-varanus-salvatorii/).
+  al. 2007; that paper was not read). Melanistic _V. salvator_ kept and reproducing in captivity: Abruzzi, T.
+  (2021) ["Project _Varanus salvatorii_" — Reptiles Magazine](https://reptilesmagazine.com/project-varanus-salvatorii/).
   The trade name "black dragon":
   [Black Dragon Lizard — A-Z Animals](https://a-z-animals.com/animals/black-dragon-lizard/) (a general-interest
   page that mixes this animal with a bearded dragon line of the same name; used only for the name and for

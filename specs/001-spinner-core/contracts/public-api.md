@@ -8,7 +8,7 @@ inside the SVG) changes without notice.
 ```tsx
 import { LeopardGeckoSpinner } from "reptiles-spinner";
 
-<LeopardGeckoSpinner />
+<LeopardGeckoSpinner />;
 ```
 
 - The package name is `reptiles-spinner` (on the npm registry; public, unscoped). The only entry point is
@@ -18,12 +18,12 @@ import { LeopardGeckoSpinner } from "reptiles-spinner";
 
 ## Requirements (FR-038)
 
-| What | Supported | Why this floor |
-| --- | --- | --- |
-| React | 18.0.0 and later (18 and 19 are checked) | The peer range. The components use only `react/jsx-runtime` |
-| TypeScript | 5.0 and later, under `moduleResolution` `bundler`, `node16` or `nodenext` | 5.0 is the first version with `bundler` |
-| `@types/react` | 18.2.6 and later | The type definitions name `React.JSX`, which 18.2.5 and earlier do not have (31 errors TS2694) |
-| Module system | ES modules; `require` where the runtime can require ES modules | See "Package" below |
+| What           | Supported                                                                 | Why this floor                                                                                 |
+| -------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| React          | 18.0.0 and later (18 and 19 are checked)                                  | The peer range. The components use only `react/jsx-runtime`                                    |
+| TypeScript     | 5.0 and later, under `moduleResolution` `bundler`, `node16` or `nodenext` | 5.0 is the first version with `bundler`                                                        |
+| `@types/react` | 18.2.6 and later                                                          | The type definitions name `React.JSX`, which 18.2.5 and earlier do not have (31 errors TS2694) |
+| Module system  | ES modules; `require` where the runtime can require ES modules            | See "Package" below                                                                            |
 
 `scripts/check-consumer.mjs` installs exactly these floors in one of its projects (React 18.0.0,
 `@types/react` 18.2.6, TypeScript 5.0.2), so a change that raises one of them fails `Package / Build`.
@@ -85,13 +85,13 @@ first version is published that way; see `docs/publishing.md`).
 
 ## Public names
 
-| Name | Kind | Description |
-| --- | --- | --- |
-| `<Species>Spinner` | Component | The spinner of each species, one per per-species spec (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, …). The full list is the species table in the README and `SPECIES` |
-| `ReptileSpinner` | Component | The generic component that selects a species with `species`. It imports every species, so tree-shaking does not apply |
-| `SPECIES` | Constant | The array of species metadata ([data-model.md](../data-model.md)) |
-| `ReptileSpinnerProps`, `SpeciesId`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type | |
-| `<Species>Morph`, `<Species>Behavior` | Type | The names of the morphs and behaviors that can be chosen for that species (e.g. `LeopardGeckoMorph`) |
+| Name                                                                                             | Kind      | Description                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<Species>Spinner`                                                                               | Component | The spinner of each species, one per per-species spec (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, …). The full list is the species table in the README and `SPECIES` |
+| `ReptileSpinner`                                                                                 | Component | The generic component that selects a species with `species`. It imports every species, so tree-shaking does not apply                                                    |
+| `SPECIES`                                                                                        | Constant  | The array of species metadata ([data-model.md](../data-model.md))                                                                                                        |
+| `ReptileSpinnerProps`, `SpeciesId`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type      |                                                                                                                                                                          |
+| `<Species>Morph`, `<Species>Behavior`                                                            | Type      | The names of the morphs and behaviors that can be chosen for that species (e.g. `LeopardGeckoMorph`)                                                                     |
 
 ## Props
 
@@ -101,11 +101,13 @@ Every `<Species>Spinner` takes the same props. Only the types of `morph` and `be
 (a name the species does not have falls back to the default).
 
 ```ts
-interface ReptileSpinnerProps<Morph extends string = string, Behavior extends string = string>
-  extends Omit<
-    React.HTMLAttributes<HTMLSpanElement>,
-    "color" | "children" | "dangerouslySetInnerHTML" | "prefix"
-  > {
+interface ReptileSpinnerProps<
+  Morph extends string = string,
+  Behavior extends string = string,
+> extends Omit<
+  React.HTMLAttributes<HTMLSpanElement>,
+  "color" | "children" | "dangerouslySetInnerHTML" | "prefix"
+> {
   loading?: boolean; // default true. Returns null when false
   size?: number | string; // default 64. Numbers are px; strings are CSS lengths
   variant?: "color" | "mono"; // default "color"
@@ -185,20 +187,20 @@ Besides `color` and `secondaryColor`, the default mono cut-out color can be chan
 
 ## Response to the user's environment
 
-| Environment | Response |
-| --- | --- |
-| Text color (`color`) | In mono, when `color` is not passed (or is an empty string), the spinner is drawn in that color |
+| Environment                      | Response                                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Text color (`color`)             | In mono, when `color` is not passed (or is an empty string), the spinner is drawn in that color          |
 | `prefers-reduced-motion: reduce` | Stops the movement of each part of the artwork and keeps only a gentle change in brightness of the whole |
 
 ## Versioning promise (FR-035)
 
 Semantic Versioning. What counts as which kind of change:
 
-| Change | While `0.x` | From `1.0.0` |
-| --- | --- | --- |
-| A fix to artwork, motion, accessibility or types; an update a consumer cannot see | patch | patch |
-| A new species, morph, behavior or prop; a visible change to a species' artwork or motion | minor | minor |
-| Breaking: a removed or renamed public name, prop, species id, morph id or behavior id; a higher minimum React; a changed `exports` shape | minor | major |
+| Change                                                                                                                                   | While `0.x` | From `1.0.0` |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
+| A fix to artwork, motion, accessibility or types; an update a consumer cannot see                                                        | patch       | patch        |
+| A new species, morph, behavior or prop; a visible change to a species' artwork or motion                                                 | minor       | minor        |
+| Breaking: a removed or renamed public name, prop, species id, morph id or behavior id; a higher minimum React; a changed `exports` shape | minor       | major        |
 
 - While the version is `0.x`, the promises written here may still change, in a minor version. When they
   change, the spec and this document are fixed in the same PR, and the change is listed in `CHANGELOG.md`

@@ -10,14 +10,14 @@ The steps for turning a change into a PR against `main`. GitHub Flow, with small
 [pull request artifacts](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts), in
 public preview), and the 1–3 key ones are also pasted into the body.
 
-| § | Stage | What to do |
-| --- | --- | --- |
-| 1 | Branch | Branch off `main` as `feature/*`, `fix/*`, `chore/*`, `docs/*` or `ci/*` |
-| 2 | Change and commit | Run the checks as you go, and commit with Conventional Commits |
-| 3 | Verification | Rerun `gates.sh` on the committed state. Capture images and videos |
-| 4 | PR | Push and `gh pr create`. The body uses the template's sections and can be judged on its own |
-| 5 | Artifacts | Upload with `scripts/artifact.py publish` and paste into the body |
-| 6 | After pushing | Watch CI. If you add commits, redo §3 and §5 |
+| §   | Stage             | What to do                                                                                  |
+| --- | ----------------- | ------------------------------------------------------------------------------------------- |
+| 1   | Branch            | Branch off `main` as `feature/*`, `fix/*`, `chore/*`, `docs/*` or `ci/*`                    |
+| 2   | Change and commit | Run the checks as you go, and commit with Conventional Commits                              |
+| 3   | Verification      | Rerun `gates.sh` on the committed state. Capture images and videos                          |
+| 4   | PR                | Push and `gh pr create`. The body uses the template's sections and can be judged on its own |
+| 5   | Artifacts         | Upload with `scripts/artifact.py publish` and paste into the body                           |
+| 6   | After pushing     | Watch CI. If you add commits, redo §3 and §5                                                |
 
 Run the commands inside the Dev Container (`devcontainer exec --workspace-folder . <command>`).
 
@@ -83,10 +83,10 @@ finally prints
 `{"artifact": <URL>, "assets": {"./x.png": "https://github.com/user-attachments/assets/<id>"}}`.
 Use these URLs for the images pasted into the body.
 
-| Name | When | Contents |
-| --- | --- | --- |
-| Screenshots | Every PR | Images and videos (color and mono for a spinner), Not captured |
-| Verification report | PRs that change code or CI | The `gates.sh` table, test counts, Left to CI, Not verified |
+| Name                | When                       | Contents                                                       |
+| ------------------- | -------------------------- | -------------------------------------------------------------- |
+| Screenshots         | Every PR                   | Images and videos (color and mono for a spinner), Not captured |
+| Verification report | PRs that change code or CI | The `gates.sh` table, test counts, Left to CI, Not verified    |
 
 - Write a video as `![description](./x.webm)` in **a paragraph of its own** (it becomes a player; the
   `<video>` tag cannot be used).

@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Green tree python / ミドリニシキヘビ (also called "グリーンパイソン", "Green python") |
-| Scientific name | *Morelia viridis* |
-| Classification | Squamata, Pythonidae |
-| Distribution | New Guinea, nearby islands of Indonesia (including the Aru Islands) and the Cape York Peninsula of Australia. A 2020 revision treats the populations north of New Guinea's central highlands as a separate species, *Morelia azurea* |
-| Why chosen | A tree-living python popular with keepers for its adult and juvenile colors: a vivid green adult that hatches bright yellow, and rests draped over a branch |
+|                              |                                                                                                                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| English name / Japanese name | Green tree python / ミドリニシキヘビ (also called "グリーンパイソン", "Green python")                                                                                                                                                |
+| Scientific name              | _Morelia viridis_                                                                                                                                                                                                                    |
+| Classification               | Squamata, Pythonidae                                                                                                                                                                                                                 |
+| Distribution                 | New Guinea, nearby islands of Indonesia (including the Aru Islands) and the Cape York Peninsula of Australia. A 2020 revision treats the populations north of New Guinea's central highlands as a separate species, _Morelia azurea_ |
+| Why chosen                   | A tree-living python popular with keepers for its adult and juvenile colors: a vivid green adult that hatches bright yellow, and rests draped over a branch                                                                          |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -34,7 +34,7 @@ What makes this species distinctive (what the motion and the shape take in):
   less frequent with age.
 - **Changes color as it grows**: hatchlings are bright yellow, with white blotches edged in dark brown along
   the back. Between about six months and a year of age they turn green. (Red hatchlings, well known in the
-  trade, are recorded only in some northern populations that are now treated as *Morelia azurea*, never in
+  trade, are recorded only in some northern populations that are now treated as _Morelia azurea_, never in
   this species; see Assumptions.)
 - **Bright green adult with pale flecks on the spine**: the adult is a brilliant green; the ridge of the back
   is usually marked with white to yellow scales, as broken flecks, not as regular bands.
@@ -44,11 +44,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `perch` | Rest in a saddle coil | Rests draped over the branch with the head in the middle of the loops. The loops rise and fall with its breathing, and once per cycle the head shifts slightly and settles back. The tail hangs still | ✔ |
-| `caudal-lure` | Lure with the tail tip | The coils and the head stay motionless; only the hanging tail moves, wriggling like a worm, most strongly at the tip | |
-| `tongue-flick` | Tongue flick | With the head resting in the coils, the forked tongue flicks out and back in to sample scents, and the head dips slightly with each flick. The tail hangs still | |
+| ID             | Name                   | Description                                                                                                                                                                                           | Default |
+| -------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `perch`        | Rest in a saddle coil  | Rests draped over the branch with the head in the middle of the loops. The loops rise and fall with its breathing, and once per cycle the head shifts slightly and settles back. The tail hangs still | ✔       |
+| `caudal-lure`  | Lure with the tail tip | The coils and the head stay motionless; only the hanging tail moves, wriggling like a worm, most strongly at the tip                                                                                  |         |
+| `tongue-flick` | Tongue flick           | With the head resting in the coils, the forked tongue flicks out and back in to sample scents, and the head dips slightly with each flick. The tail hangs still                                       |         |
 
 Luring (drawing prey in) and resting are different situations, so they are separate behaviors and their
 motions are not mixed. No behavior includes a blink.
@@ -60,12 +60,12 @@ hatches yellow and turns green as it grows. They are offered as morph options be
 different and keepers know them by these names. Only the colors and the pattern differ; the shape and the
 motion are the same. A red juvenile is deliberately not offered (see FR-016 and Assumptions).
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (adult) | Brilliant green, with small white-to-yellow flecks scattered along the ridge of the back | ✔ |
-| `yellow-juvenile` | Yellow juvenile | Bright lemon yellow, with a row of white blotches edged in dark brown along the back. No green | |
+| ID                | Name            | Appearance                                                                                     | Default |
+| ----------------- | --------------- | ---------------------------------------------------------------------------------------------- | ------- |
+| `normal`          | Normal (adult)  | Brilliant green, with small white-to-yellow flecks scattered along the ridge of the back       | ✔       |
+| `yellow-juvenile` | Yellow juvenile | Bright lemon yellow, with a row of white blotches edged in dark brown along the back. No green |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a green tree python by its saddle coil on a branch (Priority: P1)
 
@@ -148,7 +148,7 @@ change and that the shape does not.
 - Even with a higher speed multiplier, the tongue must not look as if it "stays out" (the time it is out is a
   small part of the cycle).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -185,7 +185,7 @@ change and that the shape does not.
   motion. When adding a morph that is not in the table above, confirm that it really exists and write it into
   the spec.
 - **FR-016**: The spinner MUST NOT offer a red juvenile morph. Red hatchlings are recorded only in some
-  populations of *Morelia azurea* and were never recorded in *Morelia viridis*.
+  populations of _Morelia azurea_ and were never recorded in _Morelia viridis_.
 
 ### Key Entities
 
@@ -194,7 +194,7 @@ change and that the shape does not.
 - **Palette**: body (green), seam (the darker line between neighboring loops and the edge of the juvenile
   blotches), spot (pale flecks), branch (brown), eye (dark), tongue.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -213,12 +213,12 @@ change and that the shape does not.
 - The two morph options are life stages, not breeds. Locality types named in the trade (such as Biak, Aru
   and Sorong) and line-bred color forms are out of scope: their appearance was not researched, the
   differences would be too small for this artwork, and under the 2020 revision the populations north of New
-  Guinea's central highlands, on the Vogelkop Peninsula (where Sorong lies) and on Biak belong to *Morelia
-  azurea*, not to this species.
+  Guinea's central highlands, on the Vogelkop Peninsula (where Sorong lies) and on Biak belong to _Morelia
+  azurea_, not to this species.
 - There is no red juvenile morph. General accounts written before the 2020 revision say that hatchlings are
   yellow or red, and red hatchlings are sold as green tree pythons, but a survey of 1090 animals found the
   yellow juvenile in every population of both species and the red juvenile only in some populations of
-  *Morelia azurea* (Natusch & Lyons 2021). Under the taxonomy this spec follows, a red juvenile would be a
+  _Morelia azurea_ (Natusch & Lyons 2021). Under the taxonomy this spec follows, a red juvenile would be a
   different species.
 - Caudal luring is reported especially in juveniles and is said to diminish with age. The behavior can be
   combined with the adult colors because it has been observed beyond the juvenile stage too, but the
@@ -253,11 +253,11 @@ change and that the shape does not.
   [Morelia viridis — Animal Diversity Web](https://animaldiversity.org/accounts/Morelia_viridis/) (an account
   compiled from the literature by university students; not primary literature. It also describes the
   species in the broad sense; its brick-red juveniles are not this species, see below)
-- Red juveniles occur only in *Morelia azurea* ("The yellow juvenile morph occurs in all populations of
-  *M. azurea* and *M. viridis*, whereas the red morph occurs only in some populations of *M. azurea* and at
+- Red juveniles occur only in _Morelia azurea_ ("The yellow juvenile morph occurs in all populations of
+  _M. azurea_ and _M. viridis_, whereas the red morph occurs only in some populations of _M. azurea_ and at
   varying frequencies"): Natusch, D. J. D. & Lyons, J. A. (2021) "Geographic frequency and ecological
-  correlates of juvenile colour polymorphism in green pythons (*Morelia azurea* and *Morelia viridis*)."
-  *Australian Journal of Zoology* 68(2), 62–67.
+  correlates of juvenile colour polymorphism in green pythons (_Morelia azurea_ and _Morelia viridis_)."
+  _Australian Journal of Zoology_ 68(2), 62–67.
   [doi:10.1071/ZO21002](https://doi.org/10.1071/ZO21002) (bibliographic details and the abstract, which
   contains the quoted sentence, confirmed with Crossref. The full text could not be read; the publisher's
   page refused automated access)
@@ -266,7 +266,7 @@ change and that the shape does not.
   [Green tree python — Smithsonian's National Zoo](https://nationalzoo.si.edu/animals/green-tree-python) (a
   zoo's explainer)
 - Caudal luring in this species: Murphy, J. B., Carpenter, C. C. & Gillingham, J. C. (1978) "Caudal Luring in
-  the Green Tree Python, *Chondropython viridis* (Reptilia, Serpentes, Boidae)." *Journal of Herpetology*
+  the Green Tree Python, _Chondropython viridis_ (Reptilia, Serpentes, Boidae)." _Journal of Herpetology_
   12(1), 117–119. [doi:10.2307/1563521](https://doi.org/10.2307/1563521) (bibliographic details confirmed
   with Crossref. The full text could not be read. That the behavior was seen in young snakes and diminished
   with age is taken from a secondary account of the paper:
@@ -277,12 +277,12 @@ change and that the shape does not.
   [Caudal luring — Wikipedia](https://en.wikipedia.org/wiki/Caudal_luring) (the article does not mention this
   species)
 - The color change from yellow juveniles to green adults: Wilson, D., Heinsohn, R. & Endler, J. A.
-  (2007) "The adaptive significance of ontogenetic colour change in a tropical python." *Biology Letters*
+  (2007) "The adaptive significance of ontogenetic colour change in a tropical python." _Biology Letters_
   3(1), 40–43. [doi:10.1098/rsbl.2006.0574](https://doi.org/10.1098/rsbl.2006.0574) (bibliographic details
   confirmed with Crossref. The full text could not be read; the publisher's page refused automated access)
-- The northern populations as a separate species, *Morelia azurea*: Natusch, D. J. D. et al. (2020) "Species
-  delimitation and systematics of the green pythons (*Morelia viridis* complex) of melanesia and Australia."
-  *Molecular Phylogenetics and Evolution* 142, 106640.
+- The northern populations as a separate species, _Morelia azurea_: Natusch, D. J. D. et al. (2020) "Species
+  delimitation and systematics of the green pythons (_Morelia viridis_ complex) of melanesia and Australia."
+  _Molecular Phylogenetics and Evolution_ 142, 106640.
   [doi:10.1016/j.ympev.2019.106640](https://doi.org/10.1016/j.ympev.2019.106640) (bibliographic details
   confirmed with Crossref. The full text could not be read),
   [Morelia azurea — Wikipedia](https://en.wikipedia.org/wiki/Morelia_azurea)
@@ -291,7 +291,7 @@ change and that the shape does not.
   [Emerald tree boa — Wikipedia](https://en.wikipedia.org/wiki/Emerald_tree_boa)
 - A snake's eyelids are a fixed transparent scale; the forked tongue carries particles to Jacobson's organ:
   [Snake — Wikipedia](https://en.wikipedia.org/wiki/Snake); Schwenk, K. (1994) "Why Snakes Have Forked
-  Tongues." *Science* 263(5153), 1573–1577.
+  Tongues." _Science_ 263(5153), 1573–1577.
   [doi:10.1126/science.263.5153.1573](https://doi.org/10.1126/science.263.5153.1573) (bibliographic details
   confirmed with Crossref. The full text could not be read; the publisher's page refused automated access)
 - Not confirmed: tongue-flicking is cited as a behavior of snakes in general; no source specific to this
@@ -300,4 +300,4 @@ change and that the shape does not.
   in the primary paper. Whether adults in the wild lure with the tail is not confirmed beyond the secondary
   account above. The appearance of the trade's locality types was not researched, because they are not
   offered. The animals in the 1978 luring paper were captive, and whether they would now be assigned to
-  *Morelia viridis* or to *Morelia azurea* is not known.
+  _Morelia viridis_ or to _Morelia azurea_ is not known.

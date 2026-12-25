@@ -33,9 +33,9 @@
 
 - [x] The signature behavior is written, with sources, as a behavior observed in that species
 - [x] What must not be drawn (features the species does not have, depictions that get the meaning wrong) is
-  stated as requirements
+      stated as requirements
 - [x] Statements that could not be confirmed in the primary literature are marked as such in the Sources
-  section
+      section
 
 ## Notes
 

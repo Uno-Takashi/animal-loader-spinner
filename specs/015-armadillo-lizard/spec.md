@@ -15,19 +15,19 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Armadillo girdled lizard (armadillo lizard) / アルマジロトカゲ |
-| Scientific name | *Ouroborus cataphractus* (formerly *Cordylus cataphractus*) |
-| Classification | Squamata, Cordylidae (girdled lizards). The only species of the genus *Ouroborus* |
-| Distribution | Rock outcrops and mountain slopes of the Succulent Karoo in the Northern Cape and Western Cape of South Africa. It lives in rock crevices |
-| Why chosen | The lizard that bites its own tail and becomes a ring, like the ouroboros. The Japanese name ("armadillo lizard") comes from this armored ball |
+|                              |                                                                                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Armadillo girdled lizard (armadillo lizard) / アルマジロトカゲ                                                                                 |
+| Scientific name              | _Ouroborus cataphractus_ (formerly _Cordylus cataphractus_)                                                                                    |
+| Classification               | Squamata, Cordylidae (girdled lizards). The only species of the genus _Ouroborus_                                                              |
+| Distribution                 | Rock outcrops and mountain slopes of the Succulent Karoo in the Northern Cape and Western Cape of South Africa. It lives in rock crevices      |
+| Why chosen                   | The lizard that bites its own tail and becomes a ring, like the ouroboros. The Japanese name ("armadillo lizard") comes from this armored ball |
 
 What makes this species distinctive (what the motion and the shape take in):
 
 - **Bites its own tail and becomes a ring**: when threatened it curls up, grips its tail in its jaws and
   forms a tight, armored ball. The spiny back and tail face outward and the soft underside is hidden inside.
-  The genus name *Ouroborus* comes from this posture.
+  The genus name _Ouroborus_ comes from this posture.
 - **Armor of spiny scales**: rows of thick, squarish, spiny scales with bony plates (osteoderms) cover the
   neck, the body, the tail and the limbs. The tail is spiny.
 - **Soft belly**: the underside is not armored. It is yellow with a blackish pattern. It is the part the ring
@@ -41,9 +41,9 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `tail-bite` | Tail-biting ring | From a loosely curled pose it curls tight, opens its mouth and grips its own tail, holds the closed ring perfectly still, then lets go of the tail and loosens again | ✔ |
+| ID          | Name             | Description                                                                                                                                                          | Default |
+| ----------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `tail-bite` | Tail-biting ring | From a loosely curled pose it curls tight, opens its mouth and grips its own tail, holds the closed ring perfectly still, then lets go of the tail and loosens again | ✔       |
 
 Only one behavior is offered. Basking and group living are confirmed for this species but are not offered as
 behaviors (the reasons are in Assumptions).
@@ -53,11 +53,11 @@ behaviors (the reasons are in Assumptions).
 This species is not bred for color: no captive-bred color morph was found in the sources read, and trade in
 wild animals is restricted (see Assumptions). Only the wild type is offered.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Straw to yellowish-brown back with darker seams between the rows of scales, and a yellow underside | ✔ |
+| ID       | Name               | Appearance                                                                                         | Default |
+| -------- | ------------------ | -------------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Straw to yellowish-brown back with darker seams between the rows of scales, and a yellow underside | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as an armadillo girdled lizard by the tail-biting ring (Priority: P1)
 
@@ -135,7 +135,7 @@ always the wild type doing the tail-biting ring.
 - Even with a higher speed multiplier, the closed ring must stay closed for a visible part of the cycle.
 - When the ring is at its loosest, it is at its largest. It must still be inside the frame.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -181,7 +181,7 @@ always the wild type doing the tail-biting ring.
 - **Palette**: body (straw brown; the back, the spines and the limbs), belly (yellow), scale (darker brown;
   the seams and the lip), eye (dark).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -224,27 +224,27 @@ always the wild type doing the tail-biting ring.
   head and tail; the tail about as long as the body or slightly shorter; snout–vent length; shedding the tail
   only as a last resort; slow movement; groups of 2–60 sharing a crevice; diurnal; CITES Appendix II and
   protection by law in South Africa:
-  [*Cordylus cataphractus* — Animal Diversity Web](https://animaldiversity.org/accounts/Cordylus_cataphractus/)
+  [_Cordylus cataphractus_ — Animal Diversity Web](https://animaldiversity.org/accounts/Cordylus_cataphractus/)
   (a university's species account; it summarizes the primary literature)
 - Tail-biting behavior and grouping behavior in the primary literature: Mouton, P. le F. N., Flemming, A. F.
   & Kanga, E. M. (1999) "Grouping behaviour, tail-biting behaviour and sexual dimorphism in the armadillo
-  lizard (*Cordylus cataphractus*) from South Africa." *Journal of Zoology* 249(1), 1–10.
+  lizard (_Cordylus cataphractus_) from South Africa." _Journal of Zoology_ 249(1), 1–10.
   [doi:10.1111/j.1469-7998.1999.tb01055.x](https://doi.org/10.1111/j.1469-7998.1999.tb01055.x) (bibliographic
   details confirmed with Crossref. The full text could not be read, so the details of the posture are taken
   from the Animal Diversity Web account, not from this paper)
 - The thick squarish scales of the back, the spiny tail, the yellow underside with a blackish pattern, the
-  distribution, the genus *Ouroborus* (moved out of *Cordylus* in 2011) and its name, and the pet trade in
+  distribution, the genus _Ouroborus_ (moved out of _Cordylus_ in 2011) and its name, and the pet trade in
   wild animals now being illegal:
   [Armadillo girdled lizard — Wikipedia](https://en.wikipedia.org/wiki/Armadillo_girdled_lizard)
 - A slow-moving, heavily armored, rock-dwelling sit-and-wait forager that waits close to its crevice; "active"
   lizards sit with the body exposed outside the crevice; basking places are mentioned once ("competition for
   suitable basking places"): Broeckhoven, C. & Mouton, P. le F. N. (2015) "Some Like It Hot: Camera Traps
   Unravel the Effects of Weather Conditions and Predator Presence on the Activity Levels of Two Lizards."
-  *PLoS ONE* 10(9), e0137428.
+  _PLoS ONE_ 10(9), e0137428.
   [doi:10.1371/journal.pone.0137428](https://doi.org/10.1371/journal.pone.0137428) (read through PubMed Central.
   It does not describe basking postures or tail-biting)
 - Group living and termite foraging: Shuttleworth, C., Mouton, P. le F. N. & van Wyk, J. H. (2008) "Group size
-  and termite consumption in the armadillo lizard, *Cordylus cataphractus*." *Amphibia-Reptilia* 29(2),
+  and termite consumption in the armadillo lizard, _Cordylus cataphractus_." _Amphibia-Reptilia_ 29(2),
   171–176. [doi:10.1163/156853808784125045](https://doi.org/10.1163/156853808784125045) (bibliographic details
   confirmed with Crossref; the full text was not read)
 

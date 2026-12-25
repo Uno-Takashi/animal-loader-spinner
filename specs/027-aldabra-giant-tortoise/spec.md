@@ -14,13 +14,13 @@ accurately. Color and mono. One spec per reptile.)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Aldabra giant tortoise / アルダブラゾウガメ |
-| Scientific name | *Aldabrachelys gigantea* (older names in the sources: *Geochelone gigantea*, *Dipsochelys dussumieri*) |
-| Classification | Testudines, Cryptodira, Testudinidae |
-| Distribution | Endemic to the Seychelles; the main population lives on Aldabra Atoll |
-| Why chosen | One of the two living giant tortoises and a star of Japanese zoos, where visitors meet it up close |
+|                              |                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| English name / Japanese name | Aldabra giant tortoise / アルダブラゾウガメ                                                            |
+| Scientific name              | _Aldabrachelys gigantea_ (older names in the sources: _Geochelone gigantea_, _Dipsochelys dussumieri_) |
+| Classification               | Testudines, Cryptodira, Testudinidae                                                                   |
+| Distribution                 | Endemic to the Seychelles; the main population lives on Aldabra Atoll                                  |
+| Why chosen                   | One of the two living giant tortoises and a star of Japanese zoos, where visitors meet it up close     |
 
 What makes this species distinctive (what goes into the motion and the look):
 
@@ -44,11 +44,11 @@ neck show; the shell is plain.
 
 ## Behavior options (`behavior`)
 
-| ID | Name | What it does | Default |
-| --- | --- | --- | --- |
-| `walk` | Walk with the shell held high | It walks slowly on fully extended, vertical legs with the shell clear of the ground. The touchdown order is left hind → left fore → right hind → right fore, the two diagonal limbs touch down almost together, and the body pitches slightly | ✔ |
-| `neck-stretch` | Stretch the neck up | Standing still, it raises its long neck and extends it fully upward, as when browsing on branches, reaches a little further twice, and lowers it again | |
-| `withdraw` | Withdraw the head | Standing still, it quickly lowers its head to the front opening of the shell and pulls it straight back inside, stays hidden for a moment, brings the head out partway and pauses, then brings it fully out and raises the neck again | |
+| ID             | Name                          | What it does                                                                                                                                                                                                                                  | Default |
+| -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `walk`         | Walk with the shell held high | It walks slowly on fully extended, vertical legs with the shell clear of the ground. The touchdown order is left hind → left fore → right hind → right fore, the two diagonal limbs touch down almost together, and the body pitches slightly | ✔       |
+| `neck-stretch` | Stretch the neck up           | Standing still, it raises its long neck and extends it fully upward, as when browsing on branches, reaches a little further twice, and lowers it again                                                                                        |         |
+| `withdraw`     | Withdraw the head             | Standing still, it quickly lowers its head to the front opening of the shell and pulls it straight back inside, stays hidden for a moment, brings the head out partway and pauses, then brings it fully out and raises the neck again         |         |
 
 The three are separate behaviors and are not mixed: walking is locomotion, stretching the neck up is feeding
 (reaching for food) and withdrawing the head is defense.
@@ -59,11 +59,11 @@ It is treated as a wild species, with only the one wild type. No color morph tha
 known by a trade name could be found in the sources. The differences in shell shape between animals that
 graze and animals that browse, and between the sexes, are not drawn.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | A plain gray-brown, high-domed shell with no pattern. The head, neck, limbs and tail are gray | ✔ |
+| ID       | Name               | Appearance                                                                                    | Default |
+| -------- | ------------------ | --------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | A plain gray-brown, high-domed shell with no pattern. The head, neck, limbs and tail are gray | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a giant tortoise walking with its shell held high (Priority: P1)
 
@@ -155,7 +155,7 @@ colors) does not.
   far side keep their own darker gray. With a translucent second color the edge is still that color, but it
   shows as a paler rim, as every overlap between two skin-colored parts does (the leg lies on top of its edge).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -214,7 +214,7 @@ colors) does not.
   gray), the edge of the near legs (always the color of the skin, including a skin color given through
   `secondaryColor`; paper in mono), eye (dark).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -270,7 +270,7 @@ colors) does not.
   and short, thick legs:
   [Dipsochelys dussumieri — Animal Diversity Web](https://animaldiversity.org/accounts/Dipsochelys_dussumieri/)
   (the account is filed under an older name of this species and says it was previously known as
-  *Geochelone gigantea*)
+  _Geochelone gigantea_)
 - Dark gray to black, highly domed, thick carapace; a small neck plate that is usually visible; the hind legs
   "cylindrical and columnar like those of an elephant", covered with thick scales; the head relatively small
   and pointed; knocking over small trees and shrubs; wallowing in mud:
@@ -294,7 +294,7 @@ colors) does not.
   [Turtle shell — Wikipedia](https://en.wikipedia.org/wiki/Turtle_shell)
 - The gait of chelonians (at times only two feet on the ground; the body pitching and rolling through about
   10°): Jayes, A. S. & Alexander, R. McN. (1980) "The gaits of chelonians: walking techniques for very low
-  speeds." *Journal of Zoology* 191(3), 353–378.
+  speeds." _Journal of Zoology_ 191(3), 353–378.
   [doi:10.1111/j.1469-7998.1980.tb01464.x](https://doi.org/10.1111/j.1469-7998.1980.tb01464.x)
   (bibliographic details and abstract checked against Crossref. A study of three chelonian species; whether
   this species is among them is unconfirmed. The full text was not read. The touchdown order and the pairing

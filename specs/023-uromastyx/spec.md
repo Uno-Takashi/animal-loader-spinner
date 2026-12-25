@@ -15,16 +15,16 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Spiny-tailed lizard (Saharan spiny-tailed lizard, Saharan uromastyx) / トゲオアガマ (サハラトゲオアガマ; sold as "ゲイリートゲオアガマ") |
-| Scientific name | *Uromastyx geyri* |
-| Classification | Squamata, Agamidae |
-| Distribution | Rocky desert in parts of Algeria, Mali and Niger |
-| Why chosen | Spiny-tailed lizards are imported into Japan as pets. The Saharan species is the one whose bright red and yellow males are sold by color; it stands for the genus here |
+|                              |                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Spiny-tailed lizard (Saharan spiny-tailed lizard, Saharan uromastyx) / トゲオアガマ (サハラトゲオアガマ; sold as "ゲイリートゲオアガマ")                               |
+| Scientific name              | _Uromastyx geyri_                                                                                                                                                      |
+| Classification               | Squamata, Agamidae                                                                                                                                                     |
+| Distribution                 | Rocky desert in parts of Algeria, Mali and Niger                                                                                                                       |
+| Why chosen                   | Spiny-tailed lizards are imported into Japan as pets. The Saharan species is the one whose bright red and yellow males are sold by color; it stands for the genus here |
 
 The species ID is `uromastyx` (the genus name, which keepers use as the common name). The spinner draws one
-species, *Uromastyx geyri*; it does not mix in the features of other species of the genus.
+species, _Uromastyx geyri_; it does not mix in the features of other species of the genus.
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -42,10 +42,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `tail-lash` | Tail lash | Lashes the spiny tail from side to side in bursts, as it does to drive off an attacker. The lash travels down the tail like a whip. The body colors stay bright | ✔ |
-| `bask` | Basking | Lies still and warms up: the dull, dark body turns bright and the spots on the back and the seams of the tail come out, stays bright for a while, then the cycle starts over. The tail does not move | |
+| ID          | Name      | Description                                                                                                                                                                                          | Default |
+| ----------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `tail-lash` | Tail lash | Lashes the spiny tail from side to side in bursts, as it does to drive off an attacker. The lash travels down the tail like a whip. The body colors stay bright                                      | ✔       |
+| `bask`      | Basking   | Lies still and warms up: the dull, dark body turns bright and the spots on the back and the seams of the tail come out, stays bright for a while, then the cycle starts over. The tail does not move |         |
 
 In either behavior, the torso breathes.
 
@@ -54,18 +54,18 @@ mixed: the tail does not lash while basking, and the colors do not dull while la
 
 ## Morph options (`morph`)
 
-*Uromastyx geyri* has no morphs fixed by captive breeding. The options below are **natural color forms of
+_Uromastyx geyri_ has no morphs fixed by captive breeding. The options below are **natural color forms of
 wild animals, not breeds**: the two color forms of dominant adult males, which the trade sells by color
 ("red", "yellow"), and the tan coloration of most other individuals (females included). Only the colors
 differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `red` | Red | Reddish to pumpkin orange, with lighter yellow-orange spots on the back (a dominant male) | ✔ |
-| `yellow` | Yellow | Bright yellow, with lighter pale-yellow spots on the back (a dominant male) | |
-| `tan` | Tan | Pale tan, with brown freckles on the back (most individuals; females are this color) | |
+| ID       | Name   | Appearance                                                                                | Default |
+| -------- | ------ | ----------------------------------------------------------------------------------------- | ------- |
+| `red`    | Red    | Reddish to pumpkin orange, with lighter yellow-orange spots on the back (a dominant male) | ✔       |
+| `yellow` | Yellow | Bright yellow, with lighter pale-yellow spots on the back (a dominant male)               |         |
+| `tan`    | Tan    | Pale tan, with brown freckles on the back (most individuals; females are this color)      |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a spiny-tailed lizard by its spiny tail and the tail lash (Priority: P1)
 
@@ -150,7 +150,7 @@ change and that the shape does not.
   tail seams fading in and out, and the breathing).
 - At the widest point of the lash, the tail tip must stay inside the frame.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -199,7 +199,7 @@ change and that the shape does not.
 - **Palette**: body (red-orange), spots (lighter), tail seams (darker), eyes (dark), and the dull shade of the
   body used while it is cool.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -217,7 +217,7 @@ change and that the shape does not.
 
 ## Assumptions
 
-- The genus *Uromastyx* has more than a dozen species. This spinner draws *Uromastyx geyri* because it is the
+- The genus _Uromastyx_ has more than a dozen species. This spinner draws _Uromastyx geyri_ because it is the
   species sold by color form (red, yellow). Which species of the genus is the most common in the Japanese
   trade could not be confirmed with figures (see Sources).
 - The default (Red) is the color of a large dominant male. In nature most individuals are tan; the default
@@ -235,7 +235,7 @@ change and that the shape does not.
   explanations for the spines; it could not be confirmed as an observation, in this species or in the genus.
   It would also require drawing scenery (a burrow), which the spinners do not do.
 - Flattening the body against the ground while basking is not drawn. It could not be confirmed for this genus
-  (the source found for that posture describes a different lizard, *Uta stansburiana*).
+  (the source found for that posture describes a different lizard, _Uta stansburiana_).
 
 ## Sources
 
@@ -257,36 +257,36 @@ Every URL below was opened on 2026-12-24 and returned HTTP 200 unless noted.
   attackers"; "individuals change colour according to temperature and time of day":
   [The Tet Zoo Guide to Mastigures — Tetrapod Zoology (D. Naish)](https://www.tetzoo.com/blog/2018/8/28/the-tet-zoo-guide-to-mastigures)
   (a zoologist's review article about the genus, not a primary observation; it does not single out
-  *U. geyri*)
+  _U. geyri_)
 - The tail "is able to be swung at an attacker with great velocity, usually accompanied by hissing"; "During
   cool weather they appear dull and dark, but the colors become lighter in warm weather, especially when
   basking": [Uromastyx — Wikipedia](https://en.wikipedia.org/wiki/Uromastyx) (the article cites Capula &
-  Behler (1989) *Simon & Schuster's Guide to Reptiles and Amphibians of the World* for the tail, and a
+  Behler (1989) _Simon & Schuster's Guide to Reptiles and Amphibians of the World_ for the tail, and a
   hobbyist website for the color change; neither was read directly)
 - The Japanese name サハラトゲオアガマ; "体形は太く扁平" (the body is thick and flattened); "外敵に襲われると尾を振ったり
   …威嚇したり、巣穴へ急いで逃げ込んだりする" (when attacked it swings its tail, threatens, or hurries into its burrow);
   the uses of the spiny tail given as hypotheses (a lid for the burrow, an anchor against the burrow wall, a
   weapon); imported into Japan as pets:
   [トゲオアガマ属 — Wikipedia (Japanese)](https://ja.wikipedia.org/wiki/%E3%83%88%E3%82%B2%E3%82%AA%E3%82%A2%E3%82%AC%E3%83%9E%E5%B1%9E)
-  (it cites Ebinuma (2005) and Futaki (2009) in *Creeper* No. 46; neither was read directly)
+  (it cites Ebinuma (2005) and Futaki (2009) in _Creeper_ No. 46; neither was read directly)
 - Basking outside the burrow, using the spiny tail to defend itself when attacked outside the burrow, "the
   colors also change with stress level and body temperature" — in a related species of the same genus,
-  *Uromastyx acanthinura*:
+  _Uromastyx acanthinura_:
   [Uromastyx acanthinura — Animal Diversity Web](https://animaldiversity.org/accounts/Uromastyx_acanthinura/)
 
 What could not be confirmed:
 
 - **No primary literature (field study or paper) was found for the tail lash, the basking color change or the
-  burrow blocking in *Uromastyx geyri* itself.** All three statements come from secondary sources about the
+  burrow blocking in _Uromastyx geyri_ itself.** All three statements come from secondary sources about the
   genus as a whole, or about related species. A Crossref search for papers on tail use in burrow defense by
-  *Uromastyx* returned nothing relevant, so no DOI is cited.
+  _Uromastyx_ returned nothing relevant, so no DOI is cited.
 - That the tail is used to block the burrow entrance: only reported as "is said to" (Tet Zoo), as one of
   several hypotheses (Japanese Wikipedia) and as sleeping "with their tails closest to the opening" (English
   Wikipedia, citing a book that was not read). It is therefore not drawn.
-- Which *Uromastyx* species is the most common in the Japanese pet trade, and whether the red or the yellow
+- Which _Uromastyx_ species is the most common in the Japanese pet trade, and whether the red or the yellow
   form is the more common one in Japan: no figures were found. Two pages that might bear on this could not be
   opened from the working environment (HTTP 403) and are **not** used as sources: a CITES Animals Committee
-  document on the trade in *Uromastyx* (`cites.org/sites/default/files/eng/com/ac/22/E22-10-2-A6d.pdf`) and
+  document on the trade in _Uromastyx_ (`cites.org/sites/default/files/eng/com/ac/22/E22-10-2-A6d.pdf`) and
   the product pages of a Japanese reptile shop that lists "ゲイリートゲオアガマ" by color.
 - A zoo page about this species (Phoenix Zoo, "Saharan spiny-tailed lizard") also returned HTTP 403 and is not
   used.

@@ -26,11 +26,11 @@ The steps of a release, one by one, are the skill
 
 ## Overview
 
-| Target | What | How | Who acts |
-| --- | --- | --- | --- |
-| npm, package `reptiles-spinner` | `dist/`, `README.md`, `LICENSE`, `package.json` | First version: by hand. Later versions: the workflow `Package / Release` (`.github/workflows/package-release.yml`) on a `v*` tag, with npm trusted publishing | Owner: the first publish, the trusted publisher, approving each deployment to the environment `npm` |
-| GitHub release | The tarball the workflow packed from the tag (the very file it published; for `0.1.0`, a second packing of the same commit, since that version is published by hand), with the version's section of `CHANGELOG.md` as the notes | The same workflow, after npm has the version | Nobody after the tag |
-| Catalog, <https://uno-takashi.github.io/reptiles-spinner/> | Storybook with every species | `Storybook / Deploy` on every push to `main` that touches the package | Nobody |
+| Target                                                     | What                                                                                                                                                                                                                            | How                                                                                                                                                           | Who acts                                                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| npm, package `reptiles-spinner`                            | `dist/`, `README.md`, `LICENSE`, `package.json`                                                                                                                                                                                 | First version: by hand. Later versions: the workflow `Package / Release` (`.github/workflows/package-release.yml`) on a `v*` tag, with npm trusted publishing | Owner: the first publish, the trusted publisher, approving each deployment to the environment `npm` |
+| GitHub release                                             | The tarball the workflow packed from the tag (the very file it published; for `0.1.0`, a second packing of the same commit, since that version is published by hand), with the version's section of `CHANGELOG.md` as the notes | The same workflow, after npm has the version                                                                                                                  | Nobody after the tag                                                                                |
+| Catalog, <https://uno-takashi.github.io/reptiles-spinner/> | Storybook with every species                                                                                                                                                                                                    | `Storybook / Deploy` on every push to `main` that touches the package                                                                                         | Nobody                                                                                              |
 
 What `Package / Release` checks, what it refuses and why it has two jobs is in
 [`.github/AGENTS.md`](../.github/AGENTS.md). In short: a tag is released only when it is `v` + the version
@@ -47,13 +47,13 @@ Versions follow Semantic Versioning; what counts as a patch, a minor and a break
 The package is what `pnpm pack` writes: the files named by `files` in `package.json` (`dist`), plus the
 three files every package carries.
 
-| In the package | Not in the package |
-| --- | --- |
-| `package.json` | `src/` (sources, stories, sample artwork) |
-| `README.md` (it becomes the package's page on npmjs.com) | `tests/`, `scripts/`, `.storybook/` |
-| `LICENSE` | `specs/`, `docs/`, `CHANGELOG.md`, `AGENTS.md` |
+| In the package                                                       | Not in the package                                                            |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `package.json`                                                       | `src/` (sources, stories, sample artwork)                                     |
+| `README.md` (it becomes the package's page on npmjs.com)             | `tests/`, `scripts/`, `.storybook/`                                           |
+| `LICENSE`                                                            | `specs/`, `docs/`, `CHANGELOG.md`, `AGENTS.md`                                |
 | `dist/index.js` (the only JavaScript file; ES modules, not minified) | `.github/`, `.claude/`, `.specify/`, `.devcontainer/` and every other dotfile |
-| `dist/**/*.d.ts` (the type definitions) | Source maps |
+| `dist/**/*.d.ts` (the type definitions)                              | Source maps                                                                   |
 
 At the time of writing that is 43 files, 126 kB packed and 522 kB unpacked.
 
@@ -131,20 +131,20 @@ What it needs:
 The fields on npmjs.com (the package's **Settings**, **Trusted publishing**, **GitHub Actions**), with this
 repository's values:
 
-| Field | Value |
-| --- | --- |
-| Organization or user | `Uno-Takashi` |
-| Repository | `reptiles-spinner` |
-| Workflow filename | `package-release.yml` (the file name only, not the path) |
-| Environment name | `npm` |
-| Allowed actions | `npm stage publish` is always allowed; also allow **`npm publish`** |
+| Field                | Value                                                               |
+| -------------------- | ------------------------------------------------------------------- |
+| Organization or user | `Uno-Takashi`                                                       |
+| Repository           | `reptiles-spinner`                                                  |
+| Workflow filename    | `package-release.yml` (the file name only, not the path)            |
+| Environment name     | `npm`                                                               |
+| Allowed actions      | `npm stage publish` is always allowed; also allow **`npm publish`** |
 
 - "All fields are case-sensitive and must be exact", and "npm does not verify your trusted publisher
   configuration when you save it": a mistake shows only when the workflow publishes.
 - **A new configuration expires after 2 days without a publish.** "A newly created trusted publisher
   configuration must complete its first successful publish within 2 days." After that it "can no longer be
   used or edited" and has to be deleted and created again. The version published by hand does not use it,
-  so the configuration is created right before the tag of the *second* version, not earlier.
+  so the configuration is created right before the tag of the _second_ version, not earlier.
 - **Allowed actions.** A configuration created after 2026-09-03 allows only `npm stage publish` unless
   `npm publish` is also selected. `Package / Release` runs `npm publish`, so that box has to be ticked. The
   human check in this design is the GitHub environment `npm` (a required reviewer approves the job before

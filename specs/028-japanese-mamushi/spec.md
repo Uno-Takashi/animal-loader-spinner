@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Japanese mamushi, Japanese pit viper / ニホンマムシ (マムシ) |
-| Scientific name | *Gloydius blomhoffii* |
-| Classification | Squamata, Viperidae (subfamily Crotalinae, the pit vipers) |
-| Distribution | Japan only: Hokkaido, Honshu, Shikoku, Kyushu and nearby islands (not the Ryukyu Islands). Forests, thickets, paddy fields and stream sides from the lowlands to the mountains, often near water |
-| Why chosen | The best-known venomous snake of Japan. It is not a pet: it is a wild animal that almost everyone in Japan knows by name and by its coin-shaped pattern |
+|                              |                                                                                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| English name / Japanese name | Japanese mamushi, Japanese pit viper / ニホンマムシ (マムシ)                                                                                                                                     |
+| Scientific name              | _Gloydius blomhoffii_                                                                                                                                                                            |
+| Classification               | Squamata, Viperidae (subfamily Crotalinae, the pit vipers)                                                                                                                                       |
+| Distribution                 | Japan only: Hokkaido, Honshu, Shikoku, Kyushu and nearby islands (not the Ryukyu Islands). Forests, thickets, paddy fields and stream sides from the lowlands to the mountains, often near water |
+| Why chosen                   | The best-known venomous snake of Japan. It is not a pet: it is a wild animal that almost everyone in Japan knows by name and by its coin-shaped pattern                                          |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -43,11 +43,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `tail-vibrate` | Vibrate the tail | Coiled, it raises its neck, draws its head back, and vibrates the tip of its tail in two short bursts per cycle. The tail is still between the bursts (no tongue, no leaves) | ✔ |
-| `tongue-flick` | Tongue flick | Coiled with the head raised, it flicks its dark forked tongue in and out twice per cycle while the head slowly tilts a little up and down. The tail is still | |
-| `ambush` | Ambush among fallen leaves | Coiled with its head held low on the coil, it lies still among fallen leaves. Leaves drift down and settle around it; only its sides move a little with each breath (no tail vibration, no tongue) | |
+| ID             | Name                       | Description                                                                                                                                                                                        | Default |
+| -------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `tail-vibrate` | Vibrate the tail           | Coiled, it raises its neck, draws its head back, and vibrates the tip of its tail in two short bursts per cycle. The tail is still between the bursts (no tongue, no leaves)                       | ✔       |
+| `tongue-flick` | Tongue flick               | Coiled with the head raised, it flicks its dark forked tongue in and out twice per cycle while the head slowly tilts a little up and down. The tail is still                                       |         |
+| `ambush`       | Ambush among fallen leaves | Coiled with its head held low on the coil, it lies still among fallen leaves. Leaves drift down and settle around it; only its sides move a little with each breath (no tail vibration, no tongue) |         |
 
 "Vibrate the tail" is a warning that advertises the snake, and "ambush" is concealment: they mean opposite
 things and are not mixed within one behavior. It does not blink in any behavior.
@@ -58,13 +58,13 @@ The Japanese mamushi is a wild species and has no morphs fixed in captive breedi
 **natural color variations** found in wild populations, not breeds. Only the colors differ; the shape and the
 motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | Dark-rimmed blotches on a yellowish-brown ground | ✔ |
-| `red` | Red (akamamushi) | A strongly reddish-brown individual, called "akamamushi" (赤まむし) in Japan. The pattern is the same | |
-| `melanistic` | Melanistic | A rare form whose whole body is black. The pattern is barely visible | |
+| ID           | Name             | Appearance                                                                                            | Default |
+| ------------ | ---------------- | ----------------------------------------------------------------------------------------------------- | ------- |
+| `normal`     | Normal           | Dark-rimmed blotches on a yellowish-brown ground                                                      | ✔       |
+| `red`        | Red (akamamushi) | A strongly reddish-brown individual, called "akamamushi" (赤まむし) in Japan. The pattern is the same |         |
+| `melanistic` | Melanistic       | A rare form whose whole body is black. The pattern is barely visible                                  |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a mamushi by its coil, its head and its vibrating tail (Priority: P1)
 
@@ -152,7 +152,7 @@ change and that the shape does not.
 - The Melanistic variation is dark all over. It must still be distinguishable from a dark background (a color
   shifted away from pure black is used).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -208,7 +208,7 @@ change and that the shape does not.
 - **Palette**: body (yellowish brown), blotch rims and stripe (dark brown), blotch middles (brown), eye and
   the thin lines that separate overlapping parts (pale), tongue and pupil (dark brown), leaves (russet).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -274,19 +274,19 @@ change and that the shape does not.
   [Gloydius blomhoffii — Wikipedia](https://en.wikipedia.org/wiki/Gloydius_blomhoffii)
 - Ambushing behavior of free-ranging mamushi recorded on video in the field: Kodama, T. & Mori, A. (2023) "How
   important is temperature for strike success of ectotherms? Thermal effects on predator–prey interactions of
-  free-ranging pit vipers (*Gloydius blomhoffii*)." *Ethology* 129(12), 641–648.
+  free-ranging pit vipers (_Gloydius blomhoffii_)." _Ethology_ 129(12), 641–648.
   [doi:10.1111/eth.13400](https://doi.org/10.1111/eth.13400) (bibliographic details and abstract confirmed
   with Crossref; the full text was not read. The abstract says ambushing snakes were recorded; it does not
   mention leaf litter)
 - Distribution throughout Japan except Okinawa, prey (rodents, frogs, newts): Mori, A. (2021) "Ecological
-  Traits of a Common Japanese Pit Viper, the Mamushi (*Gloydius blomhoffii*), in Kyoto, with a Brief
-  Geographic Comparison." *Current Herpetology* 40(1), 92–102.
+  Traits of a Common Japanese Pit Viper, the Mamushi (_Gloydius blomhoffii_), in Kyoto, with a Brief
+  Geographic Comparison." _Current Herpetology_ 40(1), 92–102.
   [doi:10.5358/hsj.40.92](https://doi.org/10.5358/hsj.40.92) (bibliographic details and abstract confirmed
   with Crossref; the full text was not read)
 - Tail vibration as a defensive behavior that is widespread among vipers and colubrids, and its difference
   from caudal luring: [Tail vibration — Wikipedia](https://en.wikipedia.org/wiki/Tail_vibration)
 - The forked tongue and scent detection in snakes in general: Schwenk, K. (1994) "Why Snakes Have Forked
-  Tongues." *Science* 263(5153), 1573–1577.
+  Tongues." _Science_ 263(5153), 1573–1577.
   [doi:10.1126/science.263.5153.1573](https://doi.org/10.1126/science.263.5153.1573) (bibliographic details
   confirmed with Crossref; not about this species)
 
@@ -294,7 +294,7 @@ What could not be confirmed:
 
 - **No primary ethology paper on tail vibration in this species was found.** The behavior is stated by the
   Japanese Wikipedia article and by the Honda field guide page; a field study of a related species
-  (*Gloydius shedaoensis*; Shine et al. 2002, *Copeia*,
+  (_Gloydius shedaoensis_; Shine et al. 2002, _Copeia_,
   843–850, [doi:10.1643/0045-8511(2002)002\[0843:AROFRP\]2.0.CO;2](https://doi.org/10.1643/0045-8511%282002%29002%5B0843:AROFRP%5D2.0.CO;2),
   bibliographic details confirmed with Crossref) reports tail vibration as a display, but it is not about the
   Japanese mamushi. How the sound is produced, the frequency and the duration were not confirmed.

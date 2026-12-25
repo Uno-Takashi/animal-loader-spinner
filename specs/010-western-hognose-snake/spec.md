@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Western hognose snake (Plains hog-nosed snake) / セイブシシバナヘビ |
-| Scientific name | *Heterodon nasicus* |
-| Classification | Squamata, Colubridae |
-| Distribution | From southern Canada through the central United States to northern Mexico. Dry prairies with sandy or gravelly soil |
-| Why chosen | A pet snake loved for its upturned snout and its short, stout build. It has a trick no other species here has: playing dead |
+|                              |                                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Western hognose snake (Plains hog-nosed snake) / セイブシシバナヘビ                                                         |
+| Scientific name              | _Heterodon nasicus_                                                                                                         |
+| Classification               | Squamata, Colubridae                                                                                                        |
+| Distribution                 | From southern Canada through the central United States to northern Mexico. Dry prairies with sandy or gravelly soil         |
+| Why chosen                   | A pet snake loved for its upturned snout and its short, stout build. It has a trick no other species here has: playing dead |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -44,11 +44,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `play-dead` | Play dead | Writhes, then turns about its long axis, from head to tail, until it lies belly-up and shows the black belly. It opens its mouth, lets its tongue hang out and lies still, and then turns on the same way, from the head, until it lies on its belly again (no spread neck, no lunge) | ✔ |
-| `hood-bluff` | Hood bluff | Lying on its belly, it flattens its neck and ripples it slightly with each hiss. Twice per cycle it lunges a short way with the mouth closed and pulls back (it does not roll over and does not open its mouth) | |
-| `dig` | Dig with the snout | Lying on its belly, it sweeps its head from side to side while pushing the snout forward, throwing grains of sand to either side (no spread neck, it does not roll over) | |
+| ID           | Name               | Description                                                                                                                                                                                                                                                                           | Default |
+| ------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `play-dead`  | Play dead          | Writhes, then turns about its long axis, from head to tail, until it lies belly-up and shows the black belly. It opens its mouth, lets its tongue hang out and lies still, and then turns on the same way, from the head, until it lies on its belly again (no spread neck, no lunge) | ✔       |
+| `hood-bluff` | Hood bluff         | Lying on its belly, it flattens its neck and ripples it slightly with each hiss. Twice per cycle it lunges a short way with the mouth closed and pulls back (it does not roll over and does not open its mouth)                                                                       |         |
+| `dig`        | Dig with the snout | Lying on its belly, it sweeps its head from side to side while pushing the snout forward, throwing grains of sand to either side (no spread neck, it does not roll over)                                                                                                              |         |
 
 "Hood bluff" is a bluff meant to drive the opponent away; "play dead" is the passive defense used when that
 bluff has failed. Their meanings differ. "Dig with the snout" is foraging and burrowing, not defense. They are
@@ -59,15 +59,15 @@ never mixed within one behavior. It does not blink in any behavior.
 These were chosen from the color variants fixed in captive breeding: single-gene morphs whose trade names are
 widely used. Only the colors and the number of blotches differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | Dark brown squarish blotches on a tan ground. The belly is black | ✔ |
-| `albino` | Albino | Produces no black pigment (melanin). Orange blotches on a pale yellow-orange ground. The eyes are red to pink, and the belly is not black either | |
-| `anaconda` | Anaconda (Conda) | Fewer blotches: the dorsal blotches are small and widely spaced. The colors are the same as Normal, and the belly is black | |
-| `arctic` | Arctic | High contrast: blackish-brown blotches stand out on a pale, grayish ground | |
-| `axanthic` | Axanthic | Less yellow pigment: dark gray to black blotches on a gray ground | |
+| ID         | Name             | Appearance                                                                                                                                       | Default |
+| ---------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `normal`   | Normal           | Dark brown squarish blotches on a tan ground. The belly is black                                                                                 | ✔       |
+| `albino`   | Albino           | Produces no black pigment (melanin). Orange blotches on a pale yellow-orange ground. The eyes are red to pink, and the belly is not black either |         |
+| `anaconda` | Anaconda (Conda) | Fewer blotches: the dorsal blotches are small and widely spaced. The colors are the same as Normal, and the belly is black                       |         |
+| `arctic`   | Arctic           | High contrast: blackish-brown blotches stand out on a pale, grayish ground                                                                       |         |
+| `axanthic` | Axanthic         | Less yellow pigment: dark gray to black blotches on a gray ground                                                                                |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a hognose snake by playing dead on its back (Priority: P1)
 
@@ -194,7 +194,7 @@ change and that the shape does not.
   stretch is only a little narrower than the body (the same proportion as the head halfway through its
   turn). The eye that passes around the edge is squashed away just inside the outline.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -262,7 +262,7 @@ change and that the shape does not.
 - **Palette**: body (tan), blotches (dark brown), belly (near black), eyes (dark), inside of the mouth (pale
   pink), tongue (dark red). The colors change per morph.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -324,7 +324,7 @@ change and that the shape does not.
   encountered in the field; the latency to the onset of death-feigning and its duration were measured. Larger
   snakes death-feigned for longer, and death feints started sooner at higher temperatures): Durso, A. M. &
   Mullin, S. J. (2014) "Intrinsic and Extrinsic Factors Influence Expression of Defensive Behavior in Plains
-  Hog-Nosed Snakes (*Heterodon nasicus*)." *Ethology* 120(2), 140–148.
+  Hog-Nosed Snakes (_Heterodon nasicus_)." _Ethology_ 120(2), 140–148.
   [doi:10.1111/eth.12188](https://doi.org/10.1111/eth.12188) (bibliographic details and abstract confirmed
   with Crossref. The full text could not be read; the publisher's page answers 403 to automated requests)
 - The pose of playing dead (rolls onto its back, mouth agape, tongue lolling), flattening the ribs of the neck
@@ -345,7 +345,7 @@ change and that the shape does not.
   fails, using the upturned nose to dig for toads buried in the sand, about 40 dorsal spots, dark brown bands
   across the top of the head and behind the eyes, the range, the preference for dry sandy areas, the larger
   teeth at the back of the mouth and the extremely mild venom:
-  [*Heterodon nasicus* — Animal Diversity Web](https://animaldiversity.org/accounts/Heterodon_nasicus/)
+  [_Heterodon nasicus_ — Animal Diversity Web](https://animaldiversity.org/accounts/Heterodon_nasicus/)
   (a university museum's account. It also says "They are not known to bite, even in self defense")
 - A medium-sized, stocky snake (up to 60 cm in total length), the upturned scale at the tip of the nose, the
   keeled back scales, 35–40 dark blotches on a gray or tan back, the belly and the underside of the tail
@@ -359,11 +359,10 @@ change and that the shape does not.
 - Letting the tongue hang out of the mouth while playing dead, still watching the threat while appearing to
   be dead, digging in sandy soil with a sweeping, side-to-side motion of the upturned snout:
   [Hognose — Wikipedia](https://en.wikipedia.org/wiki/Hognose) (an article on the three genera called
-  hognose snakes. Playing dead is described for the North American genus *Heterodon*. The sentence on how
+  hognose snakes. Playing dead is described for the North American genus _Heterodon_. The sentence on how
   they dig has no citation attached)
 - Playing dead in the western hognose snake has been reported in a scientific journal: Kroll, J. C. (1977)
-  "Self-Wounding While Death Feigning by Western Hognose Snakes (*Heterodon nasicus*)." *Copeia* 1977(2),
-  372. [doi:10.2307/1443918](https://doi.org/10.2307/1443918) (bibliographic details confirmed with Crossref.
+  "Self-Wounding While Death Feigning by Western Hognose Snakes (_Heterodon nasicus_)." _Copeia_ 1977(2), 372. [doi:10.2307/1443918](https://doi.org/10.2307/1443918) (bibliographic details confirmed with Crossref.
   The full text could not be read. As the title says, it reports snakes wounding themselves while
   death-feigning)
 - Morphs (wild type = darker square blotches or bars from head to tail; Albino = a complete absence of
@@ -408,7 +407,7 @@ What could not be confirmed:
   either (Animal Diversity Web says only that there are dark bands across the top of the head and behind
   the eyes).
 - The well-known statement that a snake turned upright while playing dead rolls back onto its back is given
-  by Wikipedia for the genus *Heterodon* (citing Burghardt & Greene 1988, which was not opened); it was not
+  by Wikipedia for the genus _Heterodon_ (citing Burghardt & Greene 1988, which was not opened); it was not
   confirmed for the western hognose snake in particular, and it is not drawn.
 - Sweeping the head from side to side when digging rests only on Wikipedia's article on the hognose snakes,
   in a sentence without a citation; it was not confirmed in the primary literature.

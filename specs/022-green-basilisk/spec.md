@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Plumed basilisk (also green basilisk, double-crested basilisk, "Jesus Christ lizard") / グリーンバシリスク |
-| Scientific name | *Basiliscus plumifrons* |
-| Classification | Squamata, Corytophanidae |
-| Distribution | Central America: Honduras, Nicaragua, Costa Rica and Panama. It lives in trees and on rocks beside water in tropical rain forest |
-| Why chosen | Known in Japan as the lizard that runs on water, and kept for its bright green color and the sail-like crests of the male. The outline alone (crests on the head, the back and the tail) identifies it |
+|                              |                                                                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| English name / Japanese name | Plumed basilisk (also green basilisk, double-crested basilisk, "Jesus Christ lizard") / グリーンバシリスク                                                                                             |
+| Scientific name              | _Basiliscus plumifrons_                                                                                                                                                                                |
+| Classification               | Squamata, Corytophanidae                                                                                                                                                                               |
+| Distribution                 | Central America: Honduras, Nicaragua, Costa Rica and Panama. It lives in trees and on rocks beside water in tropical rain forest                                                                       |
+| Why chosen                   | Known in Japan as the lizard that runs on water, and kept for its bright green color and the sail-like crests of the male. The outline alone (crests on the head, the back and the tail) identifies it |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -41,10 +41,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `water-run` | Water run | Rears up and runs across the water surface on its hind legs: each foot slaps down onto the water, strokes backward and is pulled up and forward again, the two legs alternating. The forelegs are off the ground and the tail is held out behind | ✔ |
-| `perch` | Perching | Sits still on a branch over the water, as an ambush forager waiting on its perch. Only the breathing, a blink and the hanging tail tip move | |
+| ID          | Name      | Description                                                                                                                                                                                                                                      | Default |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `water-run` | Water run | Rears up and runs across the water surface on its hind legs: each foot slaps down onto the water, strokes backward and is pulled up and forward again, the two legs alternating. The forelegs are off the ground and the tail is held out behind | ✔       |
+| `perch`     | Perching  | Sits still on a branch over the water, as an ambush forager waiting on its perch. Only the breathing, a blink and the hanging tail tip move                                                                                                      |         |
 
 The two are opposite states (fleeing at full speed / staying motionless) and are never mixed: the legs do not
 stride while it perches, and it does not sit on the branch while it runs.
@@ -56,12 +56,12 @@ options below are the sexes of the wild type, not breeds**: the adult male and t
 different (the male carries three crests, the female only a small head crest), so they are offered under the
 `morph` option. The colors and the motion are the same in both.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (adult male) | Bright green with small bluish spots and a yellow eye. A tall crest on the head, a sail on the back and a sail on the tail | ✔ |
-| `female` | Adult female | The same colors. Only a small crest on the head; no sail on the back or on the tail | |
+| ID       | Name                | Appearance                                                                                                                 | Default |
+| -------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (adult male) | Bright green with small bluish spots and a yellow eye. A tall crest on the head, a sail on the back and a sail on the tail | ✔       |
+| `female` | Adult female        | The same colors. Only a small crest on the head; no sail on the back or on the tail                                        |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a plumed basilisk by its run across the water (Priority: P1)
 
@@ -143,7 +143,7 @@ change and that the colors do not.
 - Even with a higher speed multiplier, the blink must not look like "eyes kept shut" (the closed time is a
   very small part of the cycle), and the splashes must not flash (they grow, drift back and fade).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -166,7 +166,7 @@ change and that the colors do not.
 - **FR-009**: In the "perching" behavior, the only motions MUST be slow breathing, one blink per cycle, a slow
   sway of the hanging tail tip and a slow drift of the water below.
 - **FR-010**: Head bobbing MUST NOT be drawn in any behavior (it is reported for the common basilisk,
-  *Basiliscus basiliscus*, as a territorial threat and in courtship, but could not be confirmed for this
+  _Basiliscus basiliscus_, as a territorial threat and in courtship, but could not be confirmed for this
   species; and a threat display must not be mixed into resting or fleeing).
 - **FR-011**: It MUST NOT be shown running on the water on all four legs, standing still on the water, or
   walking on the water slowly (it stays up only while it runs).
@@ -189,7 +189,7 @@ change and that the colors do not.
 - **Palette**: body (bright green), lines (dark green: rays of the crests, mouth, pupil), spots (pale blue),
   eye (yellow), branch (brown), water (blue).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -239,36 +239,36 @@ change and that the colors do not.
   spec keeps the yellow iris)
 - Large hind feet with scaly fringes on the toes that spread on the water, running a few meters before
   sinking and swimming, the tail making up around 70 % of the total length:
-  [Basiliscus (lizard) — Wikipedia](https://en.wikipedia.org/wiki/Basiliscus_(lizard)) (about the genus)
+  [Basiliscus (lizard) — Wikipedia](<https://en.wikipedia.org/wiki/Basiliscus_(lizard)>) (about the genus)
 - Running on water from hatchling to adult in this species, and the hind limb reaching much farther behind
   the hip than in front of it: Hsieh, S. T. (2003) "Three-dimensional hindlimb kinematics of water running in
-  the plumed basilisk lizard (*Basiliscus plumifrons*)." *Journal of Experimental Biology* 206(23),
+  the plumed basilisk lizard (_Basiliscus plumifrons_)." _Journal of Experimental Biology_ 206(23),
   4363–4377. [doi:10.1242/jeb.00679](https://doi.org/10.1242/jeb.00679) (bibliographic details and abstract
   confirmed with Crossref; the full text was not read)
 - Dashing across water to evade predators, and the foot moving mainly vertically downward in the first half
   of the step: Hsieh, S. T. & Lauder, G. V. (2004) "Running on water: Three-dimensional force generation by
-  basilisk lizards." *Proceedings of the National Academy of Sciences* 101(48), 16784–16788.
+  basilisk lizards." _Proceedings of the National Academy of Sciences_ 101(48), 16784–16788.
   [doi:10.1073/pnas.0405736101](https://doi.org/10.1073/pnas.0405736101) (bibliographic details and abstract
-  confirmed with Crossref; the full text was not read. The animals studied were juvenile *B. plumifrons*)
+  confirmed with Crossref; the full text was not read. The animals studied were juvenile _B. plumifrons_)
 - The step as a slap, a stroke and a recovery: Glasheen, J. W. & McMahon, T. A. (1996) "A hydrodynamic model
-  of locomotion in the Basilisk Lizard." *Nature* 380, 340–342.
+  of locomotion in the Basilisk Lizard." _Nature_ 380, 340–342.
   [doi:10.1038/380340a0](https://doi.org/10.1038/380340a0) (bibliographic details confirmed with Crossref.
   Neither the abstract nor the full text could be read, so **the names of the three phases are unconfirmed
   here**; the order "down onto the water, back, up and forward" in this spec rests on the two abstracts above.
-  The paper is about basilisks in general, studied in *B. basiliscus*)
+  The paper is about basilisks in general, studied in _B. basiliscus_)
 - Being an ambush (sit-and-wait) forager: Lattanzio, M. S. (2019) "Delayed escape responses of male
-  *Basiliscus plumifrons* (Squamata: Corytophanidae) during peak activity." *Phyllomedusa* 18(2), 185–193.
+  _Basiliscus plumifrons_ (Squamata: Corytophanidae) during peak activity." _Phyllomedusa_ 18(2), 185–193.
   [doi:10.11606/issn.2316-9079.v18i2p185-193](https://doi.org/10.11606/issn.2316-9079.v18i2p185-193)
   (bibliographic details and abstract confirmed with Crossref; the full text was not read)
 - Habitat use and daily activity in the wild: Lattanzio, M. S. & LaDuke, T. C. (2012) "Habitat Use and
-  Activity Budgets of Emerald Basilisks (*Basiliscus plumifrons*) in Northeast Costa Rica." *Copeia* 2012(3),
+  Activity Budgets of Emerald Basilisks (_Basiliscus plumifrons_) in Northeast Costa Rica." _Copeia_ 2012(3),
   465–471. [doi:10.1643/CP-11-025](https://doi.org/10.1643/CP-11-025) (bibliographic details confirmed with
   Crossref. **Neither the abstract nor the full text could be read**; it is listed as the place to look for
   perch use and displays, and no statement in this spec rests on it)
 - Head bobbing as a territorial threat and in courtship, and crests supported by elongated spines of the
   backbone: [Basiliscus basiliscus — Animal Diversity Web](https://animaldiversity.org/accounts/Basiliscus_basiliscus/)
   (an account of the **common basilisk**, a different species of the same genus. **Head bobbing could not be
-  confirmed for *B. plumifrons***, so it is not drawn: FR-010)
+  confirmed for _B. plumifrons_**, so it is not drawn: FR-010)
 - Morphs: no source describing a captive-bred color morph of this species was found (an absence of evidence,
   not a confirmation that none exists). Sexes are not morphs; they are offered as options because the sources
   above describe their different crests.

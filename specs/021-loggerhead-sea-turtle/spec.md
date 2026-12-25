@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Loggerhead sea turtle / アカウミガメ |
-| Scientific name | *Caretta caretta* |
-| Classification | Testudines, Cryptodira, Cheloniidae |
-| Distribution | The Atlantic, Pacific and Indian Oceans and the Mediterranean Sea. The North Pacific population nests only on the coast of Japan; Nagata beach on Yakushima is its largest nesting ground |
-| Why chosen | The sea turtle of Japan's nesting beaches. Japan is the only nesting ground in the North Pacific, so the animals seen off the Americas hatched on Japanese sand |
+|                              |                                                                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Loggerhead sea turtle / アカウミガメ                                                                                                                                                      |
+| Scientific name              | _Caretta caretta_                                                                                                                                                                         |
+| Classification               | Testudines, Cryptodira, Cheloniidae                                                                                                                                                       |
+| Distribution                 | The Atlantic, Pacific and Indian Oceans and the Mediterranean Sea. The North Pacific population nests only on the coast of Japan; Nagata beach on Yakushima is its largest nesting ground |
+| Why chosen                   | The sea turtle of Japan's nesting beaches. Japan is the only nesting ground in the North Pacific, so the animals seen off the Americas hatched on Japanese sand                           |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -42,11 +42,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `swim` | Swim | Beats the two fore flippers together like wings. Seen from above, a flipper sweeps back on the way down and forward on the way up, and looks shorter at the top and the bottom of the beat. The hind flippers trail behind | ✔ |
-| `breathe` | Surface to breathe | Rises with a stroke of the fore flippers, lifts the head through the surface (ripples spread around the head) while the flippers are held out, lowers the head and dives again with another stroke | |
-| `crawl` | Crawl up the beach | Hauls itself forward with the left and right fore flippers taking turns; each hind flipper moves with the opposite fore flipper. The body swings from side to side, and there is a short rest after each step | |
+| ID        | Name               | Description                                                                                                                                                                                                                | Default |
+| --------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `swim`    | Swim               | Beats the two fore flippers together like wings. Seen from above, a flipper sweeps back on the way down and forward on the way up, and looks shorter at the top and the bottom of the beat. The hind flippers trail behind | ✔       |
+| `breathe` | Surface to breathe | Rises with a stroke of the fore flippers, lifts the head through the surface (ripples spread around the head) while the flippers are held out, lowers the head and dives again with another stroke                         |         |
+| `crawl`   | Crawl up the beach | Hauls itself forward with the left and right fore flippers taking turns; each hind flipper moves with the opposite fore flipper. The body swings from side to side, and there is a short rest after each step              |         |
 
 The three belong to different situations (under water / at the surface / on land), and the swim and the crawl
 use the fore flippers in opposite ways (together / alternately), so they are separate behaviors and are not
@@ -58,11 +58,11 @@ It is a wild sea turtle (the Ministry of the Environment page in the Sources lis
 captive-bred morph is known, so there is only the wild type. Hatchlings and the differences between the sexes
 are not offered as options.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Reddish-brown carapace. The head and the flippers are orange-brown on top with pale yellowish margins | ✔ |
+| ID       | Name               | Appearance                                                                                            | Default |
+| -------- | ------------------ | ----------------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Reddish-brown carapace. The head and the flippers are orange-brown on top with pale yellowish margins | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a sea turtle flying through the water on its fore flippers (Priority: P1)
 
@@ -149,7 +149,7 @@ does not.
   head when they start.
 - In "crawl up the beach", the rests between steps are short (a long rest would look stopped).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -207,7 +207,7 @@ does not.
   margins of the head and the flippers and the tail), scales (orange-brown; the top of the head and the
   flippers), eyes (dark), water (blue; the ripples).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -274,17 +274,17 @@ does not.
   forelimbs" and is thought to produce thrust on both the upstroke and the downstroke; loggerhead forelimbs
   are wing-like flippers that produce thrust by dorsoventral flapping; freshwater turtles row, with a
   forelimb moving in phase with the opposite hind limb: Rivera, A. R. V., Wyneken, J. & Blob, R. W. (2011)
-  "Forelimb kinematics and motor patterns of swimming loggerhead sea turtles (*Caretta caretta*): are motor
-  patterns conserved in the evolution of new locomotor strategies?" *Journal of Experimental Biology*
+  "Forelimb kinematics and motor patterns of swimming loggerhead sea turtles (_Caretta caretta_): are motor
+  patterns conserved in the evolution of new locomotor strategies?" _Journal of Experimental Biology_
   214(19), 3314–3323. [doi:10.1242/jeb.057364](https://doi.org/10.1242/jeb.057364) (bibliographic details
   and abstract confirmed with Crossref; the article page was read. The animals measured were four captive
   juveniles with a carapace 59–65 mm long, not adults)
 - The fore flippers of a sea turtle produce force on both the upstroke and the downstroke, mostly as lift,
   and "act like wings rather than as oars or paddles": Davenport, J., Munks, S. A. & Oxford, P. J. (1984) "A
-  comparison of the swimming of marine and freshwater turtles." *Proceedings of the Royal Society of London.
-  Series B* 220(1221), 447–475. [doi:10.1098/rspb.1984.0013](https://doi.org/10.1098/rspb.1984.0013)
-  (bibliographic details and abstract confirmed with Crossref. The subject is young green turtles, *Chelonia
-  mydas*, not the loggerhead. The full text could not be read)
+  comparison of the swimming of marine and freshwater turtles." _Proceedings of the Royal Society of London.
+  Series B_ 220(1221), 447–475. [doi:10.1098/rspb.1984.0013](https://doi.org/10.1098/rspb.1984.0013)
+  (bibliographic details and abstract confirmed with Crossref. The subject is young green turtles, _Chelonia
+  mydas_, not the loggerhead. The full text could not be read)
 - Loggerheads crawl with an alternating gait, which leaves asymmetrical marks in the sand; green turtles
   crawl using the left and right flippers simultaneously; loggerheads have large, bulky heads, and green
   turtles much smaller ones:

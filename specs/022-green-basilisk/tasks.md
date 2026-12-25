@@ -31,23 +31,23 @@ legs half a stride apart, the splashes and the seam of the cycle
 
 ### Tests for User Story 1
 
-- [X] T001 [P] [US1] In `tests/spinners/greenBasilisk.test.tsx`, write tests that there are three crests drawn
-  as fins (FR-002), that each hind leg is three nested joints ending in long thin toes and the tail is 5
-  nested tapering segments (FR-003), that the front of the body is held raised and the forelegs are not part
-  of the stride (FR-004), that the stride goes recovery → slap → stroke → lift with the foot reaching farther
-  behind the hip than in front of it and the far leg half a stride later (FR-005, FR-006), and that the splashes are hidden at rest, the water streams and the branch is hidden
-  (FR-007)
+- [x] T001 [P] [US1] In `tests/spinners/greenBasilisk.test.tsx`, write tests that there are three crests drawn
+      as fins (FR-002), that each hind leg is three nested joints ending in long thin toes and the tail is 5
+      nested tapering segments (FR-003), that the front of the body is held raised and the forelegs are not part
+      of the stride (FR-004), that the stride goes recovery → slap → stroke → lift with the foot reaching farther
+      behind the hip than in front of it and the far leg half a stride later (FR-005, FR-006), and that the splashes are hidden at rest, the water streams and the branch is hidden
+      (FR-007)
 
 ### Implementation for User Story 1
 
-- [X] T002 [US1] In `src/spinners/GreenBasilisk.tsx`, draw the artwork seen from directly side-on in the rest
-  pose (water, branch, torso, back sail, head and neck, head crest, eye and eyelid, 5-segment tail with its
-  sail, hind legs, forelegs, splashes) (FR-001 to FR-003, FR-012)
-- [X] T003 [US1] In `src/spinners/GreenBasilisk.tsx`, write the CSS of the "water run" behavior (`rs-gb-dash`,
-  `rs-gb-rear`, `rs-gb-level`, `rs-gb-tuck`, `rs-gb-hip`, `rs-gb-knee`, `rs-gb-ankle`, `rs-gb-trail`,
-  `rs-gb-splash`, `rs-gb-flow`, `rs-gb-gone`) (FR-004 to FR-007, FR-015)
-- [X] T004 [P] [US1] In `src/spinners/GreenBasilisk.stories.tsx`, write the Playground, Mono and Showcase
-  stories
+- [x] T002 [US1] In `src/spinners/GreenBasilisk.tsx`, draw the artwork seen from directly side-on in the rest
+      pose (water, branch, torso, back sail, head and neck, head crest, eye and eyelid, 5-segment tail with its
+      sail, hind legs, forelegs, splashes) (FR-001 to FR-003, FR-012)
+- [x] T003 [US1] In `src/spinners/GreenBasilisk.tsx`, write the CSS of the "water run" behavior (`rs-gb-dash`,
+      `rs-gb-rear`, `rs-gb-level`, `rs-gb-tuck`, `rs-gb-hip`, `rs-gb-knee`, `rs-gb-ankle`, `rs-gb-trail`,
+      `rs-gb-splash`, `rs-gb-flow`, `rs-gb-gone`) (FR-004 to FR-007, FR-015)
+- [x] T004 [P] [US1] In `src/spinners/GreenBasilisk.stories.tsx`, write the Playground, Mono and Showcase
+      stories
 
 **Checkpoint**: The motion repeats seamlessly every 2 seconds
 
@@ -59,12 +59,12 @@ and the rays of the crests cut out of a single-color silhouette
 **Independent Test**: In Showcase (color and mono × light and dark background), the outline and the motion are
 visible
 
-- [X] T005 [P] [US2] In `tests/spinners/greenBasilisk.test.tsx`, write tests for the color palette and the
-  mono assignment (the body, the branch and the water are ink; the lines, the spots and the eye are paper)
-  (FR-013, FR-014)
-- [X] T006 [US2] Decide the palette (body, line, spot, eye, branch, water) in
-  `src/spinners/GreenBasilisk.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
-  dark background
+- [x] T005 [P] [US2] In `tests/spinners/greenBasilisk.test.tsx`, write tests for the color palette and the
+      mono assignment (the body, the branch and the water are ink; the lines, the spots and the eye are paper)
+      (FR-013, FR-014)
+- [x] T006 [US2] Decide the palette (body, line, spot, eye, branch, water) in
+      `src/spinners/GreenBasilisk.tsx`, and confirm in Showcase that it is distinguishable on both a white and a
+      dark background
 
 ## Phase 5: User Story 3 - Choose a behavior and a morph (Priority: P3)
 
@@ -73,30 +73,30 @@ visible
 **Independent Test**: With the `Behaviors` and `Morphs` stories (which lay out everything that can be chosen),
 check the differences in motion and in the crests
 
-- [X] T007 [P] [US3] In `tests/spinners/greenBasilisk.test.tsx`, write tests for the "perching" behavior (only
-  breathing, one short blink, the tail tip and the water move; no stride, no rearing, no splash: FR-008,
-  FR-009), for what must not be drawn (no head motion while perching, no dewlap, no row of spines: FR-010 to
-  FR-012), for the female option (FR-016) and for the handling of unknown names
-- [X] T008 [US3] Write the behaviors and the morph options into the metadata in
-  `src/spinners/GreenBasilisk.tsx`, and put the motion rules under the behavior classes
-  (`rs-gb-b-<behavior>`)
-- [X] T009 [US3] In `src/spinners/GreenBasilisk.tsx`, add the motion of the "perching" behavior
-  (`rs-gb-breathe`, `rs-gb-blink`, `rs-gb-hang`, the slow `rs-gb-flow`)
-- [X] T010 [US3] In `src/spinners/GreenBasilisk.tsx`, add the rules of the female option under
-  `rs-gb-m-female` (the sails hidden, the head crest scaled down)
-- [X] T011 [P] [US3] In `src/spinners/GreenBasilisk.stories.tsx`, add the behavior and morph controls and the
-  `Behaviors` and `Morphs` stories
+- [x] T007 [P] [US3] In `tests/spinners/greenBasilisk.test.tsx`, write tests for the "perching" behavior (only
+      breathing, one short blink, the tail tip and the water move; no stride, no rearing, no splash: FR-008,
+      FR-009), for what must not be drawn (no head motion while perching, no dewlap, no row of spines: FR-010 to
+      FR-012), for the female option (FR-016) and for the handling of unknown names
+- [x] T008 [US3] Write the behaviors and the morph options into the metadata in
+      `src/spinners/GreenBasilisk.tsx`, and put the motion rules under the behavior classes
+      (`rs-gb-b-<behavior>`)
+- [x] T009 [US3] In `src/spinners/GreenBasilisk.tsx`, add the motion of the "perching" behavior
+      (`rs-gb-breathe`, `rs-gb-blink`, `rs-gb-hang`, the slow `rs-gb-flow`)
+- [x] T010 [US3] In `src/spinners/GreenBasilisk.tsx`, add the rules of the female option under
+      `rs-gb-m-female` (the sails hidden, the head crest scaled down)
+- [x] T011 [P] [US3] In `src/spinners/GreenBasilisk.stories.tsx`, add the behavior and morph controls and the
+      `Behaviors` and `Morphs` stories
 
 ## Phase 6: Polish
 
-- [X] T012 Freeze the Showcase at several times for every behavior, look at the captures (color and mono,
-  light and dark), and fix what does not read (thicker hind legs, a smooth tapering tail instead of
-  round-capped strokes, a visible lift of the recovering foot, larger splashes, spots moved clear of the
-  thigh, the scene centered)
-- [X] T013 Confirm with `pnpm run registry && pnpm run build && pnpm run check:size` that it is 5 kB or less
-  after compression (spinner core SC-005), then restore the generated files
+- [x] T012 Freeze the Showcase at several times for every behavior, look at the captures (color and mono,
+      light and dark), and fix what does not read (thicker hind legs, a smooth tapering tail instead of
+      round-capped strokes, a visible lift of the recovering foot, larger splashes, spots moved clear of the
+      thigh, the scene centered)
+- [x] T013 Confirm with `pnpm run registry && pnpm run build && pnpm run check:size` that it is 5 kB or less
+      after compression (spinner core SC-005), then restore the generated files
 - [ ] T014 Register the species (`pnpm run registry`) and capture the Showcase video and stills and a video
-  with reduced motion for the PR's artifacts (done by the integrator)
+      with reduced motion for the PR's artifacts (done by the integrator)
 
 ## Dependencies & Execution Order
 

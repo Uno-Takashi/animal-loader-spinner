@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Frilled lizard (also frillneck lizard, frilled dragon) / エリマキトカゲ |
-| Scientific name | *Chlamydosaurus kingii* |
-| Classification | Squamata, Agamidae |
-| Distribution | Tropical savanna woodlands of northern Australia and southern New Guinea |
-| Why chosen | One of the best-known lizards in Japan. Its frill display and its run on the hind legs are unlike any other species in this library |
+|                              |                                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Frilled lizard (also frillneck lizard, frilled dragon) / エリマキトカゲ                                                             |
+| Scientific name              | _Chlamydosaurus kingii_                                                                                                             |
+| Classification               | Squamata, Agamidae                                                                                                                  |
+| Distribution                 | Tropical savanna woodlands of northern Australia and southern New Guinea                                                            |
+| Why chosen                   | One of the best-known lizards in Japan. Its frill display and its run on the hind legs are unlike any other species in this library |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -45,11 +45,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `frill-display` | Frill display | Opens the mouth wide and the frill spreads around the head as the jaw opens. The tail lashes while the frill is up. Then the frill folds back and the mouth closes | ✔ |
-| `bipedal-run` | Bipedal run | Raises the front of the body and runs on the hind legs, the forelimbs off the ground and the tail held out behind. The frill stays folded and the mouth closed | |
-| `freeze` | Freeze | Keeps the frill folded and the mouth closed, sinks low and stays motionless (relying on its cryptic colors), then rises again | |
+| ID              | Name          | Description                                                                                                                                                        | Default |
+| --------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `frill-display` | Frill display | Opens the mouth wide and the frill spreads around the head as the jaw opens. The tail lashes while the frill is up. Then the frill folds back and the mouth closes | ✔       |
+| `bipedal-run`   | Bipedal run   | Raises the front of the body and runs on the hind legs, the forelimbs off the ground and the tail held out behind. The frill stays folded and the mouth closed     |         |
+| `freeze`        | Freeze        | Keeps the frill folded and the mouth closed, sinks low and stays motionless (relying on its cryptic colors), then rises again                                      |         |
 
 The frill display (becoming conspicuous) and the freeze (staying cryptic) have opposite meanings, so they are
 separate behaviors and are not mixed. The bipedal run is drawn as the everyday foraging run, so the frill stays
@@ -61,11 +61,11 @@ The frilled lizard is a wild species; no captive-bred color morph could be confi
 one wild type can be chosen. (The frill color varies by region — red, orange, yellow to white — as natural
 geographic variation; it is out of scope, see Assumptions.)
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Grey-brown body. The erected frill is orange-red with darker ridges; the mouth lining is yellow | ✔ |
+| ID       | Name               | Appearance                                                                                      | Default |
+| -------- | ------------------ | ----------------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Grey-brown body. The erected frill is orange-red with darker ridges; the mouth lining is yellow | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a frilled lizard by its frill display (Priority: P1)
 
@@ -143,7 +143,7 @@ colors) does not.
   folded, mouth closed.
 - In the bipedal run, the raised head and the frill must stay inside the frame.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -183,7 +183,7 @@ colors) does not.
 - **Palette**: body (grey-brown), markings and ridges (dark brown), frill (orange-red), mouth (yellow), eye
   (dark).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -231,29 +231,28 @@ colors) does not.
   display reveals white and red–orange frill patches and a yellow mouth palate, a transition from a cryptic
   to a conspicuous state; the frill up to six times the width of the head: Perez-Martinez, C. A., Riley,
   J. L. & Whiting, M. J. (2020) "Uncovering the function of an enigmatic display: antipredator behaviour in
-  the iconic Australian frillneck lizard." *Biological Journal of the Linnean Society* 129(2), 425–438.
+  the iconic Australian frillneck lizard." _Biological Journal of the Linnean Society_ 129(2), 425–438.
   [doi:10.1093/biolinnean/blz176](https://doi.org/10.1093/biolinnean/blz176) (bibliographic details and the
   abstract confirmed with Crossref, which dates the online publication to 2019. The full text could not be
   read; which movements accompany the display is not stated in the abstract)
 - Bipedal locomotion during routine foraging (descending from trees to seize prey), primarily arboreal, a
-  sit-and-wait predator: Shine, R. & Lambeck, R. (1989) "Ecology of frillneck lizards, *Chlamydosaurus
-  kingii* (Agamidae), in tropical Australia." *Wildlife Research* 16(5), 491–500.
+  sit-and-wait predator: Shine, R. & Lambeck, R. (1989) "Ecology of frillneck lizards, _Chlamydosaurus
+  kingii_ (Agamidae), in tropical Australia." _Wildlife Research_ 16(5), 491–500.
   [doi:10.1071/WR9890491](https://doi.org/10.1071/WR9890491) (bibliographic details and the abstract
   confirmed with Crossref)
-- *Chlamydosaurus kingii* ran bipedally in about 72 % of its strides (6 individuals, 65 strides; Table 1):
+- _Chlamydosaurus kingii_ ran bipedally in about 72 % of its strides (6 individuals, 65 strides; Table 1):
   Clemente, C. J., Withers, P. C., Thompson, G. & Lloyd, D. (2008) "Why go bipedal? Locomotion and morphology
-  in Australian agamid lizards." *Journal of Experimental Biology* 211, 2058–2065.
+  in Australian agamid lizards." _Journal of Experimental Biology_ 211, 2058–2065.
   [doi:10.1242/jeb.018044](https://doi.org/10.1242/jeb.018044) (bibliographic details confirmed with
   Crossref; the article page was read. It gives no frillneck-specific description of the posture)
 - Function of the frill (social and antipredator display): Shine, R. (1990) "Function and evolution of the
-  frill of the frillneck lizard, *Chlamydosaurus kingii* (Sauria: Agamidae)." *Biological Journal of the
-  Linnean Society* 40(1), 11–20.
+  frill of the frillneck lizard, _Chlamydosaurus kingii_ (Sauria: Agamidae)." _Biological Journal of the
+  Linnean Society_ 40(1), 11–20.
   [doi:10.1111/j.1095-8312.1990.tb00531.x](https://doi.org/10.1111/j.1095-8312.1990.tb00531.x)
   (bibliographic details confirmed with Crossref. Neither the abstract nor the full text could be read; cited
   only as the paper behind the Wikipedia statements)
 - Red- and yellow-frilled populations: McLean, C. A. et al. (2019) "Red carotenoids and associated gene
-  expression explain colour variation in frillneck lizards." *Proceedings of the Royal Society B* 286,
-  20191172. [doi:10.1098/rspb.2019.1172](https://doi.org/10.1098/rspb.2019.1172) (bibliographic details and
+  expression explain colour variation in frillneck lizards." _Proceedings of the Royal Society B_ 286, 20191172. [doi:10.1098/rspb.2019.1172](https://doi.org/10.1098/rspb.2019.1172) (bibliographic details and
   the abstract confirmed with Crossref)
 - **Not confirmed**: the candidate behavior "hiding flat against a tree trunk" (and moving around the trunk to
   stay out of sight) was found only in travel and zoo-education pages, not in the primary literature or the

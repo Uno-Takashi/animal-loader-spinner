@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Alligator snapping turtle / ワニガメ |
-| Scientific name | *Macrochelys temminckii* (older literature: *Macroclemys temmincki(i)*) |
-| Classification | Testudines, Cryptodira, Chelydridae |
-| Distribution | Rivers, lakes, sloughs and swamps that drain into the Gulf of Mexico, in the southeastern United States |
-| Why chosen | Widely known in Japan from aquariums, zoos and the news as the turtle that fishes with its tongue. It is not a pet species in Japan today (see Assumptions) |
+|                              |                                                                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Alligator snapping turtle / ワニガメ                                                                                                                        |
+| Scientific name              | _Macrochelys temminckii_ (older literature: _Macroclemys temmincki(i)_)                                                                                     |
+| Classification               | Testudines, Cryptodira, Chelydridae                                                                                                                         |
+| Distribution                 | Rivers, lakes, sloughs and swamps that drain into the Gulf of Mexico, in the southeastern United States                                                     |
+| Why chosen                   | Widely known in Japan from aquariums, zoos and the news as the turtle that fishes with its tongue. It is not a pet species in Japan today (see Assumptions) |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -43,11 +43,11 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `lure` | Lure | Lies on the bottom with its jaws agape and keeps wriggling the worm-like appendage on its tongue. Nothing else moves: the head, the jaws, the limbs and the tail stay still | ✔ |
-| `snap` | Snap | Lies with its jaws agape and the lure wriggling, then shuts the jaws in an instant, holds them shut for a moment, and slowly opens them again | |
-| `walk` | Walk on the bottom | Walks slowly along the bottom with its mouth closed and its head held forward. The limbs step in turn, and the body rocks slightly. The lure is not shown | |
+| ID     | Name               | Description                                                                                                                                                                 | Default |
+| ------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `lure` | Lure               | Lies on the bottom with its jaws agape and keeps wriggling the worm-like appendage on its tongue. Nothing else moves: the head, the jaws, the limbs and the tail stay still | ✔       |
+| `snap` | Snap               | Lies with its jaws agape and the lure wriggling, then shuts the jaws in an instant, holds them shut for a moment, and slowly opens them again                               |         |
+| `walk` | Walk on the bottom | Walks slowly along the bottom with its mouth closed and its head held forward. The limbs step in turn, and the body rocks slightly. The lure is not shown                   |         |
 
 "Lure" and "snap" are the waiting and the catching of the same ambush; they are separate behaviors so that
 the default stays what the animal does for most of the time (waiting, motionless). "Walk" belongs to a
@@ -60,11 +60,11 @@ name, and in Japan the species cannot be kept as a pet (see Assumptions), so the
 from. Individual variation in body color (yellowish brown to dark brown or dark gray) is not drawn as
 separate options.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal (wild type) | Dark brown shell with lighter keels, yellowish-brown skin, a gray mouth and a pink lure | ✔ |
+| ID       | Name               | Appearance                                                                              | Default |
+| -------- | ------------------ | --------------------------------------------------------------------------------------- | ------- |
+| `normal` | Normal (wild type) | Dark brown shell with lighter keels, yellowish-brown skin, a gray mouth and a pink lure | ✔       |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a turtle fishing with the lure on its tongue (Priority: P1)
 
@@ -163,7 +163,7 @@ and colors) does not.
 - In "snap", the time with the jaws shut is a small part of the cycle (a long shut time would hide the lure,
   the feature that identifies the species).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -228,7 +228,7 @@ and colors) does not.
   brown), skin of the head, limbs and tail (yellowish brown), inside of the mouth (gray), eye (dark
   gray-brown), lure (pink).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -300,8 +300,8 @@ and colors) does not.
   worm in the back of its gray mouth", "the mouth is then closed with tremendous speed and force", rarely
   seen basking, fleshy filaments and a radiating yellow pattern around the eyes:
   [Alligator snapping turtle — Wikipedia](https://en.wikipedia.org/wiki/Alligator_snapping_turtle)
-  (for the lure, the gray mouth and the ambush it cites Ernst, Barbour & Lovich (1994) *Turtles of the United
-  States and Canada*, Smithsonian Institution Press, a book that was not read)
+  (for the lure, the gray mouth and the ambush it cites Ernst, Barbour & Lovich (1994) _Turtles of the United
+  States and Canada_, Smithsonian Institution Press, a book that was not read)
 - Three ridges (one along the center line and one on either side), a sharp, strongly hooked beak, a
   noticeably large head, a long, muscular tail with bumps, an extra row of scutes on each side of the
   carapace, dark brown head, limbs and shell with yellowish-brown skin in places, the worm-shaped appendage
@@ -322,13 +322,13 @@ and colors) does not.
 - The lure has an anterior horn, a body and a posterior horn; an engorged appendage is swollen and pinker;
   the color, the swelling and the wiggling make it imitate a small worm or an insect larva: Spindel, E. L.,
   Dobie, J. L. & Buxton, D. F. (1987) "Functional mechanisms and histologic composition of the lingual
-  appendage in the alligator snapping turtle, *Macroclemys temmincki* (Troost) (Testudines: Chelydridae)."
-  *Journal of Morphology* 194(3), 287–301.
+  appendage in the alligator snapping turtle, _Macroclemys temmincki_ (Troost) (Testudines: Chelydridae)."
+  _Journal of Morphology_ 194(3), 287–301.
   [doi:10.1002/jmor.1051940308](https://doi.org/10.1002/jmor.1051940308) (bibliographic details and abstract
   confirmed with Crossref. The full text could not be read)
 - Luring described and tested experimentally in hatchlings: Drummond, H. & Gordon, E. R. (1979) "Luring in
-  the Neonate Alligator Snapping Turtle (*Macroclemys temminckii*): Description and Experimental Analysis."
-  *Zeitschrift für Tierpsychologie* 50(2), 136–152.
+  the Neonate Alligator Snapping Turtle (_Macroclemys temminckii_): Description and Experimental Analysis."
+  _Zeitschrift für Tierpsychologie_ 50(2), 136–152.
   [doi:10.1111/j.1439-0310.1979.tb01022.x](https://doi.org/10.1111/j.1439-0310.1979.tb01022.x)
   (bibliographic details confirmed with Crossref, which holds no abstract. Neither the abstract nor the full
   text could be read; cited only for the existence of the study, not for any detail of the motion)
@@ -345,7 +345,7 @@ and colors) does not.
   [特定動物リスト — Ministry of the Environment](https://www.env.go.jp/nature/dobutsu/aigo/1_law/sp-list.html)
 - How chelonians walk (filmed in three species; at times only two feet are on the ground, and the body
   pitches and rolls through about 10°): Jayes, A. S. & Alexander, R. McN. (1980) "The gaits of chelonians:
-  walking techniques for very low speeds." *Journal of Zoology* 191(3), 353–378.
+  walking techniques for very low speeds." _Journal of Zoology_ 191(3), 353–378.
   [doi:10.1111/j.1469-7998.1980.tb01464.x](https://doi.org/10.1111/j.1469-7998.1980.tb01464.x)
   (bibliographic details and abstract confirmed with Crossref. The full text could not be read; the abstract
   does not name the three species, and the study is about walking on land)
@@ -354,7 +354,7 @@ and colors) does not.
 - What could not be confirmed:
   - The gait of this species when it walks on the bottom (which limbs move together, how far they swing):
     no description was found. A search turned up only a study of the tail of the common snapping turtle
-    (*Chelydra serpentina*) during aquatic walking, which was not used. That the species walks on the bottom
+    (_Chelydra serpentina_) during aquatic walking, which was not used. That the species walks on the bottom
     and seldom swims is confirmed.
   - How the lure moves in detail (the frequency, whether the two ends move alternately): the sources say
     only that it wriggles. The out-of-step motion of the two ends is a stylization.
@@ -374,4 +374,4 @@ and colors) does not.
   - The publisher's pages of the three DOIs (Wiley) refuse automated access (403), so they could not be
     opened. The bibliographic details were cross-checked against the Crossref records. The Missouri
     Department of Conservation page treats the western populations under the name "western alligator
-    snapping turtle"; it is the same *Macrochelys temminckii*.
+    snapping turtle"; it is the same _Macrochelys temminckii_.

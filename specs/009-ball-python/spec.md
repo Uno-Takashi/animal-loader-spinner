@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Ball python, Royal python / ボールパイソン (ボールニシキヘビ) |
-| Scientific name | *Python regius* |
-| Classification | Squamata, Pythonidae |
-| Distribution | Grasslands, savannas and open forests of West and Central Africa, from Senegal through Cameroon to Sudan and Uganda. It shelters in mammal burrows |
-| Why chosen | One of the most widely kept pet snakes. It is docile and has an exceptionally large number of color morphs |
+|                              |                                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Ball python, Royal python / ボールパイソン (ボールニシキヘビ)                                                                                      |
+| Scientific name              | _Python regius_                                                                                                                                    |
+| Classification               | Squamata, Pythonidae                                                                                                                               |
+| Distribution                 | Grasslands, savannas and open forests of West and Central Africa, from Senegal through Cameroon to Sudan and Uganda. It shelters in mammal burrows |
+| Why chosen                   | One of the most widely kept pet snakes. It is docile and has an exceptionally large number of color morphs                                         |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -37,10 +37,10 @@ What makes this species distinctive (what the motion and the shape take in):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `ball` | Curl into a ball | The head and neck, which were out of the coil, are drawn in to the center of the coil, and the body tightens into a ball. It stays that way, with the head out of sight, for a while. Then the head slowly comes back out (no tongue, no lunge) | ✔ |
-| `tongue-flick` | Tongue flick | Staying coiled with the head out, it flicks its forked tongue in and out twice per cycle while the head slowly turns a little to one side and the other. The body swells slightly with each breath (the head is not drawn in and the body does not tighten) | |
+| ID             | Name             | Description                                                                                                                                                                                                                                                 | Default |
+| -------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `ball`         | Curl into a ball | The head and neck, which were out of the coil, are drawn in to the center of the coil, and the body tightens into a ball. It stays that way, with the head out of sight, for a while. Then the head slowly comes back out (no tongue, no lunge)             | ✔       |
+| `tongue-flick` | Tongue flick     | Staying coiled with the head out, it flicks its forked tongue in and out twice per cycle while the head slowly turns a little to one side and the other. The body swells slightly with each breath (the head is not drawn in and the body does not tighten) |         |
 
 "Curl into a ball" is a defensive behavior and "tongue flick" is an exploring behavior; they mean different
 things and are not mixed within one behavior. It does not blink in either behavior.
@@ -50,16 +50,16 @@ things and are not mixed within one behavior. It does not blink in either behavi
 These were chosen from the color varieties fixed in captive breeding: single-gene morphs whose trade names are
 widely used. Only the colors and the pattern differ; the shape and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | Light brown blotches on a dark brown ground | ✔ |
-| `albino` | Albino | Produces no black pigment (melanin). The pale blotches become white and the dark ground becomes yellow to orange-gold. The eyes are pink to red | |
-| `pastel` | Pastel | The brown is washed out and the blotches become a bright yellow. The ground stays dark. The eyes are pale | |
-| `piebald` | Piebald (Pied) | Large patternless milk-white areas separate areas of normal color and pattern. The head is normally colored | |
-| `banana` | Banana | The ground is a tan to lavender tone and the blotches are yellow to orange | |
-| `mojave` | Mojave | A deep dark ground, yellowish-brown blotches and creamy highlights low on the sides | |
+| ID        | Name           | Appearance                                                                                                                                      | Default |
+| --------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal`  | Normal         | Light brown blotches on a dark brown ground                                                                                                     | ✔       |
+| `albino`  | Albino         | Produces no black pigment (melanin). The pale blotches become white and the dark ground becomes yellow to orange-gold. The eyes are pink to red |         |
+| `pastel`  | Pastel         | The brown is washed out and the blotches become a bright yellow. The ground stays dark. The eyes are pale                                       |         |
+| `piebald` | Piebald (Pied) | Large patternless milk-white areas separate areas of normal color and pattern. The head is normally colored                                     |         |
+| `banana`  | Banana         | The ground is a tan to lavender tone and the blotches are yellow to orange                                                                      |         |
+| `mojave`  | Mojave         | A deep dark ground, yellowish-brown blotches and creamy highlights low on the sides                                                             |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a ball python that tucks its head in and rolls into a ball (Priority: P1)
 
@@ -148,7 +148,7 @@ change and that the shape does not.
 - Even with a higher speed multiplier, the tongue must not look like it "stays out" (the time it is out is a
   small part of the cycle).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -206,7 +206,7 @@ change and that the shape does not.
 - **Palette**: the edge of the body (light brown), the dark ground and crossbands, the pale blotches, the
   milk-white of Piebald, the eyes, the tongue.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -253,7 +253,7 @@ change and that the shape does not.
   scales"), body color (black or dark brown with light brown blotches), balling ("coiling into a tight ball
   when threatened, with its head and neck tucked away in the middle", "in lieu of biting"), sheltering in
   burrows: [Ball python — Wikipedia](https://en.wikipedia.org/wiki/Ball_python) (the passages on balling and
-  body color cite Mehrtens, J. M. (1987) *Living Snakes of the World in Color*, Sterling Publishers; the book
+  body color cite Mehrtens, J. M. (1987) _Living Snakes of the World in Color_, Sterling Publishers; the book
   itself was not checked)
 - Balling ("they form a tight ball with the head at the center"), the head being larger than the relatively
   slender neck, the heavy body, moving by rectilinear locomotion, perception by sight, heat and chemicals:
@@ -263,7 +263,7 @@ change and that the shape does not.
   [Ball python — Dublin Zoo](https://www.dublinzoo.ie/animals/ball-python/) (a zoo's explainer)
 - Ball pythons discriminate prey scents by tongue-flicking, and tongue-flicking increases after striking prey:
   Cooper, W. E. Jr. (1991) "Discrimination of integumentary prey chemicals and strike-induced chemosensory
-  searching in the ball python, *Python regius*." *Journal of Ethology* 9(1), 9–23.
+  searching in the ball python, _Python regius_." _Journal of Ethology_ 9(1), 9–23.
   [doi:10.1007/BF02350292](https://doi.org/10.1007/BF02350292) (bibliographic details confirmed with Crossref.
   Only the abstract was read, not the full text)
 - A snake's eyelids are a transparent scale (the spectacle) that stays closed; the forked tongue carries
@@ -273,7 +273,7 @@ change and that the shape does not.
 - Wild-type coloration (a mottled pattern of brown-to-black melanin and red-to-yellow pigments), Albino as a
   recessive morph without melanin, the wide pet trade and the large number of color morphs: Brown, A. R. et al.
   (2022) "A community-science approach identifies genetic variants associated with three color morphs in ball
-  pythons (*Python regius*)." *PLOS ONE* 17(10), e0276376.
+  pythons (_Python regius_)." _PLOS ONE_ 17(10), e0276376.
   [doi:10.1371/journal.pone.0276376](https://doi.org/10.1371/journal.pone.0276376) (bibliographic details
   confirmed with Crossref)
 - Normal (dark markings chocolate brown to black-brown, pale markings medium brown), Albino (pale areas white,
@@ -283,7 +283,7 @@ change and that the shape does not.
   [Ball Python Morph History — Reptiles Magazine](https://reptilesmagazine.com/ball-python-morph-history/)
   (an article for keepers by Dave and Tracy Barker)
 - The Piebald gene: Garcia-Elfring, A. et al. (2023) "Piebaldism and chromatophore development in reptiles are
-  linked to the tfec gene." *Current Biology* 33(4), 755–763.e3.
+  linked to the tfec gene." _Current Biology_ 33(4), 755–763.e3.
   [doi:10.1016/j.cub.2023.01.004](https://doi.org/10.1016/j.cub.2023.01.004) (bibliographic details confirmed
   with Crossref. The full text could not be read; cited as support that Piebald is a real morph)
 - Mojave (incomplete dominant; "various shades of browns, vibrant yellows, deep blacks, … creamy highlights

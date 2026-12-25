@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Panther chameleon / パンサーカメレオン |
-| Scientific name | *Furcifer pardalis* |
-| Classification | Squamata, Chamaeleonidae |
-| Distribution | Northern and eastern Madagascar (lowlands). Introduced to Réunion, Mauritius and Florida |
-| Why chosen | Along with the veiled chameleon, one of the chameleons most commonly kept as pets. Its males are among the most colorful reptiles, and the colors differ from place to place, so keepers choose an animal by its locality |
+|                              |                                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Panther chameleon / パンサーカメレオン                                                                                                                                                                                    |
+| Scientific name              | _Furcifer pardalis_                                                                                                                                                                                                       |
+| Classification               | Squamata, Chamaeleonidae                                                                                                                                                                                                  |
+| Distribution                 | Northern and eastern Madagascar (lowlands). Introduced to Réunion, Mauritius and Florida                                                                                                                                  |
+| Why chosen                   | Along with the veiled chameleon, one of the chameleons most commonly kept as pets. Its males are among the most colorful reptiles, and the colors differ from place to place, so keepers choose an animal by its locality |
 
 What makes this species distinctive (what the motion and the shape take in), and what tells it apart from the
 veiled chameleon ([004](../004-veiled-chameleon/spec.md)):
@@ -48,11 +48,11 @@ veiled chameleon ([004](../004-veiled-chameleon/spec.md)):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `tongue-strike` | Tongue strike | The eye searches, then locks forward. It leans in towards the prey, shoots its tongue in an instant and reels it back more slowly | ✔ |
-| `excited-colour` | Excited colours | As a male does on meeting a rival or a female, the skin brightens (green towards yellow, red brighter) and blue bars turn as whitish as the side stripe (red bars only brighten) while the body inflates. Then it all returns | |
-| `sway-scan` | Sway and scan | It rocks back and forth on the branch, as chameleons do when they walk, while the eye jumps from one direction to another | |
+| ID               | Name            | Description                                                                                                                                                                                                                   | Default |
+| ---------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `tongue-strike`  | Tongue strike   | The eye searches, then locks forward. It leans in towards the prey, shoots its tongue in an instant and reels it back more slowly                                                                                             | ✔       |
+| `excited-colour` | Excited colours | As a male does on meeting a rival or a female, the skin brightens (green towards yellow, red brighter) and blue bars turn as whitish as the side stripe (red bars only brighten) while the body inflates. Then it all returns |         |
+| `sway-scan`      | Sway and scan   | It rocks back and forth on the branch, as chameleons do when they walk, while the eye jumps from one direction to another                                                                                                     |         |
 
 "Excited colours" (brightening = the signal of a male facing a rival or courting) and darkening (the signal
 of a loser, or of stress) have opposite meanings, so they are not mixed within one behavior. Darkening is out
@@ -67,15 +67,15 @@ interbreed; mixed-locale animals are not offered. Only the colors and the patter
 motion are the same. Every option shows an adult male (females look alike in every locale, so they are not
 an option).
 
-| ID | Name | Appearance (adult male) | Default |
-| --- | --- | --- | --- |
-| `ambilobe` | Ambilobe | A red body with blue vertical bars and a white side stripe | ✔ |
-| `nosy-be` | Nosy Be | A turquoise-blue body with faint, deeper blue bars and a white side stripe | |
-| `ambanja` | Ambanja | A bluish-green body with bluish-purple saddles (bars) along the flanks | |
-| `sambava` | Sambava | A green body with red bars. Turns bright yellow when excited | |
-| `tamatave` | Tamatave | Mainly red: a deep red body with darker red bars | |
+| ID         | Name     | Appearance (adult male)                                                    | Default |
+| ---------- | -------- | -------------------------------------------------------------------------- | ------- |
+| `ambilobe` | Ambilobe | A red body with blue vertical bars and a white side stripe                 | ✔       |
+| `nosy-be`  | Nosy Be  | A turquoise-blue body with faint, deeper blue bars and a white side stripe |         |
+| `ambanja`  | Ambanja  | A bluish-green body with bluish-purple saddles (bars) along the flanks     |         |
+| `sambava`  | Sambava  | A green body with red bars. Turns bright yellow when excited               |         |
+| `tamatave` | Tamatave | Mainly red: a deep red body with darker red bars                           |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a panther chameleon by its tongue strike and its low-crested head (Priority: P1)
 
@@ -165,7 +165,7 @@ change and that the shape does not.
 - With the `color` prop set, "excited colours" still shifts towards the locale's brighter color (the prop
   replaces only the resting body color).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -220,7 +220,7 @@ change and that the shape does not.
   color (the stripe's whitish for blue or purple bars, a brighter red for red bars), pupil (dark), tongue
   (pink), branch (brown).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -272,8 +272,8 @@ change and that the shape does not.
   that may be solid or interrupted by vertical bars of color; male colors differ by geography ("locales");
   native range in northern and eastern Madagascar; chameleons have a prehensile, often curled tail, grasping
   opposable toes and independently moving eyes (a figure caption): Johnson, S. A. et al. (2022) "Florida's
-  Introduced Reptiles: Veiled Chameleon (*Chamaeleo calyptratus*), Oustalet's Chameleon (*Furcifer
-  oustaleti*), and Panther Chameleon (*Furcifer pardalis*)." UF/IFAS Extension, WEC456.
+  Introduced Reptiles: Veiled Chameleon (_Chamaeleo calyptratus_), Oustalet's Chameleon (_Furcifer
+  oustaleti_), and Panther Chameleon (_Furcifer pardalis_)." UF/IFAS Extension, WEC456.
   [PDF](https://edis.ifas.ufl.edu/publication/UW501/pdf) (a university extension document. The text was read
   from the PDF)
 - Excited color change in males (on meeting a male competitor or a receptive female, the background shifts
@@ -282,22 +282,22 @@ change and that the shape does not.
   increases"), and some animals have their blue vertical bars covered by red pigment cells; within a couple of minutes and fully reversible; tuning of the guanine nanocrystal
   lattice in the iridophores; the upper iridophore layer fully developed only in adult males; large color
   variation among locales): Teyssier, J., Saenko, S. V., van der Marel, D. & Milinkovitch, M. C. (2015)
-  "Photonic crystals cause active colour change in chameleons." *Nature Communications* 6, 6368.
+  "Photonic crystals cause active colour change in chameleons." _Nature Communications_ 6, 6368.
   [doi:10.1038/ncomms7368](https://doi.org/10.1038/ncomms7368) (bibliographic details confirmed with
   Crossref. The full text was checked at [PMC4366488](https://pmc.ncbi.nlm.nih.gov/articles/PMC4366488/))
 - Locales match genetic lineages (strong genetic structure among geographically restricted haplogroups; male
   colors predict the haplogroup): Grbic, D., Saenko, S. V., Randriamoria, T. M., Debry, A., Raselimanana, A.
   P. & Milinkovitch, M. C. (2015) "Phylogeography and support vector machine classification of colour
-  variation in panther chameleons." *Molecular Ecology* 24(13), 3455–3466.
+  variation in panther chameleons." _Molecular Ecology_ 24(13), 3455–3466.
   [doi:10.1111/mec.13241](https://doi.org/10.1111/mec.13241) (bibliographic details confirmed with Crossref.
   Only the abstract was read, at [PubMed 26011002](https://pubmed.ncbi.nlm.nih.gov/26011002/))
 - Tongue projection (chameleons project their tongues ballistically, powered by elastic recoil, up to two body
-  lengths; a feeding of a 180 mm SVL *F. pardalis* is cited from Herrel et al. 2009): Anderson, C. V. (2016)
+  lengths; a feeding of a 180 mm SVL _F. pardalis_ is cited from Herrel et al. 2009): Anderson, C. V. (2016)
   "Off like a shot: scaling of ballistic tongue projection reveals extremely high performance in small
-  chameleons." *Scientific Reports* 6, 18625.
+  chameleons." _Scientific Reports_ 6, 18625.
   [doi:10.1038/srep18625](https://doi.org/10.1038/srep18625) (bibliographic details confirmed with Crossref.
   The full text was checked at [PMC4698635](https://pmc.ncbi.nlm.nih.gov/articles/PMC4698635/). The original
-  *F. pardalis* measurement, Herrel, A. et al. (2009) *Physiological and Biochemical Zoology* 82(1), 29–39,
+  _F. pardalis_ measurement, Herrel, A. et al. (2009) _Physiological and Biochemical Zoology_ 82(1), 29–39,
   [doi:10.1086/589950](https://doi.org/10.1086/589950), was confirmed with Crossref, but only its abstract
   was read, and the abstract does not name the species)
 - Distribution and introductions, males larger and more colorful, the long tongue that extends rapidly, toes

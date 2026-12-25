@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Japanese five-lined skink (Japanese skink) / ニホントカゲ |
-| Scientific name | *Plestiodon japonicus* |
-| Classification | Squamata, Scincidae |
-| Distribution | Endemic to Japan: Honshu west of Lake Biwa, Shikoku, Kyushu and nearby islands. The populations of eastern Japan were split off in 2012 as *Plestiodon finitimus* (ヒガシニホントカゲ) |
-| Why chosen | The lizard that the plain Japanese word "トカゲ" (lizard) refers to. It lives on stone walls and banks around houses, and the blue tail of the young and "the lizard cutting off its tail" (トカゲの尻尾切り) are known to everyone in Japan |
+|                              |                                                                                                                                                                                                                                              |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Japanese five-lined skink (Japanese skink) / ニホントカゲ                                                                                                                                                                                    |
+| Scientific name              | _Plestiodon japonicus_                                                                                                                                                                                                                       |
+| Classification               | Squamata, Scincidae                                                                                                                                                                                                                          |
+| Distribution                 | Endemic to Japan: Honshu west of Lake Biwa, Shikoku, Kyushu and nearby islands. The populations of eastern Japan were split off in 2012 as _Plestiodon finitimus_ (ヒガシニホントカゲ)                                                       |
+| Why chosen                   | The lizard that the plain Japanese word "トカゲ" (lizard) refers to. It lives on stone walls and banks around houses, and the blue tail of the young and "the lizard cutting off its tail" (トカゲの尻尾切り) are known to everyone in Japan |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -60,11 +60,11 @@ now slower and the stride quicker, so that the distance covered in one step is t
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `dart` | Dart for cover | Runs without a stop, round and round a circle with its head pointing where it is going. The body and the tail wind from side to side, the limbs work in diagonal pairs, and the tail (blue in the young) trails along the curve behind it | ✔ |
-| `tail-autotomy` | Tail autotomy | Runs in from the edge of the frame and stops. The tail breaks off near its base and the lizard darts out through the opposite edge. The shed tail thrashes where it fell, slows, twitches once more and lies still. It fades while the next pass is already running in from the edge, so the frame is never empty | |
-| `bask` | Bask | Lies still in the sun. It turns its head to one side and then the other, and the tail curls slowly. Nothing is shed and it does not run | |
+| ID              | Name           | Description                                                                                                                                                                                                                                                                                                       | Default |
+| --------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `dart`          | Dart for cover | Runs without a stop, round and round a circle with its head pointing where it is going. The body and the tail wind from side to side, the limbs work in diagonal pairs, and the tail (blue in the young) trails along the curve behind it                                                                         | ✔       |
+| `tail-autotomy` | Tail autotomy  | Runs in from the edge of the frame and stops. The tail breaks off near its base and the lizard darts out through the opposite edge. The shed tail thrashes where it fell, slows, twitches once more and lies still. It fades while the next pass is already running in from the edge, so the frame is never empty |         |
+| `bask`          | Bask           | Lies still in the sun. It turns its head to one side and then the other, and the tail curls slowly. Nothing is shed and it does not run                                                                                                                                                                           |         |
 
 In every behavior the flanks move with its breathing, and every behavior is a seamless loop: the figure as a
 whole never fades out and the scene never restarts.
@@ -81,17 +81,17 @@ lizard that people catch and keep. The options below are the **life stages and s
 which look very different from each other. Only the colors and the pattern differ; the shape and the motion
 are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `juvenile` | Juvenile | Dark brown-black with five golden lines, and a vivid blue tail | ✔ |
-| `adult-female` | Adult female | Brown, keeping the pale lines of the young, with a dark brown band along each flank. The blue of the tail has faded to a grayish brown | |
-| `adult-male` | Adult male | Brown with no lines, a dark brown band along each flank and a brown tail | |
+| ID             | Name         | Appearance                                                                                                                             | Default |
+| -------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `juvenile`     | Juvenile     | Dark brown-black with five golden lines, and a vivid blue tail                                                                         | ✔       |
+| `adult-female` | Adult female | Brown, keeping the pale lines of the young, with a dark brown band along each flank. The blue of the tail has faded to a grayish brown |         |
+| `adult-male`   | Adult male   | Brown with no lines, a dark brown band along each flank and a brown tail                                                               |         |
 
 The juvenile is the default because it is the form by which the species is recognized, and because its blue
 tail is what identifies the species in the default behavior (and is the tail that draws the attack and is
 shed in "tail autotomy").
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a Japanese skink by the blue tail trailing behind a dark, golden-lined body as it darts (Priority: P1)
 
@@ -192,7 +192,7 @@ fades while the next pass runs in.
   the edge of the frame in "tail autotomy" (that is the staging); in the other behaviors it stays inside the
   frame at every moment.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -261,7 +261,7 @@ fades while the next pass runs in.
 - **Palette**: body (dark brown-black), lines (gold), tail (blue), flank band (same as the body in the
   juvenile), eyes (dark), gloss (pale).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -325,52 +325,51 @@ fades while the next pass runs in.
 - Total length 15–24 cm with a snout–vent length of 6–9.6 cm; juveniles black with five golden stripes and a
   shiny blue tail; adults brown; females usually keep the stripes and males may lose them:
   [Plestiodon japonicus — Wikipedia](https://en.wikipedia.org/wiki/Plestiodon_japonicus) (cites Goris &
-  Maeda 2004, *Guide to the Amphibians and Reptiles of Japan*, which was not read)
-- Species account for *P. japonicus* (total length about 200 mm; juveniles have a blue tail and lines on the
+  Maeda 2004, _Guide to the Amphibians and Reptiles of Japan_, which was not read)
+- Species account for _P. japonicus_ (total length about 200 mm; juveniles have a blue tail and lines on the
   back; adults are brown; lives around houses and needs stone walls and stone piles for shelter;
   distribution): Hikida, T. & Matsui, M.,
   [ニホントカゲ — Kyoto Prefecture Red Data Book 2015](https://www.pref.kyoto.jp/kankyo/rdb/bio/db/craw0005.html)
-- The split of the eastern populations as *P. finitimus*: Okamoto, T. & Hikida, T. (2012) "A new cryptic
-  species allied to *Plestiodon japonicus* (Peters, 1864) (Squamata: Scincidae) from eastern Japan, and
-  diagnoses of the new species and two parapatric congeners based on morphology and DNA barcode." *Zootaxa*
+- The split of the eastern populations as _P. finitimus_: Okamoto, T. & Hikida, T. (2012) "A new cryptic
+  species allied to _Plestiodon japonicus_ (Peters, 1864) (Squamata: Scincidae) from eastern Japan, and
+  diagnoses of the new species and two parapatric congeners based on morphology and DNA barcode." _Zootaxa_
   3436, 1–23. [doi:10.11646/zootaxa.3436.1.1](https://doi.org/10.11646/zootaxa.3436.1.1) (bibliographic
   details confirmed with Crossref; the full text was not read)
 - The black of the young turns brown with growth: Harada, R. et al., "The relationship between activity and
   body color in Japanese skink lizard", abstract P1-242A of the 59th Annual Meeting of the Ecological Society
   of Japan, [esj.ne.jp](https://esj.ne.jp/meeting/abst/59/P1-242A.html) (a conference abstract on
-  *P. japonicus*)
+  _P. japonicus_)
 - Glossy body, in contrast to the dry-looking grass lizard; basks on stone walls when nobody is near and
   flees at once when startled; quick; active by day and ground-dwelling; comes out to bask in open places on
   sunny mornings from spring to autumn; juveniles black with five yellow lines and a vivid blue tail; adults
   uniformly brown; the blue disappears in adults:
   [Aichi Prefecture, survey guide section 5 "トカゲ・ヤモリ・イモリ", pp. 35–38 (PDF)](https://www.pref.aichi.jp/uploaded/attachment/506303.pdf).
-  **This account is about *P. finitimus***, the eastern species that was treated as *P. japonicus* until
-  2012. The title and year of the document the pages belong to were not identified.
+  **This account is about _P. finitimus_**, the eastern species that was treated as _P. japonicus_ until 2012. The title and year of the document the pages belong to were not identified.
 - Basking sites and escape distance at different life stages: Kohshiro, K. & Hino, T. (2021) "Basking site
-  selection and escape distance at different life stages in Far Eastern Skink *Plestiodon finitimus*."
-  *Japanese Journal of Environmental Entomology and Zoology* 32(3), 93–98.
+  selection and escape distance at different life stages in Far Eastern Skink _Plestiodon finitimus_."
+  _Japanese Journal of Environmental Entomology and Zoology_ 32(3), 93–98.
   [doi:10.11257/jjeez.32.93](https://doi.org/10.11257/jjeez.32.93) (title, authors and journal confirmed on
   J-STAGE; the DOI is not registered with Crossref. The abstract and the full text were not read, so it is
   cited only as evidence that basking and fleeing are studied behaviors of the sister species)
 - A blue tail that can be shed draws attacks to the tail: Kuriyama, T., Morimoto, G., Miyaji, K. & Hasegawa,
   M. (2016) "Cellular basis of anti-predator adaptation in a lizard with autotomizable blue tail against
-  specific predators with different colour vision." *Journal of Zoology* 300, 89–98.
+  specific predators with different colour vision." _Journal of Zoology_ 300, 89–98.
   [doi:10.1111/jzo.12361](https://doi.org/10.1111/jzo.12361) (bibliographic details confirmed with Crossref;
-  only summaries of the paper were read. **The species studied is *Plestiodon latiscutatus***, a close
-  relative from the Izu Islands, not *P. japonicus*)
+  only summaries of the paper were read. **The species studied is _Plestiodon latiscutatus_**, a close
+  relative from the Izu Islands, not _P. japonicus_)
 - The movement of the shed tail as a distraction, in lizards in general: Bateman, P. W. & Fleming, P. A.
   (2009) "To cut a long tail short: a review of lizard caudal autotomy studies carried out over the last 20
-  years." *Journal of Zoology* 277, 1–14.
+  years." _Journal of Zoology_ 277, 1–14.
   [doi:10.1111/j.1469-7998.2008.00484.x](https://doi.org/10.1111/j.1469-7998.2008.00484.x) (bibliographic
   details confirmed with Crossref; the full text was not read)
 
 What could not be confirmed:
 
-- No primary study of tail autotomy, or of the movement of the shed tail, in *P. japonicus* itself was found.
+- No primary study of tail autotomy, or of the movement of the shed tail, in _P. japonicus_ itself was found.
   For this species the statement rests on the Japanese Wikipedia article; the primary literature found is
-  about a close relative (*P. latiscutatus*) and about lizards in general.
+  about a close relative (_P. latiscutatus_) and about lizards in general.
 - The glossy scales, the basking on stone walls and the quick flight are described in the sources above for
-  *P. finitimus* (the same species as *P. japonicus* until 2012). For *P. japonicus* itself only the liking
+  _P. finitimus_ (the same species as _P. japonicus_ until 2012). For _P. japonicus_ itself only the liking
   for basking (Japanese Wikipedia) and the use of stone walls as shelter (Kyoto Red Data Book) were found.
 - Whether the tail of adult females keeps any blue was not settled: one source says the blue disappears in
   adults, and the Japanese Wikipedia summary was ambiguous. The adult female is drawn with the blue faded.

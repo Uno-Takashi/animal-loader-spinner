@@ -95,11 +95,11 @@ pnpm run check:consumer --keep     # keeps the projects and prints where they ar
 pnpm run check:consumer --only floor
 ```
 
-| Project | React | `@types/react` | TypeScript |
-| --- | --- | --- | --- |
-| `react-19` | 19.3.1 | 19.3.4 | 7.1.2 |
-| `react-18` | 18.3.1 | 18.3.33 | 6.0.3 |
-| `floor` (the oldest supported versions, FR-038) | 18.0.0 | 18.2.6 | 5.0.2 |
+| Project                                         | React  | `@types/react` | TypeScript |
+| ----------------------------------------------- | ------ | -------------- | ---------- |
+| `react-19`                                      | 19.3.1 | 19.3.4         | 7.1.2      |
+| `react-18`                                      | 18.3.1 | 18.3.33        | 6.0.3      |
+| `floor` (the oldest supported versions, FR-038) | 18.0.0 | 18.2.6         | 5.0.2      |
 
 Expected: the versions on the first lines, then for each project `PASS` on every row, and
 "OK: 23 checks in 3 projects" at the end:

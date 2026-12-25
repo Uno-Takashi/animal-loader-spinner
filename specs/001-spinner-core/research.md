@@ -4,10 +4,10 @@
 
 What was studied (README and source as of 2026-12-19):
 
-| Library | How it is imported | Common props | Implementation | Assistive technology |
-| --- | --- | --- | --- | --- |
-| [react-spinners](https://github.com/davidhu2000/react-spinners) | `import { ClipLoader } from "react-spinners"`. No CSS import | `loading` (default `true`; `null` when false), `color` (default `#000000`), `size` (numbers are px), `speedMultiplier` (default `1`), `cssOverride`, remaining attributes are passed to the element | Inline style on a `span`. Keyframes are added to `document.head` as a `<style>` when the module loads (not added on the server) | `aria-*` and `data-*` can be passed (no default role) |
-| [react-loader-spinner](https://github.com/mhnpd/react-loader-spinner) | `import { Oval } from "react-loader-spinner"`. No CSS import | `visible` (default `true`), `height`, `width`, `color`, `secondaryColor` (two-color ones), `ariaLabel`, `wrapperStyle`, `wrapperClass` | Inline SVG. Animated with SMIL (`<animateTransform>`) | `ariaLabel` |
+| Library                                                               | How it is imported                                           | Common props                                                                                                                                                                                        | Implementation                                                                                                                  | Assistive technology                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [react-spinners](https://github.com/davidhu2000/react-spinners)       | `import { ClipLoader } from "react-spinners"`. No CSS import | `loading` (default `true`; `null` when false), `color` (default `#000000`), `size` (numbers are px), `speedMultiplier` (default `1`), `cssOverride`, remaining attributes are passed to the element | Inline style on a `span`. Keyframes are added to `document.head` as a `<style>` when the module loads (not added on the server) | `aria-*` and `data-*` can be passed (no default role) |
+| [react-loader-spinner](https://github.com/mhnpd/react-loader-spinner) | `import { Oval } from "react-loader-spinner"`. No CSS import | `visible` (default `true`), `height`, `width`, `color`, `secondaryColor` (two-color ones), `ariaLabel`, `wrapperStyle`, `wrapperClass`                                                              | Inline SVG. Animated with SMIL (`<animateTransform>`)                                                                           | `ariaLabel`                                           |
 
 **Decision**: Match the prop names to react-spinners (`loading`, `color`, `size`, `speedMultiplier`; the
 remaining attributes are passed to the outer element). The second color is react-loader-spinner's
@@ -234,11 +234,11 @@ reporting it.
 
 **The consumer projects** (versions are constants at the top of the script):
 
-| Project | React | `@types/react` | TypeScript | What it stands for |
-| --- | --- | --- | --- | --- |
-| `react-19` | 19.3.1 | 19.3.4 | 7.1.2 | What a new project gets today (`latest` of each) |
-| `react-18` | 18.3.1 | 18.3.33 | 6.0.3 | The last React 18, with the TypeScript this repository is built with |
-| `floor` | 18.0.0 | 18.2.6 | 5.0.2 | The oldest of each that the package supports (FR-038) |
+| Project    | React  | `@types/react` | TypeScript | What it stands for                                                   |
+| ---------- | ------ | -------------- | ---------- | -------------------------------------------------------------------- |
+| `react-19` | 19.3.1 | 19.3.4         | 7.1.2      | What a new project gets today (`latest` of each)                     |
+| `react-18` | 18.3.1 | 18.3.33        | 6.0.3      | The last React 18, with the TypeScript this repository is built with |
+| `floor`    | 18.0.0 | 18.2.6         | 5.0.2      | The oldest of each that the package supports (FR-038)                |
 
 In each project: `renderToString` of every exported `*Spinner` and of `ReptileSpinner` for every species,
 morph and behavior, in color and mono, with `console.error` counted; `tsc` under `bundler`, `node16` and
@@ -249,25 +249,25 @@ prefix.
 
 **Rationale**:
 
-- *Outside the workspace*: inside it, a project would resolve `reptiles-spinner` and React through the
+- _Outside the workspace_: inside it, a project would resolve `reptiles-spinner` and React through the
   repository's `node_modules` and would not go through `exports` in the packed manifest. Each project has
   its own `pnpm-workspace.yaml`, which makes it a root of its own.
-- *The floors*: `@types/react` 18.2.5 fails with 31 errors TS2694 (`React.JSX` does not exist there) and
+- _The floors_: `@types/react` 18.2.5 fails with 31 errors TS2694 (`React.JSX` does not exist there) and
   18.2.6 passes. TypeScript 5.0 is the first with `moduleResolution: bundler`; under `node16` and `nodenext`
   the definitions also check on 4.7.4, which is not promised because it is not what the gate runs.
   `@types/react` 18.2.6 depends on `@types/scheduler: *`, which today resolves to a version without the
   `scheduler/tracing` module it imports, an error in `@types/react` itself when library types are checked;
   the `floor` project therefore overrides `@types/scheduler` to 0.16.3, the version a lockfile of that time
   holds.
-- *Pinned versions, pnpm, and the release-age rule*: the versions are exact, so two runs test the same
+- _Pinned versions, pnpm, and the release-age rule_: the versions are exact, so two runs test the same
   thing, and each project's `pnpm-workspace.yaml` repeats `minimumReleaseAge: 1440`, so a pin (or a
   transitive dependency such as `scheduler` or `csstype`, which float within their ranges) newer than a day
   is refused by pnpm with a message that says so. Dependabot does not see these pins; the maintenance run
   moves them. The script prints a note when a pin of the `react-19` project differs from what the repository
   itself has installed.
-- *esbuild from the repository*: the bundle check imports the repository's own esbuild and resolves from the
+- _esbuild from the repository_: the bundle check imports the repository's own esbuild and resolves from the
   consumer project, so no project installs a bundler or runs an install script (`--ignore-scripts`).
-- *The README examples are complete modules*: each `tsx` block is written to a file of its own, as it
+- _The README examples are complete modules_: each `tsx` block is written to a file of its own, as it
   stands. A fragment that needed wrapping would be checked in a form the reader never sees.
 
 **How long it takes, and what it needs**: the three projects are installed and checked at the same time.
@@ -322,37 +322,37 @@ are the skill `release`.
 
 **Rationale**:
 
-- *Two jobs*: `pnpm install`, Vite, Vitest and Storybook run code from the dependencies. A job that may ask
+- _Two jobs_: `pnpm install`, Vite, Vitest and Storybook run code from the dependencies. A job that may ask
   for the OIDC token must not run them, so the token exists only in a job that installs nothing. The tarball
   goes between the jobs as an artifact, and its SHA-256 as a job output, so that what is published is what
   was checked.
-- *No dependency cache*: another run could have written what it holds. It costs a full install per release.
-- *The npm that comes with Node.js*: trusted publishing needs 11.5.1, Node.js 26 brings 11.21.3, and
+- _No dependency cache_: another run could have written what it holds. It costs a full install per release.
+- _The npm that comes with Node.js_: trusted publishing needs 11.5.1, Node.js 26 brings 11.21.3, and
   `npm install -g npm` would run a package that no lockfile names (zizmor reports it).
-- *Asking npm before publishing*: a version can exist already, published by hand or by an earlier attempt.
+- _Asking npm before publishing_: a version can exist already, published by hand or by an earlier attempt.
   "npm has no such version" (`E404`) is told apart from "npm did not answer", which stops the run: read as
   "not published" it could publish on a guess, read as "published" it would skip the version silently.
-- *No pre-release versions, and nothing lower than npm's latest*: `npm publish` moves the tag `latest` to
+- _No pre-release versions, and nothing lower than npm's latest_: `npm publish` moves the tag `latest` to
   whatever it publishes unless told otherwise. Refusing both is simpler than choosing another dist-tag, and
   nobody has asked for a pre-release.
-- *The commit must be on `main`*: a tag can be pushed on any commit, and the checks of a pull request are what
+- _The commit must be on `main`_: a tag can be pushed on any commit, and the checks of a pull request are what
   a commit on `main` has been through.
-- *An approval for each release*: the tag is pushed with the owner's credentials, by an agent or by a script
+- _An approval for each release_: the tag is pushed with the owner's credentials, by an agent or by a script
   as easily as by the owner. The environment's reviewer is the one step that a pushed tag does not take.
 
 **What was run without publishing** (63 checks; each `run:` script taken from the workflow file and run the way
 Actions runs it, in a clone that holds the changes of the 0.1.0 release pull request; npm was asked for real,
 and `npm publish` was given `--dry-run`):
 
-| Step | Passes | Stops, saying why |
-| --- | --- | --- |
-| The tag | `v0.1.0` at 0.1.0 on `main`; 0.10.0, 1.0.0, 12.34.56 | Another version, no `v`, another package name, 0.0.0, `-rc.1`, `-0`, `+build.1`, `1.2`, `01.2.3`, `1.2.3.4`, a commit that is not on `main`, `origin/main` not fetched |
-| The checks and the pack | All of them, in order, at 0.1.0 | The packed file does not have the tag's version |
-| npm's version | 11.5.1, 11.21.3, 12.2.3 | 11.5.0, 11.4.2, 10.9.4, 9.9.9 |
-| The tarball received | One file, the name and checksum of `build` | Another checksum, no checksum, another version, two files, none, a file in a subdirectory |
-| The release notes | The only version, one between two others, the oldest | No section, a prefix of a version, a section with a heading and no entry |
-| npm | A version it does not have (published, dry run); one it has, with the same or another file (skipped, and said) | A version lower than its latest; a registry that does not answer. `npm publish` was not called in either |
-| The GitHub release | None yet (created, by a stand-in for `gh`); one that exists (left alone) | A leftover draft |
+| Step                    | Passes                                                                                                         | Stops, saying why                                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The tag                 | `v0.1.0` at 0.1.0 on `main`; 0.10.0, 1.0.0, 12.34.56                                                           | Another version, no `v`, another package name, 0.0.0, `-rc.1`, `-0`, `+build.1`, `1.2`, `01.2.3`, `1.2.3.4`, a commit that is not on `main`, `origin/main` not fetched |
+| The checks and the pack | All of them, in order, at 0.1.0                                                                                | The packed file does not have the tag's version                                                                                                                        |
+| npm's version           | 11.5.1, 11.21.3, 12.2.3                                                                                        | 11.5.0, 11.4.2, 10.9.4, 9.9.9                                                                                                                                          |
+| The tarball received    | One file, the name and checksum of `build`                                                                     | Another checksum, no checksum, another version, two files, none, a file in a subdirectory                                                                              |
+| The release notes       | The only version, one between two others, the oldest                                                           | No section, a prefix of a version, a section with a heading and no entry                                                                                               |
+| npm                     | A version it does not have (published, dry run); one it has, with the same or another file (skipped, and said) | A version lower than its latest; a registry that does not answer. `npm publish` was not called in either                                                               |
+| The GitHub release      | None yet (created, by a stand-in for `gh`); one that exists (left alone)                                       | A leftover draft                                                                                                                                                       |
 
 **What only a release can show**: that npm accepts the trusted publisher as configured, that the environment
 asks for the approval, the attestation, the GitHub release with its attachment, and whether the tarball packed

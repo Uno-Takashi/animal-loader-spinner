@@ -9,18 +9,18 @@ description: Use when adding a new reptile spinner to reptiles-spinner ("add a s
 `src/spinners/LeopardGecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
 `specs/001-spinner-core/` and `src/core/`. It is not repeated here.
 
-| § | Stage | Output |
-| --- | --- | --- |
-| 0 | Workspace | A worktree (when working in parallel), installed dependencies |
-| 1 | Spec | `specs/<NNN>-<id>/spec.md`, `checklists/requirements.md` |
-| 2 | Plan and tasks | `specs/<NNN>-<id>/plan.md`, `tasks.md` |
-| 3 | Implementation | `src/spinners/<Species>.tsx` |
-| 4 | Story | `src/spinners/<Species>.stories.tsx` |
-| 5 | Tests | `tests/spinners/<species>.test.tsx` |
-| 6 | Visual check | Stop the Showcase, capture it, look at the images and fix (as many times as it takes) |
-| 7 | Checks | format, lint, typecheck, test, build, check:size |
-| 8 | Registry and changelog | `pnpm run registry`, and a line in `CHANGELOG.md` (when working in parallel, the integrator does both) |
-| 9 | PR | The skill `open-pull-request`. Attach videos and stills in color and mono |
+| §   | Stage                  | Output                                                                                                 |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| 0   | Workspace              | A worktree (when working in parallel), installed dependencies                                          |
+| 1   | Spec                   | `specs/<NNN>-<id>/spec.md`, `checklists/requirements.md`                                               |
+| 2   | Plan and tasks         | `specs/<NNN>-<id>/plan.md`, `tasks.md`                                                                 |
+| 3   | Implementation         | `src/spinners/<Species>.tsx`                                                                           |
+| 4   | Story                  | `src/spinners/<Species>.stories.tsx`                                                                   |
+| 5   | Tests                  | `tests/spinners/<species>.test.tsx`                                                                    |
+| 6   | Visual check           | Stop the Showcase, capture it, look at the images and fix (as many times as it takes)                  |
+| 7   | Checks                 | format, lint, typecheck, test, build, check:size                                                       |
+| 8   | Registry and changelog | `pnpm run registry`, and a line in `CHANGELOG.md` (when working in parallel, the integrator does both) |
+| 9   | PR                     | The skill `open-pull-request`. Attach videos and stills in color and mono                              |
 
 Naming rules: the identifier `<id>` is the English name in kebab-case (`bearded-dragon`); the file and the
 component are PascalCase (`BeardedDragon.tsx`, `BeardedDragonSpinner`); constants are UPPER_SNAKE
@@ -222,7 +222,7 @@ string (a `.join("")` in a JSX prop, say) is seen only by `check:size`, after a 
 judged by eye.
 
 - **No template literal with an expression (`${…}`) anywhere in the species file, in the CSS or in the
-  artwork.** A path built as `` d={`M10 20${SHARED}`} `` looks harmless, but the consumer's bundler cannot
+  artwork.** A path built as ``d={`M10 20${SHARED}`}`` looks harmless, but the consumer's bundler cannot
   prove it has no side effects, so the whole artwork stays in every bundle (`check:size` and
   `tests/species.test.ts` catch it). Write repeated path data out in full.
 - Write the CSS in a single template literal and **embed no expressions** (no `${…}`; an array's

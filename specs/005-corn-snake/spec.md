@@ -14,13 +14,13 @@ accurately. Color and mono. One spec per reptile.)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Corn snake / コーンスネーク（アカダイショウ） |
-| Scientific name | *Pantherophis guttatus* |
-| Classification | Squamata, Colubridae |
-| Distribution | Pine forests, hardwood forests, wetlands and farmland of southeastern North America |
-| Why chosen | The classic pet snake. Docile, hardy and non-venomous. Many color variants (morphs) |
+|                              |                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| English name / Japanese name | Corn snake / コーンスネーク（アカダイショウ）                                       |
+| Scientific name              | _Pantherophis guttatus_                                                             |
+| Classification               | Squamata, Colubridae                                                                |
+| Distribution                 | Pine forests, hardwood forests, wetlands and farmland of southeastern North America |
+| Why chosen                   | The classic pet snake. Docile, hardy and non-venomous. Many color variants (morphs) |
 
 What makes this species distinctive (what goes into the motion and the look):
 
@@ -40,10 +40,10 @@ What makes this species distinctive (what goes into the motion and the look):
 
 ## Behavior options (`behavior`)
 
-| ID | Name | What it does | Default |
-| --- | --- | --- | --- |
-| `slither` | Slither | Keeps circling a loop that winds left and right, by lateral undulation. Every part of the body follows the path the head took. The forked tongue flicks in and out twice per cycle | ✔ |
-| `tail-rattle` | Tail rattle | As if cornered, it holds its body in an S shape in place and keeps rapidly vibrating the tip of its tail. Once per cycle, the head makes a short strike forward and returns (no travel, no tongue) | |
+| ID            | Name        | What it does                                                                                                                                                                                       | Default |
+| ------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `slither`     | Slither     | Keeps circling a loop that winds left and right, by lateral undulation. Every part of the body follows the path the head took. The forked tongue flicks in and out twice per cycle                 | ✔       |
+| `tail-rattle` | Tail rattle | As if cornered, it holds its body in an S shape in place and keeps rapidly vibrating the tip of its tail. Once per cycle, the head makes a short strike forward and returns (no travel, no tongue) |         |
 
 "Slither" is locomotion and "Tail rattle" is self-defense; they mean different things. They are not mixed
 within one behavior. It does not blink in either behavior.
@@ -53,15 +53,15 @@ within one behavior. It does not blink in either behavior.
 From the color variants fixed in captivity, we chose single-gene morphs that stand on their own and whose
 trade names are widely used. Only the colors differ; the shape, the blotch layout and the motion are the same.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | Reddish-brown blotches outlined in black on an orange ground | ✔ |
-| `amelanistic` | Amelanistic (albino) | Produces no black pigment (melanin). Red blotches on a bright orange ground. The blotch borders are white instead of black, and the eyes are pink to red (the iris has no melanin either) | |
-| `anerythristic` | Anerythristic | Lacks red, orange and yellow pigment. Dark gray-brown blotches outlined in black on a gray ground | |
-| `caramel` | Caramel | The red is washed out. Caramel to brown blotches on a yellow to yellow-brown ground | |
-| `lavender` | Lavender | Purplish-gray blotches on a pale pink ground. The eyes are ruby | |
+| ID              | Name                 | Appearance                                                                                                                                                                                | Default |
+| --------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `normal`        | Normal               | Reddish-brown blotches outlined in black on an orange ground                                                                                                                              | ✔       |
+| `amelanistic`   | Amelanistic (albino) | Produces no black pigment (melanin). Red blotches on a bright orange ground. The blotch borders are white instead of black, and the eyes are pink to red (the iris has no melanin either) |         |
+| `anerythristic` | Anerythristic        | Lacks red, orange and yellow pigment. Dark gray-brown blotches outlined in black on a gray ground                                                                                         |         |
+| `caramel`       | Caramel              | The red is washed out. Caramel to brown blotches on a yellow to yellow-brown ground                                                                                                       |         |
+| `lavender`      | Lavender             | Purplish-gray blotches on a pale pink ground. The eyes are ruby                                                                                                                           |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a snake that keeps slithering around a loop (Priority: P1)
 
@@ -151,7 +151,7 @@ change and that the shape does not.
 - The body is shorter than the full length of the loop, so the head does not overlap its own tail (it must not
   read as a ring biting its own tail).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -197,7 +197,7 @@ change and that the shape does not.
 - **Palette**: Body (orange), blotches (reddish brown), blotch borders (dark), eyes (dark), tongue (dark red).
   Each morph swaps these five colors.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -235,12 +235,12 @@ change and that the shape does not.
 ## Sources
 
 - In lateral undulation, every point of the body follows nearly the same path: Jayne, B. C. (2020) "What
-  Defines Different Modes of Snake Locomotion?" *Integrative and Comparative Biology* 60(1), 156–170.
+  Defines Different Modes of Snake Locomotion?" _Integrative and Comparative Biology_ 60(1), 156–170.
   [doi:10.1093/icb/icaa017](https://doi.org/10.1093/icb/icaa017), full text at
   [PMC7391877](https://pmc.ncbi.nlm.nih.gov/articles/PMC7391877) (bibliographic details checked against
   Crossref. The relevant passage in the text is "all of the points along the length of the snake more or less
   follow the same path". This is a finding about snakes in general; the text does not name the corn snake)
-- The forked tongue and scent detection: Schwenk, K. (1994) "Why Snakes Have Forked Tongues." *Science*
+- The forked tongue and scent detection: Schwenk, K. (1994) "Why Snakes Have Forked Tongues." _Science_
   263(5153), 1573–1577. [doi:10.1126/science.263.5153.1573](https://doi.org/10.1126/science.263.5153.1573)
   (bibliographic details checked against Crossref. The full text was not read. Cited as a finding about snakes
   in general)
@@ -251,7 +251,7 @@ change and that the shape does not.
   [Red Cornsnake — Florida Museum of Natural History](https://www.floridamuseum.ufl.edu/florida-snake-id/snake/red-cornsnake/)
 - Tail vibration in self-defense being widespread in Colubridae: Allf, B. C., Durst, P. A. P. & Pfennig,
   D. W. (2016) "Behavioral Plasticity and the Origins of Novelty: The Evolution of the Rattlesnake Rattle."
-  *The American Naturalist* 188(4), 475–483. [doi:10.1086/688017](https://doi.org/10.1086/688017)
+  _The American Naturalist_ 188(4), 475–483. [doi:10.1086/688017](https://doi.org/10.1086/688017)
   (bibliographic details checked against Crossref. The full text was not read, and whether the corn snake is
   among the 56 species studied is unconfirmed. Wikipedia's Corn snake article cites this paper and says that
   corn snakes also vibrate their tails)
@@ -264,7 +264,7 @@ change and that the shape does not.
   single locus; the wild type having dark orange saddle-shaped blotches outlined in black on a bright orange
   ground, and eyes with an orange iris and a black pupil: Saenko, S. V., Lamichhaney, S., Martinez Barrio, A.,
   Rafati, N., Andersson, L. & Milinkovitch, M. C. (2015) "Amelanism in the corn snake is associated with the
-  insertion of an LTR-retrotransposon in the OCA2 gene." *Scientific Reports* 5, 17118.
+  insertion of an LTR-retrotransposon in the OCA2 gene." _Scientific Reports_ 5, 17118.
   [doi:10.1038/srep17118](https://doi.org/10.1038/srep17118), full text at
   [PMC4657000](https://pmc.ncbi.nlm.nih.gov/articles/PMC4657000/) (bibliographic details checked against
   Crossref. The relevant passage in the abstract is "amelanistic snakes exhibit white, instead of black,

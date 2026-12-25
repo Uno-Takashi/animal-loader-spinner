@@ -19,7 +19,7 @@ existing standard repositories so that it can be imported as a spinner, and impl
 Storybook. Build a PoC version. About 30 species if possible. Species such as the leopard gecko have morphs,
 so make the morph selectable. It would be good to have several animation options for the same species.)
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Place a spinner in one line (Priority: P1)
 
@@ -113,38 +113,38 @@ Every species in the table has its own spec, written before the implementation. 
 literature was checked; where a candidate behavior could not be confirmed for that species it was replaced
 by one that could, or dropped (constitution II). The table is the list that shipped.
 
-| Spec | Species | Scientific name | Behaviors (the first is the default) | Morphs |
-| --- | --- | --- | --- | --- |
-| [002-leopard-gecko](../002-leopard-gecko/spec.md) | Leopard gecko (ヒョウモントカゲモドキ) | *Eublepharis macularius* | Tail wave, Tongue flick | 6 |
-| [003-bearded-dragon](../003-bearded-dragon/spec.md) | Central bearded dragon (フトアゴヒゲトカゲ) | *Pogona vitticeps* | Arm wave, Head bob, Gaping | 5 |
-| [004-veiled-chameleon](../004-veiled-chameleon/spec.md) | Veiled chameleon (エボシカメレオン) | *Chamaeleo calyptratus* | Look around, Tongue strike, Colour display | 2 |
-| [005-corn-snake](../005-corn-snake/spec.md) | Corn snake (コーンスネーク) | *Pantherophis guttatus* | Slither, Tail rattle | 5 |
-| [006-hermann-tortoise](../006-hermann-tortoise/spec.md) | Hermann's tortoise (ヘルマンリクガメ) | *Testudo hermanni* | Retreat into the shell, Walk | 1 |
-| [007-japanese-gecko](../007-japanese-gecko/spec.md) | Schlegel's Japanese gecko (ニホンヤモリ) | *Gekko japonicus* | Wall walk, Eye lick, Ambush | 1 |
-| [008-crested-gecko](../008-crested-gecko/spec.md) | Crested gecko (クレステッドゲッコー) | *Correlophus ciliatus* | Eye lick, Leap | 6 |
-| [009-ball-python](../009-ball-python/spec.md) | Ball python (ボールパイソン) | *Python regius* | Curl into a ball, Tongue flick | 6 |
-| [010-western-hognose-snake](../010-western-hognose-snake/spec.md) | Western hognose snake (セイブシシバナヘビ) | *Heterodon nasicus* | Play dead, Hood bluff, Dig with the snout | 5 |
-| [011-blue-tongued-skink](../011-blue-tongued-skink/spec.md) | Blue-tongued skink (アオジタトカゲ) | *Tiliqua scincoides* | Tongue display, Tongue flick, Belly walk | 3 |
-| [012-frilled-lizard](../012-frilled-lizard/spec.md) | Frilled lizard (エリマキトカゲ) | *Chlamydosaurus kingii* | Frill display, Bipedal run, Freeze | 1 |
-| [013-green-iguana](../013-green-iguana/spec.md) | Green iguana (グリーンイグアナ) | *Iguana iguana* | Head bob, Tail whip, Basking | 4 |
-| [014-panther-chameleon](../014-panther-chameleon/spec.md) | Panther chameleon (パンサーカメレオン) | *Furcifer pardalis* | Tongue strike, Excited colours, Sway and scan | 5 |
-| [015-armadillo-lizard](../015-armadillo-lizard/spec.md) | Armadillo girdled lizard (アルマジロトカゲ) | *Ouroborus cataphractus* | Tail-biting ring | 1 |
-| [016-japanese-grass-lizard](../016-japanese-grass-lizard/spec.md) | Japanese grass lizard (ニホンカナヘビ) | *Takydromus tachydromoides* | Bask, Dash, Tongue flick | 1 |
-| [017-japanese-skink](../017-japanese-skink/spec.md) | Japanese five-lined skink (ニホントカゲ) | *Plestiodon japonicus* | Dart for cover, Tail autotomy, Bask | 3 |
-| [018-japanese-rat-snake](../018-japanese-rat-snake/spec.md) | Japanese rat snake (アオダイショウ) | *Elaphe climacophora* | Climb a tree trunk, Slither | 3 |
-| [019-japanese-pond-turtle](../019-japanese-pond-turtle/spec.md) | Japanese pond turtle (ニホンイシガメ) | *Mauremys japonica* | Bask, Swim | 1 |
-| [020-chinese-softshell-turtle](../020-chinese-softshell-turtle/spec.md) | Chinese softshell turtle (ニホンスッポン) | *Pelodiscus sinensis* | Snorkel, Swim, Strike | 2 |
-| [021-loggerhead-sea-turtle](../021-loggerhead-sea-turtle/spec.md) | Loggerhead sea turtle (アカウミガメ) | *Caretta caretta* | Swim, Surface to breathe, Crawl up the beach | 1 |
-| [022-green-basilisk](../022-green-basilisk/spec.md) | Plumed basilisk (グリーンバシリスク) | *Basiliscus plumifrons* | Water run, Perching | 2 |
-| [023-uromastyx](../023-uromastyx/spec.md) | Spiny-tailed lizard (トゲオアガマ) | *Uromastyx geyri* | Tail lash, Basking | 3 |
-| [024-savannah-monitor](../024-savannah-monitor/spec.md) | Savannah monitor (サバンナモニター) | *Varanus exanthematicus* | Tongue-flicking walk, Defensive tail lash, Digging | 1 |
-| [025-green-tree-python](../025-green-tree-python/spec.md) | Green tree python (ミドリニシキヘビ) | *Morelia viridis* | Rest in a saddle coil, Lure with the tail tip, Tongue flick | 2 |
-| [026-saltwater-crocodile](../026-saltwater-crocodile/spec.md) | Saltwater crocodile (イリエワニ) | *Crocodylus porosus* | Death roll, Low float, Mouth gaping | 1 |
-| [027-aldabra-giant-tortoise](../027-aldabra-giant-tortoise/spec.md) | Aldabra giant tortoise (アルダブラゾウガメ) | *Aldabrachelys gigantea* | Walk with the shell held high, Stretch the neck up, Withdraw the head | 1 |
-| [028-japanese-mamushi](../028-japanese-mamushi/spec.md) | Japanese mamushi (ニホンマムシ) | *Gloydius blomhoffii* | Vibrate the tail, Tongue flick, Ambush among fallen leaves | 3 |
-| [029-alligator-snapping-turtle](../029-alligator-snapping-turtle/spec.md) | Alligator snapping turtle (ワニガメ) | *Macrochelys temminckii* | Lure, Snap, Walk on the bottom | 1 |
-| [030-water-monitor](../030-water-monitor/spec.md) | Asian water monitor (ミズオオトカゲ) | *Varanus salvator* | Swimming, Tongue-flicking walk, Tail lash | 2 |
-| [031-tokay-gecko](../031-tokay-gecko/spec.md) | Tokay gecko (トッケイヤモリ) | *Gekko gecko* | Threat gape, Wall walk, Call | 4 |
+| Spec                                                                      | Species                                     | Scientific name             | Behaviors (the first is the default)                                  | Morphs |
+| ------------------------------------------------------------------------- | ------------------------------------------- | --------------------------- | --------------------------------------------------------------------- | ------ |
+| [002-leopard-gecko](../002-leopard-gecko/spec.md)                         | Leopard gecko (ヒョウモントカゲモドキ)      | _Eublepharis macularius_    | Tail wave, Tongue flick                                               | 6      |
+| [003-bearded-dragon](../003-bearded-dragon/spec.md)                       | Central bearded dragon (フトアゴヒゲトカゲ) | _Pogona vitticeps_          | Arm wave, Head bob, Gaping                                            | 5      |
+| [004-veiled-chameleon](../004-veiled-chameleon/spec.md)                   | Veiled chameleon (エボシカメレオン)         | _Chamaeleo calyptratus_     | Look around, Tongue strike, Colour display                            | 2      |
+| [005-corn-snake](../005-corn-snake/spec.md)                               | Corn snake (コーンスネーク)                 | _Pantherophis guttatus_     | Slither, Tail rattle                                                  | 5      |
+| [006-hermann-tortoise](../006-hermann-tortoise/spec.md)                   | Hermann's tortoise (ヘルマンリクガメ)       | _Testudo hermanni_          | Retreat into the shell, Walk                                          | 1      |
+| [007-japanese-gecko](../007-japanese-gecko/spec.md)                       | Schlegel's Japanese gecko (ニホンヤモリ)    | _Gekko japonicus_           | Wall walk, Eye lick, Ambush                                           | 1      |
+| [008-crested-gecko](../008-crested-gecko/spec.md)                         | Crested gecko (クレステッドゲッコー)        | _Correlophus ciliatus_      | Eye lick, Leap                                                        | 6      |
+| [009-ball-python](../009-ball-python/spec.md)                             | Ball python (ボールパイソン)                | _Python regius_             | Curl into a ball, Tongue flick                                        | 6      |
+| [010-western-hognose-snake](../010-western-hognose-snake/spec.md)         | Western hognose snake (セイブシシバナヘビ)  | _Heterodon nasicus_         | Play dead, Hood bluff, Dig with the snout                             | 5      |
+| [011-blue-tongued-skink](../011-blue-tongued-skink/spec.md)               | Blue-tongued skink (アオジタトカゲ)         | _Tiliqua scincoides_        | Tongue display, Tongue flick, Belly walk                              | 3      |
+| [012-frilled-lizard](../012-frilled-lizard/spec.md)                       | Frilled lizard (エリマキトカゲ)             | _Chlamydosaurus kingii_     | Frill display, Bipedal run, Freeze                                    | 1      |
+| [013-green-iguana](../013-green-iguana/spec.md)                           | Green iguana (グリーンイグアナ)             | _Iguana iguana_             | Head bob, Tail whip, Basking                                          | 4      |
+| [014-panther-chameleon](../014-panther-chameleon/spec.md)                 | Panther chameleon (パンサーカメレオン)      | _Furcifer pardalis_         | Tongue strike, Excited colours, Sway and scan                         | 5      |
+| [015-armadillo-lizard](../015-armadillo-lizard/spec.md)                   | Armadillo girdled lizard (アルマジロトカゲ) | _Ouroborus cataphractus_    | Tail-biting ring                                                      | 1      |
+| [016-japanese-grass-lizard](../016-japanese-grass-lizard/spec.md)         | Japanese grass lizard (ニホンカナヘビ)      | _Takydromus tachydromoides_ | Bask, Dash, Tongue flick                                              | 1      |
+| [017-japanese-skink](../017-japanese-skink/spec.md)                       | Japanese five-lined skink (ニホントカゲ)    | _Plestiodon japonicus_      | Dart for cover, Tail autotomy, Bask                                   | 3      |
+| [018-japanese-rat-snake](../018-japanese-rat-snake/spec.md)               | Japanese rat snake (アオダイショウ)         | _Elaphe climacophora_       | Climb a tree trunk, Slither                                           | 3      |
+| [019-japanese-pond-turtle](../019-japanese-pond-turtle/spec.md)           | Japanese pond turtle (ニホンイシガメ)       | _Mauremys japonica_         | Bask, Swim                                                            | 1      |
+| [020-chinese-softshell-turtle](../020-chinese-softshell-turtle/spec.md)   | Chinese softshell turtle (ニホンスッポン)   | _Pelodiscus sinensis_       | Snorkel, Swim, Strike                                                 | 2      |
+| [021-loggerhead-sea-turtle](../021-loggerhead-sea-turtle/spec.md)         | Loggerhead sea turtle (アカウミガメ)        | _Caretta caretta_           | Swim, Surface to breathe, Crawl up the beach                          | 1      |
+| [022-green-basilisk](../022-green-basilisk/spec.md)                       | Plumed basilisk (グリーンバシリスク)        | _Basiliscus plumifrons_     | Water run, Perching                                                   | 2      |
+| [023-uromastyx](../023-uromastyx/spec.md)                                 | Spiny-tailed lizard (トゲオアガマ)          | _Uromastyx geyri_           | Tail lash, Basking                                                    | 3      |
+| [024-savannah-monitor](../024-savannah-monitor/spec.md)                   | Savannah monitor (サバンナモニター)         | _Varanus exanthematicus_    | Tongue-flicking walk, Defensive tail lash, Digging                    | 1      |
+| [025-green-tree-python](../025-green-tree-python/spec.md)                 | Green tree python (ミドリニシキヘビ)        | _Morelia viridis_           | Rest in a saddle coil, Lure with the tail tip, Tongue flick           | 2      |
+| [026-saltwater-crocodile](../026-saltwater-crocodile/spec.md)             | Saltwater crocodile (イリエワニ)            | _Crocodylus porosus_        | Death roll, Low float, Mouth gaping                                   | 1      |
+| [027-aldabra-giant-tortoise](../027-aldabra-giant-tortoise/spec.md)       | Aldabra giant tortoise (アルダブラゾウガメ) | _Aldabrachelys gigantea_    | Walk with the shell held high, Stretch the neck up, Withdraw the head | 1      |
+| [028-japanese-mamushi](../028-japanese-mamushi/spec.md)                   | Japanese mamushi (ニホンマムシ)             | _Gloydius blomhoffii_       | Vibrate the tail, Tongue flick, Ambush among fallen leaves            | 3      |
+| [029-alligator-snapping-turtle](../029-alligator-snapping-turtle/spec.md) | Alligator snapping turtle (ワニガメ)        | _Macrochelys temminckii_    | Lure, Snap, Walk on the bottom                                        | 1      |
+| [030-water-monitor](../030-water-monitor/spec.md)                         | Asian water monitor (ミズオオトカゲ)        | _Varanus salvator_          | Swimming, Tongue-flicking walk, Tail lash                             | 2      |
+| [031-tokay-gecko](../031-tokay-gecko/spec.md)                             | Tokay gecko (トッケイヤモリ)                | _Gekko gecko_               | Threat gape, Wall walk, Call                                          | 4      |
 
 ---
 
@@ -317,7 +317,7 @@ compare them with what is meant to ship.
   to a package that already exists. A maintainer publishes it by hand, and the release run for its tag finds
   it on the registry and creates only the GitHub release. That version has no provenance.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -462,7 +462,7 @@ compare them with what is meant to ship.
 - **Changelog**: The list, per version, of what changed for users of the package. It lives in the
   repository.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

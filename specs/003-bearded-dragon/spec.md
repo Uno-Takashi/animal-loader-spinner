@@ -15,13 +15,13 @@ accessibility)
 
 ## Species profile
 
-| | |
-| --- | --- |
-| English name / Japanese name | Central bearded dragon / フトアゴヒゲトカゲ (nicknamed "フトアゴ", "Futoago") |
-| Scientific name | *Pogona vitticeps* |
-| Classification | Squamata, Agamidae |
-| Distribution | Dry woodlands and deserts of inland Australia |
-| Why chosen | A staple of reptile keeping alongside the leopard gecko. Diurnal, comfortable with people, and rich in gestures |
+|                              |                                                                                                                 |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| English name / Japanese name | Central bearded dragon / フトアゴヒゲトカゲ (nicknamed "フトアゴ", "Futoago")                                   |
+| Scientific name              | _Pogona vitticeps_                                                                                              |
+| Classification               | Squamata, Agamidae                                                                                              |
+| Distribution                 | Dry woodlands and deserts of inland Australia                                                                   |
+| Why chosen                   | A staple of reptile keeping alongside the leopard gecko. Diurnal, comfortable with people, and rich in gestures |
 
 What makes this species distinctive (what the motion and the shape take in):
 
@@ -49,11 +49,11 @@ Do not confuse the meaning of the signals:
 
 ## Behavior options (`behavior`)
 
-| ID | Name | Description | Default |
-| --- | --- | --- | --- |
-| `arm-wave` | Arm wave | Stands on three legs and slowly circles the near-side forelimb twice. After lowering it, slowly lowers the head once (a signal of submission) | ✔ |
-| `head-bob` | Head bob | Inflates and blackens the "beard" and bobs the head up and down quickly (a dominance display). The four limbs stay on the ground | |
-| `gaping` | Gaping | Slowly opens the mouth, keeps it open for a while, and closes it (shedding heat). The "beard" stays pale and is not inflated | |
+| ID         | Name     | Description                                                                                                                                   | Default |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `arm-wave` | Arm wave | Stands on three legs and slowly circles the near-side forelimb twice. After lowering it, slowly lowers the head once (a signal of submission) | ✔       |
+| `head-bob` | Head bob | Inflates and blackens the "beard" and bobs the head up and down quickly (a dominance display). The four limbs stay on the ground              |         |
+| `gaping`   | Gaping   | Slowly opens the mouth, keeps it open for a while, and closes it (shedding heat). The "beard" stays pale and is not inflated                  |         |
 
 In every behavior, the torso slowly rises and falls with breathing.
 
@@ -64,15 +64,15 @@ differ; the shape and the motion are the same. Hypo and Zero are heritable trait
 Citrus are names for lines whose color has been intensified by selective breeding, not traits caused by a
 single gene.
 
-| ID | Name | Appearance | Default |
-| --- | --- | --- | --- |
-| `normal` | Normal | Wild type. A sandy to yellowish-brown body with a slightly darker pattern on the back. The throat and the belly are pale | ✔ |
-| `hypo` | Hypo (hypomelanistic) | Little black pigment (melanin). Bright and pale overall, and the pattern is faint too | |
-| `red` | Red | A red to red-orange body (a color line from selective breeding) | |
-| `citrus` | Citrus | A vivid yellow to yellow-orange body (a color line from selective breeding) | |
-| `zero` | Zero | No pattern. The whole body is silvery gray to white | |
+| ID       | Name                  | Appearance                                                                                                               | Default |
+| -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `normal` | Normal                | Wild type. A sandy to yellowish-brown body with a slightly darker pattern on the back. The throat and the belly are pale | ✔       |
+| `hypo`   | Hypo (hypomelanistic) | Little black pigment (melanin). Bright and pale overall, and the pattern is faint too                                    |         |
+| `red`    | Red                   | A red to red-orange body (a color line from selective breeding)                                                          |         |
+| `citrus` | Citrus                | A vivid yellow to yellow-orange body (a color line from selective breeding)                                              |         |
+| `zero`   | Zero                  | No pattern. The whole body is silvery gray to white                                                                      |         |
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Recognizable as a bearded dragon by its arm wave (Priority: P1)
 
@@ -159,7 +159,7 @@ change and that the shape does not.
 - In mono, the blackened "beard" cannot be conveyed by color. The display must be recognizable from the
   "beard" inflating (its shape) and from the motion of the head.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -208,7 +208,7 @@ change and that the shape does not.
 - **Palette**: body (sandy to yellowish brown), pattern on the back and edges of overlapping parts (a slightly
   darker color), throat (pale), blackened "beard" (near black), eye (dark), inside of the mouth (yellow).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -254,7 +254,7 @@ change and that the shape does not.
   [Pogona vitticeps — Animal Diversity Web](https://animaldiversity.org/accounts/Pogona_vitticeps/)
 - Thermoregulation with the mouth open: Australian Museum (same page as above; it says this is thought to cool
   the blood passing through the head) and Tattersall, G. J. & Gerlach, R. M. (2005) "Hypoxia progressively
-  lowers thermal gaping thresholds in bearded dragons, *Pogona vitticeps*." *Journal of Experimental Biology*
+  lowers thermal gaping thresholds in bearded dragons, _Pogona vitticeps_." _Journal of Experimental Biology_
   208(17), 3321–3330. [doi:10.1242/jeb.01773](https://doi.org/10.1242/jeb.01773) (bibliographic details
   confirmed with Crossref. The abstract was read on Europe PMC: opening the mouth at high temperature is
   thought to promote evaporation, and the temperature at which the animals spend half of the time with the
@@ -263,17 +263,17 @@ change and that the shape does not.
 - In a threat, it opens the mouth wide and inflates the "beard": Australian Museum (same page as above). The
   lining of the mouth is yellow:
   [Central bearded dragon — Wikipedia](https://en.wikipedia.org/wiki/Central_bearded_dragon) (a statement
-  citing Witten 1993, *Fauna of Australia* 2A. The original was not checked)
+  citing Witten 1993, _Fauna of Australia_ 2A. The original was not checked)
 - Morphology (wide triangular head, spines of the throat pouch, spines behind the lower jaw and on the flanks,
   low and wide body, tail length, body color): Australian Museum, Animal Diversity Web (same pages as above)
 - Blackening of the "beard" and changes in body color: Australian Museum (same page as above), Wikipedia (same
   page as above)
 - The classic description of social behavior in the bearded dragon genus: Brattstrom, B. H. (1971) "Social and
-  Thermoregulatory Behavior of the Bearded Dragon, *Amphibolurus barbatus*." *Copeia* 1971(3), 484–497.
+  Thermoregulatory Behavior of the Bearded Dragon, _Amphibolurus barbatus_." _Copeia_ 1971(3), 484–497.
   [doi:10.2307/1442446](https://doi.org/10.2307/1442446) (the title, journal, author, volume and issue, and
   first page were confirmed with Crossref. The last page is not in Crossref and is unconfirmed. The full text
   could not be read; the species name in the title follows the classification of the time, and whether it
-  deals with individuals of *Pogona vitticeps* is unconfirmed. It is not used as the basis for any statement
+  deals with individuals of _Pogona vitticeps_ is unconfirmed. It is not used as the basis for any statement
   in this spec)
 - Morphs (Normal is the wild-type appearance; Hypo has little melanin, is bright in color and is recessive;
   Zero has no pattern, is pale and is recessive; Red and Citrus are color lines from selective breeding, not

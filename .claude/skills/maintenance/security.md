@@ -43,14 +43,14 @@ gh api "repos/Uno-Takashi/reptiles-spinner/secret-scanning/alerts?state=open" -q
 
 ## 2. Why it is pending
 
-| State | How to tell | What to do |
-| --- | --- | --- |
-| A Dependabot PR is open | Search the PRs for the package | SKILL.md §2. Nothing here |
-| A fix exists inside the range the parent asks for | `pnpm why <name>`: the parent's range includes the fix; only the lockfile is old | §4 A |
-| A fix exists, the parent asks for an older range | The parent's range excludes the fix | §4 B, then C |
-| A fix exists, this repository caps it | A pinned range in `package.json`, an `overrides` entry | §4 D |
-| The fix is under a day old | `depdiff.sh npm` shows when it was published | Wait for the next run. Urgent: **ask** (§4, last paragraph) |
-| The fix is a pre-release only, or there is none | The advisory names no patched version | §5 |
+| State                                             | How to tell                                                                      | What to do                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| A Dependabot PR is open                           | Search the PRs for the package                                                   | SKILL.md §2. Nothing here                                   |
+| A fix exists inside the range the parent asks for | `pnpm why <name>`: the parent's range includes the fix; only the lockfile is old | §4 A                                                        |
+| A fix exists, the parent asks for an older range  | The parent's range excludes the fix                                              | §4 B, then C                                                |
+| A fix exists, this repository caps it             | A pinned range in `package.json`, an `overrides` entry                           | §4 D                                                        |
+| The fix is under a day old                        | `depdiff.sh npm` shows when it was published                                     | Wait for the next run. Urgent: **ask** (§4, last paragraph) |
+| The fix is a pre-release only, or there is none   | The advisory names no patched version                                            | §5                                                          |
 
 ## 3. Does it reach anything
 
@@ -84,12 +84,13 @@ git switch -c fix/<name>-<the end of the GHSA id> origin/main
 
   ```yaml
   overrides:
-    "<name>@<vulnerable range>": ">=<fixed> <<next major>"   # 0.x: the next minor, e.g. ">=0.28.1 <0.29"
+    "<name>@<vulnerable range>": ">=<fixed> <<next major>" # 0.x: the next minor, e.g. ">=0.28.1 <0.29"
   ```
 
   The right side always has an upper bound (without one pnpm resolves to a major nobody asked for). The left
   side names only the vulnerable range. The fix must be inside the major the parent asks for; if not, go
   back to B or to §5. An override that a parent's update has made unnecessary is removed, in its own PR.
+
 - **D. Lift this repository's own cap.** A cap has a reason: find the commit that added it
   (`git log -S'<the line>' -- package.json .github/dependabot.yml pnpm-workspace.yaml`). If the reason still
   holds, do not lift it: §5.
