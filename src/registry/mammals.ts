@@ -25,6 +25,7 @@ import {
   BottlenoseDolphinSpinner,
 } from "../mammals/bottlenose-dolphin.js";
 import { GIRAFFE_INFO, GiraffeSpinner } from "../mammals/giraffe.js";
+import { KOALA_INFO, KoalaSpinner } from "../mammals/koala.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -44,6 +45,7 @@ export const MAMMALS = [
   AFRICAN_ELEPHANT_INFO,
   BOTTLENOSE_DOLPHIN_INFO,
   GIRAFFE_INFO,
+  KOALA_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -69,6 +71,7 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   "african-elephant": AfricanElephantSpinner as AnySpinner,
   "bottlenose-dolphin": BottlenoseDolphinSpinner as AnySpinner,
   giraffe: GiraffeSpinner as AnySpinner,
+  koala: KoalaSpinner as AnySpinner,
 };
 
 /**

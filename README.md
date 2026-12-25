@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 64. For behaviors and morphs, the first one is the default.
+Species available: 65. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -215,6 +215,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [African elephant](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/057-african-elephant/spec.md)<br>アフリカゾウ       | _Loxodonta africana_        | `AfricanElephantSpinner`<br>`"african-elephant"`      | `dust-bath` (Dust bath)<br>`ear-flap` (Ear flap)<br>`walk` (Walk)                       | `gray` (Gray)<br>`tsavo-red` (Tsavo red)<br>`etosha-white` (Etosha white)                                                                               |
 | [Bottlenose dolphin](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/058-bottlenose-dolphin/spec.md)<br>バンドウイルカ | _Tursiops truncatus_        | `BottlenoseDolphinSpinner`<br>`"bottlenose-dolphin"`  | `leap` (Leap)<br>`swim` (Swim)<br>`spy-hop` (Spy-hop)                                   | `normal` (Normal)<br>`albino` (Albino)                                                                                                                  |
 | [Giraffe](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/062-giraffe/spec.md)<br>キリン                               | _Giraffa camelopardalis_    | `GiraffeSpinner`<br>`"giraffe"`                       | `browse` (Browse)<br>`drink` (Drink)                                                    | `nubian` (Nubian (Rothschild's))<br>`reticulated` (Reticulated)<br>`masai` (Masai)                                                                      |
+| [Koala](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/069-koala/spec.md)<br>コアラ                                   | _Phascolarctos cinereus_    | `KoalaSpinner`<br>`"koala"`                           | `sleep` (Sleeping)<br>`eat` (Eating eucalyptus)                                         | `northern` (Northern (gray))<br>`southern` (Southern (brown))<br>`albino` (Albino)                                                                      |
 
 ### Insects
 
