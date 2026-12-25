@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CORN_SNAKE_INFO, CornSnakeSpinner } from "../../src/spinners/CornSnake";
 import { describeSpinnerContract } from "./contract";
-import { keyframes, spinnerSetup } from "./helpers";
+import { channels, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/005-corn-snake/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(CornSnakeSpinner);
-
-/** Turns `#rrggbb` into three numbers: red, green and blue. */
-function channels(hex: string): [number, number, number] {
-  expect(hex).toMatch(/^#[0-9a-f]{6}$/);
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
-}
 
 /**
  * For the lines on the track (body and blotches), the length from the head backward (`--rs-cs-o`)

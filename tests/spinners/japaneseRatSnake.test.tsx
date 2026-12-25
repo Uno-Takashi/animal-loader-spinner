@@ -4,7 +4,7 @@ import {
   JapaneseRatSnakeSpinner,
 } from "../../src/spinners/JapaneseRatSnake";
 import { describeSpinnerContract } from "./contract";
-import { keyframes, spinnerSetup } from "./helpers";
+import { channels, keyframes, spinnerSetup } from "./helpers";
 
 // The requirements in specs/018-japanese-rat-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -17,12 +17,6 @@ function resolved(style: CSSStyleDeclaration, token: string): string {
   const value = style.getPropertyValue(token);
   const target = /^var\((--rs-[a-z]+)\)$/.exec(value)?.[1];
   return target ? style.getPropertyValue(target) : value;
-}
-
-/** Turns `#rrggbb` into three numbers: red, green and blue. */
-function channels(hex: string): [number, number, number] {
-  expect(hex).toMatch(/^#[0-9a-f]{6}$/);
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 }
 
 /**
