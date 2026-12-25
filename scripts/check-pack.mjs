@@ -145,7 +145,7 @@ function checkReadme(readme, manifest) {
     ({ target, image }) =>
       image &&
       target.startsWith("https://") &&
-      !target.includes("img.shields.io") &&
+      new URL(target).hostname !== "img.shields.io" &&
       !/\/badge\.svg(\?|$)/.test(target),
   );
   if (!picture) {
