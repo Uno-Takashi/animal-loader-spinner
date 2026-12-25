@@ -19,6 +19,7 @@
     "loading-indicator",
     "loading-spinner",
     "mammal",
+    "mollusk",
     "react",
     "react-component",
     "reptile",
@@ -109,6 +110,14 @@
     "./arachnids/*": {
       "types": "./dist/arachnids/*.d.ts",
       "default": "./dist/arachnids/*.js"
+    },
+    "./mollusks": {
+      "types": "./dist/mollusks.d.ts",
+      "default": "./dist/mollusks.js"
+    },
+    "./mollusks/*": {
+      "types": "./dist/mollusks/*.d.ts",
+      "default": "./dist/mollusks/*.js"
     },
     "./package.json": "./package.json"
   },

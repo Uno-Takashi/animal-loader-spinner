@@ -1,0 +1,29 @@
+// Generated file. Do not edit by hand. After adding a species file (src/<group>/), regenerate it with `pnpm run registry`.
+
+import { spinnerByName } from "../core/byName.js";
+import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
+import type { SpeciesInfo } from "../core/types.js";
+import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
+
+/** The metadata of the mollusks, ordered by spec number. */
+export const MOLLUSKS = [COMMON_OCTOPUS_INFO] as const satisfies readonly SpeciesInfo[];
+
+/** IDs of the mollusks. */
+export type MolluskId = (typeof MOLLUSKS)[number]["id"];
+
+/** Props of `MolluskSpinner`. */
+export type MolluskSpinnerByNameProps = SpinnerByNameProps<MolluskId>;
+
+const SPINNERS: Record<MolluskId, AnySpinner> = {
+  "common-octopus": CommonOctopusSpinner as AnySpinner,
+};
+
+/**
+ * Picks one of the mollusks by name.
+ *
+ * It imports all of them, so if you know which species you use, importing the per-species component
+ * (such as `CommonOctopusSpinner`) makes the bundle smaller.
+ */
+export function MolluskSpinner(props: MolluskSpinnerByNameProps) {
+  return spinnerByName(SPINNERS, props);
+}

@@ -97,6 +97,7 @@ import { EAGLE_OWL_INFO, EagleOwlSpinner } from "../birds/eagle-owl.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
+import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 
 /** The metadata of every species, ordered by group, then by spec number. */
 export const SPECIES = [
@@ -158,6 +159,7 @@ export const SPECIES = [
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   EARTH_TIGER_INFO,
+  COMMON_OCTOPUS_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of every species. */
@@ -225,6 +227,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
+  "common-octopus": CommonOctopusSpinner as AnySpinner,
 };
 
 /**

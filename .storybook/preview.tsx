@@ -69,6 +69,7 @@ const preview: Preview = {
           "Birds",
           "Fishes",
           "Arachnids",
+          "Mollusks",
           "Core",
         ],
       },

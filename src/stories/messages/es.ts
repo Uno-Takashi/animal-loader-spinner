@@ -9,6 +9,7 @@ export const es: Messages = {
     birds: "Aves",
     fishes: "Peces",
     arachnids: "Arácnidos",
+    mollusks: "Moluscos",
   },
   names: {
     Gallery: "Galería",
