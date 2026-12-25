@@ -150,6 +150,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [030-water-monitor](../030-water-monitor/spec.md)                         | Asian water monitor (ミズオオトカゲ)        | _Varanus salvator_          | Swimming, Tongue-flicking walk, Tail lash                             | 2      |
 | [031-tokay-gecko](../031-tokay-gecko/spec.md)                             | Tokay gecko (トッケイヤモリ)                | _Gekko gecko_               | Threat gape, Wall walk, Call                                          | 4      |
 | [032-axolotl](../032-axolotl/spec.md)                                     | Axolotl (ウーパールーパー)                  | _Ambystoma mexicanum_       | Gill flick, Suction feeding                                           | 5      |
+| [033-cat](../033-cat/spec.md)                                             | Cat (ネコ)                                  | _Felis catus_               | Tail up, Slow blink, Kneading                                         | 6      |
 
 ---
 

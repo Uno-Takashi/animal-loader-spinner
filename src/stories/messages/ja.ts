@@ -1,7 +1,7 @@
 import type { Messages } from "./en.js";
 
 export const ja: Messages = {
-  groups: { reptiles: "爬虫類", amphibians: "両生類" },
+  groups: { reptiles: "爬虫類", amphibians: "両生類", mammals: "哺乳類" },
   names: {
     Gallery: "ギャラリー",
     "All Species": "すべての種",

@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 31. For behaviors and morphs, the first one is the default.
+Species available: 32. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -192,6 +192,14 @@ Import path: `animal-loader-spinner/amphibians`, or `animal-loader-spinner/amphi
 | Species                                                                                                                 | Scientific name       | Component and id                | Behaviors (`behavior`)                                        | Morphs (`morph`)                                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | [Axolotl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/032-axolotl/spec.md)<br>ウーパールーパー | _Ambystoma mexicanum_ | `AxolotlSpinner`<br>`"axolotl"` | `gill-flick` (Gill flick)<br>`suction-feed` (Suction feeding) | `leucistic` (Leucistic)<br>`wild` (Wild type)<br>`golden-albino` (Golden albino)<br>`melanoid` (Melanoid)<br>`copper` (Copper) |
+
+### Mammals
+
+Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/<id>` for one species.
+
+| Species                                                                                             | Scientific name | Component and id        | Behaviors (`behavior`)                                                 | Morphs (`morph`)                                                                                                                                |
+| --------------------------------------------------------------------------------------------------- | --------------- | ----------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Cat](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/033-cat/spec.md)<br>ネコ | _Felis catus_   | `CatSpinner`<br>`"cat"` | `tail-up` (Tail up)<br>`slow-blink` (Slow blink)<br>`knead` (Kneading) | `brown-tabby` (Brown tabby)<br>`red-tabby` (Red (orange) tabby)<br>`calico` (Calico)<br>`tuxedo` (Tuxedo)<br>`black` (Black)<br>`white` (White) |
 
 <!-- species:end -->
 
