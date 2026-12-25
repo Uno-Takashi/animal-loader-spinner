@@ -4,7 +4,15 @@
  * species. The scripts in `scripts/` read this file too, so it holds nothing but plain TypeScript that
  * Node.js can run by removing the types.
  */
-export const GROUPS = ["reptiles", "amphibians", "mammals", "insects", "birds", "fishes"] as const;
+export const GROUPS = [
+  "reptiles",
+  "amphibians",
+  "mammals",
+  "insects",
+  "birds",
+  "fishes",
+  "arachnids",
+] as const;
 
 /** The group of a species. */
 export type AnimalGroup = (typeof GROUPS)[number];
@@ -20,4 +28,5 @@ export const SINGULAR: Record<AnimalGroup, string> = {
   insects: "Insect",
   birds: "Bird",
   fishes: "Fish",
+  arachnids: "Arachnid",
 };

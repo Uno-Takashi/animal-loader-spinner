@@ -7,6 +7,7 @@
     "animal",
     "animals",
     "animation",
+    "arachnid",
     "bird",
     "css-animation",
     "fish",
@@ -100,6 +101,14 @@
     "./fishes/*": {
       "types": "./dist/fishes/*.d.ts",
       "default": "./dist/fishes/*.js"
+    },
+    "./arachnids": {
+      "types": "./dist/arachnids.d.ts",
+      "default": "./dist/arachnids.js"
+    },
+    "./arachnids/*": {
+      "types": "./dist/arachnids/*.d.ts",
+      "default": "./dist/arachnids/*.js"
     },
     "./package.json": "./package.json"
   },
