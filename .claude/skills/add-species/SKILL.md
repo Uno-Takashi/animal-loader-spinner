@@ -93,6 +93,10 @@ you meant to make the signature, change it to a behavior that can be confirmed. 
 meaning is easy to get wrong (for example, the bearded dragon's arm waving and head bobbing, a signal with
 the opposite meaning) under what must not be drawn.
 
+**Say each thing once.** A spec is about 1,200 words at most, sources included, and a plan about 500. One or two scenarios per
+user story, and none that only repeats a requirement; a requirement is one or two sentences; "What could not be
+confirmed" has one line per statement. Long specs were written before this rule: do not copy their length.
+
 Copy `checklists/requirements.md` from an existing species and change only the species name (check every
 item before marking it `[x]`).
 
@@ -370,6 +374,10 @@ there before writing a helper. Start the title of a test with the id of the requ
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
 write it as a comment.
 
+**A test has to be able to fail, and says something the others do not.** No case that contradicts another, repeats the
+contract, or restates a number of the source. A species test is about 250 lines at most, and has no evaluator of
+transforms or keyframes of its own.
+
 - Per behavior: that there are motion rules under that behavior's class, that the elements for the moving
   parts exist, the order and frequency (the allotment in %), and that other behaviors' motions are not mixed
   in.
@@ -422,6 +430,11 @@ pnpm run capture --story <story> --out .captures --name <id>-reduced --reduced-m
 ```
 
 ## 7. Checks
+
+Read the whole diff once more before opening the PR, as somebody else's: code that another species has too (move it to
+`src/core/` or `tests/`), comments and documents that explain the obvious or say it twice, tests that contradict each
+other or cannot fail, and requirements without a test. Fix what turns up in the same PR when it is about this species, in
+a PR of its own when it is about all of them.
 
 ```bash
 pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test

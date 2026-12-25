@@ -3,7 +3,7 @@
 ## Scope
 
 A library of loading spinners for React whose motif is animals: reptiles first, then amphibians, mammals,
-insects and any other group. The species are ones that are popular or familiar in Japan.
+insects and any other group. The species are ones that are popular or familiar around the world, Japan included.
 
 - Every species belongs to exactly one **group**, the familiar class of animals it is looked up under
   (`reptiles`, `amphibians`, `mammals`, `insects`, …). The group is also the folder it lives in and a step of
@@ -95,7 +95,7 @@ seeing it move.
 - Supported React is 18 or later.
 - Development happens inside the Dev Container. Do not assume tools are installed on the host.
 - The README, code comments, documentation and specs are written in English, and so are commit message
-  summaries. The catalog (Storybook) is in English and Japanese, English first, and shows one language at a
+  summaries. The catalog (Storybook) is in eight languages, English first, and shows one language at a
   time. Species metadata keeps `nameJa` / `descriptionJa` as data.
 - Storybook is published on GitHub Pages so that every spinner's color and mono renderings and the species
   descriptions can be seen.
@@ -124,4 +124,4 @@ seeing it move.
 - Every PR is checked for compliance with this constitution (the check in the PR template).
 - Day-to-day procedures are written in `AGENTS.md` and `.claude/skills/`.
 
-**Version**: 1.4.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-25
+**Version**: 1.5.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-26
