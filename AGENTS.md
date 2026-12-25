@@ -39,8 +39,9 @@ PR. Never commit directly to `main`.
 - Commits follow Conventional Commits (`feat(spinner): …`, `ci: …`, `docs(spec): …`). Write the summary in
   English.
 - Write the README, code comments, documentation and specs in English. Species metadata keeps `nameJa` /
-  `descriptionJa` as data. The catalog (Storybook) is in English and Japanese: write every text of it in both
-  languages, in `src/stories/messages.ts`, and never put both on the page at once.
+  `descriptionJa` as data. The catalog (Storybook) is in eight languages (`LOCALES` in `src/stories/messages.ts`):
+  write every text of it in all of them, in `src/stories/messages/<language>.ts`, or, for what describes a species,
+  in `src/stories/translations/<id>.ts`. Never put two languages on the page at once.
 - Keep PRs small. One PR does one thing (add one species, add one workflow, and so on).
 - **Every PR must have an image or a video attached.** Upload it to the PR's artifacts (pull request
   artifacts) and also paste it into the body. Even a PR that changes nothing on screen gets an image that
@@ -74,8 +75,8 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 - Every species has one or more behaviors (`behavior`) and one or more morphs (`morph`). Add **only morphs
   that really exist and behaviors observed in that species**, after writing them into the per-species spec
   with sources.
-- `src/index.ts`, `src/<group>.ts`, `src/registry/` and the species table in `README.md` are
-  generated files. Do not edit them by hand; regenerate them with `pnpm run registry`.
+- `src/index.ts`, `src/<group>.ts`, `src/registry/`, `src/stories/translations/index.ts` and the species table in
+  `README.md` are generated files. Do not edit them by hand; regenerate them with `pnpm run registry`.
 - A species belongs to one group, the folder of its file and a step of its import path
   (`animal-loader-spinner/reptiles/leopard-gecko`). The groups are listed in `src/core/groups.ts`, with the singular that names
   their component. A new group is

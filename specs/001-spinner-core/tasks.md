@@ -378,6 +378,18 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 
 ---
 
+## Phase 17: User Story 4 - Six more languages in the catalog (Priority: P4)
+
+**Goal**: The catalog is also read in Simplified Chinese, Korean, Spanish, French, German and Brazilian Portuguese (FR-047)
+
+**Independent Test**: Pick each language in the toolbar and confirm that the sidebar, a Docs page, the Gallery and the controls are in it (SC-019)
+
+- [x] T111 [US4] Split `src/stories/messages.ts` into one file per language in `src/stories/messages/`, and add the six
+- [x] T112 [US4] Add `src/stories/speciesTexts.ts` and one file of translations per species in `src/stories/translations/`, listed by `scripts/gen-registry.mjs`; use it in the Docs pages, the Gallery, the variations and the sidebar
+- [x] T113 [P] [US4] In `tests/catalog.test.tsx`, hold every language to the same rules
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -393,7 +405,7 @@ Checking with a real species is done in the tasks of [002-leopard-gecko](../002-
 - **Distribution (Phase 13)**: After Consumers (Phase 10): the consumer check would fail without it. Before the first version is published
 - **Release (Phase 14)**: After Distribution (Phase 13): the workflow runs its two checks on the tarball it publishes, and the tests it runs read the changelog
 - **Groups (Phase 15)**: After every reptile is registered. Before the first species of another group, and before the first version is published: the paths are part of the public contract
-- **Catalog languages (Phase 16)**: After Groups (Phase 15). Changes nothing that ships
+- **Catalog languages (Phases 16 and 17)**: After Groups (Phase 15). Changes nothing that ships
 
 ### User Story Dependencies
 

@@ -154,6 +154,19 @@ describe("scripts/gen-registry.mjs", () => {
     expect(() => read("src/index.ts")).toThrow();
   });
 
+  it("lists the catalog's translations, and does not register a species without them (FR-047)", () => {
+    const folder = "src/stories/translations";
+    mkdirSync(join(root, folder), { recursive: true });
+    for (const id of ["tokay-gecko", "axolotl"]) write(`${folder}/${id}.ts`, "");
+    const missing = generate();
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain(`${folder}/corn-snake.ts`);
+    expect(() => read("src/index.ts")).toThrow();
+    write(`${folder}/corn-snake.ts`, "");
+    expect(generate().status).toBe(0);
+    expect(read(`${folder}/index.ts`)).toContain('["corn-snake", cornSnake]');
+  });
+
   it("--check --all fails while a species is not registered, for the release", () => {
     generate();
     expect(generate("--check", "--all").status).toBe(0);

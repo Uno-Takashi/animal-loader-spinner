@@ -1,7 +1,7 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 import { useCatalog } from "./catalog.js";
-import { nameIn } from "./messages.js";
+import { speciesTexts } from "./speciesTexts.js";
 import { DARK, FRAME_SIZE, paint } from "./theme.js";
 
 // Lays out every available behavior and morph of one species. Used by the per-species stories
@@ -60,6 +60,7 @@ export function Variations<Morph extends string, Behavior extends string>({
   speedMultiplier,
 }: VariationsProps<Morph, Behavior>) {
   const { locale, page, t } = useCatalog();
+  const { behaviors, morphs } = speciesTexts(locale, info);
   const wrap = { ...WRAP, ...paint(page) };
   const card = { ...CARD, border: `1px solid ${page.line}` };
   if (show === "behaviors") {
@@ -69,7 +70,7 @@ export function Variations<Morph extends string, Behavior extends string>({
           {t.behaviors} (behavior) · {t.color} / {t.mono}
         </h3>
         <div style={ROW}>
-          {info.behaviors.map((behavior) => (
+          {behaviors.map((behavior) => (
             <div key={behavior.id} style={{ display: "flex", gap: 4 }}>
               <div style={card}>
                 <Spinner
@@ -78,7 +79,7 @@ export function Variations<Morph extends string, Behavior extends string>({
                   speedMultiplier={speedMultiplier}
                 />
                 <span style={CAPTION}>
-                  {nameIn(locale, behavior)}
+                  {behavior.name}
                   <br />
                   <code>{behavior.id}</code>
                 </span>
@@ -107,7 +108,7 @@ export function Variations<Morph extends string, Behavior extends string>({
     <div style={wrap}>
       <h3 style={HEADING}>{t.morphs} (morph)</h3>
       <div style={ROW}>
-        {info.morphs.map((morph) => (
+        {morphs.map((morph) => (
           <div key={morph.id} style={card}>
             <Spinner
               morph={morph.id as Morph}
@@ -115,7 +116,7 @@ export function Variations<Morph extends string, Behavior extends string>({
               speedMultiplier={speedMultiplier}
             />
             <span style={CAPTION}>
-              {nameIn(locale, morph)}
+              {morph.name}
               <br />
               <code>{morph.id}</code>
             </span>

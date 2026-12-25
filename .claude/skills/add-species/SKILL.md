@@ -314,11 +314,19 @@ from), `showcaseStory` (the four panels) and `variationsStory` (the `Behaviors` 
   lint rule `storybook/static-csf-properties` checks the order), and keep each story as its own
   `export const` line. Storybook reads these from the source without running it, and the story ids come
   from them.
-- The catalog is in English and Japanese. The name and the behaviors come from the metadata (`nameJa`, `nameEn`,
-  `descriptionJa`, `descriptionEn`); the descriptions of the stories are in `src/stories/messages.ts`, so do not
-  write doc comments (`/** … */`) above the stories. When the species' morphs are not breeds, pass the text that
-  says what they are to `variationsStory` (`"LifeStages"` in `japanese-skink.stories.tsx`), and add it to
-  `messages.ts` in both languages if there is none that fits.
+- The catalog is in eight languages (`LOCALES` in `src/stories/messages.ts`). English and Japanese come from the
+  metadata (`nameJa`, `nameEn`, `descriptionJa`, `descriptionEn`). Write the other six in
+  `src/stories/translations/<id>.ts`, copied from another species: `pnpm run registry` refuses to register a
+  species without it, and its type fails on a behavior or a morph that is missing.
+  - Take the species' name from what field guides and keepers use in that language (the Wikipedia article in it,
+    iNaturalist's common names), not from a translation of the English name. Check that it means this species.
+  - Say what the English and the Japanese descriptions say: no fact more, none less.
+  - Leave a morph's trade name in English where keepers who write in that language do (most in Spanish, French,
+    German and Portuguese), and use the established word where there is one (most in Chinese and Korean).
+- The descriptions of the stories are in `src/stories/messages/<language>.ts`, so do not write doc comments
+  (`/** … */`) above the stories. When the species' morphs are not breeds, pass the text that says what they are to
+  `variationsStory` (`"LifeStages"` in `japanese-skink.stories.tsx`), and add it in every language if there is none
+  that fits.
 
 ## 5. Tests (`tests/<group>/<id>.test.tsx`)
 

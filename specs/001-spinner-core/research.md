@@ -408,7 +408,8 @@ pattern for the species of each group (`./reptiles/*`). The build keeps one Java
 ## 15. Languages and appearance of the catalog
 
 **Decision**: Two Storybook globals, `locale` and `scheme`, with a menu each in the toolbar. The texts are typed
-objects in `src/stories/messages.ts`; what describes a species is in its metadata already. The Docs page is our own
+objects, one file per language in `src/stories/messages/`; what describes a species is in English and Japanese in its
+metadata, and in the six other languages in one file per species, `src/stories/translations/<id>.ts`. The Docs page is our own
 component, and the manager file sets the theme and the names in the sidebar.
 
 **Rationale**:
@@ -419,6 +420,15 @@ component, and the manager file sets the theme and the names in the sidebar.
   language and are read once. A page of our own reads the globals and is drawn again when they change.
 - The frame around the stories is another document, with a React of its own. `src/stories/scheme.ts` and
   `messages.ts` therefore do not import React, and both sides use them.
+- The languages besides English and Japanese are Simplified Chinese, Korean, Spanish, French, German and Brazilian
+  Portuguese: large communities of developers and of keepers, and all written from left to right, so the layout
+  stays as it is.
+- The translations of a species are not in its metadata: that ships with the package (`SPECIES`), and six more
+  languages would be a weight that only the catalog has a use for. One file per species keeps branches that add
+  species in parallel apart, and its type is taken from the metadata, so that a missing behavior or morph is a type
+  error. `pnpm run registry` lists the files.
+- The common names of the species were chosen from the names that Wikipedia and iNaturalist have in each language,
+  the texts were translated from the English and the Japanese ones, and a second pass checked each against both.
 - `@storybook/addon-a11y` shows what axe finds for a story. It is Storybook's own and is released with it.
 
 **Alternatives considered**:

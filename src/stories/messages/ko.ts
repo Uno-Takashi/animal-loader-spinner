@@ -1,0 +1,62 @@
+import type { Messages } from "./en.js";
+
+export const ko: Messages = {
+  groups: { reptiles: "파충류" },
+  names: {
+    Gallery: "갤러리",
+    "All Species": "모든 종",
+    Small: "작은 크기",
+    Core: "공통",
+    "Common props": "공통 props",
+    Docs: "문서",
+    Playground: "플레이그라운드",
+    Mono: "단색",
+    Fast: "빠르게",
+    Showcase: "쇼케이스",
+    Behaviors: "동작",
+    Morphs: "모프",
+  },
+  stories: {
+    Playground: "컨트롤로 props를 바꿔 볼 수 있습니다.",
+    Mono: "주변 글자색으로 그리며, 도려낸 부분은 배경색(`Canvas`)이 됩니다.",
+    Fast: "2배속입니다.",
+    Showcase: "컬러와 단색을 밝은 배경과 어두운 배경에서 보여 줍니다.",
+    Behaviors: "선택할 수 있는 모든 동작을 컬러와 단색으로 보여 줍니다.",
+    Morphs: "선택할 수 있는 모든 모프를 보여 줍니다.",
+    LifeStages:
+      "선택할 수 있는 모든 성장 단계를 보여 줍니다. 이 종의 ‘모프’는 품종이 아니라 성장 단계입니다.",
+    Locales:
+      "선택할 수 있는 모든 산지를 보여 줍니다. 이 종의 ‘모프’는 품종이 아니라 지역별 색채형입니다.",
+  },
+  props: {
+    loading: "false이면 아무것도 렌더링하지 않습니다.",
+    size: "정사각형 한 변의 길이입니다. 숫자는 px, 문자열은 CSS 길이입니다(`%`나 CSS 길이 단위(`lh` 제외)가 붙은 양수, 혹은 `calc()`, `min()`, `max()`, `clamp()`, `var()` 식). 그 밖의 값에는 기본값이 적용됩니다.",
+    variant: "color(그 종의 자연스러운 몸 색) 또는 mono(일부를 도려낸 단색 실루엣)입니다.",
+    color: "mono에서는 그리는 색입니다(기본값은 글자색). color에서는 몸의 주된 색을 바꿉니다.",
+    secondaryColor:
+      "mono에서는 도려낸 부분의 색입니다(기본값은 Canvas). color에서는 두 번째 색(무늬 등)을 바꿉니다.",
+    speedMultiplier: "움직임의 속도 배율입니다.",
+    label: "보조 기술이 읽어 주는 레이블입니다.",
+    behavior: "동작(애니메이션의 종류)입니다. 선택할 수 있는 이름은 종마다 다릅니다.",
+    morph: "모프(색과 무늬의 변이)입니다. 선택할 수 있는 이름은 종마다 다릅니다.",
+  },
+  core: [
+    "모든 스피너는 같은 props를 받습니다. 여기서는 특정 종과 관계없는 견본 그림(알. 패키지에는 포함되지 않습니다)으로 props를 시험해 볼 수 있습니다.",
+    "",
+    "`loading`, `color`, `size`, `speedMultiplier`는 react-spinners와, `secondaryColor`는 react-loader-spinner와 이름과 의미가 같습니다.",
+    "그 밖의 속성(`className`, `style`, `data-*`, `aria-*`)은 바깥쪽 `span[role=status]`에 전달됩니다.",
+    "",
+    "`behavior`와 `morph`에 쓸 수 있는 이름은 종마다 정해져 있습니다. 알의 이름은 작동 방식을 보여 주려고 지어낸 것입니다.",
+  ].join("\n"),
+  behaviors: "동작",
+  morphs: "모프",
+  byDefault: "기본값",
+  scientificName: "학명",
+  importHeading: "가져오기",
+  spec: "사양서(생김새, 움직임, 그리면 안 되는 것, 출처. 영어)",
+  color: "컬러",
+  mono: "단색",
+  light: "밝은 배경",
+  dark: "어두운 배경",
+  colon: ": ",
+};

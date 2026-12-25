@@ -6,8 +6,9 @@ import { themes } from "storybook/theming";
 import { SPECIES } from "../src/registry/all";
 import type { SpeciesInfo } from "../src/core/types";
 import { onSystemScheme, toScheme } from "../src/stories/scheme";
-import { MESSAGES, nameIn, propDescription, toLocale } from "../src/stories/messages";
+import { MESSAGES, propDescription, toLocale } from "../src/stories/messages";
 import type { Locale, Messages } from "../src/stories/messages";
+import { speciesTexts } from "../src/stories/speciesTexts";
 
 // Storybook's own frame follows the toolbar too: the theme, the names in the sidebar and the
 // descriptions in the Controls panel. The rest of its texts are Storybook's, in English.
@@ -19,7 +20,7 @@ const speciesByTitle = new Map<string, SpeciesInfo>(
 /** The name of an entry of the sidebar in that language. */
 function label(locale: Locale, item: API_HashEntry) {
   const species = speciesByTitle.get(item.id);
-  if (species) return nameIn(locale, species);
+  if (species) return speciesTexts(locale, species).name;
   const { groups, names } = MESSAGES[locale];
   if (Object.hasOwn(groups, item.id)) return groups[item.id as keyof Messages["groups"]];
   return Object.hasOwn(names, item.name) ? names[item.name as keyof Messages["names"]] : item.name;

@@ -1,6 +1,6 @@
 import type { Preview } from "@storybook/react-vite";
 import { CatalogProvider } from "../src/stories/catalog";
-import { DEFAULT_LOCALE, LOCALES } from "../src/stories/messages";
+import { DEFAULT_LOCALE, LOCALES, toLocale } from "../src/stories/messages";
 import { SCHEMES, toScheme } from "../src/stories/scheme";
 import { DARK, LIGHT } from "../src/stories/theme";
 import { LocalizedPage, ThemedContainer } from "./DocsPage";
@@ -10,7 +10,7 @@ const preview: Preview = {
   // opens what its sender saw: …&globals=locale:ja;scheme:dark
   globalTypes: {
     locale: {
-      description: "Language / 言語",
+      description: "Language",
       toolbar: {
         icon: "globe",
         items: Object.entries(LOCALES).map(([value, title]) => ({ value, title })),
@@ -18,7 +18,7 @@ const preview: Preview = {
       },
     },
     scheme: {
-      description: "Light or dark / 明暗",
+      description: "Light or dark",
       toolbar: {
         icon: "mirror",
         items: SCHEMES.map((value) => ({
@@ -37,6 +37,8 @@ const preview: Preview = {
       if (viewMode === "story") {
         const scheme = toScheme(globals.scheme);
         const { background, color } = scheme === "dark" ? DARK : LIGHT;
+        // The language also picks the shapes of the characters Chinese, Japanese and Korean share.
+        document.documentElement.lang = toLocale(globals.locale);
         Object.assign(document.documentElement.style, { colorScheme: scheme });
         Object.assign(document.body.style, { background, color });
       }
