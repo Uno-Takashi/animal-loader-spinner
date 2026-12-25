@@ -149,6 +149,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [029-alligator-snapping-turtle](../029-alligator-snapping-turtle/spec.md) | Alligator snapping turtle (ワニガメ)        | _Macrochelys temminckii_    | Lure, Snap, Walk on the bottom                                        | 1      |
 | [030-water-monitor](../030-water-monitor/spec.md)                         | Asian water monitor (ミズオオトカゲ)        | _Varanus salvator_          | Swimming, Tongue-flicking walk, Tail lash                             | 2      |
 | [031-tokay-gecko](../031-tokay-gecko/spec.md)                             | Tokay gecko (トッケイヤモリ)                | _Gekko gecko_               | Threat gape, Wall walk, Call                                          | 4      |
+| [032-axolotl](../032-axolotl/spec.md)                                     | Axolotl (ウーパールーパー)                  | _Ambystoma mexicanum_       | Gill flick, Suction feeding                                           | 5      |
 
 ---
 
@@ -580,7 +581,7 @@ compare them with what is meant to ship.
   based on statistics. Species whose keeping is regulated (such as designated dangerous animals and those
   covered by the Invasive Alien Species Act) may also be drawn as well-known species. There is no intention
   to recommend keeping them.
-- The PoC covers 30 species, all reptiles (the "Per-species specs" table). Species of other groups are added one
+- The PoC covered 30 species, all reptiles (002 to 031 in the "Per-species specs" table). Species of other groups are added one
   at a time, each with its own spec.
 - The artwork is a simplified design, not a realistic depiction. Morphs are drawn as differences in palette
   and pattern; differences in shape (build, scale mutations and so on) are not handled.

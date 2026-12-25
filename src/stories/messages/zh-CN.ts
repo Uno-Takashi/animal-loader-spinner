@@ -1,7 +1,7 @@
 import type { Messages } from "./en.js";
 
 export const zhCN: Messages = {
-  groups: { reptiles: "爬行动物" },
+  groups: { reptiles: "爬行动物", amphibians: "两栖动物" },
   names: {
     Gallery: "图库",
     "All Species": "所有物种",

@@ -4,12 +4,11 @@
 [![Package / CI](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-ci.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-ci.yml)
 [![Package / Build](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-build.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/animal-loader-spinner/actions/workflows/package-build.yml)
 
-Animal-themed spinners (loading indicators) for React. It starts with 30 reptiles; amphibians, mammals, insects
-and other animals follow. The species are ones that are popular or familiar in Japan, and each spinner takes **a behavior characteristic of that species** as its motion. There are two variants, color
+Animal-themed spinners (loading indicators) for React: reptiles, amphibians and other animals. The species are ones that are popular or familiar in Japan, and each spinner takes **a behavior characteristic of that species** as its motion. There are two variants, color
 and mono, and for each species you can pick a morph (a color and pattern variety) and a behavior (the kind of
 motion).
 
-[![Six of the 30 species as the catalog shows them: each in color on a light background and in mono on a dark background, with its name and the behavior it performs](https://raw.githubusercontent.com/Uno-Takashi/animal-loader-spinner/main/docs/images/gallery.png)](https://uno-takashi.github.io/animal-loader-spinner/)
+[![Six of the species as the catalog shows them: each in color on a light background and in mono on a dark background, with its name and the behavior it performs](https://raw.githubusercontent.com/Uno-Takashi/animal-loader-spinner/main/docs/images/gallery.png)](https://uno-takashi.github.io/animal-loader-spinner/)
 
 - Catalog (Storybook), with every species in motion: <https://uno-takashi.github.io/animal-loader-spinner/>
 - Changes per version: [CHANGELOG.md](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/CHANGELOG.md)
@@ -147,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 30. For behaviors and morphs, the first one is the default.
+Species available: 31. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -185,6 +184,14 @@ Import path: `animal-loader-spinner/reptiles`, or `animal-loader-spinner/reptile
 | [Alligator snapping turtle](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/029-alligator-snapping-turtle/spec.md)<br>ワニガメ     | _Macrochelys temminckii_    | `AlligatorSnappingTurtleSpinner`<br>`"alligator-snapping-turtle"` | `lure` (Lure)<br>`snap` (Snap)<br>`walk` (Walk on the bottom)                                                    | `normal` (Normal (wild type))                                                                                                                                      |
 | [Asian water monitor](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/030-water-monitor/spec.md)<br>ミズオオトカゲ                 | _Varanus salvator_          | `WaterMonitorSpinner`<br>`"water-monitor"`                        | `swim` (Swimming)<br>`tongue-flick` (Tongue-flicking walk)<br>`tail-lash` (Tail lash)                            | `normal` (Normal)<br>`black-dragon` (Black Dragon (melanistic))                                                                                                    |
 | [Tokay gecko](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/031-tokay-gecko/spec.md)<br>トッケイヤモリ                           | _Gekko gecko_               | `TokayGeckoSpinner`<br>`"tokay-gecko"`                            | `gape` (Threat gape)<br>`wall-walk` (Wall walk)<br>`call` (Call)                                                 | `normal` (Normal (wild type))<br>`powder-blue` (Powder Blue)<br>`granite` (Granite)<br>`leucistic` (Leucistic)                                                     |
+
+### Amphibians
+
+Import path: `animal-loader-spinner/amphibians`, or `animal-loader-spinner/amphibians/<id>` for one species.
+
+| Species                                                                                                                 | Scientific name       | Component and id                | Behaviors (`behavior`)                                        | Morphs (`morph`)                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Axolotl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/032-axolotl/spec.md)<br>ウーパールーパー | _Ambystoma mexicanum_ | `AxolotlSpinner`<br>`"axolotl"` | `gill-flick` (Gill flick)<br>`suction-feed` (Suction feeding) | `leucistic` (Leucistic)<br>`wild` (Wild type)<br>`golden-albino` (Golden albino)<br>`melanoid` (Melanoid)<br>`copper` (Copper) |
 
 <!-- species:end -->
 

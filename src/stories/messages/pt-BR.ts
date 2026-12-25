@@ -1,7 +1,7 @@
 import type { Messages } from "./en.js";
 
 export const ptBR: Messages = {
-  groups: { reptiles: "Répteis" },
+  groups: { reptiles: "Répteis", amphibians: "Anfíbios" },
   names: {
     Gallery: "Galeria",
     "All Species": "Todas as espécies",

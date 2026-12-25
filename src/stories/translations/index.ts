@@ -31,6 +31,7 @@ import { japaneseMamushi } from "./japanese-mamushi.js";
 import { alligatorSnappingTurtle } from "./alligator-snapping-turtle.js";
 import { waterMonitor } from "./water-monitor.js";
 import { tokayGecko } from "./tokay-gecko.js";
+import { axolotl } from "./axolotl.js";
 
 /** The translations of every registered species, by its id. */
 export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
@@ -67,4 +68,5 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["alligator-snapping-turtle", alligatorSnappingTurtle],
   ["water-monitor", waterMonitor],
   ["tokay-gecko", tokayGecko],
+  ["axolotl", axolotl],
 ]);

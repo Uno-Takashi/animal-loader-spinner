@@ -14,7 +14,7 @@ What the first release, 0.1.0, will contain.
 
 ### Added
 
-- **30 animal spinners for React**, all reptiles so far. Each is a component of its own (`LeopardGeckoSpinner`,
+- **Animal spinners for React**. Each is a component of its own (`LeopardGeckoSpinner`,
   `BallPythonSpinner`, …), and its motion is a behavior observed in that species:
   - Geckos: leopard gecko, crested gecko, Schlegel's Japanese gecko, tokay gecko.
   - Lizards: central bearded dragon, blue-tongued skink, frilled lizard, green iguana, armadillo girdled
@@ -26,10 +26,11 @@ What the first release, 0.1.0, will contain.
   - Turtles and tortoises: Hermann's tortoise, Japanese pond turtle, Chinese softshell turtle, loggerhead
     sea turtle, Aldabra giant tortoise, alligator snapping turtle.
   - Crocodilians: saltwater crocodile.
-- **Behaviors** (`behavior`): every species has one to three motions to choose from, 79 in all, such as the
+  - Amphibians: axolotl.
+- **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the
   leopard gecko's tail wave and tongue flick. The first is the default.
-- **Morphs** (`morph`): 19 species have two to six color and pattern varieties that really exist, such as
-  the ball python's Albino, Pastel, Piebald, Banana and Mojave; the others have the wild type. 82 in all.
+- **Morphs** (`morph`): many species have two to six color and pattern varieties that really exist, such as
+  the ball python's Albino, Pastel, Piebald, Banana and Mojave; the others have the wild type.
   The first is the default.
 - **Color and mono** (`variant`): color uses the species' natural body colors; mono draws a silhouette in
   the surrounding text color, with the details cut out, and reads on light and dark backgrounds.
@@ -38,7 +39,7 @@ What the first release, 0.1.0, will contain.
   `data-*`, `aria-*`). `loading`, `color`, `size` and `speedMultiplier` mean what they mean in
   react-spinners, and `secondaryColor` what it means in react-loader-spinner. A morph or behavior name the
   species does not have gives the default.
-- **Imports by group or by species**: `animal-loader-spinner/reptiles` has the reptiles only, and
+- **Imports by group or by species**: `animal-loader-spinner/reptiles` has the reptiles only (`animal-loader-spinner/amphibians` the amphibians), and
   `animal-loader-spinner/reptiles/leopard-gecko` one species, without loading any other. The package itself has
   everything.
 - **`AnimalSpinner`**, which takes the species as a string (`species="leopard-gecko"`), and **`SPECIES`**,
