@@ -31,7 +31,7 @@ export const redRunnerRoach: SpeciesTranslations<typeof RED_RUNNER_ROACH_INFO> =
     name: "Cucaracha de Turquestán (red runner)",
     behaviors: {
       walk: {
-        name: "Caminar",
+        name: "Caminar de un lado a otro",
         description:
           "Camina de un lado a otro con sus seis patas, tanteando con sus largas antenas.",
       },
@@ -47,7 +47,7 @@ export const redRunnerRoach: SpeciesTranslations<typeof RED_RUNNER_ROACH_INFO> =
     name: "Blatte du Turkestan (red runner)",
     behaviors: {
       walk: {
-        name: "Promenade",
+        name: "Se promener",
         description: "Se promène sur ses six pattes en tâtant le chemin de ses longues antennes.",
       },
       "antenna-search": {
@@ -76,7 +76,7 @@ export const redRunnerRoach: SpeciesTranslations<typeof RED_RUNNER_ROACH_INFO> =
     name: "Barata-do-turquestão (red runner)",
     behaviors: {
       walk: {
-        name: "Andar",
+        name: "Andar de um lado para o outro",
         description:
           "Anda de um lado para o outro com as seis patas, tateando o caminho com as longas antenas.",
       },

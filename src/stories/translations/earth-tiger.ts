@@ -15,7 +15,7 @@ export const earthTiger: SpeciesTranslations<typeof EARTH_TIGER_INFO> = {
         description: "挖洞时把土团成小球推到洞外，洞口周围有时会散落着几个土球。",
       },
       walk: {
-        name: "爬行",
+        name: "行走",
         description: "夜间活跃时，有时会在洞穴附近走动寻找猎物。",
       },
     },
@@ -97,7 +97,7 @@ export const earthTiger: SpeciesTranslations<typeof EARTH_TIGER_INFO> = {
           "Beim Graben ihrer Wohnröhre rollt sie die Erde zu Kugeln und schiebt sie hinaus. Um den Eingang liegen manchmal einige davon.",
       },
       walk: {
-        name: "Laufen",
+        name: "Gehen",
         description:
           "Nachts, wenn sie aktiv ist, streift sie manchmal auf Beutesuche in der Nähe ihrer Wohnröhre umher.",
       },

@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { GROUPS } from "../src/core/groups";
 import type { SpeciesInfo } from "../src/core/types";
 import { SPECIES } from "../src/registry/all";
 import { spinnerArgTypes } from "../src/stories/argTypes";
@@ -17,6 +18,7 @@ import type { Locale } from "../src/stories/messages";
 import { toScheme } from "../src/stories/scheme";
 import { speciesArgTypes, speciesDocs } from "../src/stories/speciesDocs";
 import { speciesTexts } from "../src/stories/speciesTexts";
+import type { SpeciesTranslations } from "../src/stories/speciesTexts";
 import { TRANSLATIONS } from "../src/stories/translations/index";
 
 // The languages and the color schemes of the catalog (specs/001-spinner-core, FR-047 and FR-048).
@@ -33,6 +35,13 @@ const SCRIPT: Record<Locale, { has?: RegExp; not: RegExp }> = {
   de: { not: /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/ },
   "pt-BR": { not: /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/ },
 };
+/** Names that many species share, by their English name, in zh-CN, ko, es, fr, de and pt-BR. */
+const SHARED_NAMES = new Map([
+  ["walk", ["行走", "걷기", "Caminar", "Marcher", "Gehen", "Andar"]],
+  ["swim", ["游泳", "헤엄치기", "Nadar", "Nager", "Schwimmen", "Nadar"]],
+  ["normal", ["原色", "노멀", "Normal", "Normal", "Normal", "Normal"]],
+  ["albino", ["白化", "알비노", "Albino", "Albinos", "Albino", "Albino"]],
+]);
 const locales = Object.keys(LOCALES) as Locale[];
 const species: readonly SpeciesInfo[] = SPECIES;
 
@@ -128,6 +137,45 @@ describe("The languages of the catalog", () => {
       }
     },
   );
+
+  it("a name that many species share has the same wording in all of them", async () => {
+    // "Normal" of "Normal (wild type)", "swim" of "Swimming"
+    const word = (name: string) => name.split(/\s*[(（]/)[0] ?? "";
+    const base = (nameEn: string) =>
+      word(nameEn)
+        .toLowerCase()
+        .replace(/^(walk|swim)m?ing$/, "$1");
+    const languages = ["zh-CN", "ko", "es", "fr", "de", "pt-BR"] as const;
+    const used = new Set<string>();
+    const first = new Map<string, { id: string; names: string[] }>();
+    // From the files and not from the registry, so that a species that is not registered yet is checked too.
+    for (const file of readdirSync("src/stories/translations")) {
+      if (file === "index.ts") continue;
+      const id = file.replace(/\.ts$/, "");
+      const group = GROUPS.find((name) => existsSync(`src/${name}/${id}.tsx`));
+      const component = (await import(`../src/${group}/${id}.tsx`)) as object;
+      const info = Object.entries(component).find(([key]) => key.endsWith("_INFO"))?.[1];
+      const { behaviors, morphs } = info as SpeciesInfo;
+      const translations = (await import(`../src/stories/translations/${id}.ts`)) as object;
+      const byLanguage = Object.values(translations)[0] as SpeciesTranslations;
+      const own = languages.map((language) => byLanguage[language]);
+      for (const [{ nameEn, nameJa }, names] of [
+        ...behaviors.map((b) => [b, own.map((t) => t.behaviors[b.id]?.name ?? "")] as const),
+        ...morphs.map((m) => [m, own.map((t) => t.morphs[m.id] ?? "")] as const),
+      ]) {
+        const shared = SHARED_NAMES.get(base(nameEn));
+        if (!shared) continue;
+        used.add(base(nameEn));
+        expect.soft(names.map(word), `${id}: ${nameEn}`).toEqual(shared);
+        // What stands in the parenthesis is the same too where it is in English and in Japanese.
+        const key = `${nameEn} / ${nameJa}`;
+        const other = first.get(key) ?? { id, names };
+        first.set(key, other);
+        expect.soft(names, `${id} and ${other.id}: ${nameEn}`).toEqual(other.names);
+      }
+    }
+    expect([...used].sort()).toEqual([...SHARED_NAMES.keys()].sort());
+  });
 
   it("a species that is not registered yet is in English where a translation is missing", () => {
     const [first] = species;

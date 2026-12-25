@@ -55,7 +55,7 @@ export const lion: SpeciesTranslations<typeof LION_INFO> = {
           "Empieza con un gemido, sigue con rugidos plenos y termina con una serie de gruñidos cortos. El rugido anuncia el territorio y mantiene el contacto con los miembros lejanos de la manada.",
       },
       walk: {
-        name: "Marcha",
+        name: "Caminar",
         description:
           "Camina con paso tranquilo. Los machos patrullan a pie su territorio, hasta los bordes.",
       },
@@ -81,7 +81,7 @@ export const lion: SpeciesTranslations<typeof LION_INFO> = {
           "Commence par un gémissement, enchaîne des rugissements puissants et finit par une série de grognements brefs. Le rugissement annonce le territoire et garde le contact avec les membres éloignés de la troupe.",
       },
       walk: {
-        name: "Marche",
+        name: "Marcher",
         description:
           "Marche d’un pas tranquille. Les mâles patrouillent à pied leur territoire, jusqu’à ses limites.",
       },
@@ -132,7 +132,7 @@ export const lion: SpeciesTranslations<typeof LION_INFO> = {
           "Começa com um gemido, passa a rugidos plenos e termina com uma série de grunhidos curtos. O rugido anuncia o território e mantém o contato com os membros distantes do grupo.",
       },
       walk: {
-        name: "Caminhada",
+        name: "Andar",
         description:
           "Caminha com passo tranquilo. Os machos patrulham o território a pé, até as bordas.",
       },
