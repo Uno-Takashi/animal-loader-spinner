@@ -1,0 +1,293 @@
+# Releases a version of the package when its tag is pushed (v0.1.0 for the version 0.1.0): runs every
+# check on the tagged commit, packs once, publishes that tarball to npm and creates the GitHub release.
+#
+# - There is no npm token. npm accepts the publish from this file, in the environment `npm`, through
+#   trusted publishing (OIDC), and records where the version was built (provenance).
+# - The first version of a package cannot be published this way: a maintainer publishes it by hand
+#   before pushing its tag, and this run then finds it on npm and only creates the GitHub release.
+# - Do not rename this file and do not move the publish step into another workflow: npm matches the
+#   trusted publisher on the name `package-release.yml`.
+#
+# The steps of a release are in .claude/skills/release/SKILL.md; what npm requires and what only the
+# owner can do are in docs/publishing.md.
+name: Package / Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+# Nothing by default. Each job asks for what it needs.
+permissions: {}
+
+# One release at a time. A run that is publishing, or waiting for its approval, is never cancelled:
+# the next one waits behind it. (GitHub keeps one waiting run per group, so a third tag pushed in the
+# meantime takes the place of the waiting one, which then has to be run again.)
+concurrency:
+  group: package-release
+  cancel-in-progress: false
+
+env:
+  PACKAGE: reptiles-spinner
+
+jobs:
+  # Runs dependency code (pnpm install, vite, tsc, vitest, storybook), so it can read the repository
+  # and nothing else: no write permission, no OIDC token, no dependency cache. It hands the tarball it
+  # checked to the publish job.
+  build:
+    name: Check, build and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          # Every branch and all history: the tag check asks whether the tagged commit is on main.
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+
+      # No cache in a workflow that publishes: what a cache holds could have been written by another run.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      # Before anything is installed. A version number can be used once, and npm makes the version
+      # published last the one `npm install` gives, so only plain X.Y.Z versions on main are released.
+      - name: Check the tag (v + the version in package.json, X.Y.Z, on main)
+        run: |
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+          name="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          [ "$name" = "$PACKAGE" ] || fail "package.json names $name; this workflow publishes $PACKAGE"
+          [ "$GITHUB_REF_NAME" = "v$version" ] ||
+            fail "the tag $GITHUB_REF_NAME is not v + the version in package.json ($version): expected v$version"
+          [ "$version" != "0.0.0" ] ||
+            fail "0.0.0 is the placeholder before the first release and is never published"
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] ||
+            fail "$version is not of the form X.Y.Z. Pre-release versions are not published"
+          git rev-parse --verify --quiet origin/main >/dev/null ||
+            fail "origin/main was not fetched, so it cannot be told whether the tag is on main"
+          git merge-base --is-ancestor HEAD origin/main ||
+            fail "the tagged commit $(git rev-parse --short HEAD) is not on main. A version is released from main"
+          echo "$PACKAGE $version, from $(git rev-parse HEAD)"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The checks of Package / CI, on the tagged commit.
+      - name: Check formatting
+        run: pnpm run format:check
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      # Among them: CHANGELOG.md has a dated section with an entry for this version.
+      - name: Test
+        run: pnpm run test
+
+      # The checks of Package / Build, on the tagged commit.
+      - name: Build
+        run: pnpm run build
+
+      - name: Check the size of each spinner
+        run: pnpm run check:size
+
+      - name: Check the package (publint, arethetypeswrong)
+        run: pnpm run check:package
+
+      - name: Build Storybook
+        run: pnpm run build-storybook
+
+      # Packed once. The two checks below read this file, and the publish job publishes it.
+      - name: Pack
+        id: pack
+        run: |
+          tarball="$RUNNER_TEMP/package/$PACKAGE-${GITHUB_REF_NAME#v}.tgz"
+          mkdir -p "$RUNNER_TEMP/package"
+          pnpm pack --pack-destination "$RUNNER_TEMP/package"
+          if [ ! -f "$tarball" ]; then
+            ls -l "$RUNNER_TEMP/package"
+            echo "::error::pnpm pack did not write $tarball"
+            exit 1
+          fi
+          echo "sha256=$(sha256sum "$tarball" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          sha256sum "$tarball"
+
+      - name: Check the packed files (allow-list, README)
+        run: pnpm run check:pack --tarball "$RUNNER_TEMP/package/$PACKAGE-${GITHUB_REF_NAME#v}.tgz"
+
+      - name: Check the package as a consumer (React 18 and 19)
+        run: pnpm run check:consumer --tarball "$RUNNER_TEMP/package/$PACKAGE-${GITHUB_REF_NAME#v}.tgz"
+
+      # Kept for 30 days: the publish job waits for an approval, and may be run again later. When this
+      # job is run again, the new tarball replaces the one of the attempt before (an artifact name can
+      # be used once per run otherwise); the publish job compares the checksum either way.
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+
+  # Runs no dependency code: it installs nothing and builds nothing. It waits for the approval of the
+  # environment `npm`, then publishes the tarball the build job checked and creates the GitHub release.
+  publish:
+    name: Publish to npm and GitHub
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/reptiles-spinner
+    permissions:
+      contents: write  # create the GitHub release
+      id-token: write  # npm trusted publishing (OIDC), which also gives the version its provenance
+
+    steps:
+      # For CHANGELOG.md only. Nothing in the checkout is run.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # Trusted publishing needs npm 11.5.1 or later. The npm that comes with Node.js is used: installing
+      # another one here would run a package outside the lockfile in the job that can publish.
+      - name: Check that npm is new enough for trusted publishing
+        run: |
+          need=11.5.1
+          have="$(npm --version)"
+          echo "Node.js $(node --version), npm $have"
+          if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | head -n 1)" != "$need" ]; then
+            echo "::error::npm $have is older than $need, the first with trusted publishing. Raise node-version"
+            exit 1
+          fi
+
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/package
+
+      # One file, named for this package and this tag, with the checksum the build job computed.
+      - name: Check the tarball
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          expected="$PACKAGE-${GITHUB_REF_NAME#v}.tgz"
+          mapfile -t files < <(find "$RUNNER_TEMP/package" -mindepth 1 -printf '%P\n' | sort)
+          if [ "${#files[@]}" -ne 1 ] || [ "${files[0]}" != "$expected" ]; then
+            echo "::error::expected one file, $expected, from the build job; found: ${files[*]:-nothing}"
+            exit 1
+          fi
+          actual="$(sha256sum "$RUNNER_TEMP/package/$expected" | cut -d ' ' -f 1)"
+          if [ -z "$EXPECTED_SHA256" ] || [ "$actual" != "$EXPECTED_SHA256" ]; then
+            echo "::error::$expected has the SHA-256 $actual; the build job packed ${EXPECTED_SHA256:-(none)}"
+            exit 1
+          fi
+          echo "$expected: $(stat -c %s "$RUNNER_TEMP/package/$expected") bytes, sha256 $actual"
+
+      # The version's section: from its heading to the next heading, or to the link references at the end
+      # of the file. It must hold at least one entry.
+      - name: Write the release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && (/^## / || /^\[[^]]+\]: /) { exit }
+            found
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '^- ' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no section \"## [$version]\" with an entry (a line starting \"- \")"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
+      # Skipped when npm already has this version: the first version, published by hand, or a second run
+      # after the GitHub release step failed. A version cannot be published twice.
+      - name: Publish to npm (trusted publishing)
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          tarball="$RUNNER_TEMP/package/$PACKAGE-$version.tgz"
+
+          # Prints what npm has for a query, and nothing when npm answers that there is no such package
+          # or version (E404). Any other failure stops the step, so that "not published" and "could not
+          # ask" never look the same.
+          on_npm() {
+            npm view "$@" 2>"$RUNNER_TEMP/npm-view.log" && return 0
+            grep -q 'E404' "$RUNNER_TEMP/npm-view.log" && return 0
+            cat "$RUNNER_TEMP/npm-view.log" >&2
+            return 1
+          }
+          unknown() {
+            echo "::error::npm did not answer, so what it has is not known. Nothing was published: run the job again"
+            exit 1
+          }
+
+          published="$(on_npm "$PACKAGE@$version" version)" || unknown
+          if [ "$published" = "$version" ]; then
+            echo "::notice::$PACKAGE@$version is already on npm; not publishing again"
+            shasum="$(on_npm "$PACKAGE@$version" dist.shasum)" || unknown
+            if [ "$shasum" = "$(sha1sum "$tarball" | cut -d ' ' -f 1)" ]; then
+              echo "::notice::the tarball of this run is the file npm has (SHA-1 $shasum)"
+            else
+              echo "::warning::the tarball of this run is not the file npm has (SHA-1 $shasum), packed elsewhere"
+            fi
+            exit 0
+          fi
+
+          # npm makes the version published last the one `npm install` gives.
+          latest="$(on_npm "$PACKAGE" dist-tags.latest)" || unknown
+          newest="$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n 1)"
+          if [ -n "$latest" ] && [ "$newest" != "$version" ]; then
+            echo "::error::npm has $latest, which is newer than $version. Publishing would make $version the latest"
+            exit 1
+          fi
+
+          npm publish "$tarball" --access public
+          echo "::notice::published $PACKAGE@$version to npm"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A draft is what an upload that was cut off leaves behind. Nobody can see it, so it does not count
+          # as the release, and it is not deleted here either.
+          draft="$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null)" || draft=none
+          case "$draft" in
+            false)
+              echo "::notice::the GitHub release $GITHUB_REF_NAME already exists; not creating it again"
+              exit 0
+              ;;
+            true)
+              echo "::error::$GITHUB_REF_NAME is an unpublished draft release. Delete it and run the job again"
+              exit 1
+              ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/package/$PACKAGE-${GITHUB_REF_NAME#v}.tgz" \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
