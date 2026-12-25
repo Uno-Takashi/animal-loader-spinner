@@ -172,7 +172,10 @@ try {
   let recorded = false;
   try {
     await page.goto(url);
-    await page.locator(".reptiles-spinner").first().waitFor({ state: "visible", timeout: 30_000 });
+    await page
+      .locator(".animal-loader-spinner")
+      .first()
+      .waitFor({ state: "visible", timeout: 30_000 });
 
     await page.waitForTimeout(1000);
     await page.screenshot({ path: join(out, `${name}.png`) });
@@ -196,7 +199,7 @@ try {
     const stillPage = await still.newPage();
     await stillPage.goto(url);
     await stillPage
-      .locator(".reptiles-spinner")
+      .locator(".animal-loader-spinner")
       .first()
       .waitFor({ state: "visible", timeout: 30_000 });
     // Let every animation start before the first still. Without this the first time in the list can be

@@ -1,9 +1,9 @@
 ---
 name: maintenance
-description: Use when asked to maintain reptiles-spinner ("do maintenance", "take in the dependency updates", "take in the security updates", "update the toolchain", "保守して", "メンテナンスして", "依存を更新して", "セキュリティアップデートを取り込んで"), or when bulk-maintenance hands the repository over. Covers the control run of gates.sh, the inventory, reviewing and merging Dependabot PRs with an investigation per update, pending security updates, the runtime and tool pins (Node, pnpm, Dev Container, Playwright's browser, Spec Kit, zizmor, gitleaks, Actions), the shipped-artifact fingerprint, the pre-release check, and asking before handing over to the release skill.
+description: Use when asked to maintain animal-loader-spinner ("do maintenance", "take in the dependency updates", "take in the security updates", "update the toolchain", "保守して", "メンテナンスして", "依存を更新して", "セキュリティアップデートを取り込んで"), or when bulk-maintenance hands the repository over. Covers the control run of gates.sh, the inventory, reviewing and merging Dependabot PRs with an investigation per update, pending security updates, the runtime and tool pins (Node, pnpm, Dev Container, Playwright's browser, Spec Kit, zizmor, gitleaks, Actions), the shipped-artifact fingerprint, the pre-release check, and asking before handing over to the release skill.
 ---
 
-# Maintenance (reptiles-spinner)
+# Maintenance (animal-loader-spinner)
 
 Takes in dependency updates, security fixes and newer runtime and tool versions, and leaves `main` verified.
 The order is fixed. **It never publishes**: §6 decides whether a release is warranted, asks, and hands over to
@@ -20,7 +20,7 @@ the skill `release`.
 | 6   | Release                   | The skill `release` (`.claude/skills/release/SKILL.md`) |
 | —   | Report, then Clean up     | —                                                       |
 
-The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-R`.
+The repository is `Uno-Takashi/animal-loader-spinner`. Always pass it to `gh` with `-R`.
 
 | Script                                              | What it does                                                                                                          |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ The repository is `Uno-Takashi/reptiles-spinner`. Always pass it to `gh` with `-
   and security updates are **disabled** on GitHub today ([security.md](security.md)). Nothing bumps the rest
   ([toolchain.md](toolchain.md)).
 - **`main` has no branch protection.** Nothing but this skill stops a red merge.
-- PRs are merged with `gh pr merge <N> -R Uno-Takashi/reptiles-spinner --rebase --delete-branch` (the history
+- PRs are merged with `gh pr merge <N> -R Uno-Takashi/animal-loader-spinner --rebase --delete-branch` (the history
   is linear).
 
 ## Where things run
@@ -130,7 +130,7 @@ Do not let long output into the conversation. No step is skipped for this; less 
 - `gh` with `--json <fields>` and `-q`. Diffs with `--stat` first, then only the files the update touches
   where this repository uses them.
 - Waiting for CI:
-  `gh pr checks <N> -R Uno-Takashi/reptiles-spinner --watch >/dev/null 2>&1; gh pr checks <N> -R Uno-Takashi/reptiles-spinner --json bucket -q '[.[].bucket] | group_by(.) | map("\(.[0]) \(length)") | join(" · ")'`
+  `gh pr checks <N> -R Uno-Takashi/animal-loader-spinner --watch >/dev/null 2>&1; gh pr checks <N> -R Uno-Takashi/animal-loader-spinner --json bucket -q '[.[].bucket] | group_by(.) | map("\(.[0]) \(length)") | join(" · ")'`
   (only `pass <n>`, possibly with `skipping <n>`, is green).
 - The same package in several PRs is investigated once.
 - A large diff (a major of Vite, Storybook, TypeScript, oxlint or oxfmt) can be handed to a subagent with
@@ -171,11 +171,11 @@ This is the control: what a later failure or a changed artifact is compared with
 
 ```bash
 # host
-gh pr list -R Uno-Takashi/reptiles-spinner --state open --json number,author,mergeStateStatus,title \
+gh pr list -R Uno-Takashi/animal-loader-spinner --state open --json number,author,mergeStateStatus,title \
   -q '.[] | [.number, .author.login, .mergeStateStatus, .title] | @tsv'    # app/dependabot: §2. Others: not yours
 git worktree list                                                          # other sessions' work
 git tag --list 'v*.*.*' | sort -V | tail -n 1                              # the last release (nothing: never released)
-gh run list -R Uno-Takashi/reptiles-spinner --branch main --limit 30 --json workflowName,status,conclusion,headSha \
+gh run list -R Uno-Takashi/animal-loader-spinner --branch main --limit 30 --json workflowName,status,conclusion,headSha \
   -q 'group_by(.workflowName)[] | .[0] | [.workflowName, .status, .conclusion, .headSha[0:7]] | @tsv'   # the latest run of each workflow
 devcontainer outdated --workspace-folder .                                 # Dev Container features (host only)
 ls .maintenance/reports 2>/dev/null | tail -n 1                            # the last report: its "Left open" and follow-ups
@@ -186,7 +186,7 @@ ls .maintenance/reports 2>/dev/null | tail -n 1                            # the
 .claude/skills/maintenance/scripts/pins.sh
 .claude/skills/maintenance/scripts/pins.sh latest
 pnpm outdated                         # exits 1 when something is outdated; it leaves out versions under a day old
-npm view reptiles-spinner version     # E404: never published
+npm view animal-loader-spinner version     # E404: never published
 ```
 
 With a last release `<tag>`, also list what is waiting to be released: `git log --format='%h %s' <tag>..origin/main`.
@@ -231,10 +231,10 @@ For each PR:
 
 ```bash
 # host
-gh pr view <N> -R Uno-Takashi/reptiles-spinner --json title,headRefName,headRefOid,mergeStateStatus,files \
+gh pr view <N> -R Uno-Takashi/animal-loader-spinner --json title,headRefName,headRefOid,mergeStateStatus,files \
   -q '.title, .headRefName, .headRefOid, .mergeStateStatus, (.files[] | .path)'
-gh pr view <N> -R Uno-Takashi/reptiles-spinner --json body -q .body > .maintenance/pr-<N>.md
-gh pr view <N> -R Uno-Takashi/reptiles-spinner --json headRefOid -q .headRefOid > .maintenance/pr-<N>.sha
+gh pr view <N> -R Uno-Takashi/animal-loader-spinner --json body -q .body > .maintenance/pr-<N>.md
+gh pr view <N> -R Uno-Takashi/animal-loader-spinner --json headRefOid -q .headRefOid > .maintenance/pr-<N>.sha
 git fetch origin
 .claude/skills/maintenance/scripts/depdiff.sh lock "$(git merge-base origin/main origin/<branch>)" origin/<branch>
 ```
@@ -243,7 +243,7 @@ git fetch origin
   body is often only a list of commits: go to the primary sources and read **every version between the
   current one and the target**.
 - A red check: the failed job's log is the best lead
-  (`gh run view <id> -R Uno-Takashi/reptiles-spinner --log-failed > .maintenance/run-<id>.log`).
+  (`gh run view <id> -R Uno-Takashi/animal-loader-spinner --log-failed > .maintenance/run-<id>.log`).
 - **The merge is tied to the investigated commit** (`.maintenance/pr-<N>.sha`). When the head changes
   (rebase, recreate, a push), run `depdiff.sh lock` again, confirm that it is what was investigated
   (investigate again when a version moved) and update the file.
@@ -288,10 +288,10 @@ npm majors, one at a time. There is one lockfile, so one merge often makes the n
 
    ```bash
    # host
-   gh pr merge <N> -R Uno-Takashi/reptiles-spinner --rebase --delete-branch --match-head-commit "$(cat .maintenance/pr-<N>.sha)"
+   gh pr merge <N> -R Uno-Takashi/animal-loader-spinner --rebase --delete-branch --match-head-commit "$(cat .maintenance/pr-<N>.sha)"
    ```
 
-3. A remaining PR that became `DIRTY`: `gh pr comment <M> -R Uno-Takashi/reptiles-spinner --body "@dependabot rebase"`.
+3. A remaining PR that became `DIRTY`: `gh pr comment <M> -R Uno-Takashi/animal-loader-spinner --body "@dependabot rebase"`.
    Wait until `mergeStateStatus` is `CLEAN` again and the new head is green, confirm with `depdiff.sh lock`
    that it resolves what was investigated, update `.maintenance/pr-<M>.sha`, then go on.
 
@@ -350,7 +350,7 @@ PRs made in §3 and §4 are opened by the skill `open-pull-request` (branch `fix
 gates on the committed state, the body, the artifacts). They are **not** exempt from the image and
 artifacts: attach the gates table as the Verification report and, as the image, a Showcase still captured
 from that branch. Keep the captures under `.maintenance/`. Merge your own PR when every check is green:
-`gh pr merge <N> -R Uno-Takashi/reptiles-spinner --rebase --delete-branch --match-head-commit "$(git rev-parse HEAD)"`.
+`gh pr merge <N> -R Uno-Takashi/animal-loader-spinner --rebase --delete-branch --match-head-commit "$(git rev-parse HEAD)"`.
 
 ## 5. Pre-release check
 
@@ -372,9 +372,9 @@ GATES_LOG_DIR=.maintenance/final .claude/skills/open-pull-request/scripts/gates.
 ```bash
 # host
 git rev-parse origin/main > .maintenance/verified-sha
-gh run list -R Uno-Takashi/reptiles-spinner --branch main --limit 30 --json workflowName,status,conclusion,headSha \
+gh run list -R Uno-Takashi/animal-loader-spinner --branch main --limit 30 --json workflowName,status,conclusion,headSha \
   -q 'group_by(.workflowName)[] | .[0] | [.workflowName, .status, .conclusion, .headSha[0:7]] | @tsv'   # the latest run of each workflow
-curl -s -o /dev/null -m 20 -w '%{http_code}\n' https://uno-takashi.github.io/reptiles-spinner/
+curl -s -o /dev/null -m 20 -w '%{http_code}\n' https://uno-takashi.github.io/animal-loader-spinner/
 ```
 
 When `git rev-parse 'origin/main^{tree}'` equals `.maintenance/combined-tree` and nothing was merged after

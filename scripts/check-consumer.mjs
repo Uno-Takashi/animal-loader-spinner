@@ -540,7 +540,7 @@ try {
 
   // A directory outside the workspace: inside it, the projects would find the repository's
   // node_modules and would not go through the packed package.json.
-  work = mkdtempSync(join(tmpdir(), "reptiles-spinner-consumer-"));
+  work = mkdtempSync(join(tmpdir(), "animal-loader-spinner-consumer-"));
   if (resolve(work).startsWith(ROOT + sep)) {
     throw new Error(`the temporary directory ${work} is inside the repository; set TMPDIR`);
   }

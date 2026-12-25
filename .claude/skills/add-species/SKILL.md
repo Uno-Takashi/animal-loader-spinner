@@ -1,9 +1,9 @@
 ---
 name: add-species
-description: Use when adding a new reptile spinner to reptiles-spinner ("add a species", "make a spinner for X", "種を足す", "〇〇のスピナーを作って"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/spinners/helpers.ts, the registry, and working in parallel in a git worktree.
+description: Use when adding a new reptile spinner to animal-loader-spinner ("add a species", "make a spinner for X", "種を足す", "〇〇のスピナーを作って"), or when changing an existing species' art or motion. Covers the per-species spec with sources, plan and tasks, the spinner file contract (INFO, cycle, CSS prefix), the art style guide, the visual check loop with scripts/capture.mjs, tests with tests/spinners/helpers.ts, the registry, and working in parallel in a git worktree.
 ---
 
-# Add a species (reptiles-spinner)
+# Add a species (animal-loader-spinner)
 
 1 species = 1 spec = 1 component = 1 PR. The models to follow are `specs/002-leopard-gecko/` and
 `src/spinners/LeopardGecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
@@ -30,8 +30,8 @@ component are PascalCase (`BeardedDragon.tsx`, `BeardedDragonSpinner`); constant
 
 ## 0. Workspace
 
-The tools are inside the Dev Container. The repository at `/home/…/reptiles-spinner` on the host is mounted
-at `/workspaces/reptiles-spinner` in the container.
+The tools are inside the Dev Container. The checkout on the host is mounted at
+`/workspaces/<name of its directory>` in the container (`/workspaces/animal-loader-spinner` for a fresh clone).
 
 When working in parallel, create a worktree per species (put it in `.claude/worktrees/` inside the
 repository; the container can see it too).

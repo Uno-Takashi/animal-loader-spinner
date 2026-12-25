@@ -1,5 +1,5 @@
 {
-  "name": "reptiles-spinner",
+  "name": "animal-loader-spinner",
   "version": "0.0.0",
   "description": "Reptile-themed loading spinners for React. Each spinner moves the way the species really behaves.",
   "keywords": [
@@ -23,15 +23,15 @@
     "turtle",
     "typescript"
   ],
-  "homepage": "https://uno-takashi.github.io/reptiles-spinner/",
+  "homepage": "https://uno-takashi.github.io/animal-loader-spinner/",
   "bugs": {
-    "url": "https://github.com/Uno-Takashi/reptiles-spinner/issues"
+    "url": "https://github.com/Uno-Takashi/animal-loader-spinner/issues"
   },
   "license": "MIT",
   "author": "Uno-Takashi",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Uno-Takashi/reptiles-spinner.git"
+    "url": "git+https://github.com/Uno-Takashi/animal-loader-spinner.git"
   },
   "files": [
     "dist"

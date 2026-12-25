@@ -44,7 +44,7 @@ definitions as written and Node-style resolution rejects them without it (FR-030
 **Scale/Scope**: PoC. About 30 spinner species × 2 display variants. The public names are one
 component per species, one generic component, the metadata and the types
 
-**Distribution**: The npm registry, as `reptiles-spinner` (FR-032 to FR-038). Two checks run on the packed
+**Distribution**: The npm registry, as `animal-loader-spinner` (FR-032 to FR-038). Two checks run on the packed
 archive before a change lands: `check:pack` (the file list against an allow-list, and the README as the
 registry shows it) and `check:consumer` (the archive installed into three throwaway projects outside the
 workspace: React 19, the last React 18, and the oldest supported React, `@types/react` and TypeScript). The

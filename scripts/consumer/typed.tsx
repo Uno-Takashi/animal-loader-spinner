@@ -2,7 +2,7 @@
 // scripts/check-consumer.mjs copies it into each throwaway project and type-checks it there,
 // against the installed package, under `bundler`, `node16` and `nodenext` with `skipLibCheck: false`.
 // It is not part of this repository's own type-check (tsconfig.json excludes scripts/consumer/):
-// here, "reptiles-spinner" would resolve to the working tree, not to what was packed.
+// here, "animal-loader-spinner" would resolve to the working tree, not to what was packed.
 import type { ComponentProps } from "react";
 import {
   BallPythonSpinner,
@@ -18,7 +18,7 @@ import {
   type SpeciesId,
   type SpeciesInfo,
   type SpinnerVariant,
-} from "reptiles-spinner";
+} from "animal-loader-spinner";
 
 const morph: LeopardGeckoMorph = "albino";
 const behavior: LeopardGeckoBehavior = "tongue-flick";
@@ -88,4 +88,4 @@ export const NoSpecies = () => <ReptileSpinner />;
 // @ts-expect-error -- a spinner takes no children
 export const WithChildren = () => <LeopardGeckoSpinner>text</LeopardGeckoSpinner>;
 // @ts-expect-error -- not a name the package exports
-export { NoSuchSpinner } from "reptiles-spinner";
+export { NoSuchSpinner } from "animal-loader-spinner";

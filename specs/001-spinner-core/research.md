@@ -215,7 +215,7 @@ or absence of a pattern.
 
 ## 12. Distribution on npm
 
-**Decision**: The package is published on the npm registry as `reptiles-spinner`. Two scripts check the
+**Decision**: The package is published on the npm registry as `animal-loader-spinner`. Two scripts check the
 archive that `pnpm pack` writes, which is the file a release publishes, and both run in `Package / Build`
 and in `gates.sh`:
 
@@ -249,7 +249,7 @@ prefix.
 
 **Rationale**:
 
-- _Outside the workspace_: inside it, a project would resolve `reptiles-spinner` and React through the
+- _Outside the workspace_: inside it, a project would resolve `animal-loader-spinner` and React through the
   repository's `node_modules` and would not go through `exports` in the packed manifest. Each project has
   its own `pnpm-workspace.yaml`, which makes it a root of its own.
 - _The floors_: `@types/react` 18.2.5 fails with 31 errors TS2694 (`React.JSX` does not exist there) and
@@ -288,7 +288,7 @@ floor, when a pinned version is younger than the release-age rule allows, and wh
 
 **The README's picture**: `docs/images/gallery.png`, captured from the built catalog
 (`pnpm run capture --story gallery--all-species --out docs/images --name gallery --no-video --viewport 1280x800`)
-and referenced as `https://raw.githubusercontent.com/Uno-Takashi/reptiles-spinner/main/docs/images/gallery.png`.
+and referenced as `https://raw.githubusercontent.com/Uno-Takashi/animal-loader-spinner/main/docs/images/gallery.png`.
 The registry's page shows the README of the published version and does not hold the repository's files, so
 the picture needs a URL that stays valid; a file on `main` does as long as it is not moved. It is one PNG of
 about 200 kB, replaced only when the first species of the catalog change.

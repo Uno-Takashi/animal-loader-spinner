@@ -1,6 +1,6 @@
 // Generated file. Do not edit by hand. After adding a species file (src/spinners/), regenerate it with `pnpm run registry`.
 
-// Every name reptiles-spinner exports.
+// Every name animal-loader-spinner exports.
 export type {
   BehaviorInfo,
   MorphInfo,

@@ -98,7 +98,7 @@ export function SpinnerFrame({
     <span
       role="status"
       {...rest}
-      className={className ? `reptiles-spinner ${className}` : "reptiles-spinner"}
+      className={className ? `animal-loader-spinner ${className}` : "animal-loader-spinner"}
       data-species={species}
       data-variant={resolvedVariant}
       data-morph={resolvedMorph}

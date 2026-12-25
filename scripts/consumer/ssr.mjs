@@ -4,7 +4,7 @@
 // exits with 1.
 import { createElement, version } from "react";
 import { renderToString } from "react-dom/server";
-import * as library from "reptiles-spinner";
+import * as library from "animal-loader-spinner";
 
 const { ReptileSpinner, SPECIES } = library;
 const VARIANTS = ["color", "mono"];

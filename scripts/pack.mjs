@@ -44,7 +44,7 @@ export function staleDist(root = ROOT) {
 export function pack(root = ROOT) {
   const reason = staleDist(root);
   if (reason) throw new Error(reason);
-  const dir = mkdtempSync(join(tmpdir(), "reptiles-spinner-pack-"));
+  const dir = mkdtempSync(join(tmpdir(), "animal-loader-spinner-pack-"));
   try {
     execFileSync("pnpm", ["pack", "--pack-destination", dir], {
       cwd: root,

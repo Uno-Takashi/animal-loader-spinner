@@ -85,8 +85,8 @@ rebuilt. A rebuild replaces the container the user and other sessions are workin
 be checked without it, on the host, from the branch's checkout:
 
 ```bash
-devcontainer build --workspace-folder . --image-name reptiles-spinner-maintenance-check   # the Dockerfile and the features
-docker image rm reptiles-spinner-maintenance-check
+devcontainer build --workspace-folder . --image-name animal-loader-spinner-maintenance-check   # the Dockerfile and the features
+docker image rm animal-loader-spinner-maintenance-check
 ```
 
 It does not run `post-create.sh`. A session inside the container cannot run it at all: leave that PR open.
@@ -97,7 +97,7 @@ Notes:
 - **`Storybook / Deploy` and `Package / Release` do not run on PRs.** After raising an action they use, the
   diff is the only check. `Storybook / Deploy` first runs on the push to `main` after the merge: watch that
   run (SKILL.md §5). `Package / Release` first runs at the next release: say so in the report.
-- Deprecation warnings show up in the annotations of a run: `gh run view <id> -R Uno-Takashi/reptiles-spinner`
+- Deprecation warnings show up in the annotations of a run: `gh run view <id> -R Uno-Takashi/animal-loader-spinner`
   on the latest runs on `main`.
 
 ## 4. React

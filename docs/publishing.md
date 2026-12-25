@@ -1,6 +1,6 @@
 # Publishing
 
-Where reptiles-spinner is published, what each place requires, and the steps that only the owner can take.
+Where animal-loader-spinner is published, what each place requires, and the steps that only the owner can take.
 
 **Requirements checked on 2026-12-25**, against the documentation linked next to each rule. npm has changed
 these rules several times in the last two years (tokens, trusted publishing, staged publishing), so open the
@@ -26,11 +26,11 @@ The steps of a release, one by one, are the skill
 
 ## Overview
 
-| Target                                                     | What                                                                                                                                                                                                                            | How                                                                                                                                                           | Who acts                                                                                            |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| npm, package `reptiles-spinner`                            | `dist/`, `README.md`, `LICENSE`, `package.json`                                                                                                                                                                                 | First version: by hand. Later versions: the workflow `Package / Release` (`.github/workflows/package-release.yml`) on a `v*` tag, with npm trusted publishing | Owner: the first publish, the trusted publisher, approving each deployment to the environment `npm` |
-| GitHub release                                             | The tarball the workflow packed from the tag (the very file it published; for `0.1.0`, a second packing of the same commit, since that version is published by hand), with the version's section of `CHANGELOG.md` as the notes | The same workflow, after npm has the version                                                                                                                  | Nobody after the tag                                                                                |
-| Catalog, <https://uno-takashi.github.io/reptiles-spinner/> | Storybook with every species                                                                                                                                                                                                    | `Storybook / Deploy` on every push to `main` that touches the package                                                                                         | Nobody                                                                                              |
+| Target                                                          | What                                                                                                                                                                                                                            | How                                                                                                                                                           | Who acts                                                                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| npm, package `animal-loader-spinner`                            | `dist/`, `README.md`, `LICENSE`, `package.json`                                                                                                                                                                                 | First version: by hand. Later versions: the workflow `Package / Release` (`.github/workflows/package-release.yml`) on a `v*` tag, with npm trusted publishing | Owner: the first publish, the trusted publisher, approving each deployment to the environment `npm` |
+| GitHub release                                                  | The tarball the workflow packed from the tag (the very file it published; for `0.1.0`, a second packing of the same commit, since that version is published by hand), with the version's section of `CHANGELOG.md` as the notes | The same workflow, after npm has the version                                                                                                                  | Nobody after the tag                                                                                |
+| Catalog, <https://uno-takashi.github.io/animal-loader-spinner/> | Storybook with every species                                                                                                                                                                                                    | `Storybook / Deploy` on every push to `main` that touches the package                                                                                         | Nobody                                                                                              |
 
 What `Package / Release` checks, what it refuses and why it has two jobs is in
 [`.github/AGENTS.md`](../.github/AGENTS.md). In short: a tag is released only when it is `v` + the version
@@ -116,7 +116,7 @@ What it needs:
 - A GitHub-hosted runner (self-hosted runners are not supported) and `id-token: write` on the publishing
   job.
 - `repository.url` in `package.json` "must exactly match your GitHub repository". It is
-  `git+https://github.com/Uno-Takashi/reptiles-spinner.git`; `tests/package.test.ts` holds it there.
+  `git+https://github.com/Uno-Takashi/animal-loader-spinner.git`; `tests/package.test.ts` holds it there.
 - The workflow file name registered on npm has to be the one npm sees for the run. npm's documentation says
   only this about which file that is: when a workflow reaches the publish command through `workflow_call`,
   or is started with `workflow_dispatch`, "validation checks the calling workflow's name instead of the
@@ -134,7 +134,7 @@ repository's values:
 | Field                | Value                                                               |
 | -------------------- | ------------------------------------------------------------------- |
 | Organization or user | `Uno-Takashi`                                                       |
-| Repository           | `reptiles-spinner`                                                  |
+| Repository           | `animal-loader-spinner`                                             |
 | Workflow filename    | `package-release.yml` (the file name only, not the path)            |
 | Environment name     | `npm`                                                               |
 | Allowed actions      | `npm stage publish` is always allowed; also allow **`npm publish`** |
@@ -159,7 +159,7 @@ repository's values:
   accepts the path of a tarball as `npm publish` does, and whether a staged version counts as the "first
   successful publish" that keeps a new configuration from expiring.
 - The command-line form, for reference (npm 11.15.0 or later, account-level 2FA):
-  `npm trust github reptiles-spinner --file package-release.yml --repo Uno-Takashi/reptiles-spinner --env npm --allow-publish`.
+  `npm trust github animal-loader-spinner --file package-release.yml --repo Uno-Takashi/animal-loader-spinner --env npm --allow-publish`.
   The `npm trust` page says the registry supports one configuration per package and the trusted publishing
   page says up to ten; the website flow is the one that shows every option.
 
@@ -201,7 +201,7 @@ In this order. Each step says what it is for.
 
 ### 1. The npm account
 
-Turn on two-factor authentication on the npm account that will own `reptiles-spinner`
+Turn on two-factor authentication on the npm account that will own `animal-loader-spinner`
 ([Configuring two-factor authentication](https://docs.npmjs.com/configuring-two-factor-authentication)).
 Without it npm refuses the first publish, and `npm trust` does not work.
 
@@ -251,16 +251,16 @@ pnpm run build
 pnpm run check:size && pnpm run check:package
 rm -rf .captures/release && mkdir -p .captures/release
 pnpm pack --pack-destination .captures/release
-pnpm run check:pack --tarball .captures/release/reptiles-spinner-0.1.0.tgz
-pnpm run check:consumer --tarball .captures/release/reptiles-spinner-0.1.0.tgz
-npm view reptiles-spinner version         # must fail with E404: the name is still free
+pnpm run check:pack --tarball .captures/release/animal-loader-spinner-0.1.0.tgz
+pnpm run check:consumer --tarball .captures/release/animal-loader-spinner-0.1.0.tgz
+npm view animal-loader-spinner version         # must fail with E404: the name is still free
 ```
 
 Still in that shell, publish the tarball that was just checked:
 
 ```bash
 npm login                                 # prints a link to npmjs.com: open it in a browser, sign in, confirm with 2FA
-npm publish .captures/release/reptiles-spinner-0.1.0.tgz --access public
+npm publish .captures/release/animal-loader-spinner-0.1.0.tgz --access public
 npm logout
 ```
 
@@ -307,11 +307,11 @@ The owner answers the question "push the tag?" and approves the deployment to `n
 `<V>` is the version, for example `0.1.0`.
 
 ```bash
-npm view reptiles-spinner@<V> version dist.tarball dist.shasum
-npm view reptiles-spinner dist-tags.latest            # <V>
-npm view reptiles-spinner@<V> dist.attestations       # nothing for 0.1.0 (published by hand); from the second version on,
+npm view animal-loader-spinner@<V> version dist.tarball dist.shasum
+npm view animal-loader-spinner dist-tags.latest            # <V>
+npm view animal-loader-spinner@<V> dist.attestations       # nothing for 0.1.0 (published by hand); from the second version on,
                                                       # a url and provenance: { predicateType: 'https://slsa.dev/provenance/v1' }
-sha1sum .captures/release/reptiles-spinner-<V>.tgz    # equals dist.shasum, when the tarball was packed here
+sha1sum .captures/release/animal-loader-spinner-<V>.tgz    # equals dist.shasum, when the tarball was packed here
 ```
 
 The GitHub release, once the workflow has run (`gh` on the host):
@@ -321,7 +321,7 @@ gh release view v<V> --json name,isDraft,isPrerelease,assets --jq '{name, isDraf
 dir="$(mktemp -d)" && gh release download v<V> --dir "$dir" && sha1sum "$dir"/*.tgz   # equals dist.shasum
 ```
 
-Neither a draft nor a pre-release, one asset `reptiles-spinner-<V>.tgz`, and its SHA-1 is the one npm
+Neither a draft nor a pre-release, one asset `animal-loader-spinner-<V>.tgz`, and its SHA-1 is the one npm
 reports. For a version published by hand the two files were packed apart and may differ; the run says
 which it is.
 
@@ -333,10 +333,10 @@ repository's release-age rule pnpm refuses a version that was published minutes 
 
 ```bash
 dir="$(mktemp -d)" && cd "$dir" && npm init -y >/dev/null
-npm install --ignore-scripts reptiles-spinner@<V> react react-dom
+npm install --ignore-scripts animal-loader-spinner@<V> react react-dom
 npm audit signatures
-npm audit signatures --json --include-attestations | jq -r '.verified[] | select(.name == "reptiles-spinner") | .attestations.url'
-node -e 'const { renderToString } = require("react-dom/server"); const { createElement } = require("react"); const { LeopardGeckoSpinner } = require("reptiles-spinner"); console.log(renderToString(createElement(LeopardGeckoSpinner)).length, "characters")'
+npm audit signatures --json --include-attestations | jq -r '.verified[] | select(.name == "animal-loader-spinner") | .attestations.url'
+node -e 'const { renderToString } = require("react-dom/server"); const { createElement } = require("react"); const { LeopardGeckoSpinner } = require("animal-loader-spinner"); console.log(renderToString(createElement(LeopardGeckoSpinner)).length, "characters")'
 ```
 
 `npm audit signatures` checks the registry's signature of every installed package and "will also verify the
@@ -344,11 +344,11 @@ provenance attestations of downloaded packages"
 ([npm audit](https://docs.npmjs.com/cli/v12/commands/npm-audit/),
 [Verifying registry signatures](https://docs.npmjs.com/verifying-registry-signatures)). Its summary counts
 every installed package together ("4 packages have verified registry signatures", "3 packages have verified
-attestations"), and React has attestations of its own, so the count does not say whether `reptiles-spinner` is
-among them. The line after it does: it prints the attestation's URL when `reptiles-spinner` itself is
+attestations"), and React has attestations of its own, so the count does not say whether `animal-loader-spinner` is
+among them. The line after it does: it prints the attestation's URL when `animal-loader-spinner` itself is
 verified, and nothing for a version published by hand.
 
-Then open <https://www.npmjs.com/package/reptiles-spinner> and look at the page itself: the picture shows,
+Then open <https://www.npmjs.com/package/animal-loader-spinner> and look at the page itself: the picture shows,
 the links open, the install commands are there, and the "not on npm yet" note is gone. Whether npmjs.com
 rewrites relative links is not in npm's current documentation, which is why the README has none.
 
@@ -358,7 +358,7 @@ Do not unpublish it, and do not move its tag. Publish the fix as the next patch 
 one so that people installing it are told:
 
 ```bash
-npm deprecate reptiles-spinner@<V> "Broken: <what is wrong>. Use <next version> or later."
+npm deprecate animal-loader-spinner@<V> "Broken: <what is wrong>. Use <next version> or later."
 ```
 
 `npm deprecate` is the owner's to run (it needs the npm session). The version stays installable, and the
@@ -368,7 +368,7 @@ message is shown whenever it is downloaded and on the package's page
 
 ## The catalog on GitHub Pages
 
-The second public target is the catalog, <https://uno-takashi.github.io/reptiles-spinner/>: the Storybook
+The second public target is the catalog, <https://uno-takashi.github.io/animal-loader-spinner/>: the Storybook
 with every species, which `homepage` in `package.json` and the README's first link point at.
 
 - `Storybook / Deploy` (`.github/workflows/storybook-deploy.yml`) builds and deploys it on every push to
@@ -379,7 +379,7 @@ with every species, which `homepage` in `package.json` and the README's first li
 - The one-time setting is the Pages source (GitHub Actions); it is in `.github/AGENTS.md`, "One-time
   repository settings".
 - The README's picture, `docs/images/gallery.png`, is not on Pages. It is a file on `main`, referenced as
-  `https://raw.githubusercontent.com/Uno-Takashi/reptiles-spinner/main/docs/images/gallery.png`, so that
+  `https://raw.githubusercontent.com/Uno-Takashi/animal-loader-spinner/main/docs/images/gallery.png`, so that
   the URL in an already published README keeps working. Do not move or rename it. To take it again after
   the first species of the catalog changed:
 

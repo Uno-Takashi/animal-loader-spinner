@@ -7,7 +7,7 @@ import type { Palette, SpinnerVariant } from "./types.js";
  * Exported for the same reason as `DEFAULT_SIZE` in normalize.ts (the size of every species), not
  * because anything imports it.
  */
-export const DEFAULT_PAPER = "var(--reptiles-spinner-paper, Canvas)";
+export const DEFAULT_PAPER = "var(--animal-loader-spinner-paper, Canvas)";
 
 /**
  * Builds the CSS custom properties passed to the outer element from the palette and the props.

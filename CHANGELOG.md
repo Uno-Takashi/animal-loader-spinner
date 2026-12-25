@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the `reptiles-spinner` package are documented in this file. The format is based on
+All notable changes to the `animal-loader-spinner` package are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is `0.x`, a breaking change
 comes in a minor version and is listed under "Changed" or "Removed".
@@ -55,7 +55,7 @@ What the first release, 0.1.0, will contain.
   `nodenext`, and with `@types/react` 18.2.6 or later.
 - **ES modules**, in one file. `import` works everywhere, and `require` works on runtimes that can require
   an ES module.
-- **The catalog** at <https://uno-takashi.github.io/reptiles-spinner/>: every species in motion, in color
+- **The catalog** at <https://uno-takashi.github.io/animal-loader-spinner/>: every species in motion, in color
   and mono, with its behaviors and morphs side by side and controls for each prop.
 
-[Unreleased]: https://github.com/Uno-Takashi/reptiles-spinner/commits/main
+[Unreleased]: https://github.com/Uno-Takashi/animal-loader-spinner/commits/main
