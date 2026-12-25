@@ -22,7 +22,7 @@ import { LeopardGeckoSpinner } from "animal-loader-spinner";
   | `animal-loader-spinner/<group>`      | `animal-loader-spinner/reptiles`               | The species of the group, their metadata as a list, a component that picks one of them by name                    |
   | `animal-loader-spinner/<group>/<id>` | `animal-loader-spinner/reptiles/leopard-gecko` | One species: the component, its metadata, its morph and behavior types. No other species' file is loaded (FR-045) |
 
-  `<group>` is the `group` and `<id>` the `id` of the species' metadata. Groups today: `reptiles`, `amphibians`, `mammals`, `insects`.
+  `<group>` is the `group` and `<id>` the `id` of the species' metadata. Groups today: `reptiles`, `amphibians`, `mammals`, `insects`, `birds`.
 
 - No CSS import, Provider or initialization is needed.
 - `peerDependencies`: `react >=18`. There are no other runtime dependencies.
@@ -83,6 +83,14 @@ minor version and is listed in the changelog under "Changed" (see "Versioning pr
     "./insects/*": {
       "types": "./dist/insects/*.d.ts",
       "default": "./dist/insects/*.js"
+    },
+    "./birds": {
+      "types": "./dist/birds.d.ts",
+      "default": "./dist/birds.js"
+    },
+    "./birds/*": {
+      "types": "./dist/birds/*.d.ts",
+      "default": "./dist/birds/*.js"
     },
     "./package.json": "./package.json"
   }

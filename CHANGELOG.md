@@ -29,6 +29,7 @@ What the first release, 0.1.0, will contain.
   - Amphibians: axolotl.
   - Mammals: cat.
   - Insects: Japanese rhinoceros beetle.
+  - Birds: Humboldt penguin.
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the
   leopard gecko's tail wave and tongue flick. The first is the default.
 - **Morphs** (`morph`): many species have two to six color and pattern varieties that really exist, such as

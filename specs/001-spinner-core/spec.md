@@ -152,6 +152,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [032-axolotl](../032-axolotl/spec.md)                                     | Axolotl (ウーパールーパー)                  | _Ambystoma mexicanum_       | Gill flick, Suction feeding                                           | 5      |
 | [033-cat](../033-cat/spec.md)                                             | Cat (ネコ)                                  | _Felis catus_               | Tail up, Slow blink, Kneading                                         | 6      |
 | [034-rhinoceros-beetle](../034-rhinoceros-beetle/spec.md)                 | Japanese rhinoceros beetle (カブトムシ)     | _Trypoxylus dichotomus_     | Horn pry, Sap feeding, Wing spread                                    | 3      |
+| [035-humboldt-penguin](../035-humboldt-penguin/spec.md)                   | Humboldt penguin (フンボルトペンギン)       | _Spheniscus humboldti_      | Waddle, Bray, Jump                                                    | 2      |
 
 ---
 
