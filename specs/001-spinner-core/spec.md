@@ -157,8 +157,8 @@ of each species (Japanese name, scientific name, the behavior built in).
 **Why this priority**: A visual component cannot be chosen without seeing it move. But this can come after
 the library itself works.
 
-**Independent Test**: Open the published URL and confirm that all 6 species can be seen in color and in mono,
-and that the species descriptions are there.
+**Independent Test**: Open the published URL and confirm that every provided species can be seen in color and in
+mono, and that the species descriptions are there.
 
 **Acceptance Scenarios**:
 
@@ -366,8 +366,9 @@ compare them with what is meant to ship.
 - **FR-014**: The library MUST provide a generic component that shows a species specified by name, and a
   list of species metadata (identifier, Japanese name, English name, scientific name, the names and
   descriptions of the behaviors that can be chosen, the names of the morphs that can be chosen).
-- **FR-015**: A spinner MUST act as an element that represents a "status" to assistive technology, and MUST
-  have a label. The label can be specified, and the default is "Loading…".
+- **FR-015**: A spinner MUST act as an element that represents a "status" to assistive technology, unless the
+  consumer passes a role of their own, which MUST replace it (see "Edge Cases"). It MUST have a label in
+  either case. The label can be specified, and the default is "Loading…".
 - **FR-016**: When reduced motion is turned on, a spinner MUST stop the movement of each body part and keep
   only a gentle change in brightness.
 - **FR-017**: A spinner MUST NOT cause an error when rendered on the server, and MUST NOT cause a mismatch
@@ -530,5 +531,6 @@ compare them with what is meant to ship.
 - The first published version is `0.1.0`. `0.0.0` is the placeholder used until then and is never published.
 - The supported browsers are the current versions of the major browsers (Chrome, Edge, Firefox, Safari).
 - As existing standard libraries, the props of react-spinners (`loading`, `color`, `size`,
-  `speedMultiplier`) and react-loader-spinner (`secondaryColor`, `ariaLabel`) are studied, and the names and
-  meanings are matched to them.
+  `speedMultiplier`) and react-loader-spinner (`secondaryColor`) are studied, and the names and meanings are
+  matched to them. react-loader-spinner's `ariaLabel` was studied too, but not taken over: the label is a prop
+  of our own, `label`, rendered as visually hidden text.

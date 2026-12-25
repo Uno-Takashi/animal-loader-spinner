@@ -33,8 +33,8 @@ Expected: `dist/index.js` and `dist/index.d.ts` are produced (no source map), `c
 each species as a table and succeeds, publint prints "All good!", and arethetypeswrong prints its table
 with `node16 (from ESM)` and `bundler` green and exits with 0 (`node10` and `node16 (from CJS)` are shown as
 ignored: the package has no CommonJS build). `check:pack` lists `LICENSE`, `README.md`, `package.json`,
-`dist/index.js` and the `.d.ts` files with their sizes, prints the packed and unpacked totals (about 126 kB
-and 522 kB) and ends with "OK: the 43 files are the ones meant to ship, …".
+`dist/index.js` and the `.d.ts` files with their sizes, prints the packed and unpacked totals (about 128 kB
+and 534 kB) and ends with "OK: the 43 files are the ones meant to ship, …".
 
 The three checks read `dist/` and do not build. After a change under `src/`, `check:pack` stops with
 "dist/ is older than the sources: … Run pnpm run build first."
@@ -46,8 +46,8 @@ pnpm run storybook        # http://localhost:6006
 pnpm run build-storybook  # storybook-static/
 ```
 
-Expected: in "Gallery", every species is moving in color and in mono. On each species' page, `variant`,
-`size`, `speedMultiplier`, `color`, `secondaryColor` and `label` can be operated, and the species description
+Expected: in "Gallery", every species is moving in color and in mono. On each species' page, `loading`,
+`variant`, `size`, `speedMultiplier`, `color`, `secondaryColor`, `label`, `behavior` and `morph` can be operated, and the species description
 (Japanese name, scientific name, behavior) can be read.
 
 Published at: <https://uno-takashi.github.io/reptiles-spinner/> (`Storybook / Deploy` updates it on a push to
@@ -58,7 +58,7 @@ Published at: <https://uno-takashi.github.io/reptiles-spinner/> (`Storybook / De
 ```bash
 pnpm run build-storybook
 pnpm run capture --story spinners-leopardgecko--showcase --out /tmp/shots   # webm and png
-pnpm run capture --story core-common-props--showcase --out /tmp/shots        # sample artwork (while there are no species)
+pnpm run capture --story core-common-props--showcase --out /tmp/shots        # sample artwork that belongs to no species
 ```
 
 Expected: a video and a still image are produced with the four panels — color and mono × light background

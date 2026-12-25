@@ -11,8 +11,8 @@ What was studied (README and source as of 2026-12-19):
 
 **Decision**: Match the prop names to react-spinners (`loading`, `color`, `size`, `speedMultiplier`; the
 remaining attributes are passed to the outer element). The second color is react-loader-spinner's
-`secondaryColor`. The only props added on our own are `variant` (color / mono) and `label`. There is no
-`cssOverride`; the standard `style` and `className` are accepted instead.
+`secondaryColor`. The props added on our own are `variant` (color / mono), `morph`, `behavior` and `label`.
+There is no `cssOverride`; the standard `style` and `className` are accepted instead.
 
 **Rationale**: react-spinners is the most widely used, and the meanings of `loading` and `speedMultiplier`
 coincide directly with the requirements of the spec. Props do not need to be rewritten when switching over.
