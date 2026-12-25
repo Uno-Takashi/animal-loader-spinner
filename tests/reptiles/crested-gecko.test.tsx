@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CRESTED_GECKO_INFO, CrestedGeckoSpinner } from "../../src/reptiles/crested-gecko";
 import type { CrestedGeckoMorph } from "../../src/reptiles/crested-gecko";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup } from "../helpers";
+import { appliedMotion, keyframes, spinnerSetup } from "../helpers";
 
 // The requirements in specs/008-crested-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -24,6 +24,23 @@ function brightness(hex: string): number {
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
+/** The x of a point given in the lying coordinates of the artwork, on the screen (at rest). */
+const upright = (y: number) => y - 5;
+
+/** The keyframes as [percentage, translateX, scaleX or undefined], in the order of time. */
+function track(body: string): { at: number; x: number; width?: number }[] {
+  return [...body.matchAll(/([\d.%,]+)\{transform:translate(?:X)?\((-?[\d.]+)px[^}]*\}/g)]
+    .flatMap(([rule, at = "", x]) => {
+      const width = /scale\((-?[\d.]+),/.exec(rule)?.[1];
+      return at.split(",").map((stop) => ({
+        at: Number.parseFloat(stop),
+        x: Number(x),
+        ...(width && { width: Number(width) }),
+      }));
+    })
+    .sort((a, b) => a.at - b.at);
+}
+
 describe("Crested gecko", () => {
   // FR-020: a morph changes neither the artwork nor the motion
   describeSpinnerContract(CrestedGeckoSpinner, CRESTED_GECKO_INFO, {
@@ -36,6 +53,24 @@ describe("Crested gecko", () => {
   });
 
   describe("Morphology", () => {
+    it("FR-001: clings upright to a trunk: the head up, the belly and the feet toward the trunk", () => {
+      const { frame } = setup();
+      // The artwork lies head to the right; this one turn stands it up, so (x, y) goes to (y - 5, 100 - x)
+      expect(frame.querySelector(".rs-cg-geck > g")?.getAttribute("transform")).toBe(
+        "rotate(-90 47.5 52.5)",
+      );
+      const trunk = frame.querySelector(".rs-cg-tr-a");
+      const [x, width, height] = ["x", "width", "height"].map((name) =>
+        Number(trunk?.getAttribute(name)),
+      );
+      expect(height).toBeGreaterThan((width ?? 0) * 10);
+      // Both feet are on the trunk or at its near edge
+      for (const toe of frame.querySelectorAll(".rs-cg-toe")) {
+        const foot = upright(Number(/^M[\d.]+ ([\d.]+)/.exec(toe.getAttribute("d") ?? "")?.[1]));
+        expect(Math.abs(foot - (x ?? 0))).toBeLessThan(2);
+      }
+    });
+
     it("FR-002: the outlines of the head and the torso carry the crest, and the tail has none", () => {
       const { frame } = setup();
       // The crest is a second subpath of the outline (same fill, so it cannot leave a hole)
@@ -85,18 +120,25 @@ describe("Crested gecko", () => {
       );
       expect(widths.length).toBe(3);
       expect([...widths].sort((a, b) => b - a)).toEqual(widths);
-      // The tip ends below the top of the branch (hooked under it) in the rest pose
-      const branchTop = Number(frame.querySelector(".rs-cg-branch")?.getAttribute("y"));
-      const tip = /([\d.]+)$/.exec(
-        frame.querySelector(".rs-cg-t3 .rs-cg-tail")?.getAttribute("d") ?? "",
-      );
-      expect(Number(tip?.[1])).toBeGreaterThan(branchTop);
+      // In the rest pose the tip ends beyond the far edge of the trunk (hooked around it)
+      const trunk = frame.querySelector(".rs-cg-tr-a");
+      const far = Number(trunk?.getAttribute("x")) + Number(trunk?.getAttribute("width"));
+      const [, , bend, end] = (
+        frame
+          .querySelector(".rs-cg-t3 .rs-cg-tail")
+          ?.getAttribute("d")
+          ?.match(/[\d.]+ [\d.]+/g) ?? []
+      ).map((point) => point.split(" ").map(Number));
+      expect(upright(end?.[1] ?? 0)).toBeGreaterThan(far);
+      // It bends back there: the end is higher up the trunk than the tip's base, and nearer than the bend
+      expect(end?.[0]).toBeGreaterThan(bend?.[0] ?? Infinity);
+      expect(end?.[1]).toBeLessThan(bend?.[1] ?? 0);
     });
 
     it("FR-011: draws no prey, no fruit and no gliding membrane", () => {
       const { frame } = setup();
       expect(frame.querySelector("[class*='prey'],[class*='fruit'],[class*='web']")).toBeNull();
-      // Everything apart from the two branches belongs to the body
+      // Everything apart from the two trunks belongs to the body
       expect(frame.querySelectorAll("svg > rect, svg > g").length).toBe(3);
     });
   });
@@ -136,42 +178,72 @@ describe("Crested gecko", () => {
       expect(distance).toBeLessThanOrEqual(r ?? 0);
     });
 
-    it("FR-007: does not leap (the body, the limbs, the tail and the branches stay put)", () => {
-      const { css } = setup();
-      expect(css).not.toMatch(/\.rs-cg-b-eye-lick [^{]*\.rs-cg-(geck|leg|t|br-[ab])\{/);
+    it("FR-007: does not leap (the body, the limbs, the tail and the trunks have no motion), and one trunk is in sight", () => {
+      const { frame, css } = setup();
+      const still = frame.querySelectorAll(".rs-cg-geck,.rs-cg-leg,.rs-cg-t,.rs-cg-trunk");
+      expect(still.length).toBe(8);
+      for (const element of still) {
+        expect(appliedMotion(element, css), element.getAttribute("class") ?? "").toBeUndefined();
+      }
+      const second = frame.querySelector(".rs-cg-tr-b");
+      const shift = Number(/\.rs-cg-tr-b\{transform:translateX\((-?\d+)px\)\}/.exec(css)?.[1]);
+      const right = Number(second?.getAttribute("x")) + Number(second?.getAttribute("width"));
+      expect(right + shift).toBeLessThanOrEqual(0);
     });
   });
 
   describe("Behavior: Leap", () => {
-    it("FR-008: crouches, lets go with the tail, leaps once and hooks the tail again", () => {
+    it("FR-008: lets go with the tail, leaps to the next trunk and back, and hooks the tail again", () => {
       const { css } = setup({ behavior: "leap" });
-      expect(css).toContain(".rs-cg-b-leap .rs-cg-geck{animation:rs-cg-jump ");
-      expect(css).toContain(".rs-cg-b-leap .rs-cg-leg{animation:rs-cg-kick ");
-      expect(css).toContain(".rs-cg-b-leap .rs-cg-t{animation:rs-cg-free ");
+      expect(css).toContain(".rs-cg-b-leap .rs-cg-geck{animation:rs-cg-jump calc(4s ");
+      // Twice as fast as the body, so that they happen once per leap
+      expect(css).toContain(".rs-cg-b-leap .rs-cg-leg{animation:rs-cg-kick calc(2s ");
+      expect(css).toContain(".rs-cg-b-leap .rs-cg-t{animation:rs-cg-free calc(2s ");
       const jump = keyframes(css, "rs-cg-jump");
-      // At rest on the branch for at least a third of the cycle
-      const rest = stops(jump, "transform:translate(0px,0px) rotate(0deg) scale(1,1)");
-      expect(rest).toEqual([0, 26, 72, 100]);
-      expect((rest[1] ?? 0) - (rest[0] ?? 0) + (rest[3] ?? 0) - (rest[2] ?? 0)).toBeGreaterThan(
-        100 / 3,
-      );
-      // Crouch (flattened, still on the branch) → in the air → landing (flattened again)
-      const crouch = stops(jump, "transform:translate(0px,0px) rotate(2deg) scale(1.05,.9)");
-      const airborne = [...jump.matchAll(/([\d.]+)%\{transform:translate\(\dpx,-\d+px\)/g)].map(
-        (m) => Number(m[1]),
-      );
-      const landing = stops(jump, "transform:translate(0px,0px) rotate(2deg) scale(1.04,.92)");
-      expect(crouch).toEqual([33, 38]);
-      expect(airborne).toEqual([43, 50, 57]);
-      expect(landing).toEqual([62]);
-      // The tail tip is free before the body leaves the branch and hooks again after it lands
+      // At rest on the one trunk, then, mirrored, on the other
+      const right = stops(jump, "transform:translate(0px,0px) rotate(0deg) scale(1,1)");
+      const left = stops(jump, "transform:translate(0px,0px) rotate(0deg) scale(-1,1)");
+      expect(right).toEqual([0, 13, 89, 100]);
+      expect(left).toEqual([39, 63]);
+      const lengths = [right.slice(0, 2), left, right.slice(2)].map(([a = 0, b = 0]) => b - a);
+      expect(lengths.reduce((sum, length) => sum + length, 0)).toBeGreaterThan(100 / 3);
+      // In percent of one leap (half of the cycle): the tail is free before the feet leave the trunk (the
+      // crouch), and hooks again after the landing
       const free = keyframes(css, "rs-cg-free");
-      expect(stops(free, "transform:rotate(0deg)")).toEqual([0, 26, 76, 100]);
-      expect(stops(free, "transform:rotate(var(--rs-cg-a))")).toEqual([38, 62]);
-      // The limbs stretch out only while it is in the air
+      expect(stops(free, "transform:rotate(0deg)")).toEqual([0, 20, 82, 100]);
+      const off = stops(free, "transform:rotate(var(--rs-cg-a))");
+      expect(off).toEqual([34, 64]);
+      const crouch = track(jump).find(({ at }) => at > (right[1] ?? 0));
+      expect((off[0] ?? 100) / 2).toBeLessThanOrEqual(crouch?.at ?? 0);
+      // The limbs are stretched out in the air and back under the body on landing
       const kick = keyframes(css, "rs-cg-kick");
-      expect(stops(kick, "transform:rotate(0deg)")).toEqual([0, 38, 63, 100]);
-      expect(stops(kick, "transform:rotate(var(--rs-cg-a))")).toEqual([44, 56]);
+      expect(stops(kick, "transform:rotate(0deg)")).toEqual([0, 36, 72, 100]);
+      expect(stops(kick, "transform:rotate(var(--rs-cg-a))")).toEqual([46, 62]);
+    });
+
+    it("FR-008: the tail swings clear of the trunk when it lets go", () => {
+      const { frame, css } = setup({ behavior: "leap" });
+      // Turns every point of the three nested segments by their own angles, the innermost first
+      const joints = ["t1", "t2", "t3"].map((name) => {
+        const rule = new RegExp(
+          `\\.rs-cg-${name}\\{transform-origin:([\\d.]+)px ([\\d.]+)px;--rs-cg-a:(-?\\d+)deg\\}`,
+        ).exec(css);
+        const [x = NaN, y = NaN, degrees = NaN] = (rule ?? []).slice(1).map(Number);
+        return { x, y, angle: (degrees * Math.PI) / 180 };
+      });
+      const near = Number(frame.querySelector(".rs-cg-tr-a")?.getAttribute("x"));
+      [...frame.querySelectorAll(".rs-cg-tail")].forEach((segment, i) => {
+        const half = Number(segment.getAttribute("stroke-width")) / 2;
+        for (const point of segment.getAttribute("d")?.match(/[\d.]+ [\d.]+/g) ?? []) {
+          let [x = NaN, y = NaN] = point.split(" ").map(Number);
+          for (const joint of joints.slice(0, i + 1).reverse()) {
+            const [dx, dy] = [x - joint.x, y - joint.y];
+            x = joint.x + dx * Math.cos(joint.angle) - dy * Math.sin(joint.angle);
+            y = joint.y + dx * Math.sin(joint.angle) + dy * Math.cos(joint.angle);
+          }
+          expect(upright(y) + half, `${point} of segment ${i + 1}`).toBeLessThanOrEqual(near + 1);
+        }
+      });
     });
 
     it("FR-008: the forelimb stretches forward and the hind limb backward", () => {
@@ -182,21 +254,59 @@ describe("Crested gecko", () => {
       expect(Number(/\.rs-cg-hl\{[^}]*--rs-cg-a:(-?\d+)deg/.exec(css)?.[1])).toBeGreaterThan(0);
     });
 
-    it("FR-009: the branch it leaves goes away and the next one comes in while it is in the air", () => {
+    it("FR-009: the trunk it leaves goes away behind it and the next one comes in from the front", () => {
       const { frame, css } = setup({ behavior: "leap" });
-      expect(frame.querySelectorAll(".rs-cg-branch").length).toBe(2);
-      expect(css).toContain(".rs-cg-b-leap .rs-cg-br-a{animation:rs-cg-go ");
-      expect(css).toContain(".rs-cg-b-leap .rs-cg-br-b{animation:rs-cg-come ");
-      // The old branch shrinks to the rear (left) edge; the new one grows from the front (right)
-      expect(css).toMatch(/\.rs-cg-br-a\{transform-origin:4px /);
-      expect(css).toMatch(/\.rs-cg-br-b\{transform-origin:96px [\d.]+px;transform:scaleX\(0\)\}/);
-      expect(keyframes(css, "rs-cg-go")).toMatch(/^0%,40%\{transform:scaleX\(1\)\}58%,99\.9%/);
-      expect(keyframes(css, "rs-cg-come")).toMatch(/^0%,46%\{transform:scaleX\(0\)\}64%,99\.9%/);
-      // The body never moves backward
-      const xs = [...keyframes(css, "rs-cg-jump").matchAll(/translate\((-?[\d.]+)px/g)].map((m) =>
-        Number(m[1]),
+      expect(frame.querySelectorAll(".rs-cg-trunk").length).toBe(2);
+      expect(css).toContain(".rs-cg-b-leap .rs-cg-tr-a{animation:rs-cg-go ");
+      expect(css).toContain(".rs-cg-b-leap .rs-cg-tr-b{animation:rs-cg-come ");
+      const [first, second] = [".rs-cg-tr-a", ".rs-cg-tr-b"].map((trunk) => {
+        const rect = frame.querySelector(trunk);
+        return Number(rect?.getAttribute("x")) + Number(rect?.getAttribute("width")) / 2;
+      });
+      // The second trunk is where the mirrored body lands: as far from the middle as the first
+      expect((first ?? 0) + (second ?? 0)).toBe(100);
+      const go = track(keyframes(css, "rs-cg-go"));
+      const come = track(keyframes(css, "rs-cg-come"));
+      const at = (xs: typeof go, from: number, to: number) =>
+        xs.filter((stop) => stop.at >= from && stop.at <= to).map(({ x }) => x);
+      // It leaps to the left first, so both trunks slide only to the right; on the way back, only to the left
+      for (const trunk of [go, come]) {
+        const [there, back] = [at(trunk, 0, 50), at(trunk, 51, 100)];
+        expect(there).toEqual([...there].sort((a, b) => a - b));
+        expect(back).toEqual([...back].sort((a, b) => b - a));
+      }
+      // While it is at rest on a trunk, that trunk is in its place and the other outside the frame
+      expect([at(go, 0, 13), at(go, 89, 100)].flat()).toEqual([0, 0]);
+      expect(at(come, 35, 69)).toEqual([0, 0]);
+      expect(at(go, 31, 74).map((x) => (first ?? 0) - 3 + x >= 100)).toEqual([true, true]);
+      expect(at(come, 0, 24).map((x) => (second ?? 0) + 3 + x <= 0)).toEqual([true, true]);
+    });
+
+    it("FR-009: turns as it pushes off, never through a line, and holds its orientation in the air", () => {
+      const jump = keyframes(setup({ behavior: "leap" }).css, "rs-cg-jump");
+      const poses = [
+        ...jump.matchAll(/([\d.%,]+)\{transform:\S+ rotate\((-?\d+)deg\) scale\((-?[\d.]+),/g),
+      ].flatMap(([, at = "", turn, width]) =>
+        at.split(",").map((stop) => ({
+          at: Number.parseFloat(stop),
+          turn: Number(turn),
+          width: Number(width),
+        })),
       );
-      expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+      poses.sort((a, b) => a.at - b.at);
+      poses.forEach(({ at, width }, i) => {
+        expect(Math.abs(width)).toBeGreaterThanOrEqual(0.4);
+        const before = poses[i - 1];
+        // The side it faces changes in one step, not over time (which would pass through 0)
+        if (before && Math.sign(before.width) !== Math.sign(width)) {
+          expect(at - before.at).toBeCloseTo(0.01);
+        }
+      });
+      const during = (from: number, to: number) =>
+        poses.filter(({ at }) => at >= from && at <= to).map(({ turn, width }) => [turn, width]);
+      // Leaning toward the trunk ahead: the snout about 35 degrees above the horizontal
+      expect(during(24, 31)).toEqual(Array(3).fill([-55, -1]));
+      expect(during(74, 81)).toEqual(Array(3).fill([55, 1]));
     });
 
     it("FR-010: does not stick out the tongue", () => {
@@ -205,21 +315,21 @@ describe("Crested gecko", () => {
   });
 
   describe("Colors and morphs", () => {
-    it("FR-012: Normal is a tan body with a dark eye, a pink tongue and a darker brown branch", () => {
+    it("FR-012: Normal is a tan body with a dark eye, a pink tongue and a darker brown trunk", () => {
       const { frame } = setup();
       expect(frame.style.getPropertyValue("--rs-body")).toBe("#cf9552");
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("#3b2516");
       expect(frame.style.getPropertyValue("--rs-tongue")).toBe("#e58a9b");
-      expect(frame.style.getPropertyValue("--rs-branch")).toBe("#7d5a3c");
-      expect(brightness(frame.style.getPropertyValue("--rs-branch"))).toBeLessThan(
+      expect(frame.style.getPropertyValue("--rs-trunk")).toBe("#7d5a3c");
+      expect(brightness(frame.style.getPropertyValue("--rs-trunk"))).toBeLessThan(
         brightness(frame.style.getPropertyValue("--rs-body")),
       );
     });
 
-    it("FR-013: in mono, the body, the branch and the tongue are ink, and the eye is paper", () => {
+    it("FR-013: in mono, the body, the trunk and the tongue are ink, and the eye is paper", () => {
       const { frame } = setup({ variant: "mono" });
       expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-branch")).toBe("var(--rs-ink)");
+      expect(frame.style.getPropertyValue("--rs-trunk")).toBe("var(--rs-ink)");
       expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
