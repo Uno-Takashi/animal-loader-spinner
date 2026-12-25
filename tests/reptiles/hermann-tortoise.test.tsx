@@ -25,6 +25,7 @@ describe("Hermann's tortoise", () => {
     morphs: ["normal"],
     primary: "shell",
     secondary: "mark",
+    paper: ["seam", "eye"],
   });
 
   describe("Behavior: Retreat into the shell", () => {
@@ -233,15 +234,6 @@ describe("Hermann's tortoise", () => {
       expect(frame.style.getPropertyValue("--rs-shell")).toBe("#e2b23a");
       expect(frame.style.getPropertyValue("--rs-mark")).toBe("#33271b");
       expect(frame.style.getPropertyValue("--rs-skin")).toBe("#a8975c");
-    });
-
-    it("FR-010: in mono, the shell, head and limbs are ink, and the seams and eye are paper (the markings blend into the shell)", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-mark")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-seam")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-015: there is only one morph, the wild type", () => {

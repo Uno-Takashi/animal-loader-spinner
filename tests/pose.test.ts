@@ -4,8 +4,10 @@ import {
   type Point,
   apply,
   boxOf,
+  dashesOf,
   distance,
   eased,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   isInside,
@@ -396,7 +398,129 @@ describe("outlines", () => {
   });
 });
 
+describe("painted", () => {
+  const LINE = `<path class="a" d="M10 20H30"/>`;
+  const sides = (css: string, art = LINE, time: number | "rest" = 0) => {
+    const box = posed(css, art).painted(".a", time);
+    return box && [box.left, box.top, box.right, box.bottom].map((n) => Math.round(n * 1e6) / 1e6);
+  };
+
+  it("counts half of the stroke, inherited, scaled and in motion", () => {
+    expect(sides(".a{fill:none;stroke:#000000}")).toEqual([9.5, 19.5, 30.5, 20.5]);
+    const group = `<g class="b">${LINE}</g>`;
+    expect(sides(".b{stroke:#000000;stroke-width:4px}", group)).toEqual([8, 18, 32, 22]);
+    const flat = ".b{stroke:#000000;stroke-width:4;transform:scale(1,.5)}";
+    expect(sides(flat, group)).toEqual([8, 9, 32, 11]);
+    const swell = `.a{stroke:#000000;${RUN("k")}}@keyframes k{0%{stroke-width:2}100%{stroke-width:6}}`;
+    expect(sides(swell, LINE, 2)).toEqual([8, 18, 32, 22]);
+    // In mono the token has a color
+    expect(sides(".a{fill:none;stroke:transparent;stroke-width:4}")).toEqual([8, 18, 32, 22]);
+    expect(sides(".a{fill:#000000;stroke:none;stroke-width:4}", DOT)).toEqual([-1, -1, 1, 1]);
+    expect(() => sides(".a{stroke:#000000;stroke-width:4%}")).toThrow("wide");
+  });
+
+  it("is nothing where nothing is seen", () => {
+    for (const css of [
+      ".a{fill:none}",
+      ".a{stroke:#000000;fill:none;stroke-width:0}",
+      ".a{opacity:0}",
+      ".b{display:none}",
+      ".b{transform:scale(0)}",
+      ".a{transform:scaleX(0)}",
+    ])
+      expect(posed(css, `<g class="b">${LINE}</g>`).painted(".a", 0), css).toBeUndefined();
+    for (const around of ["defs", "clipPath", "mask"])
+      expect(sides("", `<${around}>${LINE}</${around}>`), around).toBeUndefined();
+    expect(() => sides("", `<g class="a"/>`)).toThrow("not one shape");
+  });
+
+  it("ends at the clips around it, which move with the element they are on", () => {
+    const cut = (clip: string, css = "", d = "M10 20H30V40Z") =>
+      sides(
+        `.b{clip-path:${clip}}${css}`,
+        `<clipPath id="c"><rect x="0" y="25" width="20" height="50"/></clipPath><g class="b"><path class="a" d="${d}"/></g>`,
+      );
+    expect(cut("none")).toEqual([10, 20, 30, 40]);
+    expect(cut("url(#c)")).toEqual([10, 25, 20, 40]);
+    expect(cut("url(#c)", ".b{transform:translateX(5px)}")).toEqual([15, 25, 25, 40]);
+    expect(cut("url(#c)", ".a{transform:translateX(5px)}")).toEqual([15, 25, 20, 40]);
+    expect(cut("url(#c)", "", "M50 30H60V40Z")).toBeUndefined();
+    for (const clip of ["url(#d)", "circle(4px)"]) expect(() => cut(clip)).toThrow("clip-path");
+    const inner = `<svg class="b" y="15" width="25" height="15" viewBox="0 15 25 15"><path class="a" d="M10 20H30V40Z"/></svg>`;
+    expect(sides("", inner)).toEqual([10, 20, 25, 30]);
+    expect(sides(".b{overflow:visible}", inner)).toEqual([10, 20, 30, 40]);
+  });
+});
+
+describe("dashesOf", () => {
+  const dashes = (css: string, d: string, dash = "3 5") =>
+    dashesOf(
+      posed(
+        `.a{stroke-dasharray:${dash};${RUN("k")}}@keyframes k{${css}}`,
+        `<g transform="scale(2)"><path class="a" d="${d}"/></g>`,
+      ),
+      ".a",
+    );
+  const OFFSET = "0%{stroke-dashoffset:0}100%{stroke-dashoffset:8}";
+
+  it("moves against the offset, whichever way the line is drawn, in the scale of the frame", () => {
+    expect([0, 1, 2].map(dashes(OFFSET, "M10 9H40").at)).toEqual([20, 16, 12]);
+    expect([0, 1, 2].map(dashes(OFFSET, "M40 9H10").at)).toEqual([80, 84, 88]);
+  });
+
+  it("follows the transform of the line as well", () => {
+    const both =
+      "0%{stroke-dashoffset:0;transform:none}100%{stroke-dashoffset:8;transform:translateX(4px)}";
+    expect([0, 1, 2].map(dashes(both, "M10 9H40").at)).toEqual([20, 18, 16]);
+  });
+
+  it("reads the length of the pattern, which is twice the sum of an odd number of dashes", () => {
+    expect(dashes(OFFSET, "M10 9H40").repeat).toBe(16);
+    expect(dashes(OFFSET, "M10 9H40", "3, 5,2").repeat).toBe(40);
+  });
+
+  it("throws on a line without dashes and on one that is not level", () => {
+    expect(() => dashes(OFFSET, "M10 9H40", "none")).toThrow("cannot be read");
+    expect(() => dashes(OFFSET, "M10 9L40 10")).toThrow("not level");
+  });
+});
+
 describe("checks over a cycle", () => {
+  it("expectInFrame: fails when a part that is seen crosses an edge, and says how far and when", () => {
+    const PASS = "@keyframes k{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}";
+    const check =
+      (art: string, options?: Parameters<typeof expectInFrame>[2], css = "") =>
+      () =>
+        expectInFrame(posed(`.m{${RUN("k")}}${PASS}${css}`, art), 4, options);
+    const dot = (x: number, y: number, name = "a") =>
+      `<g class="${name}"><circle class="d" cx="${x}" cy="${y}" r="1"/></g>`;
+    expect(check(dot(1, 1) + dot(99, 99))).not.toThrow();
+    for (const [x, y] of [
+      [0.9, 50],
+      [50, 0.9],
+      [99.1, 50],
+      [50, 99.1],
+    ] as Point[])
+      expect(check(dot(x, y)), `${x} ${y}`).toThrow("over the edge");
+    expect(check(dot(91, 50, "m"))).not.toThrow();
+    expect(check(dot(92, 50, "m"))).toThrow("d: 1.00 at 2");
+    // At rest alone
+    expect(check(dot(91, 50, "m"), {}, ".m{transform:translateX(9px)}")).toThrow("d: 1.00 at rest");
+    expect(check(dot(98, 50), {}, ".d{stroke:#000000;stroke-width:3}")).toThrow("d: 0.50");
+    expect(
+      check(dot(98, 50), { overshoot: 0.5 }, ".d{stroke:#000000;stroke-width:3}"),
+    ).not.toThrow();
+    expect(check(dot(98, 50), { overshoot: -1 })).not.toThrow();
+    expect(check(dot(98, 50), { overshoot: -1.1 })).toThrow("d: -1.00 at rest");
+    // Groups or shapes, and nothing at all
+    const two = dot(50, 50) + dot(120, 50, "b");
+    expect(check(two)).toThrow("d: 21.00");
+    for (const options of [{ parts: ".a" }, { except: ".b" }, { except: ".b .d" }])
+      expect(check(two, options)).not.toThrow();
+    expect(check(two, { parts: ".b" })).toThrow("d: 21.00");
+    expect(check(two, { parts: ".c" })).toThrow("shapes that are seen");
+  });
+
   it("moments: from 0 to before the end", () => {
     expect(moments(1, 0.25)).toEqual([0, 0.25, 0.5, 0.75]);
     expect(moments(6)).toHaveLength(120);
@@ -430,6 +554,9 @@ describe("checks over a cycle", () => {
     const pattern = (t: number) => -10 * (t % 1);
     expect(() => expectPlanted((t) => [40 - 10 * t, 90], pattern, planted)).toThrow(/slides/);
     expectPlanted((t) => [40 - 10 * t, 90], pattern, { ...planted, repeat: 5 });
+    // A pattern as short as the slack would excuse any speed
+    const short = { ...planted, repeat: 0.2 };
+    expect(() => expectPlanted((t) => [40 - 9 * t, 90], ground, short)).toThrow("greater than");
   });
 
   it("expectSeamless: fails for what jumps, unless it is hidden or a pattern repeats", () => {

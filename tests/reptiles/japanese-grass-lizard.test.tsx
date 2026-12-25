@@ -68,6 +68,7 @@ describe("Japanese grass lizard", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "band",
+    paper: ["keel", "eye"],
   });
 
   describe("Shape", () => {
@@ -407,16 +408,6 @@ describe("Japanese grass lizard", () => {
         // Brown: red above green above blue
         expect(r, token).toBeGreaterThan(g);
         expect(g, token).toBeGreaterThan(b);
-      }
-    });
-
-    it("FR-012: in mono, the body, the bands and the tongue are ink, and the keels and the eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      for (const token of ["--rs-body", "--rs-band", "--rs-tongue"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["--rs-keel", "--rs-eye"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
       }
     });
 

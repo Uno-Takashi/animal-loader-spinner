@@ -10,6 +10,7 @@ import {
   apply,
   boxOf,
   distance,
+  expectInFrame,
   expectSeamless,
   isInside,
   isOver,
@@ -71,6 +72,7 @@ describe("Hercules beetle", () => {
     morphs: ["normal", "dark"],
     primary: "body",
     secondary: "horn",
+    paper: ["line"],
   });
 
   it("FR-002: the upper horn belongs to the thorax, is the longer one, curves down, and never moves alone", () => {
@@ -312,11 +314,7 @@ describe("Hercules beetle", () => {
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const pose = posed(id);
       expectSeamless(pose);
-      for (const t of ["rest" as const, ...moments(cycleSeconds)]) {
-        const { left, right, top, bottom } = pose.box(SCENE, t);
-        expect(Math.min(left, top), `${id} at ${t}`).toBeGreaterThanOrEqual(1);
-        expect(Math.max(right, bottom), `${id} at ${t}`).toBeLessThanOrEqual(99);
-      }
+      expectInFrame(pose, cycleSeconds, { overshoot: -1 });
     }
   });
 
@@ -413,14 +411,9 @@ describe("Hercules beetle", () => {
     }
   });
 
-  it("FR-011, FR-012: mono cuts out the seam, the spots and the eye; the dark morph only darkens the wing cases", () => {
+  it("FR-011, FR-012: seam, spots and eye have the color of the cut-outs; the dark morph only darkens the wing cases", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
       setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    const ink = token({ variant: "mono" }, "body");
-    for (const name of ["horn", "edge", "bark", "fur", "shine", "gloss"]) {
-      expect(token({ variant: "mono" }, name)).toBe(ink);
-    }
-    expect(token({ variant: "mono" }, "line")).not.toBe(ink);
     const [olive, dark] = [token({}, "body"), token({ morph: "dark" }, "body")];
     expect(lightness(olive) - lightness(dark)).toBeGreaterThan(200);
     for (const name of ["horn", "edge", "fur", "line", "shine", "bark"]) {

@@ -74,6 +74,7 @@ describe("Saltwater crocodile", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "belly",
+    paper: ["eye", "band"],
   });
 
   describe("Morphology", () => {
@@ -393,15 +394,8 @@ describe("Saltwater crocodile", () => {
       expect(css).toContain(".rs-sc-belly{fill:var(--rs-belly)}");
     });
 
-    it("FR-017: in mono, the body, the underside and the water are ink, and the eye and the markings are paper", () => {
+    it("FR-017: the line of the mouth and the ridge of the snout have the color of the markings", () => {
       const { frame } = setup({ variant: "mono" });
-      for (const token of ["--rs-body", "--rs-belly", "--rs-water"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["--rs-eye", "--rs-band"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
-      }
-      // The line of the mouth and the ridge of the snout are drawn with the markings token
       expect(frame.querySelector(".rs-sc-lip.rs-sc-mark")).not.toBeNull();
       expect(frame.querySelector(".rs-sc-ridge.rs-sc-mark")).not.toBeNull();
       expect(speciesCss(frame)).toContain(

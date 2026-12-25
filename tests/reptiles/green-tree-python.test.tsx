@@ -60,6 +60,7 @@ describe("Green tree python", () => {
     morphs: ["normal", "yellow-juvenile"],
     primary: "body",
     secondary: "spot",
+    paper: ["seam", "spot", "eye", "tongue"],
   });
 
   it("FR-016: there is no red juvenile morph (red hatchlings are Morelia azurea, not this species)", () => {
@@ -357,19 +358,6 @@ describe("Green tree python", () => {
       const [br, bg, bb] = channels(colors.branch ?? "");
       expect(br).toBeGreaterThan(bg);
       expect(bg).toBeGreaterThan(bb);
-    });
-
-    it("FR-012: in mono the branch and the body are ink; the seams, the flecks, the eyes and the tongue are paper", () => {
-      for (const morph of GREEN_TREE_PYTHON_INFO.morphs) {
-        expect(tokensOf(morph.id, "mono")).toEqual({
-          body: "var(--rs-ink)",
-          seam: "var(--rs-paper)",
-          spot: "var(--rs-paper)",
-          branch: "var(--rs-ink)",
-          eye: "var(--rs-paper)",
-          tongue: "var(--rs-paper)",
-        });
-      }
     });
 
     it("FR-014: the juvenile is yellow, with no green anywhere on the animal", () => {

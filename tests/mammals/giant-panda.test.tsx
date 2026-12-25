@@ -9,7 +9,9 @@ import { channels, lightness, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
+  dashesOf,
   distance,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   moments,
@@ -67,9 +69,6 @@ function scene(behavior: GiantPandaBehavior) {
         limb(`.rs-gp-edge .rs-gp-${elbow} .rs-gp-limb:not(.rs-gp-hem)`, t),
       ),
     }),
-    /** How far the ground has moved to the right. */
-    ground: (t: number) =>
-      -Number.parseFloat(pose.value(".rs-gp-ground", "stroke-dashoffset", t) ?? ""),
   };
 }
 
@@ -92,6 +91,8 @@ describe("Giant panda", () => {
     morphs: ["normal", "brown", "white"],
     primary: "body",
     secondary: "mark",
+    paper: ["body", "muzzle", "eye", "hem", "mouth", "pad"],
+    paperOf: { white: ["body", "muzzle", "patch", "glint", "hem", "mouth", "pad"] },
   });
 
   it("FR-001: it sits, two round ears on the corners of a large round head, two legs on each side", () => {
@@ -247,7 +248,8 @@ describe("Giant panda", () => {
   });
 
   it("FR-009: the body rolls on the ground: it neither sinks in nor floats, and the ground passes at its pace", () => {
-    const { pose, parts, ground } = scene("somersault");
+    const { pose, parts } = scene("somersault");
+    const { at: ground } = dashesOf(pose, ".rs-gp-ground");
     const level = lowest(parts(0).trunk);
     const all = turns(pose);
     const middle = (t: number) => pose.point(".rs-gp-all", [52, 62], t);
@@ -294,7 +296,8 @@ describe("Giant panda", () => {
   });
 
   it("FR-016: the paws reach for the ground, stay on their place there, and hold the shins", () => {
-    const { pose, parts, paw, outline, ground } = scene("somersault");
+    const { pose, parts, paw, outline } = scene("somersault");
+    const { at: ground } = dashesOf(pose, ".rs-gp-ground");
     const level = lowest(parts(0).trunk);
     const [start] = parts(0).trunk;
     const [from, to] = [1.38, 1.56];
@@ -334,12 +337,9 @@ describe("Giant panda", () => {
       ["eat-bamboo", 4.4],
       ["somersault", 4],
     ] as const) {
-      const { parts } = scene(behavior);
-      for (const t of moments(seconds))
-        for (const [x, y] of Object.values(parts(t)).flat()) {
-          expect(Math.min(x, y), `${behavior} at ${t}`).toBeGreaterThan(1);
-          expect(Math.max(x, y), `${behavior} at ${t}`).toBeLessThan(99);
-        }
+      const { pose } = scene(behavior);
+      expectInFrame(pose, seconds);
+      expectInFrame(pose, seconds, { parts: ".rs-gp-edge", overshoot: -1 });
     }
   });
 
@@ -373,20 +373,6 @@ describe("Giant panda", () => {
         ..."leaf limb ln mouth muzzle node nose pad patch w".split(" "),
       ].map((name) => `rs-gp-${name}`),
     );
-  });
-
-  it("FR-013: in mono the light parts are cut out inside an ink rim and the dark parts are ink", () => {
-    const token = (name: string, morph?: "normal" | "brown" | "white") =>
-      setup({ variant: "mono", morph }).frame.style.getPropertyValue(`--rs-${name}`);
-    const [ink, paper] = [token("mark"), token("body")];
-    expect(ink).not.toBe(paper);
-    for (const name of ["far", "edge", "patch", "nose", "stem", "leaf", "ground"]) {
-      expect(token(name), name).toBe(ink);
-    }
-    for (const name of ["muzzle", "eye", "hem", "mouth"]) expect(token(name), name).toBe(paper);
-    expect(token("patch", "white")).toBe(paper);
-    expect(token("eye", "white")).toBe(ink);
-    expect(token("patch", "brown")).toBe(ink);
   });
 
   it("FR-014: the brown one is brown with a dark nose, the white one has no patches and a pink nose", () => {

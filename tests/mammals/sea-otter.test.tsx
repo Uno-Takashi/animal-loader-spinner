@@ -6,6 +6,7 @@ import {
   type Point,
   type Time,
   apply,
+  dashesOf,
   distance,
   expectSeamless,
   moments,
@@ -84,6 +85,7 @@ describe("Sea otter", () => {
     morphs: [...MORPHS],
     primary: "body",
     secondary: "head",
+    paper: ["dark", "line", "edge", "foam", "rim"],
   });
 
   it("FR-001 to FR-005, FR-013: the artwork has the parts of the plan and nothing else", () => {
@@ -342,10 +344,9 @@ describe("Sea otter", () => {
     for (const still of pose.all(".rs-so-arms, .rs-so-arms *"))
       expect(pose.motion(still)).toBeUndefined();
     for (const paw of [near, far]) expect(paw(0)[1]).toBeLessThan(WATER - 10);
-    // It swims head first, to the left, so the ripples go to the right, against the offset
-    const offset = (t: number) =>
-      Number.parseFloat(pose.value(".rs-so-rip", "stroke-dashoffset", t) ?? "");
-    for (const t of times.slice(1)) expect(offset(t)).toBeLessThan(offset(t - 0.02));
+    // It swims head first, to the left, so the ripples go to the right
+    const ripples = dashesOf(pose, ".rs-so-rip");
+    for (const t of times.slice(1)) expect(ripples.at(t)).toBeGreaterThan(ripples.at(t - 0.02));
   });
 
   it("the edge drawn under a part moves with it", () => {
@@ -410,17 +411,6 @@ describe("Sea otter", () => {
           ).toBeDefined();
       }
     }
-  });
-
-  it("FR-011: mono is one silhouette with the face cut out, and hides what is under water", () => {
-    const { frame } = setup({ variant: "mono" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    const [ink, paper] = [token("body"), token("dark")];
-    expect(ink).not.toBe(paper);
-    for (const name of ["head", "far", "foot", "stone", "shell", "water", "deep", "light"]) {
-      expect(token(name), name).toBe(ink);
-    }
-    for (const name of ["line", "edge", "foam", "rim"]) expect(token(name), name).toBe(paper);
   });
 
   it("FR-012: the head is paler than the body in every morph, palest in the white-headed one", () => {

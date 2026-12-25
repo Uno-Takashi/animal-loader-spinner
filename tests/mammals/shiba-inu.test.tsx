@@ -6,7 +6,9 @@ import {
   type Point,
   type Pose,
   type Time,
+  dashesOf,
   distance,
+  expectInFrame,
   expectPlanted,
   expectSeamless,
   moments,
@@ -98,6 +100,8 @@ describe("Shiba Inu", () => {
     morphs: [...MORPHS],
     primary: "body",
     secondary: "light",
+    paper: ["light", "ear", "eye", "line", "hem"],
+    paperOf: { sesame: ["light", "ear", "eye", "line", "hem", "tips"] },
   });
 
   it("SC-002: nothing jumps at the seam of the cycle", () => {
@@ -333,15 +337,12 @@ describe("Shiba Inu", () => {
     const { pose, all } = dog("shake-off");
     const drops = drawn(pose, ".rs-si-dr");
     expect(drops.length).toBeGreaterThanOrEqual(6);
+    expectInFrame(pose, SECONDS["shake-off"]);
     for (const drop of drops) {
       const start = pose.box(drop, "rest");
       expect(pose.opacity(drop, "rest")).toBe(0);
       const seen = all.filter((time) => pose.opacity(drop, time) > 0);
       const way = seen.map((time) => pose.box(drop, time));
-      for (const { left, right, top, bottom } of way) {
-        expect(Math.min(left, top)).toBeGreaterThan(0);
-        expect(Math.max(right, bottom)).toBeLessThan(100);
-      }
       // Up and down again, and away: it comes back to its place only while it cannot be seen
       const highest = Math.min(...way.map(({ y }) => y));
       expect(highest).toBeLessThan(start.y - 8);
@@ -398,19 +399,12 @@ describe("Shiba Inu", () => {
     const { pose } = walk;
     const rows = drawn(pose, ".rs-si-gr");
     expect(rows).toHaveLength(2);
-    const offset = (row: Element, time: number) =>
-      Number(pose.value(row, "stroke-dashoffset", time));
-    const repeat = (pose.value(rows[0] as Element, "stroke-dasharray", 0) ?? "")
-      .split(" ")
-      .reduce((sum, dash) => sum + Number(dash), 0);
-    for (const row of rows) {
-      // Drawn from left to right: a growing offset moves the dashes to the left
-      const [line] = pose.strokes(row, 0) as [Point[]];
-      expect(line[0]?.[0]).toBeLessThan(line.at(-1)?.[0] ?? 0);
+    const prints = rows.map((row) => dashesOf(pose, row));
+    for (const { at, repeat } of prints) {
       for (const { name, ankle, ground, lands, lasts } of stances(walk)) {
         expect(lasts / STRIDE, name).toBeGreaterThan(0.6);
         expect(ankle(lands + lasts - 0.02)[0]).toBeLessThan(ankle(lands)[0] - 10); // the dog goes to the right
-        expectPlanted(ankle, (time) => -offset(row, time), {
+        expectPlanted(ankle, at, {
           from: lands,
           to: lands + lasts - 0.02,
           slack: 0.1,
@@ -420,8 +414,8 @@ describe("Shiba Inu", () => {
       }
     }
     // The two rows of prints alternate
-    const [first, second] = rows.map((row) => offset(row, 0)) as [number, number];
-    expect(Math.abs(second - first)).toBeCloseTo(repeat / 2, 5);
+    const [first = 0, second = 0] = prints.map(({ at }) => at(0));
+    expect(Math.abs(second - first)).toBeCloseTo((prints[0]?.repeat ?? 0) / 2, 5);
   });
 
   it("FR-007: the paws land a quarter of a stride apart: hind, then fore, on one side, then the other", () => {
@@ -477,22 +471,14 @@ describe("Shiba Inu", () => {
     }
   });
 
-  it("FR-009: mono keeps the outline in ink and cuts out the eye, the cheek and the chest", () => {
+  it("FR-009: in mono the pale parts at the outline have a rim of ink under them, wider than they are", () => {
     const { frame } = setup({ variant: "mono" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    for (const name of ["body", "leg", "far", "edge", "tan", "nose", "tips", "water", "trail"]) {
-      expect(token(name), name).toBe("var(--rs-ink)");
-    }
-    for (const name of ["light", "ear", "eye", "line", "hem"]) {
-      expect(token(name), name).toBe("var(--rs-paper)");
-    }
-    // The pale parts at the outline have a rim of ink under them, wider than they are
     const pose = poseOf(frame);
     const rims = pose.all(".rs-si-edge .rs-si-lt").filter((rim) => !rim.closest(".rs-si-tail"));
     expect(rims).toHaveLength(3); // belly, chest, cheek
     for (const rim of rims) {
       expect(pose.opacity(rim, 0)).toBe(1);
-      expect(pose.value(rim, "stroke", 0)).toBe(token("ink"));
+      expect(pose.value(rim, "stroke", 0)).toBe(frame.style.getPropertyValue("--rs-ink"));
       expect(Number(pose.value(rim, "stroke-width", 0))).toBeGreaterThan(2);
     }
   });
@@ -510,7 +496,5 @@ describe("Shiba Inu", () => {
       expect(color(morph, "edge") !== "transparent").toBe(["black-tan", "white"].includes(morph));
     }
     expect(color("black-tan", "tan")).toBe(color("black-tan", "leg"));
-    const mono = setup({ morph: "sesame", variant: "mono" }).frame.style;
-    expect(mono.getPropertyValue("--rs-tips")).toBe("var(--rs-paper)");
   });
 });

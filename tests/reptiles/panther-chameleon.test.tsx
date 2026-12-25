@@ -56,6 +56,7 @@ describe("Panther chameleon", () => {
     morphs: ["ambilobe", "nosy-be", "ambanja", "sambava", "tamatave"],
     primary: "body",
     secondary: "bar",
+    paper: ["bar", "shine", "stripe", "eye"],
   });
 
   describe("Shape", () => {
@@ -333,16 +334,6 @@ describe("Panther chameleon", () => {
       // Red dominates the body and blue dominates the bars
       expect(channel(t.body ?? "", 1)).toBeGreaterThan(channel(t.body ?? "", 5) * 2);
       expect(channel(t.bar ?? "", 5)).toBeGreaterThan(channel(t.bar ?? "", 1) * 2);
-    });
-
-    it("FR-015: in mono, the body, the excited color, the branch and the tongue are ink, and the bars, their excited color, the stripe and the eye are paper (so the colors do not change)", () => {
-      const { frame } = setup({ variant: "mono", behavior: "excited-colour" });
-      for (const token of ["body", "glow", "branch", "flesh"]) {
-        expect(frame.style.getPropertyValue(`--rs-${token}`), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["bar", "shine", "stripe", "eye"]) {
-        expect(frame.style.getPropertyValue(`--rs-${token}`), token).toBe("var(--rs-paper)");
-      }
     });
 
     it("FR-017: the morphs are the 5 locales, with Ambilobe first (no female, juvenile or mixed-locale option)", () => {

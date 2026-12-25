@@ -22,6 +22,11 @@ describe("Axolotl", () => {
     morphs: ["leucistic", "wild", "golden-albino", "melanoid", "copper"],
     primary: "body",
     secondary: "gill",
+    paper: ["eye", "iris", "line", "mouth"],
+    paperOf: {
+      wild: ["eye", "iris", "line", "mouth", "spot"],
+      copper: ["eye", "iris", "line", "mouth", "spot"],
+    },
   });
 
   it("FR-001, FR-003, FR-008: the artwork has the parts of the plan and nothing else", () => {
@@ -192,22 +197,14 @@ describe("Axolotl", () => {
     for (const { id } of AXOLOTL_INFO.behaviors) expectSeamless(posed(id));
   });
 
-  it("FR-009, FR-010: mono cuts out the details, and speckles and a shiny iris only where they belong", () => {
-    const token = (props: Parameters<typeof setup>[0], name: string) =>
-      setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    const [ink, paper] = [token({ variant: "mono" }, "body"), token({ variant: "mono" }, "eye")];
-    expect(ink).not.toBe(paper);
-    expect(token({ variant: "mono" }, "gill")).toBe(ink);
-    for (const name of ["line", "mouth", "iris"]) {
-      expect(token({ variant: "mono" }, name)).toBe(paper);
-    }
+  it("FR-009, FR-010: speckles and a shiny iris only where they belong", () => {
     for (const morph of ["leucistic", "wild", "golden-albino", "melanoid", "copper"] as const) {
-      const speckled = morph === "wild" || morph === "copper";
-      expect(token({ morph, variant: "mono" }, "spot")).toBe(speckled ? paper : ink);
-      expect(token({ morph }, "spot") === "var(--rs-body)").toBe(!speckled);
-      expect(token({ morph }, "iris") === "var(--rs-eye)").toBe(morph === "melanoid");
+      const { style } = setup({ morph }).frame;
+      const token = (name: string) => style.getPropertyValue(`--rs-${name}`);
+      expect(token("spot") === "var(--rs-body)").toBe(morph !== "wild" && morph !== "copper");
+      expect(token("iris") === "var(--rs-eye)").toBe(morph === "melanoid");
       // Only an animal without melanin has red eyes.
-      const red = Number.parseInt(token({ morph }, "eye").slice(1, 3), 16);
+      const red = Number.parseInt(token("eye").slice(1, 3), 16);
       expect(red > 0x90).toBe(morph === "golden-albino");
     }
   });

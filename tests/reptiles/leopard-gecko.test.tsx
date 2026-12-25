@@ -17,6 +17,8 @@ describe("Leopard gecko", () => {
     morphs: ["normal", "albino", "mack-snow", "blizzard", "tangerine", "black-night"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "eye"],
+    paperOf: { blizzard: ["eye"] },
   });
 
   describe("Behavior: Tail wave", () => {
@@ -138,10 +140,6 @@ describe("Leopard gecko", () => {
         expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-spot"));
         expect(lid, morph.id).not.toBe(style.getPropertyValue("--rs-body"));
       }
-      // Mono: the line is ink like the body, so a closed eye is plain silhouette
-      const mono = setup({ variant: "mono" }).frame.style;
-      expect(mono.getPropertyValue("--rs-lid")).toBe("var(--rs-ink)");
-      expect(mono.getPropertyValue("--rs-lid")).toBe(mono.getPropertyValue("--rs-body"));
     });
   });
 
@@ -161,22 +159,11 @@ describe("Leopard gecko", () => {
       expect(frame.style.getPropertyValue("--rs-spot")).toBe("#3a2a1c");
     });
 
-    it("FR-010: in mono, the body and tail are ink, and the spots and eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tail")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-    });
-
-    it("FR-014: Blizzard has no pattern (the spots and tail bands are the body color; the spots are not cut out even in mono)", () => {
+    it("FR-014: Blizzard has no pattern (the spots and tail bands are the body color)", () => {
       const color = setup({ morph: "blizzard" }).frame;
       // They point at the body token, so they are the body's color whatever it is
       expect(color.style.getPropertyValue("--rs-spot")).toBe("var(--rs-body)");
       expect(color.style.getPropertyValue("--rs-tail")).toBe("var(--rs-body)");
-      const mono = setup({ morph: "blizzard", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
-      expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-015: Albino uses no black pigment (the spots and eyes are not close to black)", () => {

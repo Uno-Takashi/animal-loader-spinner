@@ -11,8 +11,8 @@ import {
 } from "./helpers";
 
 // Where the artwork of a rendered spinner is at a time: transforms, animations and outlines worked out as a
-// browser does. Whatever is not understood throws. Not taken into account: stroke widths, clipping and
-// whatever a part is hidden behind.
+// browser does. Whatever is not understood throws. Not taken into account: whatever a part is hidden behind
+// and, outside `painted`, stroke widths and clipping.
 
 export type Point = [x: number, y: number];
 /** x' = a x + c y + e, y' = b x + d y + f, in the order of CSS `matrix()`. */
@@ -605,6 +605,12 @@ export interface Pose {
   strokes(target: Target, time: Time): Point[][];
   /** The box around the outline in the frame. */
   box(target: Target, time: Time): Box;
+  /**
+   * The box around what is painted of one shape, its stroke and its clips counted; undefined if nothing is.
+   * `transparent` counts as paint: a token that is transparent in color has a color in mono.
+   * The stroke is that of a round pen: a sharp corner without `stroke-linejoin:round` reaches further.
+   */
+  painted(target: Target, time: Time): Box | undefined;
   /** A property of the element itself, with `var()` filled in. Not inherited; `transform` is for `matrix`. */
   value(target: Target, property: string, time: Time): string | undefined;
   /** How opaque an element is with every group around it; 0 if one of them is not displayed. */
@@ -856,9 +862,83 @@ export function poseOf(frame: HTMLElement): Pose {
     return found;
   };
 
+  const opacity = (target: Target, time: Time): number => {
+    let product = 1;
+    for (let e: Element | null = one(target); e && e !== frame; e = e.parentElement) {
+      if (still(e, "display") === "none") return 0;
+      product *= amount(value(e, "opacity", time) ?? "1", "");
+    }
+    return product;
+  };
+
+  /** A property with what is inherited from the groups around the element. */
+  const inherited = (element: Element, property: string, time: Time): string | undefined => {
+    for (let e: Element | null = element; e && e !== frame; e = e.parentElement) {
+      const found = value(e, property, time);
+      if (found !== undefined && found !== "inherit") return found;
+    }
+    return undefined;
+  };
+
+  /** What an element lets through of itself and of everything in it, if it clips. */
+  const clipOf = (element: Element, time: Time): Box | undefined => {
+    if (element.tagName === "svg" && element !== root) {
+      if (still(element, "overflow") === "visible") return undefined;
+      const [x, y, w, h] = ["x", "y", "width", "height"].map((n) => attributeOf(element, n));
+      const m = matrixTo(element.parentElement as Element, time, root.parentElement);
+      return boxOf(
+        pathStrokes(`M${x} ${y}h${w}v${h}h-${w}Z`).flatMap((s) => s.map((p) => apply(m, p))),
+      );
+    }
+    const clip = still(element, "clip-path") ?? "none";
+    if (clip === "none") return undefined;
+    const id = /^url\(["']?#([^"')]+)["']?\)$/.exec(clip)?.[1];
+    const found = [...root.querySelectorAll("[id]")].filter((e) => e.id === id);
+    if (found.length !== 1 || found[0]?.getAttribute("clipPathUnits") === "objectBoundingBox")
+      throw new Error(`a clip-path of ${clip} cannot be read`);
+    const m = times(matrix(element, time), own(found[0] as Element, time));
+    return boxOf(
+      [...(found[0]?.children ?? [])].flatMap((e) => draw(e, times(m, own(e, time)), time)).flat(),
+    );
+  };
+
+  const painted = (target: Target, time: Time): Box | undefined => {
+    const shape = one(target);
+    if (!SHAPES.includes(shape.tagName)) throw new Error(`<${shape.tagName}> is not one shape`);
+    for (let e: Element | null = shape; e && e !== root; e = e.parentElement)
+      if (UNDRAWN.includes(e.tagName)) return undefined;
+    const m = matrix(shape, time);
+    if (Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-9 || opacity(shape, time) === 0) return undefined;
+    const width =
+      (inherited(shape, "stroke", time) ?? "none") !== "none"
+        ? quantity(inherited(shape, "stroke-width", time) ?? "1")
+        : { n: 0, unit: "" };
+    if (width.unit !== "" && width.unit !== "px") throw new Error(`a stroke ${width.unit} wide`);
+    if (width.n === 0 && inherited(shape, "fill", time) === "none") return undefined;
+    // How far a circle around a point reaches once the matrix has made an ellipse of it
+    const [rx, ry] = [Math.hypot(m[0], m[2]), Math.hypot(m[1], m[3])].map(
+      (scale) => (scale * width.n) / 2,
+    ) as Point;
+    const box = boxOf(draw(shape, m, time).flat());
+    let [left, right, top, bottom] = [box.left - rx, box.right + rx, box.top - ry, box.bottom + ry];
+    for (let e: Element | null = shape; e && e !== frame; e = e.parentElement) {
+      const clip = clipOf(e, time);
+      if (!clip) continue;
+      [left, right] = [Math.max(left, clip.left), Math.min(right, clip.right)];
+      [top, bottom] = [Math.max(top, clip.top), Math.min(bottom, clip.bottom)];
+      if (left >= right || top >= bottom) return undefined;
+    }
+    return boxOf([
+      [left, top],
+      [right, bottom],
+    ]);
+  };
+
   return {
     all,
     matrix,
+    painted,
+    opacity,
     own: (target, time) => {
       check(time);
       return own(one(target), time);
@@ -867,14 +947,6 @@ export function poseOf(frame: HTMLElement): Pose {
     value,
     point: (target, point, time) => apply(matrix(target, time), point),
     box: (target, time) => boxOf(strokes(target, time).flat()),
-    opacity: (target, time) => {
-      let opacity = 1;
-      for (let e: Element | null = one(target); e && e !== frame; e = e.parentElement) {
-        if (still(e, "display") === "none") return 0;
-        opacity *= amount(value(e, "opacity", time) ?? "1", "");
-      }
-      return opacity;
-    },
     motion: (target) => motionOf(one(target)),
   };
 }
@@ -924,6 +996,81 @@ export function runs<T>(times: number[], label: (time: number) => T) {
   return found;
 }
 
+/** The length after which the dashes of a line repeat, in the coordinates it is drawn in. */
+function dashLength(pose: Pose, line: Target, time: Time): number {
+  const dashes = (pose.value(line, "stroke-dasharray", time) ?? "").split(/[\s,]+/);
+  // With an odd number of dashes, dashes and gaps change places from one repetition to the next
+  return dashes.reduce((sum, dash) => sum + quantity(dash).n, 0) * (1 + (dashes.length % 2));
+}
+
+/**
+ * A level line of dashes that passes by, by its `stroke-dashoffset`, by a transform or by both. `at` is where
+ * its pattern begins, from left to right in the frame, and `repeat` the length of the pattern there: what
+ * `expectPlanted` asks for.
+ */
+export function dashesOf(pose: Pose, line: Target): { at(time: Time): number; repeat: number } {
+  const m = pose.matrix(line, 0);
+  const [stroke] = shapeStrokes(typeof line === "string" ? (pose.all(line)[0] as Element) : line);
+  const [begin, end] = [stroke?.[0], stroke?.at(-1)] as [Point, Point];
+  const [[x0, y0], [x1, y1]] = [apply(m, begin), apply(m, end)];
+  if (Math.abs(y1 - y0) > 1e-6 || x0 === x1) throw new Error("dashes on a line that is not level");
+  const scale = Math.hypot(m[0], m[1]);
+  return {
+    at: (time) => {
+      const start = pose.point(line, begin, time)[0];
+      // A larger offset moves the dashes back to the beginning of the line
+      const offset = quantity(pose.value(line, "stroke-dashoffset", time) ?? "0").n * scale;
+      return start - Math.sign(x1 - x0) * offset;
+    },
+    repeat: dashLength(pose, line, 0) * scale,
+  };
+}
+
+/**
+ * Fails if anything that is painted leaves the frame at rest or at any time of the cycle, every `step`
+ * seconds. What is hidden, scaled to nothing, or cut off by a clip inside the frame does not count.
+ */
+export function expectInFrame(
+  pose: Pose,
+  cycleSeconds: number,
+  {
+    parts = "*",
+    except,
+    step = 0.04,
+    overshoot = 0,
+  }: {
+    /** Selects the shapes, or groups of them, to look at. */
+    parts?: string;
+    /** Selects what may leave the frame, with everything in it: a ground that passes by. */
+    except?: string;
+    step?: number;
+    /** How far a part may reach over the edge. Less than 0: how far it has to stay away from it. */
+    overshoot?: number;
+  } = {},
+): void {
+  const shapes = pose
+    .all(SHAPES.join())
+    .filter((shape) => shape.closest(parts) && !(except && shape.closest(except)));
+  const seen = new Set<Element>();
+  const worst = new Map<string, { over: number; time: Time }>();
+  for (const time of ["rest" as const, ...moments(cycleSeconds, step)]) {
+    for (const shape of shapes) {
+      const box = pose.painted(shape, time);
+      if (!box) continue;
+      seen.add(shape);
+      const over = -Math.min(box.left, box.top, 100 - box.right, 100 - box.bottom);
+      const name = shape.getAttribute("class") ?? shape.outerHTML;
+      if (over > overshoot && over > (worst.get(name)?.over ?? -Infinity))
+        worst.set(name, { over, time });
+    }
+  }
+  expect(seen.size, "shapes that are seen").toBeGreaterThan(0);
+  const found = [...worst].map(
+    ([name, { over, time }]) => `${name}: ${over.toFixed(2)} at ${time}`,
+  );
+  expect(found, "over the edge of the frame, and when most").toEqual([]);
+}
+
 /**
  * Fails unless a foot keeps its height and moves exactly as the ground does while it carries weight.
  * `ground` is how far the ground has moved to the right, in the coordinates of the frame. If it is a pattern
@@ -934,6 +1081,8 @@ export function expectPlanted(
   ground: (seconds: number) => number,
   { from, to, slack, repeat }: { from: number; to: number; slack: number; repeat?: number },
 ): void {
+  // A short pattern would hide a slide
+  if (repeat !== undefined) expect(repeat).toBeGreaterThan(4 * slack);
   const [[x, y], start] = [foot(from), ground(from)];
   for (let i = 0; i <= 20; i++) {
     const time = from + ((to - from) * i) / 20;
@@ -970,10 +1119,7 @@ export function expectSeamless(pose: Pose, except?: string): void {
       if (last === first) continue;
       let step = quantity(first).n - quantity(last).n;
       if (property === "stroke-dashoffset") {
-        const dashes = (pose.value(element, "stroke-dasharray", start) ?? "").split(/[\s,]+/);
-        // With an odd number of dashes, dashes and gaps change places from one repetition to the next
-        const length =
-          dashes.reduce((sum, dash) => sum + quantity(dash).n, 0) * (1 + (dashes.length % 2));
+        const length = dashLength(pose, element, start);
         step -= Math.round(step / length) * length;
       }
       expect(step, `${property} at ${where}`).toBeCloseTo(0, 3);

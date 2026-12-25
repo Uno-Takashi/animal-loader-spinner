@@ -27,6 +27,7 @@ describe("Western hognose snake", () => {
     primary: "body",
     secondary: "blotch",
     sameColorAs: { anaconda: "normal" },
+    paper: ["blotch", "belly", "eye", "mouth"],
   });
 
   describe("Shape", () => {
@@ -348,15 +349,6 @@ describe("Western hognose snake", () => {
       expect(frame.style.getPropertyValue("--rs-blotch")).toBe("#5a4028");
       expect(frame.style.getPropertyValue("--rs-belly")).toBe("#2d2622");
       expect(Math.max(...channels(frame.style.getPropertyValue("--rs-belly")))).toBeLessThan(0x40);
-    });
-
-    it("FR-014: in mono, the body and the tongue are ink, and the blotches, belly, eyes and mouth are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
-      for (const token of ["--rs-blotch", "--rs-belly", "--rs-eye", "--rs-mouth"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
-      }
     });
 
     it("FR-016: Albino uses no black pigment (blotches, belly and eyes are not close to black) and has reddish eyes", () => {

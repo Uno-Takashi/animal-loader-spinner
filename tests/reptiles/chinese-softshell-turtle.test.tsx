@@ -62,6 +62,8 @@ describe("Chinese softshell turtle", () => {
     morphs: ["normal", "albino"],
     primary: "shell",
     secondary: "skin",
+    paper: ["blotch", "eye"],
+    paperOf: { albino: ["eye"] },
   });
 
   describe("Behavior: Snorkel", () => {
@@ -486,16 +488,7 @@ describe("Chinese softshell turtle", () => {
       expect(frame.querySelectorAll(".rs-st-web .rs-st-skin").length).toBe(4);
     });
 
-    it("FR-015: in mono, the shell, the skin and the ripples are ink, and the blotches and eyes are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-shell")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-skin")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-water")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-blotch")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-    });
-
-    it("FR-016: Albino is a golden-yellow shell without blotches (not cut out in mono either), paler skin and reddish eyes, with no near-black color", () => {
+    it("FR-016: Albino is a golden-yellow shell without blotches, paler skin and reddish eyes, with no near-black color", () => {
       const { frame } = setup({ morph: "albino" });
       const value = (token: string) => frame.style.getPropertyValue(`--rs-${token}`);
       const channels = (token: string) =>
@@ -522,9 +515,6 @@ describe("Chinese softshell turtle", () => {
         expect(Math.max(...channels(token)), token).toBeGreaterThan(0x90);
         expect(Math.min(...channels(token)), token).toBeLessThan(0xa0);
       }
-      const mono = setup({ morph: "albino", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-blotch")).toBe("var(--rs-ink)");
-      expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-017: there are exactly two morphs, and a morph changes colors only (no morph rule in the CSS)", () => {

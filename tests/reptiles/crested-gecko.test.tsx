@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { CRESTED_GECKO_INFO, CrestedGeckoSpinner } from "../../src/reptiles/crested-gecko";
-import type { CrestedGeckoMorph } from "../../src/reptiles/crested-gecko";
 import { describeSpinnerContract } from "../contract";
 import { appliedMotion, keyframes, spinnerSetup } from "../helpers";
 
@@ -50,6 +49,8 @@ describe("Crested gecko", () => {
     morphs: ["normal", "tiger", "flame", "harlequin", "pinstripe", "dalmatian"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "eye"],
+    paperOf: { normal: ["eye"] },
   });
 
   describe("Morphology", () => {
@@ -326,14 +327,6 @@ describe("Crested gecko", () => {
       );
     });
 
-    it("FR-013: in mono, the body, the trunk and the tongue are ink, and the eye is paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-trunk")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tongue")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-    });
-
     it("every pattern element is hidden by default and shown only under a morph's class", () => {
       const { css } = setup();
       expect(css).toContain(".rs-cg-dor{fill:var(--rs-spot);opacity:0}");
@@ -352,20 +345,9 @@ describe("Crested gecko", () => {
       ]);
     });
 
-    it("FR-015: Normal has no pattern (nothing is cut out in mono either)", () => {
-      const { frame, css } = setup({ variant: "mono" });
-      expect(css).not.toContain(".rs-cg-m-normal");
-      expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-ink)");
+    it("FR-015: Normal has no pattern", () => {
+      expect(setup().css).not.toContain(".rs-cg-m-normal");
     });
-
-    it.each(CRESTED_GECKO_INFO.morphs.filter((m) => m.id !== "normal").map((m) => [m.id] as const))(
-      "FR-013: morph %s cuts its pattern out in mono",
-      (morph: CrestedGeckoMorph) => {
-        const { frame } = setup({ morph, variant: "mono" });
-        expect(frame.style.getPropertyValue("--rs-spot")).toBe("var(--rs-paper)");
-        expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      },
-    );
 
     it("FR-016: Tiger has stripes, darker than the ground, running down from the back", () => {
       const { frame } = setup({ morph: "tiger" });

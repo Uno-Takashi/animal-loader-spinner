@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../../src/mammals/red-kangaroo";
 import { describeSpinnerContract } from "../contract";
 import { lightness, spinnerSetup } from "../helpers";
-import { type Point, apply, expectPlanted, expectSeamless, poseOf } from "../pose";
+import {
+  type Point,
+  apply,
+  dashesOf,
+  expectInFrame,
+  expectPlanted,
+  expectSeamless,
+  poseOf,
+} from "../pose";
 
 // The requirements in specs/047-red-kangaroo/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -33,6 +41,7 @@ function body(behavior: Behavior) {
     if (near.length !== 1) throw new Error(`${near.length} near parts are ${selector}`);
     return (share: number) => pose.point(near[0] as Element, point, share * seconds);
   };
+  const ground = dashesOf(pose, ".rs-rk-gr");
   const links = pose.all(".rs-rk-t0,.rs-rk-ta,.rs-rk-tb,.rs-rk-tc");
   return {
     pose,
@@ -54,10 +63,8 @@ function body(behavior: Behavior) {
         { center: apply(places.at(-1) as (typeof places)[0], [8.5, 0]), radius: 0 },
       ];
     },
-    /** How far the ground has moved to the right. A larger offset moves the dashes back along the line. */
-    ground: (share: number) =>
-      -Number.parseFloat(pose.value(".rs-rk-gr", "stroke-dashoffset", share * seconds) ?? "") *
-      SCALE,
+    ground: (share: number) => ground.at(share * seconds),
+    repeat: ground.repeat,
   };
 }
 
@@ -67,8 +74,6 @@ const between = (from: number, to: number) => SHARES.filter((t) => t >= from && 
 const SCALE = 0.89;
 /** The ground under the feet, in the frame. */
 const GROUND = 91 * SCALE + 9.5;
-/** The length after which the pattern of the ground repeats. */
-const REPEAT = 38 * SCALE;
 const x = (p: Point) => p[0];
 const y = (p: Point) => p[1];
 
@@ -80,6 +85,7 @@ describe("Red kangaroo", () => {
     morphs: ["red", "blue-grey"],
     primary: "body",
     secondary: "belly",
+    paper: ["ear", "edge", "eye", "line", "stripe"],
   });
 
   it("FR-002, FR-010: two hind legs, two arms, two ears, one tail of eight pieces, and nothing unknown", () => {
@@ -158,8 +164,8 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-005: in the hop the feet stand still on the passing ground, then leave it, the toes last", () => {
-    const { ball, toe, heel, ground } = body("hop");
-    expectPlanted(ball, ground, { from: 0, to: 0.2, slack: 0.7, repeat: REPEAT });
+    const { ball, toe, heel, ground, repeat } = body("hop");
+    expectPlanted(ball, ground, { from: 0, to: 0.2, slack: 0.7, repeat });
     expect(y(ball(0.1))).toBeCloseTo(GROUND, 0);
     // The toes push off after the heel and the ball have risen
     expect(y(heel(0.26))).toBeLessThan(GROUND - 5);
@@ -275,11 +281,11 @@ describe("Red kangaroo", () => {
   });
 
   it("FR-007: hands, tail and hind feet take the ground in that order and hold it", () => {
-    const { ball, palm, tail, ground } = body("tail-walk");
+    const { ball, palm, tail, ground, repeat } = body("tail-walk");
     const joint = (t: number) => tail(t)[5]?.center as Point;
-    expectPlanted(palm, ground, { from: 0.02, to: 0.6, slack: 1.6, repeat: REPEAT });
-    expectPlanted(joint, ground, { from: 0.27, to: 0.7, slack: 1, repeat: REPEAT });
-    expectPlanted(ball, ground, { from: 0.55, to: 1.18, slack: 0.7, repeat: REPEAT });
+    expectPlanted(palm, ground, { from: 0.02, to: 0.6, slack: 1.6, repeat });
+    expectPlanted(joint, ground, { from: 0.27, to: 0.7, slack: 1, repeat });
+    expectPlanted(ball, ground, { from: 0.55, to: 1.18, slack: 0.7, repeat });
     // The underside of the tail is on the ground while it is planted, and off it before and after
     const under = (t: number) =>
       Math.max(...tail(t).map(({ center, radius }) => y(center) + radius));
@@ -370,22 +376,8 @@ describe("Red kangaroo", () => {
     for (const behavior of BEHAVIORS) expectSeamless(body(behavior).pose);
   });
 
-  it("SC-002: nose, ears, tail and feet stay inside the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      const { muzzle, at, tail, toe, palm } = body(behavior);
-      const ears = [at(".rs-rk-d", [65, 3.6]), at(".rs-rk-q", [54, 4.5])];
-      for (const t of SHARES) {
-        const { center, radius } = tail(t).at(-2) as { center: Point; radius: number };
-        const tip = tail(t).at(-1)?.center as Point;
-        expect(x(tip) - radius * 0.86, `${behavior}: tail at ${t}`).toBeGreaterThan(0);
-        expect(y(center)).toBeLessThan(96);
-        for (const point of [muzzle, toe, palm, ...ears]) {
-          expect(x(point(t)) + 2, `${behavior} at ${t}`).toBeLessThan(100);
-          expect(y(point(t)) - 1, `${behavior} at ${t}`).toBeGreaterThan(0);
-          expect(y(point(t)), `${behavior} at ${t}`).toBeLessThan(97);
-        }
-      }
-    }
+  it("SC-002: nothing leaves the frame", () => {
+    for (const behavior of BEHAVIORS) expectInFrame(body(behavior).pose, SECONDS[behavior]);
   });
 
   it("FR-009: white stripe and black nose on the face, light underside, dark paws", () => {
@@ -405,14 +397,7 @@ describe("Red kangaroo", () => {
       expect(head.querySelectorAll(part)).toHaveLength(1);
   });
 
-  it("FR-011: mono cuts out the stripe, the eye, the inside of the ear, the edge of the thigh and the line under the foot only", () => {
-    const { frame } = setup({ variant: "mono" });
-    const paper = [...frame.style]
-      .filter((name) => name.startsWith("--rs-") && name !== "--rs-paper")
-      .filter((name) => /paper|canvas$/i.test(frame.style.getPropertyValue(name)))
-      .map((name) => name.slice("--rs-".length));
-    expect(paper.sort()).toEqual(["ear", "edge", "eye", "line", "stripe"]);
-    // The line under the foot is for mono alone
+  it("FR-011: the line under the foot is for mono alone", () => {
     expect(setup().frame.style.getPropertyValue("--rs-edge")).toBe("transparent");
   });
 

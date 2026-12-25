@@ -11,6 +11,7 @@ import {
   type Time,
   apply,
   distance,
+  expectInFrame,
   expectSeamless,
   isOver,
   poseOf,
@@ -95,6 +96,7 @@ describe("Griffon vulture", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "flight",
+    paper: ["dark", "eye", "hollow", "line", "rim", "tip"],
   });
 
   it("FR-001, FR-002, FR-008, FR-009: the artwork has the parts of the plan, in their colors, and nothing else", () => {
@@ -157,17 +159,7 @@ describe("Griffon vulture", () => {
   });
 
   it("FR-001, SC-002: everything stays inside the frame for the whole cycle", () => {
-    for (const behavior of BEHAVIORS) {
-      const { pose, time } = scene(behavior);
-      for (const percent of [...EVERY.filter((i) => i % 2 === 0), "rest"] as const)
-        for (const shape of pose.all("path,ellipse,circle")) {
-          const half = shape.matches(".rs-gv-feather") ? 2 : 0; // half as wide as the stroke
-          const { left, top, right, bottom } = pose.box(shape, time(percent));
-          const where = `${behavior} ${shape.classList[0]} at ${percent}`;
-          expect(Math.min(left, top), where).toBeGreaterThan(half);
-          expect(Math.max(right, bottom), where).toBeLessThan(100 - half);
-        }
-    }
+    for (const behavior of BEHAVIORS) expectInFrame(scene(behavior).pose, 6);
   });
 
   it("FR-002: the wings are one drawing and its mirror image, with six separate fingers each", () => {
@@ -514,18 +506,7 @@ describe("Griffon vulture", () => {
     expect(Math.max(...gray) - Math.min(...gray)).toBeLessThan(12);
   });
 
-  it("FR-009: mono is one ink shape with the lines, the feather tips and the eye cut out", () => {
-    const { style } = setup({ variant: "mono" }).frame;
-    const of = (color: string) =>
-      [...style]
-        .filter((name) => style.getPropertyValue(name) === `var(--rs-${color})`)
-        .map((name) => name.slice(5))
-        .sort();
-    expect(of("paper")).toEqual(["dark", "eye", "hollow", "line", "rim", "tip"]);
-    expect(of("ink")).toEqual(
-      ["bill", "body", "flight", "head", "horn", "rock", "ruff", "vane"].sort(),
-    );
-    // Only mono needs the bill cut out of the ruff
+  it("FR-009: only mono cuts the bill out of the ruff", () => {
     expect(setup().frame.style.getPropertyValue("--rs-rim")).toBe("transparent");
   });
 });

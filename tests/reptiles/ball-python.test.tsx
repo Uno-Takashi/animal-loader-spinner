@@ -46,6 +46,7 @@ describe("Ball python", () => {
     secondary: "back",
     sameColorAs: { piebald: "normal" },
     keepsPrimaryColor: ["blotch"],
+    paper: ["blotch", "eye"],
   });
 
   describe("Shape", () => {
@@ -300,15 +301,8 @@ describe("Ball python", () => {
       expect(lightness(normal.body ?? "")).toBeLessThan(0xd0 * 3);
     });
 
-    it("FR-012: in mono, the edge, the dark ground and the tongue are ink, and the blotches and the eyes are paper", () => {
-      const { frame, css } = setup({ variant: "mono" });
-      for (const token of ["--rs-body", "--rs-back", "--rs-tongue", "--rs-pied"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-ink)");
-      }
-      for (const token of ["--rs-blotch", "--rs-eye"]) {
-        expect(frame.style.getPropertyValue(token), token).toBe("var(--rs-paper)");
-      }
-      // The line between neighboring turns is cut out too (it is painted with the blotch token)
+    it("FR-012: the line between neighboring turns has the color of the blotches, so that mono cuts it out", () => {
+      const { frame, css } = setup();
       expect(css).toContain(".rs-bp-sm{stroke:var(--rs-blotch);stroke-width:1.2}");
       expect(frame.querySelectorAll(".rs-bp-coil .rs-bp-sm").length).toBe(1);
     });

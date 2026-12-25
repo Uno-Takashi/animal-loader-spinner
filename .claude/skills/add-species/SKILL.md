@@ -355,6 +355,8 @@ describe("Leopard gecko", () => {
     morphs: ["normal", "albino" /* … */], // the first is the default
     primary: "body", // the token `color` replaces
     secondary: "spot", // the token `secondaryColor` replaces
+    paper: ["spot", "eye"], // the tokens that are paper in mono; every other one has to be ink
+    paperOf: { blizzard: ["eye"] }, // the morphs that differ
   });
 ```
 
@@ -370,7 +372,8 @@ token that repeats the primary color on purpose; the default is to point it at `
 After that come the tests of this species alone. `setup(props)` renders the spinner and returns
 `{ frame, svg, css }`; it can be called several times in one test. `poseOf(frame)` in `tests/pose.ts` says where any
 part of the drawing is at any second (`matrix`, `point`, `strokes`, `box`, `value`, `opacity`), through all the groups it is in
-and with the motion the cascade really applies; `expectPlanted` and `expectSeamless` check feet and the seam. `tests/helpers.ts`
+and with the motion the cascade really applies; `expectPlanted` (with `dashesOf` for a dashed ground), `expectSeamless` and
+`expectInFrame` check feet, the seam and the edges of the frame. `tests/helpers.ts`
 reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
 write it as a comment.
@@ -385,7 +388,7 @@ transforms or keyframes of its own.
 - Per morph: the values of the color tokens, whether there is a pattern, and the traits of the real morph
   (for example, an albino has no black).
 - What must not be drawn: that the element and the motion are absent.
-- Colors: the values of the color tokens, and the mono `ink` / `paper` assignment.
+- Colors: the values of the color tokens. The mono `ink` / `paper` assignment is `paper` in the contract.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
 automatically. Look at it with your own eyes in §6.

@@ -25,6 +25,8 @@ describe("Japanese five-lined skink", () => {
     morphs: ["juvenile", "adult-female", "adult-male"],
     primary: "body",
     secondary: "stripe",
+    paper: ["stripe", "eye", "shine"],
+    paperOf: { "adult-male": ["eye", "shine"] },
   });
 
   it("FR-021: no behavior fades the figure as a whole; only the shed tail ever changes opacity", () => {
@@ -380,26 +382,13 @@ describe("Japanese five-lined skink", () => {
       expect(b).toBeGreaterThan(g);
     });
 
-    it("FR-016: in mono, the body, tail and flank band are ink; the lines, eyes and gloss are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-tail")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-side")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-shine")).toBe("var(--rs-paper)");
-    });
-
-    it("FR-018: the adult male has no lines (not cut out in mono either) and no blue tail", () => {
+    it("FR-018: the adult male has no lines and no blue tail", () => {
       const color = setup({ morph: "adult-male" }).frame;
       // The lines point at the body token, so they are the body's color whatever it is
       expect(color.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-body)");
       const tail = color.style.getPropertyValue("--rs-tail");
       const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
       expect(r).toBeGreaterThan(b);
-      const mono = setup({ morph: "adult-male", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-ink)");
-      expect(mono.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-018: the adult female keeps the lines, and the blue of her tail has faded", () => {
@@ -410,8 +399,6 @@ describe("Japanese five-lined skink", () => {
       const tail = color.style.getPropertyValue("--rs-tail");
       const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(tail.slice(i, i + 2), 16));
       expect(r).toBeGreaterThan(b);
-      const mono = setup({ morph: "adult-female", variant: "mono" }).frame;
-      expect(mono.style.getPropertyValue("--rs-stripe")).toBe("var(--rs-paper)");
     });
 
     it("FR-019: the adults have a dark band along each flank; the juvenile's flanks are the body color", () => {

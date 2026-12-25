@@ -63,6 +63,7 @@ describe("Alligator snapping turtle", () => {
     morphs: ["normal"],
     primary: "shell",
     secondary: "skin",
+    paper: ["keel", "mouth", "dark"],
   });
 
   describe("Behavior: Lure", () => {
@@ -543,18 +544,8 @@ describe("Alligator snapping turtle", () => {
       expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(16);
     });
 
-    it("FR-016: in mono, the shell, the far keels, the skin and the lure are ink, and the near keels, the mouth and the eye are paper", () => {
-      const { frame, css } = setup({ variant: "mono" });
-      const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-      expect(token("shell")).toBe("var(--rs-ink)");
-      expect(token("shade")).toBe("var(--rs-ink)");
-      expect(token("skin")).toBe("var(--rs-ink)");
-      expect(token("lure")).toBe("var(--rs-ink)");
-      expect(token("keel")).toBe("var(--rs-paper)");
-      expect(token("mouth")).toBe("var(--rs-paper)");
-      expect(token("dark")).toBe("var(--rs-paper)");
-      // The rim that separates the shell from the neck and the limbs is drawn with the keel token
-      expect(css).toMatch(/\.rs-as-rim\{[^}]*stroke:var\(--rs-keel\)/);
+    it("FR-016: the rim that separates the shell from the neck and the limbs has the color of the near keels", () => {
+      expect(setup().css).toMatch(/\.rs-as-rim\{[^}]*stroke:var\(--rs-keel\)/);
     });
 
     it("FR-018: there is only one morph, the wild type", () => {

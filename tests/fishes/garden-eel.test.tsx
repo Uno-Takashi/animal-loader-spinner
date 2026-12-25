@@ -8,6 +8,7 @@ import {
   type Pose,
   type Time,
   apply,
+  expectInFrame,
   expectSeamless,
   moments,
   poseOf,
@@ -59,6 +60,8 @@ describe("Spotted garden eel", () => {
     morphs: ["normal", "juvenile"],
     primary: "body",
     secondary: "spot",
+    paper: ["spot", "iris", "line", "mouth", "hole"],
+    paperOf: { juvenile: ["iris", "line", "mouth", "hole"] },
   });
 
   it("FR-001, FR-003, FR-009: three eels with one eye, a small mouth and two big spots each, and no fins", () => {
@@ -115,8 +118,9 @@ describe("Spotted garden eel", () => {
   });
 
   it("FR-004: at any time all three face left, stay in the frame and keep the tail in the sand", () => {
-    for (const { id } of GARDEN_EEL_INFO.behaviors) {
+    for (const { id, cycleSeconds } of GARDEN_EEL_INFO.behaviors) {
       const pose = posed(id);
+      expectInFrame(pose, cycleSeconds, { overshoot: -1.4 });
       for (const eel of EELS) {
         const { eye, joints, snout } = eelOf(pose, eel);
         const base = joints(0)[0];
@@ -126,9 +130,6 @@ describe("Spotted garden eel", () => {
           expect(tail?.x).toBeCloseTo(base?.x ?? 0, 5);
           expect(snout(t).turn).toBeLessThanOrEqual(0.01);
           expect(snout(t).turn).toBeGreaterThan(-100);
-          expect(snout(t).x).toBeGreaterThan(1.5);
-          expect(eye(t).x).toBeGreaterThan(5);
-          expect(eye(t).y).toBeGreaterThan(5);
           expect(eye(t).y).toBeLessThan(SAND);
         }
       }
@@ -280,14 +281,6 @@ describe("Spotted garden eel", () => {
     for (const { id } of GARDEN_EEL_INFO.behaviors) expectSeamless(posed(id));
   });
 
-  it("FR-008: mono cuts the pattern, the eye ring, the mouth and the holes out of one silhouette", () => {
-    const { frame } = setup({ variant: "mono" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    expect(token("body")).not.toBe(token("spot"));
-    for (const name of ["sand", "eye", "plankton"]) expect(token(name)).toBe(token("body"));
-    for (const name of ["iris", "line", "mouth", "hole"]) expect(token(name)).toBe(token("spot"));
-  });
-
   it("FR-010: black on a pale body as an adult, dark without a visible pattern as a juvenile", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
       setup(props).frame.style.getPropertyValue(`--rs-${name}`);
@@ -295,7 +288,5 @@ describe("Spotted garden eel", () => {
     expect(lightness(token({}, "spot"))).toBeLessThan(3 * 0x40);
     expect(lightness(token({ morph: "juvenile" }, "body"))).toBeLessThan(3 * 0x60);
     expect(token({ morph: "juvenile" }, "spot")).toBe("var(--rs-body)");
-    const mono = { morph: "juvenile", variant: "mono" } as const;
-    expect(token(mono, "spot")).toBe(token(mono, "body"));
   });
 });

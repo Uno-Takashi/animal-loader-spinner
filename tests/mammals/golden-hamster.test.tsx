@@ -119,6 +119,12 @@ describe("Golden hamster", () => {
     primary: "body",
     secondary: "mark",
     sameColorAs: { banded: "golden" },
+    paper: ["eye", "inner", "line", "edge", "disc"],
+    paperOf: {
+      golden: ["eye", "inner", "line", "edge", "disc", "mark"],
+      banded: ["eye", "inner", "line", "edge", "disc", "mark"],
+      sable: ["ring", "inner", "line", "edge", "disc"],
+    },
   });
 
   it("FR-001: each behavior shows its own drawing and hides the other", () => {
@@ -420,36 +426,15 @@ describe("Golden hamster", () => {
     for (const paw of paws("rest")) expect(distance(paw, [mouth.x, mouth.y])).toBeLessThan(10);
   });
 
-  it("FR-010, FR-011: the colors of the morphs, and what mono cuts out", () => {
+  it("FR-010, FR-011: the colors of the morphs", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
       setup(props).frame.style.getPropertyValue(`--rs-${name}`);
-    const [ink, paper] = [token({ variant: "mono" }, "body"), token({ variant: "mono" }, "eye")];
-    expect(ink).not.toBe(paper);
     for (const morph of MORPHS) {
       const agouti = morph === "golden" || morph === "banded";
       expect(token({ morph }, "mark") === "var(--rs-body)", morph).toBe(!agouti);
       expect(token({ morph }, "brow") === "var(--rs-body)", morph).toBe(!agouti);
-      expect(token({ morph, variant: "mono" }, "mark")).toBe(agouti ? paper : ink);
       expect(token({ morph }, "band") === "transparent", morph).toBe(morph !== "banded");
       expect(token({ morph }, "ring") === "transparent", morph).toBe(morph !== "sable");
-      // A band across the whole body would cut the silhouette in two.
-      for (const name of ["band", "light", "shade", "pink", "ear", "wheel"]) {
-        expect(token({ morph, variant: "mono" }, name), `${morph} ${name}`).toBe(ink);
-      }
-      const sable = morph === "sable";
-      for (const [name, cut] of [
-        ["eye", !sable],
-        ["ring", sable],
-        ["inner", true],
-        ["line", true],
-        ["edge", true],
-        ["disc", true],
-        ["food", false],
-        ["brow", false],
-      ] as const) {
-        const value = token({ morph, variant: "mono" }, name);
-        expect(value, `${morph} ${name}`).toBe(cut ? paper : ink);
-      }
       const [red, green] = channels(token({ morph }, "eye"));
       expect(red - green > 80, morph).toBe(morph === "white");
     }

@@ -28,6 +28,7 @@ describe("Armadillo girdled lizard", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "scale",
+    paper: ["scale", "eye"],
   });
 
   describe("Artwork", () => {
@@ -222,14 +223,6 @@ describe("Armadillo girdled lizard", () => {
       expect(frame.style.getPropertyValue("--rs-scale")).toBe("#7a5730");
       expect(frame.style.getPropertyValue("--rs-belly")).toBe("#e6c86e");
       expect(frame.style.getPropertyValue("--rs-eye")).toBe("#2b1d12");
-    });
-
-    it("FR-014: in mono, the body and the belly are ink, and the seams and the eye are paper", () => {
-      const { frame } = setup({ variant: "mono" });
-      expect(frame.style.getPropertyValue("--rs-body")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-belly")).toBe("var(--rs-ink)");
-      expect(frame.style.getPropertyValue("--rs-scale")).toBe("var(--rs-paper)");
-      expect(frame.style.getPropertyValue("--rs-eye")).toBe("var(--rs-paper)");
     });
 
     it("FR-017: there is only one morph, the wild type", () => {

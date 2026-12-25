@@ -46,6 +46,7 @@ describe("Capybara", () => {
     morphs: ["normal"],
     primary: "body",
     secondary: "mark",
+    paper: ["eye", "edge", "line", "foam", "yuzu", "leaf"],
   });
 
   it("FR-002, FR-010: the parts of the plan and nothing else, so no tail, no towel and no teeth", () => {
@@ -320,16 +321,6 @@ describe("Capybara", () => {
           expect(pose.box(wave, t).width, behavior).toBeLessThan(0.01);
       }
     }
-  });
-
-  it("FR-011: mono draws the animal and the water in ink and cuts out the face, the edges and the surface", () => {
-    const { frame } = setup({ variant: "mono" });
-    const token = (name: string) => frame.style.getPropertyValue(`--rs-${name}`);
-    const [ink, paper] = [token("body"), token("eye")];
-    expect(ink).not.toBe(paper);
-    for (const name of ["far", "mark", "water", "rind", "glint", "steam"])
-      expect(token(name)).toBe(ink);
-    for (const name of ["edge", "line", "foam", "yuzu", "leaf"]) expect(token(name)).toBe(paper);
   });
 
   it("FR-012: at rest it is awake in the bath, and swims and peeks with its face out of the water", () => {
