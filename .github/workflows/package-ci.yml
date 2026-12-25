@@ -1,52 +1,22 @@
 # Formatting, lint, types and tests for the package. What ships is checked by Package / Build.
 name: Package / CI
 
+# No path filter: format:check reads every file oxfmt knows, wherever it is, and the tests read the specs,
+# the README and the changelog.
 on:
   push:
     branches:
       - main
-    # Actions does not interpret YAML anchors, so the same list is written for push and pull_request.
-    paths:
-      - "src/**"
-      - "tests/**"
-      - "scripts/**"
-      - ".storybook/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "tsconfig*.json"
-      - "*.config.ts"
-      - ".oxlintrc.json"
-      - ".oxfmtrc.json"
-      # The species metadata tests verify that the spec directories exist.
-      - "specs/**"
-      # The tests check the species table in the README (registry:check) and the shape of the changelog,
-      # and format:check covers every document and workflow.
-      - "**/*.md"
-      - ".github/**"
   pull_request:
-    paths:
-      - "src/**"
-      - "tests/**"
-      - "scripts/**"
-      - ".storybook/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "tsconfig*.json"
-      - "*.config.ts"
-      - ".oxlintrc.json"
-      - ".oxfmtrc.json"
-      - "specs/**"
-      - "**/*.md"
-      - ".github/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A push to a pull request cancels the run of its previous push. Every other run has a group of its own:
+# in a shared one, merges in quick succession would leave commits on main without a finished run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:

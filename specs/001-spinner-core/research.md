@@ -362,8 +362,8 @@ same arrangement (a `v*` tag, the environment `npm`, no token) published version
 
 **Alternatives considered**:
 
-- Calling `Package / CI` and `Package / Build` from the release workflow (`workflow_call`) — both cancel a run
-  of the same group, use a cache, and would build a second time apart from the tarball that is published.
+- Calling `Package / CI` and `Package / Build` from the release workflow (`workflow_call`) — both
+  use a cache, and would build a second time apart from the tarball that is published.
 - One job — simpler, and the dependencies' code would run next to the OIDC token.
 - A workflow started by hand that computes the version, commits and tags — it pushes to `main`, which the
   constitution does not allow.

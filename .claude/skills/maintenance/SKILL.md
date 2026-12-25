@@ -384,7 +384,7 @@ When `git rev-parse 'origin/main^{tree}'` equals `.maintenance/combined-tree` an
 
 1. Every gate is `PASS`, and the `SKIP`s are covered by a successful `Repo / CI` on that commit.
 2. The latest run of each workflow on `main` is `completed` and `success`, including `Storybook / Deploy`
-   (an earlier run that a later push superseded shows as `cancelled`; that is fine), and `Repo / CI` ran on
+   (an earlier run of that one that a later push superseded shows as `cancelled`; that is fine), and `Repo / CI` ran on
    the commit in `.maintenance/verified-sha`. The catalog answers `200`.
 3. "Enumerate" of [security.md](security.md) again: everything left has a written reason.
 4. `pins.sh` has no `WARN` without an explanation.
