@@ -6,28 +6,36 @@
 // imports only that component with esbuild (React is external), and verifies that the compressed
 // size is within the limit (SC-005) and that no other species gets mixed in (FR-019: tree-shaking).
 // The generic component that imports every species (ReptileSpinner) is only measured.
+//
+// It needs a fresh build (`pnpm run build`) and says so when dist/ is missing or older than src/.
 import { build } from "esbuild";
-import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { ROOT, staleDist } from "./pack.mjs";
 import { speciesPrefixes } from "./species-prefixes.mjs";
 
 const LIMIT_BYTES = 5 * 1024;
 const GENERIC = "ReptileSpinner";
 
-const dist = resolve("dist/index.js");
-if (!existsSync(dist)) {
-  console.error("dist/index.js is missing. Run pnpm run build first.");
+const stale = staleDist();
+if (stale) {
+  console.error(stale);
   process.exit(1);
 }
+const dist = resolve(ROOT, "dist/index.js");
 
 const mod = await import(pathToFileURL(dist).href);
 const spinners = Object.keys(mod).filter((name) => name.endsWith("Spinner"));
 
-if (spinners.length === 0) {
-  console.log("No components are exported yet. There is nothing to measure, so this succeeds.");
-  process.exit(0);
+// One component per species, and the generic one. A build that lost exports would otherwise pass with
+// fewer rows, or none.
+const expected = (mod.SPECIES?.length ?? 0) + 1;
+if (expected === 1 || spinners.length !== expected) {
+  console.error(
+    `dist/index.js exports ${spinners.length} components for ${expected - 1} species; expected one per species and ${GENERIC}.`,
+  );
+  process.exit(1);
 }
 
 async function bundle(name) {

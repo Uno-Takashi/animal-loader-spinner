@@ -111,7 +111,8 @@ check → checks → registry → PR). The rules for artwork and CSS are there t
 | `pnpm run capture --story <id> --out <dir>` | Records and captures a story of the built Storybook (webm and png)                                                                                                                                                                                                                                                                                                                                                                                          |
 
 `check:size`, `check:package`, `check:pack` and `check:consumer` read `dist/`: run `pnpm run build` first.
-The last two say so when `dist/` is missing or older than `src/`.
+All but `check:package` say so when `dist/` is missing or older than `src/`, and `capture` does the same for
+`storybook-static/`.
 
 ## What users see: the changelog, the README, the package
 

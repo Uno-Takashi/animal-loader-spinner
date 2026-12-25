@@ -8,11 +8,12 @@
 // than the build configuration; otherwise the checks would pass on a package that is not the one
 // the sources describe.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { staleReason } from "./stale.mjs";
 
 /** The repository root (the directory that holds package.json). */
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,31 +28,13 @@ const BUILD_CONFIG = ["vite.config.ts", "tsconfig.build.json", "tsconfig.json"];
  * @returns {string | null}
  */
 export function staleDist(root = ROOT) {
-  const missing = OUTPUTS.filter((file) => !existsSync(join(root, file)));
-  if (missing.length > 0) return `${missing.join(" and ")} missing. Run pnpm run build first.`;
-
-  const built = OUTPUTS.map((file) => ({ file, at: statSync(join(root, file)).mtimeMs })).sort(
-    (a, b) => a.at - b.at,
-  )[0];
-  const inputs = [
-    ...readdirSync(join(root, "src"), { recursive: true, encoding: "utf8" }).map((file) =>
-      join("src", file),
-    ),
-    ...BUILD_CONFIG.filter((file) => existsSync(join(root, file))),
-  ];
-  let newest = { file: "", at: 0 };
-  for (const file of inputs) {
-    const stat = statSync(join(root, file));
-    if (stat.isFile() && stat.mtimeMs > newest.at) newest = { file, at: stat.mtimeMs };
-  }
-  if (newest.at > built.at) {
-    const time = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, "Z");
-    return (
-      `dist/ is older than the sources: ${newest.file} changed at ${time(newest.at)}, ` +
-      `${built.file} was built at ${time(built.at)}. Run pnpm run build first.`
-    );
-  }
-  return null;
+  return staleReason({
+    root,
+    name: "dist/",
+    outputs: OUTPUTS,
+    inputs: ["src", ...BUILD_CONFIG],
+    command: "pnpm run build",
+  });
 }
 
 /**
