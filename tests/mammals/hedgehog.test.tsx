@@ -1,158 +1,67 @@
 import { describe, expect, it } from "vitest";
 import { HEDGEHOG_INFO, HedgehogSpinner } from "../../src/mammals/hedgehog";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, channels, keyframes, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup } from "../helpers";
+import {
+  type Point,
+  type Time,
+  apply,
+  boxOf,
+  distance,
+  expectSeamless,
+  isInside,
+  isOver,
+  moments,
+  poseOf,
+  runs,
+  strokesOf,
+  turnOf,
+} from "../pose";
 
-// The requirements in specs/041-hedgehog/spec.md that can be verified from the structure. The look is
-// verified with the videos and stills attached to the PR.
+// The requirements in specs/041-hedgehog/spec.md that can be verified from the structure and from where the parts
+// are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(HedgehogSpinner);
 const MORPHS = ["salt-and-pepper", "cinnamon", "albino", "pinto"] as const;
+const SECONDS = { curl: 4.8, anoint: 4, forage: 2.4 };
+type Behavior = keyof typeof SECONDS;
+const BEHAVIORS = Object.keys(SECONDS) as Behavior[];
 const GROUND = 82;
 
-type Point = [number, number];
-type Step = { name: string; args: number[] };
-
-/** `translate(1px,2px) rotate(3deg)` as a list of functions. */
-const parse = (transform: string): Step[] =>
-  [...transform.matchAll(/([a-zA-Z]+)\(([^)]*)\)/g)].map(([, name = "", args = ""]) => ({
-    name,
-    args: args.split(/[ ,]+/).map(Number.parseFloat),
-  }));
-
-/** Where a list of functions takes a point. The last function comes first, as in CSS. */
-function apply(steps: Step[], [px, py]: Point, [ox, oy]: Point = [0, 0]): Point {
-  let [x, y] = [px - ox, py - oy];
-  for (const { name, args } of [...steps].reverse()) {
-    const [a = 0, b] = args;
-    const angle = (a * Math.PI) / 180;
-    if (name === "translate") [x, y] = [x + a, y + (b ?? 0)];
-    else if (name === "translateX") x += a;
-    else if (name === "translateY") y += a;
-    else if (name === "scale") [x, y] = [x * a, y * (b ?? a)];
-    else if (name === "scaleX") x *= a;
-    else if (name === "skewX") x += y * Math.tan(angle);
-    else if (name === "rotate")
-      [x, y] = [
-        x * Math.cos(angle) - y * Math.sin(angle),
-        x * Math.sin(angle) + y * Math.cos(angle),
-      ];
-    else throw new Error(`unknown function ${name}`);
-  }
-  return [x + ox, y + oy];
+function hedgehog(behavior: Behavior) {
+  const pose = poseOf(setup({ behavior }).frame);
+  /** What a part itself does, without the groups around it. */
+  const { own } = pose;
+  /** The two halves of the mantle: the back and the hem. */
+  const [back, hem] = [".rs-hh-dome > .rs-hh-m", ".rs-hh-skirt .rs-hh-m"].map(
+    (half) => pose.all(half)[0],
+  ) as [Element, Element];
+  return {
+    pose,
+    /** Two hundred times of one cycle. */
+    all: moments(SECONDS[behavior], SECONDS[behavior] / 200),
+    own,
+    back,
+    hem,
+    /** A part of the head that is shown in this behavior. */
+    face: (selector: string) => {
+      const found = pose.all(selector).filter((part) => pose.opacity(part, 0) > 0);
+      if (found.length !== 1) throw new Error(`${found.length} shown parts are ${selector}`);
+      return found[0] as Element;
+    },
+    /** How wide a part is against how it is drawn: 0 if it cannot be seen. */
+    width: (part: Element, time: Time) => own(part, time)[0],
+  };
 }
 
-/** The static transform of a class: the rest pose. */
-const restOf = (css: string, part: string) =>
-  new RegExp(`(?:^|[},\\n])\\.rs-hh-${part}(?:,[^{}]*)?\\{(?:[^}]*;)?transform:([^;}]+)`).exec(
-    css,
-  )?.[1] ?? "none";
-
-/** The keyframes in order of time, with the rest pose at the ends where they leave them out. */
-function frames(css: string, name: string, rest: string): { at: number; value: string }[] {
-  const found = [...keyframes(css, name).matchAll(/([\d.%,]+)\{transform:([^}]*)\}/g)].flatMap(
-    ([, times = "", value = ""]) =>
-      times.split(",").map((time) => ({ at: Number.parseFloat(time) / 100, value })),
-  );
-  for (const at of [0, 1]) if (!found.some((f) => f.at === at)) found.push({ at, value: rest });
-  return found.sort((a, b) => a.at - b.at);
-}
-
-/** The pose at a time, on a straight line between two keyframes. */
-function poseAt(css: string, name: string, rest: string, time: number): Step[] {
-  const all = frames(css, name, rest);
-  const next = Math.max(
-    all.findIndex((frame) => frame.at >= time),
-    1,
-  );
-  const [from, to] = [all[next - 1], all[next]];
-  if (!from || !to) throw new Error(`no keyframe at ${time}`);
-  const [a, b] = [parse(from.value), parse(to.value)];
-  const part = to.at === from.at ? 1 : (time - from.at) / (to.at - from.at);
-  const neutral = (name: string) => (name.startsWith("scale") ? 1 : 0);
-  return (a.length > b.length ? a : b).map(({ name: fn, args }, i) => {
-    const [s, e] = [a[i], b[i]];
-    if (s && e) expect(e.name, `${name} at ${to.at}`).toBe(s.name);
-    return {
-      name: fn,
-      args: args.map((_, k) => {
-        const start = s ? (s.args[k] ?? s.args[0] ?? 0) : neutral(fn);
-        const end = e ? (e.args[k] ?? e.args[0] ?? 0) : neutral(fn);
-        return start + (end - start) * part;
-      }),
-    };
-  });
-}
-
-/** What a transform does, however it is written. A part without any width is hidden, wherever it is. */
-function effect(transform: string): number[] | "hidden" {
-  const steps = parse(transform);
-  if (steps.some(({ name, args }) => name.startsWith("scale") && args[0] === 0)) return "hidden";
-  return (
-    [
-      [0, 0],
-      [10, 0],
-      [0, 10],
-    ] as Point[]
-  )
-    .flatMap((point) => apply(steps, point))
-    .map((value) => Math.round(value * 1e4) / 1e4 + 0);
-}
-
-/** The first number of a one-function track at a time. */
-const valueAt = (css: string, name: string, rest: string, time: number) =>
-  poseAt(css, name, rest, time)[0]?.args[0] ?? 0;
-
-const TIMES = Array.from({ length: 201 }, (_, i) => i / 200);
-const HEAD_ORIGIN: Point = [40, 62];
-const NOSE: Point = [2.6, 64.4];
-const HOLD = [0.38, 0.45, 0.5, 0.6];
-const TURNED = TIMES.filter((time) => time >= 0.38 && time <= 0.74);
-
-/** Every part that moves: what it is, its keyframes, its period and its delay. Nothing else moves. */
-const MOTIONS: Record<string, [part: string, name: string, seconds: number, delay?: number][]> = {
-  curl: [
-    ["all", "breathe", 4.8],
-    ["s", "up", 4.8],
-    ["dome", "dome", 4.8],
-    ["skirt", "skirt", 4.8],
-    ["cap", "brow", 4.8],
-    ["head", "tuck", 4.8],
-    ["under", "under", 4.8],
-  ],
-  anoint: [
-    ["turn", "turn", 4],
-    ["cap", "capa", 4],
-    ["cap .rs-hh-s", "xa", 4],
-    ["dome", "bend", 4],
-    ["cone", "cone", 4],
-    ["n", "nose", 4],
-    ["mz", "muz", 4],
-    ["ye", "ye", 4],
-    ["yf", "yf", 4],
-    ["ae", "ae", 4],
-    ["af", "af", 4],
-    ["tg", "lick", 4],
-    ["f1", "fa", 4],
-    ["f2", "fb", 4],
-    ["f3", "fc", 4],
-  ],
-  forage: [
-    ["nod", "sniff", 2.4],
-    ["n", "twitch", 0.6],
-    ["leg:not(.rs-hh-g2)", "step", 0.8],
-    ["g2", "step", 0.8, -0.4],
-  ],
-};
-
-const all = (frame: HTMLElement, selector: string) => [...frame.querySelectorAll(selector)];
-const one = (frame: HTMLElement, selector: string) => all(frame, selector)[0] as Element;
+/** The times of `anoint` at which the head is turned to the back. */
+const isTurned = (time: number) => time >= 1.52 - 1e-9 && time <= 2.96 + 1e-9;
 
 describe("Four-toed hedgehog", () => {
   describeSpinnerContract(HedgehogSpinner, HEDGEHOG_INFO, {
     spec: "041-hedgehog",
     scientificName: "Atelerix albiventris",
-    behaviors: { curl: 4.8, anoint: 4, forage: 2.4 },
+    behaviors: SECONDS,
     morphs: [...MORPHS],
     primary: "spine",
     secondary: "fur",
@@ -160,10 +69,10 @@ describe("Four-toed hedgehog", () => {
   });
 
   it("FR-001, FR-002: one animal: four feet, one tail, a face with one eye and one ear to the viewer", () => {
-    const { frame, css } = setup();
+    const { pose } = hedgehog("curl");
     // Every shape but the spines and the second head, which is a copy of the first (see below)
     const count: Record<string, number> = {};
-    for (const shape of all(frame, "path,ellipse,circle,line,polygon,rect,use")) {
+    for (const shape of pose.all("path,ellipse,circle,line,polygon,rect,use")) {
       if (shape.closest(".rs-hh-s,.rs-hh-out")) continue;
       const name = (shape.getAttribute("class") ?? "").replaceAll("rs-hh-", "");
       count[name] = (count[name] ?? 0) + 1;
@@ -198,373 +107,348 @@ describe("Four-toed hedgehog", () => {
       ["af", "ear", "i"],
     ]) {
       for (const shape of shapes) {
-        expect(all(frame, `.rs-hh-in .rs-hh-${part} .rs-hh-${shape}`), part).toHaveLength(1);
+        expect(pose.all(`.rs-hh-in .rs-hh-${part} .rs-hh-${shape}`), part).toHaveLength(1);
       }
     }
-    // The tail is behind the trunk, the snout reaches the front
-    expect(one(frame, ".rs-hh-under > .rs-hh-l").getAttribute("d")).toMatch(/^M90 /);
-    expect(restOf(css, "ye")).toBe("none");
-    expect(restOf(css, "ae")).toBe("none");
-    expect(all(frame, ".rs-hh-leg")).toHaveLength(4);
-    expect(all(frame, ".rs-hh-leg.rs-hh-fl")).toHaveLength(2);
-    const heads = all(frame, ".rs-hh-n").map((nose) => nose.parentElement as Element);
-    // The same head twice, under the hem of the mantle and over it, and only one of the two is shown
+    expect(pose.all(".rs-hh-leg")).toHaveLength(4);
+    // The same head twice, under the hem of the mantle and over it
+    const heads = pose.all(".rs-hh-n").map((nose) => nose.parentElement as Element);
     expect(heads).toHaveLength(2);
-    expect(heads[0]?.innerHTML).toBe(
-      heads[1]?.closest(".rs-hh-out")?.innerHTML.slice(0, heads[0]?.innerHTML.length),
-    );
-    expect(css).toContain(".rs-hh-out,.rs-hh-b-anoint .rs-hh-in{display:none}");
-    expect(css).toContain(".rs-hh-b-anoint .rs-hh-out{display:inline}");
-    // The far eye and the far ear are hidden at rest
-    expect(css).toContain(".rs-hh-yf,.rs-hh-af{transform:scaleX(0)}");
-    expect(restOf(css, "tg")).toBe("scaleX(0)");
-    expect(restOf(css, "foam")).toBe("scale(0)");
+    expect(heads[1]?.innerHTML.startsWith(heads[0]?.innerHTML ?? "-")).toBe(true);
   });
 
-  it("FR-005 to FR-010: each part has the motion of its behavior, once per cycle, and nothing else moves", () => {
-    for (const [behavior, motions] of Object.entries(MOTIONS)) {
-      const { frame, css } = setup({ behavior: behavior as "curl" });
-      const moving = new Set(all(frame, "svg *").filter((e) => appliedMotion(e, css)));
-      for (const [part, name, seconds, delay = 0] of motions) {
-        const parts = all(frame, `.rs-hh-${part}`);
-        expect(parts.length, `${behavior}: ${part}`).toBeGreaterThan(0);
-        for (const element of parts) {
-          expect(appliedMotion(element, css), `${behavior}: ${part}`).toEqual({
-            name: `rs-hh-${name}`,
-            seconds,
-            delay,
-          });
-          moving.delete(element);
-        }
-      }
-      expect([...moving].map((e) => e.getAttribute("class"))).toEqual([]);
-    }
+  it("without motion it stands facing left, with one eye and one ear, in every behavior", () => {
+    const places = BEHAVIORS.map((behavior) => {
+      const { pose, face, width } = hedgehog(behavior);
+      for (const [part, shown] of [
+        [".rs-hh-ye", 1],
+        [".rs-hh-ae", 1],
+        [".rs-hh-yf", 0],
+        [".rs-hh-af", 0],
+        [".rs-hh-tg", 0],
+      ] as const)
+        expect(width(face(part), "rest"), part).toBe(shown);
+      for (const bubble of pose.all(".rs-hh-foam")) expect(width(bubble, "rest")).toBe(0);
+      const [nose, tail] = [
+        pose.box(face(".rs-hh-n"), "rest"),
+        pose.box(".rs-hh-under > .rs-hh-l", "rest"),
+      ];
+      const trunk = pose.box(".rs-hh-under > .rs-hh-w", "rest");
+      expect(trunk.width).toBeGreaterThan(2 * trunk.height); // low and oval
+      expect(nose.left).toBeLessThan(trunk.left - 15);
+      expect(tail.right).toBeGreaterThan(trunk.right);
+      expect(tail.width).toBeLessThan(8);
+      for (const leg of pose.all(".rs-hh-leg"))
+        expect(pose.box(leg, "rest").bottom).toBeCloseTo(GROUND, 5);
+      return [nose, tail, trunk];
+    });
+    for (const place of places) expect(place).toEqual(places[0]);
   });
 
   it("FR-003: five toes on the forefoot and four on the hind foot", () => {
-    const { frame } = setup();
-    const toes = all(frame, ".rs-hh-leg .rs-hh-ln").map(
-      (line) => (line.getAttribute("d")?.match(/M/g)?.length ?? 0) + 1,
-    );
+    const toes = hedgehog("curl")
+      .pose.all(".rs-hh-leg .rs-hh-ln")
+      .map((line) => (line.getAttribute("d")?.match(/M/g)?.length ?? 0) + 1);
     expect(toes).toEqual([5, 4]);
   });
 
   it("FR-002, FR-004: spines only on the back and the crown, short ones that lie backward at rest", () => {
-    const { frame, css } = setup();
-    const spines = all(frame, ".rs-hh-s");
+    const { pose, own } = hedgehog("curl");
+    const spines = pose.all(".rs-hh-s");
     expect(spines.length).toBeGreaterThan(80);
     for (const spine of spines) {
       expect(spine.closest(".rs-hh-dome,.rs-hh-skirt,.rs-hh-cap"), "on the mantle").toBeTruthy();
-      const tip = spine.querySelector(".rs-hh-t,.rs-hh-q")?.getAttribute("d") ?? "";
-      expect(Number(/^M\S+ \S+L0 -([\d.]+)L/.exec(tip)?.[1])).toBeLessThan(10);
-      // A dark band below the pale end
-      expect(spine.querySelector(".rs-hh-d")).toBeTruthy();
+      // A pale end above a dark band
+      const [end, band] = [...spine.children].map((part) => boxOf(strokesOf(part).flat()));
+      expect(end?.top).toBeGreaterThan(-10);
+      expect(end?.top).toBeLessThan((band?.top ?? 0) - 3);
+      expect(turnOf(own(spine, "rest"))).toBeGreaterThan(45);
+      expect(turnOf(own(spine, "rest"))).toBeLessThan(75);
     }
-    const [lie] = parse(restOf(css, "s"));
-    expect(lie?.args[0]).toBeGreaterThan(45);
-    expect(lie?.args[0]).toBeLessThan(75);
   });
 
-  it("FR-005: the spines rise and the body crouches before the mantle closes", () => {
-    const { css } = setup({ behavior: "curl" });
-    const upright = TIMES.filter((t) => valueAt(css, "rs-hh-up", restOf(css, "s"), t) === 0);
-    const at = (time: number) => poseAt(css, "rs-hh-dome", restOf(css, "dome"), time);
-    const flat = parse(restOf(css, "dome"));
-    const closed = TIMES.filter((t) => at(t)[2]?.args[0] === 1);
-    expect(Math.min(...upright)).toBeLessThan(Math.min(...closed) - 0.05);
+  /** The times at which the mantle is closed to a ball. */
+  const closed = ({ all, own, back }: ReturnType<typeof hedgehog>) => {
+    const dome = back.parentElement as Element;
+    const [ball, ...more] = runs(all, (time) => {
+      const [a, b, c, d] = own(dome, time);
+      return Math.hypot(a - 1, b, c, d - 1) < 1e-6;
+    }).filter(({ is }) => is);
+    if (!ball || more.length > 0) throw new Error(`${more.length + 1} balls`);
+    return ball;
+  };
+  /** A few times while it is a ball and the nose has not come out yet. */
+  const held = (animal: ReturnType<typeof hedgehog>) => {
+    const { from, to } = closed(animal);
+    return [0.05, 0.3, 0.5, 0.7].map((share) => from + (to - from) * share);
+  };
+  const center = ({ pose, back }: ReturnType<typeof hedgehog>, time: Time) =>
+    pose.point(back, [0, 0], time);
+
+  it("FR-005, FR-006, SC-001: the spines rise and it crouches before the mantle closes; they lie down last", () => {
+    const animal = hedgehog("curl");
+    const { pose, all, own, back } = animal;
+    const spines = pose.all(".rs-hh-s");
+    const lie = (time: number) => turnOf(own(spines[0] as Element, time));
+    for (const spine of spines)
+      for (const time of [0.8, 1.1, 4]) expect(turnOf(own(spine, time))).toBeCloseTo(lie(time), 6);
+    const ball = closed(animal);
+    expect(ball.to - ball.from).toBeGreaterThan(1.5);
+    const upright = all.filter((time) => Math.abs(lie(time)) < 0.01);
+    expect(upright[0]).toBeLessThan(ball.from - 0.24);
+    expect(upright.at(-1)).toBeGreaterThan(ball.to);
     // It sinks first, while it is still long
-    expect(at(0.22)[0]?.args[1]).toBeGreaterThan(flat[0]?.args[1] ?? Number.NaN);
-    expect(at(0.22)[2]?.args[0]).toBeGreaterThan(1.2);
-    // The spines sink last
-    expect(Math.max(...upright)).toBeGreaterThan(Math.max(...closed));
-    // Held for more than a second and a half of the 4.8
-    expect((Math.max(...closed) - Math.min(...closed)) * 4.8).toBeGreaterThan(1.5);
+    const crouched = 1.056;
+    expect(center(animal, crouched)[1]).toBeGreaterThan(center(animal, 0)[1] + 1);
+    expect(own(back.parentElement as Element, crouched)[0]).toBeGreaterThan(1.2);
+    // At the end the mantle is flat before the spines are
+    const flat =
+      all.filter((time) => time > ball.to && Math.abs(lie(time) - lie(0)) < 0.01)[0] ?? 0;
+    expect(distance(center(animal, flat - 0.1), center(animal, 0))).toBeLessThan(0.01);
   });
 
-  it("FR-005: back and hem become the two halves of one disc that stands on the ground", () => {
-    const { frame, css } = setup({ behavior: "curl" });
-    const half = (part: string) =>
-      one(frame, `.rs-hh-${part} .rs-hh-m`)
-        .getAttribute("d")
-        ?.match(/-?[\d.]+/g)
-        ?.map(Number) ?? [];
-    expect(half("dome")[0]).toBe(half("skirt")[0]);
-    const radius = Math.abs(half("dome")[0] ?? 0);
-    for (const time of HOLD) {
-      const [dome, hem] = ["dome", "skirt"].map((part) =>
-        poseAt(css, `rs-hh-${part}`, restOf(css, part), time),
-      ) as [Step[], Step[]];
-      for (const point of [
-        [0, 0],
-        [radius, 0],
-        [-radius, 0],
-        [0, radius],
-      ] as Point[]) {
-        const [a, b] = [apply(dome, point), apply(hem, point)];
-        expect(a[0]).toBeCloseTo(b[0], 5);
-        expect(a[1]).toBeCloseTo(b[1], 5);
-      }
-      const bottom = apply(hem, [0, 23 + 8.8])[1]; // the tip of the lowest spine
-      expect(Math.abs(bottom - GROUND)).toBeLessThan(1.5);
+  it("FR-005: back and hem become the two halves of one disc of raised spines that stands on the ground", () => {
+    const animal = hedgehog("curl");
+    const { pose, back, hem } = animal;
+    for (const time of held(animal)) {
+      const middle = center(animal, time);
+      expect(distance(pose.point(hem, [0, 0], time), middle)).toBeLessThan(1e-6);
+      for (const half of [back, hem])
+        for (const point of pose.strokes(half, time).flat())
+          expect(distance(point, middle)).toBeLessThan(26.5);
+      const tips = pose
+        .all(".rs-hh-dome .rs-hh-t,.rs-hh-skirt .rs-hh-t")
+        .map((tip) => pose.point(tip, [0, -8.8], time));
+      for (const tip of tips) expect(Math.abs(distance(tip, middle) - 32)).toBeLessThan(1);
+      expect(Math.abs(Math.max(...tips.map(([, y]) => y)) - GROUND)).toBeLessThan(1.5);
     }
   });
-
-  /** The head and the feet while the animal is a ball: how far from its center. */
-  function ball(css: string, time: number) {
-    const [x, y] = apply(poseAt(css, "rs-hh-skirt", restOf(css, "skirt"), time), [0, 0]);
-    const head = poseAt(css, "rs-hh-tuck", "none", time);
-    const under = poseAt(css, "rs-hh-under", "none", time);
-    const reach = ([px, py]: Point) => Math.hypot(px - x, py - y);
-    return {
-      nose: reach(apply(head, NOSE, HEAD_ORIGIN)),
-      noseY: apply(head, NOSE, HEAD_ORIGIN)[1],
-      eye: reach(apply(head, [20.8, 58], HEAD_ORIGIN)),
-      feet: (
-        [
-          [28, 82],
-          [50, 82],
-          [64, 82],
-          [88, 82],
-          [96, 68],
-        ] as Point[]
-      ).map((foot) => reach(apply(under, foot, [55, 80]))),
-    };
-  }
 
   it("FR-005: no head, foot or tail shows while it is a ball", () => {
-    const { css } = setup({ behavior: "curl" });
-    for (const time of HOLD) {
-      const { nose, eye, feet } = ball(css, time);
-      expect(nose, `nose at ${time}`).toBeLessThan(25);
-      expect(eye).toBeLessThan(25);
-      for (const foot of feet) expect(foot).toBeLessThan(27);
+    const animal = hedgehog("curl");
+    const { pose, hem } = animal;
+    for (const time of held(animal)) {
+      const [outline] = pose.strokes(hem, time) as [Point[]];
+      // The head is behind the hem, everything else behind the whole mantle
+      for (const point of pose.strokes(".rs-hh-head", time).flat())
+        expect(isInside(point, outline), `head at ${time}: ${point.join(" ")}`).toBe(true);
+      for (const point of pose.strokes(".rs-hh-under", time).flat())
+        expect(distance(point, center(animal, time)), `feet at ${time}`).toBeLessThan(25);
     }
   });
 
   it("FR-006: the nose comes out first, low at the front, and waits; then the head, then the feet", () => {
-    const { css } = setup({ behavior: "curl" });
-    const wait = [0.69, 0.71, 0.74].map((time) => ball(css, time));
-    for (const { nose, noseY, eye } of wait) {
-      expect(nose).toBeGreaterThan(27);
-      expect(noseY).toBeGreaterThan(70);
-      expect(noseY).toBeLessThan(GROUND + 1);
-      expect(eye).toBeLessThan(25);
-    }
-    expect(wait[0]?.nose).toBeCloseTo(wait[2]?.nose ?? Number.NaN, 5);
-    for (const foot of ball(css, 0.74).feet) expect(foot).toBeLessThan(27);
+    const animal = hedgehog("curl");
+    const { pose, all, face } = animal;
+    const { to } = closed(animal);
+    /** When a point comes out of the ball for good. */
+    const out = (part: Element, point: Point) => {
+      const inside = (time: number) =>
+        distance(pose.point(part, point, time), center(animal, time)) < 27;
+      return Math.max(...all.filter((time) => time < 4.7 && inside(time)));
+    };
+    const [nose, eye] = [face(".rs-hh-n"), face(".rs-hh-ye")];
+    const appears = out(nose, [2.6, 64.4]);
+    const looks = out(eye, [0, 0]);
+    const feet = pose.all(".rs-hh-leg").map((leg) => {
+      const { x, bottom } = boxOf(strokesOf(leg.matches("path") ? leg : leg.children[0]).flat());
+      return out(leg, [x, bottom]);
+    });
+    expect(appears).toBeLessThan(to - 0.2);
+    expect(looks).toBeGreaterThan(appears + 0.4);
+    for (const foot of feet) expect(foot).toBeGreaterThan(looks - 0.1);
+    // It waits
+    const place = pose.point(nose, [2.6, 64.4], to);
+    expect(distance(pose.point(nose, [2.6, 64.4], to - 0.2), place)).toBeLessThan(0.01);
+    expect(place[0]).toBeLessThan(center(animal, to)[0] - 15);
+    expect(place[1]).toBeGreaterThan(70);
+    expect(place[1]).toBeLessThan(GROUND + 1);
   });
 
   it("FR-007: it does not roll away: nothing turns the body, and the ball stays where it is", () => {
-    const { css } = setup({ behavior: "curl" });
-    expect(keyframes(css, "rs-hh-breathe")).not.toMatch(/rotate|translate/);
-    expect(keyframes(css, "rs-hh-dome")).not.toContain("rotate");
-    const places = HOLD.map(
-      (time) => poseAt(css, "rs-hh-dome", restOf(css, "dome"), time)[0]?.args,
-    );
-    expect(new Set(places.map(String)).size).toBe(1);
+    const animal = hedgehog("curl");
+    const { pose, all, back } = animal;
+    for (const time of all) expect(turnOf(pose.matrix(".rs-hh-all", time))).toBeCloseTo(0, 6);
+    const { from, to } = closed(animal);
+    const [x, y] = center(animal, from);
+    for (const time of all.filter((t) => t >= from && t <= to)) {
+      expect(turnOf(pose.matrix(back, time))).toBeCloseTo(0, 6);
+      expect(turnOf(pose.matrix(".rs-hh-skirt", time))).toBeCloseTo(0, 6);
+      // It breathes, no more
+      expect(center(animal, time)[0]).toBeCloseTo(x, 5);
+      expect(Math.abs(center(animal, time)[1] - y)).toBeLessThan(1);
+    }
   });
 
-  it("SC-002: every motion begins and ends in the rest pose", () => {
-    const { css } = setup();
-    // The part each keyframes moves, read from the rules
-    const used = [...css.matchAll(/\.rs-hh-([\w-]+)\{animation:rs-hh-([\w-]+) /g)];
-    const defined = [...css.matchAll(/@keyframes rs-hh-([\w-]+)/g)].map((m) => m[1]);
-    expect(new Set(used.map((m) => m[2]))).toEqual(new Set(defined));
-    for (const [, part = "", name = ""] of used) {
-      const rest = restOf(css, /^f\d$/.test(part) ? "foam" : part);
-      const steps = frames(css, `rs-hh-${name}`, rest).map((frame) => effect(frame.value));
-      expect(steps.at(-1), name).toEqual(steps[0]);
-      // Walking has no pose at rest: the feet and the head are on their way at both ends
-      if (name === "step" || name === "sniff") continue;
-      expect(steps[0], name).toEqual(effect(rest));
-      // At rest until the first keyframe, and from the last one on
-      if (name === "turn" || name === "twitch") continue;
-      expect(steps[1], name).toEqual(effect(rest));
-      expect(steps.at(-2), name).toEqual(effect(rest));
+  it("SC-002: every motion begins and ends in the same pose, that without motion except while it walks", () => {
+    for (const behavior of BEHAVIORS) {
+      const { pose, own } = hedgehog(behavior);
+      expectSeamless(pose);
+      if (behavior === "forage") continue;
+      // The mantle lies still before the animal turns or curls up, and after it
+      for (const share of [0.14, 0.94])
+        for (const part of [".rs-hh-dome", ".rs-hh-cap"].map(
+          (name) => pose.all(name)[0] as Element,
+        ))
+          own(part, share * SECONDS[behavior]).forEach((n, i) =>
+            expect(n, `${part.getAttribute("class")} at ${share}`).toBeCloseTo(
+              own(part, "rest")[i] ?? Number.NaN,
+              6,
+            ),
+          );
+      for (const part of pose.all("*").filter((e) => pose.motion(e))) {
+        // A part without any width is hidden, wherever it is
+        const [rest, start] = [own(part, "rest"), own(part, 0)];
+        if (rest[0] === 0 && start[0] === 0) continue;
+        for (const [i, n] of rest.entries())
+          expect(n, `${part.getAttribute("class")} of ${behavior}`).toBeCloseTo(start[i] ?? 0, 6);
+      }
     }
   });
 
   it("FR-008: the head turns past the viewer: the snout shortens and lengthens on the other side", () => {
-    const { css } = setup({ behavior: "anoint" });
-    const snout = (time: number) => valueAt(css, "rs-hh-cone", "scaleX(1)", time);
-    const nose = (time: number) => 5.8 + valueAt(css, "rs-hh-nose", "translateX(0px)", time);
-    for (const time of TIMES) {
-      // The nose stays at the tip of the cone, all the way round
-      expect(nose(time), `nose at ${time}`).toBeGreaterThan(29 - 23.2 * snout(time) - 1.2);
-      expect(nose(time), `nose at ${time}`).toBeLessThan(29 - 23.2 * snout(time) + 1.2);
-    }
-    for (const time of TURNED) expect(snout(time)).toBeLessThan(-0.8);
-    // Real poses on the way: seen from the front it has two eyes, two ears and no profile
-    const front = [0.29, 0.83];
-    for (const time of front) {
-      expect(snout(time)).toBeCloseTo(0, 5);
-      for (const part of ["ye", "yf", "ae", "af"]) {
-        const [, width] = poseAt(css, `rs-hh-${part}`, "none", time);
-        expect(width?.args[0], `${part} at ${time}`).toBeGreaterThan(0.5);
-      }
-      const [near, far] = ["ye", "yf"].map(
-        (part) => 20.8 + (poseAt(css, `rs-hh-${part}`, "none", time)[0]?.args[0] ?? 0) - 29,
+    const { pose, all, own, face, width } = hedgehog("anoint");
+    const [snout, ...more] = pose.all(".rs-hh-turn .rs-hh-cone") as [Element, ...Element[]];
+    const nose = face(".rs-hh-n");
+    for (const time of all) {
+      for (const part of more) expect(own(part, time)).toEqual(own(snout, time));
+      // The nose stays at the tip of the snout, all the way round
+      const tip = pose.point(snout, [5.8, 64.4], time);
+      expect(distance(pose.point(nose, [5.8, 64.4], time), tip), `nose at ${time}`).toBeLessThan(
+        1.2,
       );
-      expect(near).toBeCloseTo(-(far ?? 0), 0);
+      if (isTurned(time)) expect(width(snout, time)).toBeLessThan(-0.8);
+      // It is not turned over
+      expect(Math.abs(turnOf(pose.matrix(".rs-hh-turn", time)))).toBeLessThan(15);
+    }
+    const parts = [".rs-hh-ye", ".rs-hh-yf", ".rs-hh-ae", ".rs-hh-af"].map(face);
+    // Seen from the front, on the way there and back, it has two eyes, two ears and no profile
+    for (const time of [1.16, 3.32]) {
+      expect(width(snout, time)).toBeCloseTo(0, 5);
+      for (const part of parts) expect(width(part, time)).toBeGreaterThan(0.5);
+      const [near, far] = parts.map((part) => pose.matrix(part, time, ".rs-hh-turn")[4]);
+      expect(((near ?? 0) + (far ?? 0)) / 2).toBeCloseTo(29, 0); // the middle of the head
     }
     // At the end one eye and one ear are left: those of the other side
-    for (const [part, shown] of [
-      ["ye", false],
-      ["yf", true],
-      ["ae", false],
-      ["af", true],
-    ] as const) {
-      const width = poseAt(css, `rs-hh-${part}`, "none", 0.5)[1]?.args[0] ?? Number.NaN;
-      expect(width > 0.8, part).toBe(shown);
-      if (!shown) expect(width).toBe(0);
-    }
+    expect(parts.map((part) => width(part, 2) > 0.8)).toEqual([false, true, false, true]);
+    expect([width(parts[0] as Element, 2), width(parts[2] as Element, 2)]).toEqual([0, 0]);
   });
 
   it("FR-009: the tongue comes out three times, to the back, and only while the head is turned", () => {
-    const { frame, css } = setup({ behavior: "anoint" });
-    const out = (time: number) => valueAt(css, "rs-hh-lick", "scaleX(0)", time);
-    const peaks = frames(css, "rs-hh-lick", "scaleX(0)").filter((f) => f.value === "scaleX(1)");
-    expect(peaks).toHaveLength(3);
-    for (const time of TIMES) {
-      if (out(time) > 0) expect(TURNED).toContain(time);
+    const { pose, all, own, face, width, back } = hedgehog("anoint");
+    const tongue = face(".rs-hh-tg");
+    const licks = runs(all, (time) => width(tongue, time) > 0).filter(({ is }) => is);
+    expect(licks).toHaveLength(3);
+    const bubbles = pose.all(".rs-hh-foam");
+    expect(bubbles).toHaveLength(3);
+    const line = strokesOf(tongue)[0] as Point[];
+    const [root, tip] = [line[0], line.at(-1)] as [Point, Point];
+    // It grows out of the mouth, without leaving it
+    for (const time of all)
+      expect(distance(apply(own(tongue, time), root), root)).toBeLessThan(1e-6);
+    for (const [i, { from, to }] of licks.entries()) {
+      expect(isTurned(from) && isTurned(to)).toBe(true);
+      // Each stroke ends on the spines of the back and leaves its foam there
+      const stroke = all.reduce(
+        (a, b) => (b >= from && b <= to && width(tongue, b) > width(tongue, a) ? b : a),
+        from,
+      );
+      expect(width(tongue, stroke)).toBeCloseTo(1, 2);
+      const reached = pose.point(tongue, tip, stroke);
+      expect(isInside(reached, pose.strokes(back, stroke)[0] as Point[])).toBe(true);
+      const bubble = bubbles[i] as Element;
+      expect(distance(reached, pose.point(bubble, [0, 0], "rest")), `stroke ${i + 1}`).toBeLessThan(
+        6,
+      );
+      expect(width(bubble, stroke - 0.12)).toBe(0);
+      expect(width(bubble, stroke + 0.2)).toBe(1);
+      expect(width(bubble, 3.84)).toBe(0);
+      // Small, and not at the mouth
+      expect(Number(bubble.getAttribute("r"))).toBeLessThan(3);
+      expect(bubble.closest(".rs-hh-turn")).toBeNull();
     }
-    // Pink: red well above green and blue, and light
-    expect(css).toMatch(/\.rs-hh-tg\{stroke:var\(--rs-tongue\)/);
     for (const morph of MORPHS) {
+      const shown = poseOf(setup({ morph }).frame);
       const [r, g, b] = channels(
-        setup({ morph }).frame.style.getPropertyValue("--rs-tongue").trim(),
+        shown.value(shown.all(".rs-hh-tg")[0] as Element, "stroke", 0) ?? "",
       );
       expect(r - Math.max(g, b), morph).toBeGreaterThan(60);
       expect(Math.min(g, b), morph).toBeGreaterThan(100);
     }
-    // Each stroke ends on the spines of the back and leaves its foam there
-    const tip = (/(\S+) (\S+)$/.exec(one(frame, ".rs-hh-tg").getAttribute("d") ?? "") ?? [])
-      .slice(1)
-      .map(Number) as Point;
-    for (const [i, name] of ["fa", "fb", "fc"].entries()) {
-      const stroke = peaks[i]?.at ?? Number.NaN;
-      const turn = poseAt(css, "rs-hh-turn", "none", stroke);
-      const [x, y] = apply(turn, tip, [29, 60]);
-      const place = one(frame, `.rs-hh-f${i + 1}`).parentElement?.getAttribute("transform") ?? "";
-      const [fx, fy] = apply(parse(place), [0, 0]);
-      expect(Math.hypot(x - fx, y - fy), `stroke ${i + 1}`).toBeLessThan(6);
-      const size = (time: number) => valueAt(css, `rs-hh-${name}`, "scale(0)", time);
-      expect(size(stroke - 0.03)).toBe(0);
-      expect(size(stroke + 0.05)).toBe(1);
-      expect(size(0.96)).toBe(0);
-    }
-    // A few small bubbles, none at the mouth
-    expect(all(frame, ".rs-hh-foam")).toHaveLength(3);
-    for (const bubble of all(frame, ".rs-hh-foam")) {
-      expect(Number(bubble.getAttribute("r"))).toBeLessThan(3);
-      expect(bubble.closest(".rs-hh-turn")).toBeNull();
-    }
   });
 
   it("FR-009: the feet stay where they are, and no paw is used", () => {
-    const { frame, css } = setup({ behavior: "anoint" });
-    for (const part of all(frame, ".rs-hh-under *")) {
-      for (let e: Element | null = part; e && e.tagName !== "svg"; e = e.parentElement) {
-        expect(appliedMotion(e, css)).toBeUndefined();
-      }
-    }
+    const { pose, all } = hedgehog("anoint");
+    for (const part of pose.all(".rs-hh-under *"))
+      for (const time of all) expect(pose.matrix(part, time)).toEqual(pose.matrix(part, "rest"));
   });
 
-  it("FR-010: a foot on the ground moves back at one speed, and a lifted one swings forward", () => {
-    const { css } = setup({ behavior: "forage" });
-    expect(css).toMatch(/animation:rs-hh-step calc\([^;]*\) linear infinite/);
-    const foot = (time: number) => apply(poseAt(css, "rs-hh-step", "missing", time), [0, 0]);
-    const down = TIMES.filter((time) => foot(time)[1] === 0);
-    const stance = down.filter((time) => time < 0.9);
-    expect(stance.length / TIMES.length).toBeGreaterThan(0.5); // so that two feet always carry it
-    const speeds = stance.slice(1).map((time, i) => {
-      const before = stance[i] ?? 0;
-      return (foot(time)[0] - foot(before)[0]) / (time - before);
-    });
-    for (const speed of speeds) {
-      expect(speed).toBeGreaterThan(0); // it faces left, so back is to the right
-      expect(speed).toBeCloseTo(speeds[0] ?? Number.NaN, 5);
+  it("FR-010: at least two feet carry it, and move back at one speed; a lifted one swings forward", () => {
+    const { pose, own } = hedgehog("forage");
+    const legs = pose.all(".rs-hh-leg");
+    const step = 0.01;
+    const isDown = (leg: Element, time: number) => own(leg, time)[5] === 0;
+    const speed = (own(legs[1] as Element, step)[4] - own(legs[1] as Element, 0)[4]) / step;
+    expect(speed).toBeGreaterThan(5); // it faces left, so back is to the right
+    for (const time of moments(0.8, step)) {
+      expect(legs.filter((leg) => isDown(leg, time)).length).toBeGreaterThanOrEqual(2);
+      for (const leg of legs) {
+        const way = own(leg, time + step - 1e-6)[4] - own(leg, time)[4];
+        expect(own(leg, time)[5]).toBeLessThanOrEqual(0);
+        if (isDown(leg, time) && isDown(leg, time + step - 1e-6))
+          expect(way / step, `on the ground at ${time}`).toBeCloseTo(speed, 1);
+        else if (!isDown(leg, time)) expect(way, `lifted at ${time}`).toBeLessThan(0);
+      }
     }
-    for (const time of TIMES.filter((t) => t > 0.62 && t < 0.98)) {
-      expect(foot(time)[1]).toBeLessThan(0);
-    }
+    for (const leg of legs)
+      expect(Math.min(...moments(0.8, step).map((time) => own(leg, time)[5]))).toBeLessThan(-2);
     // Nothing lifts the feet that carry it
-    expect(css).not.toMatch(/\.rs-hh-b-forage \.rs-hh-(all|under)\{/);
+    for (const time of moments(2.4))
+      expect(pose.matrix(".rs-hh-under", time)).toEqual([1, 0, 0, 1, 0, 0]);
   });
 
   it("FR-010: diagonal feet step together, half a step apart from the other two", () => {
-    const { frame, css } = setup({ behavior: "forage" });
-    const legs = all(frame, ".rs-hh-leg").map((leg) => {
-      const far = leg.matches(".rs-hh-fl");
-      const path = far ? leg : (leg.querySelector(".rs-hh-l") as Element);
-      return {
-        far,
-        fore: Number(/^M(\S+)/.exec(path.getAttribute("d") ?? "")?.[1]) < 60,
-        ...appliedMotion(leg, css),
-      };
-    });
-    for (const leg of legs) {
-      expect(leg.name).toBe("rs-hh-step");
-      expect(Math.abs(leg.delay ?? Number.NaN)).toBe(leg.far === leg.fore ? 0.4 : 0);
+    const { pose, own } = hedgehog("forage");
+    const [foreFar, hindFar, fore, hind] = pose.all(".rs-hh-leg") as [
+      Element,
+      Element,
+      Element,
+      Element,
+    ];
+    expect([foreFar, hindFar, fore, hind].map((leg) => leg.matches(".rs-hh-fl"))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    const xs = [foreFar, hindFar, fore, hind].map((leg) => pose.box(leg, "rest").x);
+    expect(xs.map((x) => x < 60)).toEqual([true, false, true, false]);
+    for (const time of moments(0.8)) {
+      expect(own(foreFar, time)).toEqual(own(hind, time));
+      expect(own(hindFar, time)).toEqual(own(fore, time));
+      expect(own(foreFar, time + 0.4)[4]).toBeCloseTo(own(fore, time)[4], 6);
     }
-    expect(legs[0]?.seconds).toBe(0.8);
   });
 
   it("FR-010: the nose stays close to the ground without touching it", () => {
-    const { frame, css } = setup({ behavior: "forage" });
+    const { pose, all, face } = hedgehog("forage");
+    const nose = face(".rs-hh-n");
+    const lows = all.map((time) => pose.box(nose, time).bottom);
+    expect(Math.max(...lows)).toBeLessThan(GROUND - 1);
+    expect(Math.min(...lows)).toBeGreaterThan(GROUND - 14);
+    expect(Math.max(...lows) - Math.min(...lows)).toBeGreaterThan(3);
     // The head and the spines on its crown go together
-    const parts = all(frame, ".rs-hh-in").map((part) => appliedMotion(part, css));
-    expect(parts).toEqual(Array(2).fill({ name: "rs-hh-sniff", seconds: 2.4, delay: 0 }));
-    const ys = TIMES.map(
-      (time) => apply(poseAt(css, "rs-hh-sniff", "missing", time), [5.8, 67.1], HEAD_ORIGIN)[1],
-    );
-    expect(Math.max(...ys)).toBeLessThan(GROUND - 1);
-    expect(Math.min(...ys)).toBeGreaterThan(GROUND - 14);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(3);
+    const [head, crown] = pose.all(".rs-hh-in") as [Element, Element];
+    for (const time of all) expect(pose.matrix(crown, time)).toEqual(pose.matrix(head, time));
   });
 
-  it("SC-002: spines and nose stay inside the frame", () => {
-    const { frame, css } = setup();
-    // The tips of the spines on the edge of the mantle, as a chain of the transforms of their groups
-    const tips = (part: string) =>
-      all(frame, `.rs-hh-${part} .rs-hh-t`).map((tip) => {
-        const spine = tip.parentElement as Element;
-        const outer = spine.parentElement as Element;
-        const mirrored = outer.parentElement?.getAttribute("transform") === "scale(-1 1)";
-        return (lie: number): Point => {
-          const local = apply(parse(`rotate(${lie}deg)`), [0, -8.8]);
-          const [x, y] = apply(parse(outer.getAttribute("transform") ?? ""), local);
-          return [mirrored ? -x : x, y];
-        };
-      });
-    for (const [part, name, spines] of [
-      ["dome", "dome", "up"],
-      ["skirt", "skirt", "up"],
-      ["dome", "bend", null],
-    ] as const) {
-      const edge = tips(part);
-      expect(edge.length).toBeGreaterThan(10);
-      for (const time of TIMES) {
-        const rest = Number.parseFloat(restOf(css, "s").slice(7));
-        const lie = spines ? valueAt(css, `rs-hh-${spines}`, restOf(css, "s"), time) : rest;
-        const pose = poseAt(css, `rs-hh-${name}`, restOf(css, part), time);
-        for (const tip of edge) {
-          const [x, y] = apply(pose, tip(lie));
-          expect(x, `${name} at ${time}`).toBeGreaterThan(0);
-          expect(x, `${name} at ${time}`).toBeLessThan(100);
-          expect(y, `${name} at ${time}`).toBeGreaterThan(0);
-        }
-      }
-    }
-    for (const [name, origin] of [
-      ["tuck", HEAD_ORIGIN],
-      ["sniff", HEAD_ORIGIN],
-      ["turn", [29, 60]],
-    ] as [string, Point][]) {
-      for (const time of TIMES) {
-        expect(apply(poseAt(css, `rs-hh-${name}`, "none", time), NOSE, origin)[0]).toBeGreaterThan(
-          0,
-        );
+  it("SC-002: everything stays inside the frame", () => {
+    for (const behavior of BEHAVIORS) {
+      const { pose } = hedgehog(behavior);
+      for (const time of moments(SECONDS[behavior], 0.1)) {
+        const { left, right, top, bottom } = pose.box(".rs-hh-all", time);
+        expect(Math.min(left, top), `${behavior} at ${time}`).toBeGreaterThan(0.6); // half the rim
+        expect(Math.max(right, bottom), `${behavior} at ${time}`).toBeLessThan(100);
       }
     }
   });
@@ -581,21 +465,20 @@ describe("Four-toed hedgehog", () => {
         expect(token(mono, name), name).toBe("var(--rs-paper)");
       }
     }
-    const { frame } = setup({ variant: "mono" });
-    // The line behind the cheek starts below the crown and stops at the chin: the head is not cut off
-    const jaw =
-      one(frame, ".rs-hh-jaw")
-        .getAttribute("d")
-        ?.match(/-?[\d.]+/g)
-        ?.map(Number) ?? [];
-    expect(jaw[1]).toBeGreaterThan(58);
+    // The line behind the cheek starts below the crown: the head is not cut off
+    const { pose, face } = hedgehog("curl");
+    expect(pose.box(face(".rs-hh-jaw"), "rest").top).toBeGreaterThan(58);
     // Spines on the outline have ink ends, those over the mantle paper ones
-    for (const row of all(frame, ".rs-hh-t")) {
-      const mantle = row.closest(".rs-hh-dome,.rs-hh-skirt,.rs-hh-cap")?.querySelector(".rs-hh-m");
-      expect(
-        row.compareDocumentPosition(mantle as Element) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    }
+    for (const [ends, over] of [
+      [".rs-hh-t", false],
+      [".rs-hh-q", true],
+    ] as const)
+      for (const end of pose.all(ends)) {
+        const mantle = end
+          .closest(".rs-hh-dome,.rs-hh-skirt,.rs-hh-cap")
+          ?.querySelector(".rs-hh-m") as Element;
+        expect(isOver(end, mantle)).toBe(over);
+      }
   });
 
   it("FR-011: the morphs: dark, light brown, white with red eyes, and a white patch", () => {
@@ -605,9 +488,10 @@ describe("Four-toed hedgehog", () => {
     expect(cinnamon).toBeGreaterThan((normal ?? 0) + 100);
     expect(albino).toBeGreaterThan((cinnamon ?? 0) + 100);
     // Red eyes in the albino only; pink noses in the pale ones
-    const redness = (hex: string) =>
-      Number.parseInt(hex.slice(1, 3), 16) - Number.parseInt(hex.slice(3, 5), 16);
+    const redness = (hex: string) => channels(hex)[0] - channels(hex)[1];
     for (const morph of MORPHS) {
+      // The spines are pale at the tip, with a dark band below it (FR-004)
+      expect(lightness(color(morph, "tip"))).toBeGreaterThan(lightness(color(morph, "spine")));
       expect(redness(color(morph, "eye")) > 80, morph).toBe(morph === "albino");
       expect(redness(color(morph, "nose")) > 40, morph).toBe(
         morph === "albino" || morph === "cinnamon",
@@ -616,10 +500,10 @@ describe("Four-toed hedgehog", () => {
       expect(color(morph, "patchb") === "var(--rs-mantle)", morph).toBe(morph !== "pinto");
     }
     // The patch is on the back, not on the crown or the hem
-    const { frame } = setup({ morph: "pinto" });
-    const patched = all(frame, ".rs-hh-p");
+    const pose = poseOf(setup({ morph: "pinto" }).frame);
+    const patched = pose.all(".rs-hh-p");
     expect(patched.length).toBeGreaterThan(8);
-    for (const part of [...patched, one(frame, ".rs-hh-pb")]) {
+    for (const part of [...patched, ...pose.all(".rs-hh-pb")]) {
       expect(part.closest(".rs-hh-dome")).toBeTruthy();
     }
   });

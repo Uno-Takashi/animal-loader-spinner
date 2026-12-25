@@ -1,21 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { AXOLOTL_INFO, AxolotlSpinner } from "../../src/amphibians/axolotl";
+import type { AxolotlBehavior } from "../../src/amphibians/axolotl";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup } from "../helpers";
+import { spinnerSetup } from "../helpers";
+import { type Time, expectSeamless, isOver, moments, poseOf, turnOf } from "../pose";
 
-// The requirements in specs/032-axolotl/spec.md that can be verified from the structure. The look is
-// verified with the videos and stills attached to the PR.
+// The requirements in specs/032-axolotl/spec.md that can be verified from the structure and from where the
+// parts are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(AxolotlSpinner);
+const posed = (behavior: AxolotlBehavior) => poseOf(setup({ behavior }).frame);
 
-/** The keyframes as a list of times (0 to 1) and declarations, in order of time. */
-function timeline(css: string, name: string): { at: number; value: string }[] {
-  return [...keyframes(css, name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)]
-    .flatMap(([, times = "", value = ""]) =>
-      times.split(",").map((time) => ({ at: Number.parseFloat(time) / 100, value })),
-    )
-    .sort((a, b) => a.at - b.at);
-}
+/** The head is drawn over the trunk and the throat. */
+const HEAD = "path.rs-ax-body:not(.rs-ax-throat *)";
 
 describe("Axolotl", () => {
   describeSpinnerContract(AxolotlSpinner, AXOLOTL_INFO, {
@@ -50,116 +47,149 @@ describe("Axolotl", () => {
   });
 
   it("FR-002: three feathery gills on each side, behind the head and off the crown, spread at rest", () => {
-    const { frame, css } = setup();
-    const gills = [...frame.querySelectorAll(".rs-ax-gill")];
-    expect(gills).toHaveLength(6);
-    expect(gills.filter((gill) => gill.closest('[transform^="matrix(-1"]'))).toHaveLength(3);
-    const head = [...frame.querySelectorAll(".rs-ax-body")].at(-1) as Element;
+    const pose = posed("gill-flick");
+    const gills = pose.all(".rs-ax-gill");
+    const [head] = pose.all(HEAD) as [Element];
+    const joints = gills.map((gill) => pose.point(gill, [0, 0], "rest")[0]);
+    expect(joints.filter((x) => x < 50)).toHaveLength(3);
+    expect(joints.filter((x) => x > 50)).toHaveLength(3);
     for (const gill of gills) {
-      const place = gill.parentElement?.getAttribute("transform") ?? "";
-      const [, x, , turn] = /^translate\((\S+) (\S+)\) rotate\((\S+?)\)/.exec(place) ?? [];
-      expect(Number(x)).toBeLessThanOrEqual(32); // the joint is at the side of the head
-      expect(Number(turn)).toBeLessThan(-10); // and the gill points outward
-      expect(gill.compareDocumentPosition(head) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const [joint, tip] = [0, -26].map((y) => Math.abs(pose.point(gill, [0, y], "rest")[0] - 50));
+      expect(joint).toBeGreaterThanOrEqual(18); // at the side of the head, which is 60 wide
+      expect(tip).toBeGreaterThan((joint ?? NaN) + 7);
+      expect(isOver(head, gill)).toBe(true);
       const feather = gill.querySelector(".rs-ax-feather")?.getAttribute("d") ?? "";
       const left = feather.match(/l-/g)?.length ?? 0;
       expect(left).toBeGreaterThanOrEqual(4);
       expect(feather.match(/l\d/g)).toHaveLength(left);
     }
-    expect(css).toMatch(/\.rs-ax-gill\{transform-origin:0px 0px\}/);
   });
 
-  it("FR-003: small eyes far apart that nothing moves or hides, on a head wider than the trunk", () => {
-    const { frame, css } = setup();
-    const eyes = [...frame.querySelectorAll(".rs-ax-eye")];
-    const x = eyes.map((eye) => Number(eye.getAttribute("cx")));
-    expect(Math.abs((x[1] ?? 0) - (x[0] ?? 0))).toBeGreaterThanOrEqual(30);
-    for (const eye of eyes) expect(Number(eye.getAttribute("r"))).toBeLessThanOrEqual(4);
-    expect(Number(frame.querySelector("ellipse.rs-ax-body")?.getAttribute("rx"))).toBeLessThan(28);
-    const rules = [...css.matchAll(/([^{}]*rs-ax-eye[^{}]*)\{([^}]*)\}/g)];
-    expect(rules).toHaveLength(1);
-    expect(rules[0]?.[2]).not.toMatch(/animation|transform|opacity/);
+  it("FR-003: a broad head, wider than the trunk, with small eyes far apart that never move or close", () => {
+    for (const { id, cycleSeconds } of AXOLOTL_INFO.behaviors) {
+      const pose = posed(id);
+      const head = pose.box(HEAD, "rest");
+      expect(head.width).toBeGreaterThan(1.4 * head.height);
+      expect(head.width).toBeGreaterThan(1.4 * pose.box("ellipse.rs-ax-body", "rest").width);
+      const eyes = pose.all(".rs-ax-eye");
+      const [left, right] = eyes.map((eye) => pose.box(eye, "rest"));
+      expect((right?.x ?? NaN) - (left?.x ?? NaN)).toBeGreaterThanOrEqual(30);
+      for (const eye of eyes) {
+        const rest = pose.box(eye, "rest");
+        expect(rest.width).toBeLessThanOrEqual(8);
+        for (const t of moments(cycleSeconds)) {
+          expect(pose.box(eye, t), `${id} at ${t}`).toEqual(rest);
+          expect(pose.opacity(eye, t)).toBe(1);
+        }
+      }
+    }
   });
 
   it("FR-004: each forefoot has four toes", () => {
-    const { frame } = setup();
-    for (const foot of frame.querySelectorAll(".rs-ax-toe")) {
-      expect(foot.getAttribute("d")?.match(/M/g)).toHaveLength(4);
-    }
+    const pose = posed("gill-flick");
+    for (const foot of pose.all(".rs-ax-toe")) expect(pose.strokes(foot, "rest")).toHaveLength(4);
   });
 
-  it("FR-005, FR-006: the gills fold fast and together, spread slowly, and rest between two flicks", () => {
-    const { css } = setup();
+  it("FR-005, FR-006, SC-001: two flicks: all gills fold fast and together, spread slowly, and rest", () => {
+    const pose = posed("gill-flick");
     const cycle = 5;
-    expect(css).not.toContain("animation-delay");
-    const REST = "transform:rotate(0deg) scale(1)";
-    const [up = [], mid = [], low = []] = ["up", "mid", "low"].map((n) =>
-      timeline(css, `rs-ax-${n}`),
-    );
-    for (const steps of [up, mid, low]) {
-      expect(steps.map((s) => s.at)).toEqual(up.map((s) => s.at));
-      expect(steps.map((s) => s.value === REST)).toEqual(up.map((s) => s.value === REST));
+    const seconds = moments(cycle, 0.01);
+    const gills = pose.all(".rs-ax-gill").map((gill) => {
+      const local = (t: Time) => pose.own(gill, t);
+      const tip = (t: Time) => {
+        const [[x, y], [u, v]] = [pose.point(gill, [0, 0], t), pose.point(gill, [0, -26], t)];
+        return { out: x < 50 ? x - u : u - x, up: y - v };
+      };
+      return {
+        joint: (t: Time) => pose.point(gill, [0, 0], t).map((n) => Math.round(n * 1e6)),
+        fold: (t: Time) => turnOf(local(t)),
+        /** How long it is seen, 1 as it is drawn. */
+        length: (t: Time) => Math.hypot(local(t)[2], local(t)[3]),
+        tip,
+        /** How far it leans outward from upright, in degrees. */
+        lean: (t: Time) => (Math.atan2(tip(t).out, tip(t).up) * 180) / Math.PI,
+      };
+    });
+    const top = gills[0] as (typeof gills)[0];
+    const most = Math.max(...seconds.map(top.fold));
+    const flicks = seconds.filter((t) => top.fold(t) > most - 1e-6);
+    expect(flicks).toHaveLength(2);
+    const [first = NaN, second = NaN] = flicks;
+    for (const t of seconds) {
+      for (const { fold, joint } of gills) {
+        expect(joint(t)).toEqual(joint(0));
+        expect(fold(t) / fold(first), `at ${t}`).toBeCloseTo(top.fold(t) / most, 5);
+      }
     }
-    const folded = up.flatMap((step, i) => (step.value === REST ? [] : [i]));
-    expect(folded).toHaveLength(2);
-    const at = (i: number) => (up[i]?.at ?? Number.NaN) * cycle;
-    for (const i of folded) {
-      expect(at(i) - at(i - 1)).toBeGreaterThanOrEqual(0.2);
-      expect(at(i) - at(i - 1)).toBeLessThanOrEqual(0.3);
-      expect(at(i + 1) - at(i)).toBeGreaterThan(1);
-      const poses = [up, mid, low].map((steps) =>
-        /rotate\(([\d.]+)deg\) scale\([\d.]+,([\d.]+)\)/
-          .exec(steps[i]?.value ?? "")
-          ?.slice(1)
-          .map(Number),
-      );
-      const turns = poses.map((pose) => pose?.[0] ?? 0);
-      const lengths = poses.map((pose) => pose?.[1] ?? 0);
-      expect(Math.min(...turns)).toBeGreaterThanOrEqual(15); // inward, more upright
-      expect(turns[0]).toBeLessThanOrEqual(22); // the top one does not cross the crown
-      expect(lengths[0]).toBeGreaterThanOrEqual(0.8);
-      expect(lengths[1]).toBeLessThan(lengths[0] ?? 0);
-      expect(lengths[2]).toBeLessThan(lengths[1] ?? 0);
-      expect(lengths[2]).toBeGreaterThan(0);
+
+    const still = seconds.filter((t) => top.fold(t) === 0);
+    for (const t of still) for (const { length } of gills) expect(length(t)).toBeCloseTo(1);
+    for (const flick of flicks) {
+      const start = still.filter((t) => t < flick).at(-1) ?? NaN;
+      expect(flick - start).toBeGreaterThanOrEqual(0.2);
+      expect(flick - start).toBeLessThanOrEqual(0.3);
+      expect((still.find((t) => t > flick) ?? NaN) - flick).toBeGreaterThan(1);
+      for (const { lean, tip } of gills) {
+        expect(lean(flick)).toBeLessThan(lean(0) - 15);
+        expect(tip(flick).out).toBeGreaterThanOrEqual(0); // not over the crown
+      }
+      for (const side of [gills.slice(0, 3), gills.slice(3)]) {
+        const [upper = NaN, middle = NaN, lowest = NaN] = side.map(({ length }) => length(flick));
+        expect(upper).toBeGreaterThanOrEqual(0.8);
+        expect(middle).toBeLessThan(upper);
+        expect(lowest).toBeLessThan(middle);
+        expect(lowest).toBeGreaterThan(0);
+      }
     }
-    const [first = 0, second = 0] = folded;
-    expect(at(second) - at(first)).toBeGreaterThanOrEqual(1.1);
-    expect(cycle - at(second) + at(first)).toBeGreaterThanOrEqual(1.1);
-    expect(at(second - 1) - at(first + 1)).toBeGreaterThan(0);
+    expect(second - first).toBeGreaterThanOrEqual(1.1);
+    expect(cycle - second + first).toBeGreaterThanOrEqual(1.1);
+    expect(still.filter((t) => t > first && t < second).length * 0.01).toBeGreaterThan(0.3);
   });
 
   it("FR-007: the mouth opens, the throat is lowest once it has started to close, and rises after it", () => {
-    const { frame, css } = setup({ behavior: "suction-feed" });
-    expect(css).toMatch(/\.rs-ax-mouth\{[^}]*transform:scaleY\(0\)/);
-    const y = (value: string) => Number(/scale\([\d.]+,(-?[\d.]+)\)/.exec(value)?.[1]);
-    const mouth = timeline(css, "rs-ax-gape");
-    const lip = timeline(css, "rs-ax-part");
-    const throat = timeline(css, "rs-ax-drop").map(({ at, value }) => ({
-      at,
-      down: Number(/translateY\((-?[\d.]+)/.exec(value)?.[1]),
-    }));
-    const open = mouth.filter((step) => y(step.value) === 1).map((step) => step.at);
-    expect(open).toHaveLength(2);
-    for (const step of mouth) {
-      if (!open.includes(step.at)) expect(y(step.value)).toBe(0);
+    const pose = posed("suction-feed");
+    const seconds = moments(3, 0.01);
+    const mouth = (t: Time) => pose.box(".rs-ax-mouth", t);
+    const lip = (t: Time) => pose.box(".rs-ax-lip", t);
+    const throat = (t: Time) => pose.point(".rs-ax-throat", [0, 0], t)[1];
+    const wide = Math.max(...seconds.map((t) => mouth(t).height));
+    expect(wide).toBeGreaterThan(12);
+    const open = seconds.filter((t) => mouth(t).height > wide - 0.01);
+    // The lip is the upper edge of the mouth while it is open, and the smile while it is closed
+    for (const t of open) {
+      for (const edge of ["top", "left", "right"] as const) {
+        expect(Math.abs(lip(t)[edge] - mouth(t)[edge]), `${edge} at ${t}`).toBeLessThan(0.3);
+      }
     }
-    // The lip is the smile while the mouth is closed, and its upper edge while it is open.
-    expect(lip.map((step) => step.at)).toEqual(mouth.map((step) => step.at));
-    for (const step of lip) expect(y(step.value) < 0).toBe(open.includes(step.at));
-    const closed = mouth.find((step) => step.at > Math.max(...open))?.at ?? 0;
-    const deepest = Math.max(...throat.map((step) => step.down));
+    const closed = seconds.filter((t) => mouth(t).height < 1e-6);
+    for (const t of ["rest" as const, 0, ...closed]) {
+      expect(mouth(t).height).toBeCloseTo(0);
+      expect(lip(t).bottom).toBeGreaterThan(lip(t).top + 3);
+      expect(lip(t).top).toBeCloseTo(60);
+    }
+
+    const last = open.at(-1) ?? NaN;
+    const shut = closed.find((t) => t > last) ?? NaN;
+    const deepest = Math.max(...seconds.map(throat));
     expect(deepest).toBeGreaterThanOrEqual(3);
-    const low = throat.filter((step) => step.down === deepest).map((step) => step.at);
-    const back = throat.find((step) => step.at > Math.max(...low))?.at ?? 0;
-    expect(Math.min(...low)).toBeGreaterThan(Math.max(...open));
-    expect(Math.min(...low)).toBeLessThan(closed);
-    expect(back).toBeGreaterThan(closed);
-    const head = [...frame.querySelectorAll(".rs-ax-body")].at(-1) as Element;
-    const opening = frame.querySelector(".rs-ax-mouth") as Element;
-    expect(head.compareDocumentPosition(opening) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    for (const rule of css.matchAll(/\.rs-ax-b-suction-feed ([^{]+)\{/g)) {
-      expect(rule[1]).toMatch(/mouth|lip|throat/);
-    }
+    expect(throat(last)).toBeGreaterThan(deepest / 2);
+    const low = seconds.find((t) => throat(t) > deepest - 1e-6) ?? NaN;
+    expect(low).toBeGreaterThan(last);
+    expect(low).toBeLessThan(shut);
+    expect(throat(shut)).toBeGreaterThan(deepest / 2);
+    expect(throat(0)).toBe(0);
+
+    expect(isOver(pose.all(".rs-ax-mouth")[0] as Element, pose.all(HEAD)[0] as Element)).toBe(true);
+    const moving = pose.all("*").filter((element) => pose.motion(element));
+    expect(moving.map((element) => element.getAttribute("class"))).toEqual([
+      "rs-ax-throat",
+      "rs-ax-mouth",
+      "rs-ax-lip",
+    ]);
+  });
+
+  it("SC-002: no motion jumps where it begins again", () => {
+    for (const { id } of AXOLOTL_INFO.behaviors) expectSeamless(posed(id));
   });
 
   it("FR-009, FR-010: mono cuts out the details, and speckles and a shiny iris only where they belong", () => {

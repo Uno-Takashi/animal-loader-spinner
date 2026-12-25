@@ -1,0 +1,459 @@
+import { describe, expect, it } from "vitest";
+import { BASE_CSS } from "../src/core/baseCss";
+import {
+  type Point,
+  apply,
+  boxOf,
+  distance,
+  eased,
+  expectPlanted,
+  expectSeamless,
+  isInside,
+  isOver,
+  moments,
+  pathStrokes,
+  poseOf,
+  range,
+  runs,
+  strokesOf,
+  times,
+  turnOf,
+} from "./pose";
+
+/** A frame as `SpinnerFrame` renders it, around the artwork and the CSS given. */
+function posed(css: string, art: string, style = "") {
+  const frame = document.createElement("span");
+  frame.innerHTML = `<svg viewBox="0 0 100 100" class="rs-svg rs-x-b-go"><style>${BASE_CSS}${css}</style>${art}</svg>`;
+  frame.setAttribute("style", style);
+  return poseOf(frame);
+}
+const RUN = (name: string, seconds = 4, easing = "linear") =>
+  `animation:${name} calc(${seconds}s / var(--rs-speed)) ${easing} infinite`;
+const DOT = `<circle class="a" r="1"/>`;
+/** Where the origin of `.a` is at a time. */
+const at = (css: string, time: number | "rest", art = DOT) =>
+  posed(css, art).point(".a", [0, 0], time);
+
+function expectPoint(actual: Point | undefined, [x, y]: Point) {
+  expect(actual?.[0]).toBeCloseTo(x, 6);
+  expect(actual?.[1]).toBeCloseTo(y, 6);
+}
+
+describe("matrix", () => {
+  it("goes through every group, inside out, with the origin of each", () => {
+    const css = ".a{transform-origin:10px 0px;transform:rotate(90deg)}.b{transform:scale(2,3)}";
+    const art = `<g transform="translate(5 7)"><g class="b">${DOT}</g></g>`;
+    // (12, 0) turns around (10, 0) to (10, 2), is scaled to (20, 6) and moved to (25, 13)
+    expectPoint(posed(css, art).point(".a", [12, 0], "rest"), [25, 13]);
+    const inside = posed(css, art).matrix(".a", "rest", ".b");
+    expectPoint(apply(inside, [12, 0]), [10, 2]);
+    expect(turnOf(inside)).toBeCloseTo(90);
+    // Its own transform alone, with its origin
+    expectPoint(apply(posed(css, art).own(".a", "rest"), [12, 0]), [10, 2]);
+    expect(() => posed(css, art).own(".a", Number.NaN)).toThrow();
+  });
+
+  it("reads the functions of the CSS and of the attribute", () => {
+    for (const [transform, point] of [
+      ["translate(3px)", [4, 1]],
+      ["translate(3px,-.5px)", [4, 0.5]],
+      ["translateX(3px) translateY(2px)", [4, 3]],
+      ["scale(2)", [2, 2]],
+      ["scaleX(-1) scaleY(3)", [-1, 3]],
+      ["skewX(45deg)", [2, 1]],
+      ["skewY(45deg)", [1, 2]],
+      ["matrix(0,1,-1,0,5,6)", [4, 7]],
+      ["translateX(calc(2 * (1px + 3px) - 1px))", [8, 1]],
+      ["none", [1, 1]],
+    ] as [string, Point][])
+      expectPoint(posed(`.a{transform:${transform}}`, DOT).point(".a", [1, 1], "rest"), point);
+    for (const [transform, point] of [
+      ["translate(3 4)", [4, 5]],
+      ["rotate(90 5 0)", [4, -4]],
+      ["matrix(-1 0 0 1 100 0)", [99, 1]],
+      ["translate(1,2)scale(2)", [3, 4]],
+    ] as [string, Point][])
+      expectPoint(
+        posed("", `<circle class="a" transform="${transform}"/>`).point(".a", [1, 1], "rest"),
+        point,
+      );
+  });
+
+  it("lets the CSS replace the attribute, and an animation replace both", () => {
+    const art = `<circle class="a" transform="translate(9 0)"/>`;
+    expectPoint(at("", "rest", art), [9, 0]);
+    expectPoint(at(".a{transform:translateX(1px)}", "rest", art), [1, 0]);
+    const css = `.a{transform:translateX(1px);${RUN("k")}}@keyframes k{0%,100%{transform:translateY(2px)}}`;
+    expectPoint(at(css, 0, art), [0, 2]);
+    expectPoint(at(css, "rest", art), [1, 0]);
+  });
+
+  it("puts an inner svg where its place and its viewBox say", () => {
+    const inner = (attributes: string) => posed("", `<svg ${attributes}>${DOT}</svg>`);
+    expectPoint(inner(`x="3" y="4" width="10" height="10"`).point(".a", [1, 1], 0), [4, 5]);
+    const box = inner(`y="17" width="100" height="40" viewBox="0 10 50 20"`);
+    expectPoint(box.point(".a", [1, 11], 0), [2, 19]);
+  });
+
+  it.each([
+    ["a unit that is missing", ".a{transform:rotate(4)}"],
+    ["another unit", ".a{transform:rotate(1turn)}"],
+    ["a percentage", ".a{transform:translateX(50%)}"],
+    ["a missing comma", ".a{transform:translate(1px 2px)}"],
+    ["a function in three dimensions", ".a{transform:rotateX(4deg)}"],
+    ["a sum without spaces", ".a{transform:translateX(calc(1px -2px))}"],
+    ["a sum of units", ".a{transform:translateX(calc(1px + 2deg))}"],
+    ["an unknown custom property", ".a{transform:translateX(var(--none))}"],
+    ["an origin in words", ".a{transform-origin:center;transform:scale(2)}"],
+    ["an offset path", ".a{offset-path:path(0)}"],
+    ["a single transform property", ".a{rotate:4deg}"],
+    ["a selector it cannot weigh", ".b > .a{transform:scale(2)}"],
+    ["a media query", "@media print{.a{transform:scale(2)}}"],
+  ])("throws on %s", (_, css) => {
+    expect(() => at(css, "rest")).toThrow();
+  });
+
+  it("throws on px and CSS functions in the attribute, and on an origin that only it would have", () => {
+    for (const transform of ["translate(1px 2px)", "translateX(1)", "rotate(4deg)", "scale(2"])
+      expect(() => at("", 0, `<g class="a" transform="${transform}"/>`), transform).toThrow();
+    const css = ".a{transform-origin:1px 1px}";
+    expect(() => at(css, 0, `<g class="a" transform="scale(2)"/>`)).toThrow(/transform-origin/);
+  });
+
+  it("throws on a time that is none, on a missing or ambiguous part and on what is not around", () => {
+    const pose = posed("", `<g class="b"/>${DOT}${DOT}`);
+    expect(() => pose.matrix(".b", NaN)).toThrow("not a time");
+    expect(() => pose.value(".b", "opacity", NaN)).toThrow("not a time");
+    expect(() => pose.matrix(".a", 0)).toThrow("2 elements are .a");
+    expect(() => pose.matrix(".c", 0)).toThrow("nothing is .c");
+    expect(() => pose.matrix(pose.all(".a")[0] as Element, 0, ".b")).toThrow("not a group around");
+    expect(() => pose.matrix(document.body, 0)).toThrow("another frame");
+  });
+});
+
+describe("motion", () => {
+  const MOVE = "@keyframes k{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}";
+  const x = (css: string, time: number) => at(css, time)[0];
+
+  it("follows period and delay, and begins again at the end of the period", () => {
+    const css = `.a{${RUN("k")};animation-delay:calc(-1s / var(--rs-speed))}${MOVE}`;
+    expect([0, 1, 2, 3, 4, 7].map((time) => x(css, time))).toEqual([4, 8, 4, 0, 4, 0]);
+    const jump = `.a{${RUN("k", 1.1)}}@keyframes k{0%{transform:translateX(0)}100%{transform:translateX(9px)}}`;
+    expect(x(jump, 3.3)).toBe(0);
+    expect(x(jump, 1.1 - 1e-7)).toBeCloseTo(9, 5);
+  });
+
+  it("takes the value of the later keyframe at its own time", () => {
+    const css = `.a{${RUN("k", 6)}}@keyframes k{0%,30%{opacity:0}30.01%,100%{opacity:1}}`;
+    const opacity = (time: number) => posed(css, DOT).opacity(".a", time);
+    expect(opacity(1.8)).toBe(0);
+    expect(opacity(6 * 0.3001)).toBe(1);
+  });
+
+  it("applies the motion of the most specific rule, then of the last", () => {
+    const css = `.rs-x-b-go .a{${RUN("k", 8)}}.a{${RUN("k")}}g .a{${RUN("k", 2)}}${MOVE}`;
+    expect(posed(css, `<g>${DOT}</g>`).motion(".a")?.seconds).toBe(8);
+    expect(posed(css.slice(css.indexOf("}") + 1), `<g>${DOT}</g>`).motion(".a")?.seconds).toBe(2);
+  });
+
+  it("eases by the shorthand, or by the keyframe a stretch begins with", () => {
+    expect(x(`.a{${RUN("k", 4, "ease-in-out")}}${MOVE}`, 0.5)).toBeCloseTo(8 * 0.12916, 3);
+    const own = MOVE.replace("(0)}", "(0);animation-timing-function:steps(1)}");
+    expect(x(`.a{${RUN("k")}}${own}`, 1.9)).toBe(0);
+    expect(x(`.a{${RUN("k")}}${own}`, 3)).toBe(4);
+  });
+
+  it("knows the easings of CSS", () => {
+    expect(eased("linear", 0.3)).toBe(0.3);
+    expect(eased("ease", 0.5)).toBeCloseTo(0.8024, 4);
+    expect(eased("ease-in", 0.5)).toBeCloseTo(0.3154, 4);
+    expect(eased("ease-out", 0.5)).toBeCloseTo(0.6846, 4);
+    expect(eased("ease-in-out", 0.5)).toBeCloseTo(0.5, 6);
+    expect(eased("cubic-bezier(.33,.67,.67,1)", 0.5)).toBeCloseTo(0.75125, 6);
+    expect([0.1, 0.5, 0.9].map((t) => eased("steps(2)", t))).toEqual([0, 0.5, 0.5]);
+    expect(eased("steps(2, start)", 0.1)).toBe(0.5);
+    for (const easing of ["bounce", "steps(0)", "cubic-bezier(1,2,3)", "cubic-bezier(2,0,0,1)", ""])
+      expect(() => eased(easing, 0.5), easing).toThrow();
+  });
+
+  it("mixes transforms function by function, also of different length", () => {
+    const from = (a: string, b: string) =>
+      posed(`.a{${RUN("k", 2)}}@keyframes k{0%{transform:${a}}100%{transform:${b}}}`, DOT);
+    // Turned by 180 degrees on the way to a whole turn: a mix of the matrices would not turn
+    expect(Math.abs(turnOf(from("rotate(0)", "rotate(360deg)").matrix(".a", 1)))).toBeCloseTo(180);
+    expectPoint(from("translateX(2px)", "translateY(4px)").point(".a", [0, 0], 1), [1, 2]);
+    expectPoint(from("none", "translateX(4px) scale(3)").point(".a", [1, 0], 1), [4, 0]);
+    // Of different kinds: by move, turn and scale
+    const mixed = from("rotate(-20deg)", "translate(0,4px) rotate(40deg) scale(3)").matrix(".a", 1);
+    expect(turnOf(mixed)).toBeCloseTo(10);
+    expect(Math.hypot(mixed[0], mixed[1])).toBeCloseTo(2);
+    expect(mixed[5]).toBeCloseTo(2);
+    // Without an area it cannot be taken apart, and the browser changes over halfway
+    const flat = from("scale(0)", "translateX(4px)");
+    expect([0.9, 1.1].map((time) => flat.point(".a", [0, 0], time)[0])).toEqual([0, 4]);
+    expect(() => from("skewX(4deg)", "scale(2)").matrix(".a", 1)).toThrow(/slanted/);
+  });
+
+  it("begins and ends with the value without motion where 0 % and 100 % do not set the property", () => {
+    const css = `.a{opacity:.2;transform:translateX(6px);${RUN("k")}}@keyframes k{50%{opacity:1;transform:translateX(0)}}`;
+    const pose = posed(css, DOT);
+    expect(pose.opacity(".a", 1)).toBeCloseTo(0.6);
+    expect(pose.point(".a", [0, 0], 1)[0]).toBeCloseTo(3);
+  });
+
+  it("leaves a property alone that the keyframes do not set", () => {
+    const css = `.a{transform:translateX(6px);${RUN("k")}}@keyframes k{0%,100%{opacity:1}}`;
+    expect(x(css, 1)).toBe(6);
+  });
+
+  it("throws on keyframes that are missing or that it cannot read", () => {
+    expect(() => at(`.a{${RUN("none")}}${MOVE}`, 0)).toThrow("@keyframes none");
+    expect(() => at(`.a{${RUN("k")} alternate}${MOVE}`, 0)).toThrow("cannot be read");
+    expect(() => at(`.a{${RUN("k")}}@keyframes k{0{transform:none}}`, 0)).toThrow(
+      "a keyframe of k",
+    );
+  });
+});
+
+describe("value and opacity", () => {
+  it("fills in custom properties where they are used, inherited and from the spinner", () => {
+    const css = ".a{fill:var(--c);stroke-width:calc(1px + var(--w,0px))}.b{--c:var(--d);--w:2px}";
+    const pose = posed(
+      css,
+      `${DOT}<g class="b"><path class="a c" d="M0 0"/></g>`,
+      "--c:#111111;--d:#222222",
+    );
+    const [first, second] = pose.all(".a") as [Element, Element];
+    expect([first, second].map((e) => pose.value(e, "fill", 0))).toEqual(["#111111", "#222222"]);
+    expect(pose.value(second, "stroke-width", 0)).toBe("calc(1px + 2px)");
+    expect(pose.value(first, "stroke", 0)).toBeUndefined();
+    expect(pose.value(second, "d", 0)).toBe("M0 0");
+  });
+
+  it("mixes numbers and colors, and nothing else", () => {
+    const pose = (a: string, b: string) =>
+      posed(`.a{${RUN("k", 2)}}@keyframes k{0%{fill:${a}}100%{fill:${b}}}`, DOT, "--c:#ff0080");
+    expect(pose("#000000", "var(--c)").value(".a", "fill", 1)).toBe("#800040");
+    expect(pose("#000000", "none").value(".a", "fill", 0)).toBe("#000000");
+    expect(() => pose("#000000", "none").value(".a", "fill", 1)).toThrow();
+    expect(() => pose("1px", "2%").value(".a", "fill", 1)).toThrow();
+    const dash = `.a{${RUN("k")}}@keyframes k{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-8px}}`;
+    expect(posed(dash, DOT).value(".a", "stroke-dashoffset", 1)).toBe("-2px");
+  });
+
+  it("multiplies the opacity of the groups, and is 0 in a group that is not displayed", () => {
+    const art = `<g class="b" opacity=".5">${DOT}</g>`;
+    expect(posed(".a{opacity:.5}", art).opacity(".a", 0)).toBe(0.25);
+    expect(posed(".b{display:none}", art).opacity(".a", 0)).toBe(0);
+  });
+});
+
+describe("outlines", () => {
+  const ends = (d: string) => pathStrokes(d).map((stroke) => stroke.at(-1));
+
+  it("follows absolute and relative commands", () => {
+    expect(pathStrokes("M1 2L3 4H5V6ZM7 8l1 1h1v1z")).toEqual([
+      [
+        [1, 2],
+        [3, 4],
+        [5, 4],
+        [5, 6],
+        [1, 2],
+      ],
+      [
+        [7, 8],
+        [8, 9],
+        [9, 9],
+        [9, 10],
+        [7, 8],
+      ],
+    ]);
+    expect(pathStrokes("m1 1 2 0m3-.5.5.5")).toEqual([
+      [
+        [1, 1],
+        [3, 1],
+      ],
+      [
+        [6, 0.5],
+        [6.5, 1],
+      ],
+    ]);
+    // After Z a new stroke begins where the last one did
+    expect(pathStrokes("M1 1h2v2zl-1 0")[1]).toEqual([
+      [1, 1],
+      [0, 1],
+    ]);
+    expect(ends("M0 0c1 1 2 1 3 0s2-1 3 0q1 1 2 0t2 0")).toEqual([[10, 0]]);
+  });
+
+  it("takes points on the curve, not its control points", () => {
+    expectPoint(pathStrokes("M0 0Q5 10 10 0")[0]?.[8], [5, 5]);
+    expectPoint(pathStrokes("M0 0C0 8 8 8 8 0")[0]?.[8], [4, 6]);
+    // S and T mirror the last control point, but only after a curve of their own kind
+    expectPoint(pathStrokes("M0 0C0 8 8 8 8 0S16-8 16 0")[0]?.[24], [12, -6]);
+    expectPoint(pathStrokes("M0 0Q5 10 10 0T20 0")[0]?.[24], [15, -5]);
+    expectPoint(pathStrokes("M0 0L10 0T20 0")[0]?.at(-9), [12.5, 0]);
+  });
+
+  it("follows arcs by their flags, with radii that are too small and a tilt", () => {
+    expectPoint(pathStrokes("M-5 0A5 5 0 0 1 5 0")[0]?.[8], [0, -5]);
+    expectPoint(pathStrokes("M-5 0A5 5 0 0 0 5 0")[0]?.[8], [0, 5]);
+    expectPoint(pathStrokes("M-5 0A1 1 0 015 0")[0]?.[8], [0, -5]);
+    // A quarter of the circle around (0, 0), the rest of it, and that of the one around (5, 5)
+    const s = Math.SQRT1_2 * 5;
+    expectPoint(pathStrokes("M5 0A5 5 0 0 1 0 5")[0]?.[8], [s, s]);
+    expectPoint(pathStrokes("M5 0A5 5 0 1 0 0 5")[0]?.[8], [-s, -s]);
+    expectPoint(pathStrokes("M5 0A5 5 0 1 1 0 5")[0]?.[8], [5 + s, 5 + s]);
+    expectPoint(pathStrokes("M0-4a2 4 90 0 1 0 4")[0]?.[8], [4, -2]);
+  });
+
+  it.each(["", "L1 1", "M1", "M1 1X2 2", "M0 0C1 1 2 2", "M0 0A1 1 0 2 1 3 3", "M0 0Z4"])(
+    'throws on the path "%s"',
+    (d) => {
+      const pose = posed("", `<path class="a" d="${d}"/>`);
+      expect(() => pose.box(".a", 0)).toThrow();
+    },
+  );
+
+  it("knows the shapes", () => {
+    const box = (shape: string) => {
+      const { left, top, right, bottom } = posed("", shape.replace(" ", ` class="a" `)).box(
+        ".a",
+        0,
+      );
+      return [left, top, right, bottom].map((n) => Math.round(n * 1e6) / 1e6);
+    };
+    expect(box(`<circle cx="5" cy="6" r="2"/>`)).toEqual([3, 4, 7, 8]);
+    expect(box(`<ellipse cx="5" cy="6" rx="2" ry="1"/>`)).toEqual([3, 5, 7, 7]);
+    expect(box(`<rect x="1" y="2" width="3" height="4"/>`)).toEqual([1, 2, 4, 6]);
+    expect(box(`<line x1="1" y1="2" x2="3" y2="0"/>`)).toEqual([1, 0, 3, 2]);
+    expect(box(`<polygon points="1,2 3,4 5,0"/>`)).toEqual([1, 0, 5, 4]);
+    expect(() => box(`<circle r="50%"/>`)).toThrow();
+    expect(() => box(`<text x="1"/>`)).toThrow("<text>");
+    const rounded = posed("", `<rect class="a" width="10" height="10" rx="2"/>`);
+    expect(rounded.box(".a", 0)).toMatchObject({ width: 10, height: 10, x: 5, y: 5 });
+    expect(
+      rounded
+        .strokes(".a", 0)
+        .flat()
+        .some(([x, y]) => x + y < 1),
+    ).toBe(false);
+  });
+
+  it("puts the outline of a group together from what is displayed in it", () => {
+    const css = ".b{transform:translateX(10px)}.c{display:none}";
+    const art = `<g class="g"><g class="b">${DOT}</g><path class="c" d="M99 99H98"/><path d="M0 0H2"/></g>`;
+    expect(posed(css, art).box(".g", 0)).toMatchObject({ left: 0, right: 11, top: -1, bottom: 1 });
+    expect(posed(css, art).box(".c", 0).right).toBe(99);
+    expect(() => posed(css, `<g class="g"><path class="c" d="M0 0"/></g>`).box(".g", 0)).toThrow();
+  });
+
+  it("follows a use to what it repeats, with the transforms of both", () => {
+    const css = ".b{transform:scale(2)}";
+    const art = `<defs><g id="d" class="b">${DOT}</g></defs><use class="u" href="#d" x="5" y="1" transform="translate(10)"/>`;
+    expect(posed(css, art).box(".u", 0)).toMatchObject({ x: 15, y: 1, width: 4 });
+    expect(() => posed(css, `<use class="u" href="#e"/>`).box(".u", 0)).toThrow("#e");
+  });
+
+  it("strokesOf: a path without its transform; isOver: what is painted later", () => {
+    const pose = posed(".b{transform:scale(2)}", `${DOT}<path class="b" d="M3 0H0V4M1 1H2"/>`);
+    const [dot, path] = [pose.all(".a")[0], pose.all(".b")[0]] as [Element, Element];
+    const [line, ...more] = strokesOf(path);
+    expect(line).toEqual([
+      [3, 0],
+      [0, 0],
+      [0, 4],
+    ]);
+    expect(more).toHaveLength(1);
+    expect(distance(line?.[0] as Point, line?.[2] as Point)).toBe(5);
+    expect(strokesOf(undefined)).toEqual([]);
+    expect([isOver(path, dot), isOver(dot, path)]).toEqual([true, false]);
+  });
+
+  it("finds no box around nothing", () => {
+    expect(() => boxOf([])).toThrow();
+  });
+
+  it("tells whether a point is inside an outline, whichever way round it is drawn", () => {
+    const square: Point[] = [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [0, 10],
+    ];
+    for (const outline of [square, [...square].reverse()]) {
+      expect(isInside([5, 4], outline)).toBe(true);
+      expect(isInside([5, 4], outline, 7)).toBe(false);
+      for (const point of [
+        [-1, 4],
+        [11, 4],
+        [5, -1],
+        [5, 11],
+      ] as Point[]) {
+        expect(isInside(point, outline)).toBe(false);
+      }
+    }
+  });
+});
+
+describe("checks over a cycle", () => {
+  it("moments: from 0 to before the end", () => {
+    expect(moments(1, 0.25)).toEqual([0, 0.25, 0.5, 0.75]);
+    expect(moments(6)).toHaveLength(120);
+    expect(() => moments(0)).toThrow();
+  });
+
+  it("times does the right matrix first", () => {
+    expectPoint(apply(times([1, 0, 0, 1, 5, 0], [2, 0, 0, 2, 0, 0]), [1, 1]), [7, 2]);
+  });
+
+  it("range: both ends included", () => {
+    expect(range(2, 4)).toEqual([2, 3, 4]);
+    expect(range(0, 0.6, 0.2)).toHaveLength(4);
+  });
+
+  it("runs: the stretches of times with the same label", () => {
+    expect(runs([0, 1, 2, 3, 4], (t) => t > 1 && t < 4)).toEqual([
+      { is: false, from: 0, to: 1 },
+      { is: true, from: 2, to: 3 },
+      { is: false, from: 4, to: 4 },
+    ]);
+  });
+
+  it("expectPlanted: a foot goes with the ground and keeps its height", () => {
+    const ground = (t: number) => -10 * t;
+    const planted = { from: 0.5, to: 1.5, slack: 0.1 };
+    expectPlanted((t) => [40 - 10 * t, 90], ground, planted);
+    expect(() => expectPlanted((t) => [40 - 9 * t, 90], ground, planted)).toThrow(/slides/);
+    expect(() => expectPlanted((t) => [40 - 10 * t, 90 - t], ground, planted)).toThrow(/height/);
+    // The pattern of the ground starts again at 1 s
+    const pattern = (t: number) => -10 * (t % 1);
+    expect(() => expectPlanted((t) => [40 - 10 * t, 90], pattern, planted)).toThrow(/slides/);
+    expectPlanted((t) => [40 - 10 * t, 90], pattern, { ...planted, repeat: 5 });
+  });
+
+  it("expectSeamless: fails for what jumps, unless it is hidden or a pattern repeats", () => {
+    const pose = (from: string, to: string, more = "") =>
+      posed(`.a{${more}${RUN("k")}}@keyframes k{0%{${from}}100%{${to}}}`, DOT);
+    expectSeamless(pose("transform:rotate(0)", "transform:rotate(360deg)"));
+    expectSeamless(pose("transform:none;opacity:0", "transform:scale(2);opacity:0"));
+    const dash = "stroke-dasharray:3 1;";
+    expectSeamless(pose("stroke-dashoffset:0", "stroke-dashoffset:-8", dash));
+    expect(() =>
+      expectSeamless(pose("stroke-dashoffset:0", "stroke-dashoffset:6", dash)),
+    ).toThrow();
+    // Three dashes and gaps: it repeats after twice their length
+    const odd = "stroke-dasharray:3 1 1;";
+    expect(() => expectSeamless(pose("stroke-dashoffset:0", "stroke-dashoffset:5", odd))).toThrow();
+    expectSeamless(pose("stroke-dashoffset:0", "stroke-dashoffset:10", odd));
+    const jump = pose("transform:none", "transform:translateX(1px)");
+    expect(() => expectSeamless(jump)).toThrow("the seam of k");
+    expect(() => expectSeamless(pose("opacity:0", "opacity:1"))).toThrow(/opacity/);
+    // Nothing left to check is not a pass
+    expect(() => expectSeamless(jump, ".a")).toThrow();
+    // With a delay the seam is at another time, and the value around it is the same
+    const late = "animation-delay:calc(-1s / var(--rs-speed))";
+    const css = `.a{${RUN("k")};${late}}@keyframes k{0%,100%{transform:none}50%{transform:scale(2)}}`;
+    expectSeamless(posed(css, DOT));
+  });
+});

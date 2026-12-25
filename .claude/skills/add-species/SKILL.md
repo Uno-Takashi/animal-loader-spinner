@@ -368,9 +368,10 @@ are declared in the call: `sameColorAs` (a morph that differs in the pattern onl
 token that repeats the primary color on purpose; the default is to point it at `var(--rs-<primary>)`).
 
 After that come the tests of this species alone. `setup(props)` renders the spinner and returns
-`{ frame, svg, css }`; it can be called several times in one test. `keyframes`, `stops`, `channels`, `lightness`,
-`expectStrictlyDecreasing` and `appliedMotion` in `tests/helpers.ts` read the CSS and the colors; look
-there before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
+`{ frame, svg, css }`; it can be called several times in one test. `poseOf(frame)` in `tests/pose.ts` says where any
+part of the drawing is at any second (`matrix`, `point`, `strokes`, `box`, `value`, `opacity`), through all the groups it is in
+and with the motion the cascade really applies; `expectPlanted` and `expectSeamless` check feet and the seam. `tests/helpers.ts`
+reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
 write it as a comment.
 

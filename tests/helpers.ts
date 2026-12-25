@@ -62,6 +62,20 @@ export function lightness(hex: string): number {
   return channels(hex).reduce((sum, channel) => sum + channel, 0);
 }
 
+/** The contrast ratio of WCAG between two `#rrggbb` colors, 1 to 21. */
+export function contrast(a: string, b: string): number {
+  const [high = 0, low = 0] = [a, b]
+    .map((hex) => {
+      const [red = 0, green = 0, blue = 0] = channels(hex).map((channel) => {
+        const v = channel / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    })
+    .sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
 /** Fails unless every value is smaller than the one before it (equal values fail too). */
 export function expectStrictlyDecreasing(values: number[]): void {
   expect(values.length).toBeGreaterThan(1);
@@ -70,9 +84,10 @@ export function expectStrictlyDecreasing(values: number[]): void {
   });
 }
 
-type Declaration = [property: string, value: string];
+export type Declaration = [property: string, value: string];
 
-function declarations(body: string): Declaration[] {
+/** The declarations of a rule or a keyframe, in the order written. */
+export function declarations(body: string): Declaration[] {
   return body
     .split(";")
     .filter((declaration) => declaration.trim() !== "")
@@ -82,13 +97,13 @@ function declarations(body: string): Declaration[] {
     });
 }
 
-interface StyleRule {
+export interface StyleRule {
   selectors: string[];
   declarations: Declaration[];
 }
 
 /** The rules outside keyframes, in source order. */
-function styleRules(css: string): StyleRule[] {
+export function styleRules(css: string): StyleRule[] {
   return [...css.replace(KEYFRAMES, "").matchAll(BLOCK)].map(([, selectors = "", body = ""]) => ({
     selectors: selectors.split(",").map((selector) => selector.trim()),
     declarations: declarations(body),
@@ -107,7 +122,7 @@ export function styleSelectors(css: string): string[] {
  * so the pose jumps at the seam of the cycle.
  */
 const MOTION =
-  /^([\w-]+) calc\(([\d.]+)s \/ var\(--rs-speed\)\) (?:linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier\([\d., -]+\)) infinite$/;
+  /^([\w-]+) calc\(([\d.]+)s \/ var\(--rs-speed\)\) (linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier\([\d., -]+\)) infinite$/;
 const DELAY = /^calc\(-([\d.]+)s \/ var\(--rs-speed\)\)$/;
 
 interface AnimatedRule {
@@ -288,6 +303,26 @@ export interface AppliedMotion {
   delay: number;
 }
 
+/** Element name, classes and `[data-name=value]`, all of them optional. */
+const COMPOUND = String.raw`(?! |$)(?:[a-z]+)?(?:\.[\w-]+|\[data-\w+=\w+\])*`;
+const SELECTOR = new RegExp(`^${COMPOUND}(?: ${COMPOUND})*$`);
+
+/**
+ * How specific a rule is for an element: of its selectors that match, the most classes and attributes, plus
+ * a hundredth for each element name; 0 if none matches. Fails for a selector made of anything else or with a
+ * combinator other than the descendant one.
+ */
+export function specificity(element: Element, rule: StyleRule): number {
+  let weight = 0;
+  for (const selector of rule.selectors) {
+    expect(selector, "a selector the cascade check cannot weigh").toMatch(SELECTOR);
+    const names = selector.match(/(?:^| )[a-z]/g)?.length ?? 0;
+    const own = (selector.match(/[.[]/g)?.length ?? 0) + names / 100;
+    if (own > weight && element.matches(selector)) weight = own;
+  }
+  return weight;
+}
+
 /**
  * The motion the cascade leaves on an element: of the rules that select it, the most specific
  * wins, and among equally specific ones the last. `undefined` if no `animation` selects it.
@@ -296,34 +331,34 @@ export interface AppliedMotion {
  * `animation-delay` applies only if it comes after the shorthand in that order; one that comes
  * before it is reset to 0 although it is there in the CSS text. That fails here, naming both rules.
  *
- * Specificity is taken as the number of classes, so a selector made of anything but classes and
- * the descendant combinator fails too (teach this function before using one in a rule with motion).
+ * A selector `specificity` cannot weigh fails too.
  */
 export function appliedMotion(element: Element, css: string): AppliedMotion | undefined {
-  const cascade: { selector: string; classes: number; property: string; value: string }[] = [];
+  const motion = easedMotion(element, css);
+  return motion && { name: motion.name, seconds: motion.seconds, delay: motion.delay };
+}
+
+/** `appliedMotion` with the easing of the shorthand. */
+export function easedMotion(
+  element: Element,
+  css: string,
+): (AppliedMotion & { easing: string }) | undefined {
+  const cascade: { selector: string; weight: number; property: string; value: string }[] = [];
   for (const rule of styleRules(css)) {
     const motion = rule.declarations.filter(
       ([property]) => property === "animation" || property === "animation-delay",
     );
     if (motion.length === 0) continue;
-    // Of a selector list, the most specific selector that matches is the one that counts
-    let selector: string | undefined;
-    let classes = 0;
-    for (const candidate of rule.selectors) {
-      expect(candidate, "a selector the cascade check cannot weigh").toMatch(
-        /^\.[\w-]+(\.[\w-]+)*( \.[\w-]+(\.[\w-]+)*)*$/,
-      );
-      const count = candidate.split(".").length - 1;
-      if (count > classes && element.matches(candidate)) [selector, classes] = [candidate, count];
-    }
-    if (selector === undefined) continue;
+    const weight = specificity(element, rule);
+    if (weight === 0) continue;
+    const selector = rule.selectors.join(",");
     // Inside one rule the declarations apply in the order they are written
-    for (const [property, value] of motion) cascade.push({ selector, classes, property, value });
+    for (const [property, value] of motion) cascade.push({ selector, weight, property, value });
   }
   // The sort is stable, so declarations of the same specificity stay in source order
-  cascade.sort((a, b) => a.classes - b.classes);
+  cascade.sort((a, b) => a.weight - b.weight);
 
-  let applied: AppliedMotion | undefined;
+  let applied: (AppliedMotion & { easing: string }) | undefined;
   let pending: { selector: string; seconds: number } | undefined;
   for (const { selector, property, value } of cascade) {
     if (property === "animation") {
@@ -331,8 +366,9 @@ export function appliedMotion(element: Element, css: string): AppliedMotion | un
         pending?.selector,
         `animation-delay reset by the animation shorthand of ${selector}`,
       ).toBeUndefined();
-      const [, name = "", seconds = ""] = MOTION.exec(value) ?? [];
-      applied = { name, seconds: Number(seconds), delay: 0 };
+      const [, name, seconds, easing] = MOTION.exec(value) ?? [];
+      if (!name || !easing) throw new Error(`an animation that cannot be read: ${value}`);
+      applied = { name, seconds: Number(seconds), delay: 0, easing };
     } else {
       pending = { selector, seconds: -Number(DELAY.exec(value)?.[1]) };
     }

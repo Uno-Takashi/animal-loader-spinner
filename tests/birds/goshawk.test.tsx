@@ -1,57 +1,80 @@
 import { describe, expect, it } from "vitest";
 import { GOSHAWK_INFO, type GoshawkBehavior, GoshawkSpinner } from "../../src/birds/goshawk";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, channels, keyframes, lightness, spinnerSetup } from "../helpers";
+import { channels, lightness, spinnerSetup } from "../helpers";
+import { type Point, type Time, expectSeamless, moments, poseOf, turnOf } from "../pose";
 
-// The requirements in specs/054-goshawk/spec.md that can be verified from the structure. The look is
-// verified with the videos and stills attached to the PR.
+// The requirements in specs/054-goshawk/spec.md that can be verified from the structure and from where the
+// parts are at a given time. The look is verified with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(GoshawkSpinner);
 
-interface Step {
-  /** Percent of the period. */
-  at: number;
-  value: string;
+const CYCLE = { "flap-glide": 3, soar: 6, "sky-dance": 4 } as const satisfies Record<
+  GoshawkBehavior,
+  number
+>;
+const BEHAVIORS = Object.keys(CYCLE) as GoshawkBehavior[];
+const MORPHS = ["normal", "juvenile", "white"] as const;
+const STEP = 0.02;
+
+function scene(behavior: GoshawkBehavior) {
+  const pose = poseOf(setup({ behavior }).frame);
+  const { own } = pose;
+  const turn = (part: Element) => (t: Time) => turnOf(own(part, t));
+  const span = (part: Element) => (t: Time) => {
+    const [a, b] = own(part, t);
+    return Math.hypot(a, b);
+  };
+  /** How the joints of one wing are turned, and how long the wing is drawn. The left one comes first. */
+  const wing = (side: 0 | 1) => {
+    const [arm, hand] = [".rs-gk-lift", ".rs-gk-hand"].map((name) => pose.all(name)[side]) as [
+      Element,
+      Element,
+    ];
+    return {
+      arm: turn(arm),
+      span: span(arm),
+      hand: turn(hand),
+      /** Between one feather of the hand and the next. */
+      fan: turn(hand.querySelector(".rs-gk-f") as Element),
+    };
+  };
+  const [tail, puff] = [".rs-gk-tail", ".rs-gk-puff"].map((name) => pose.all(name)[0]) as [
+    Element,
+    Element,
+  ];
+  return {
+    pose,
+    own,
+    times: moments(CYCLE[behavior], STEP),
+    left: wing(0),
+    right: wing(1),
+    tail: { turn: turn(tail), width: span(tail) },
+    puff: span(puff),
+  };
 }
 
-/** The keyframes as a list of times and declarations, in order of time. */
-function timeline(css: string, name: string): Step[] {
-  return [...keyframes(css, name).matchAll(/([\d.%,]+)\{([^}]*)\}/g)]
-    .flatMap(([, times = "", value = ""]) =>
-      times.split(",").map((time) => ({ at: Number.parseFloat(time), value })),
-    )
-    .sort((a, b) => a.at - b.at);
+/** The time of the largest value in each stretch of time in which a value is above a limit. */
+function peaks(times: number[], value: (t: number) => number, limit: number): number[] {
+  const found: number[] = [];
+  let up = false;
+  for (const t of times) {
+    const above = value(t) > limit;
+    if (above && !up) found.push(t);
+    else if (above && value(t) > value(found.at(-1) as number)) found[found.length - 1] = t;
+    up = above;
+  }
+  return found;
 }
 
-/** The first number in `<fn>(…)` of a declaration. Fails if it is not there. */
-function amount(value: string, fn: string): number {
-  const number = Number(new RegExp(`${fn}\\((-?[\\d.]+)`).exec(value)?.[1]);
-  expect(number, `${fn} in ${value}`).not.toBeNaN();
-  return number;
-}
-
-/** The motion of a part in a behavior: its name, and the value of one function over the cycle. */
-function motion(behavior: GoshawkBehavior, part: string, fn: string) {
-  const { frame, css } = setup({ behavior });
-  const element = frame.querySelector(`.rs-gk-${part}`);
-  expect(element, part).not.toBeNull();
-  const applied = appliedMotion(element as Element, css);
-  expect(applied, `${part} in ${behavior}`).toBeDefined();
-  const steps = timeline(css, applied?.name ?? "").map((s) => ({
-    at: s.at,
-    n: amount(s.value, fn),
-  }));
-  return { seconds: applied?.seconds ?? Number.NaN, steps };
-}
-
-const BEHAVIORS: GoshawkBehavior[] = ["flap-glide", "soar", "sky-dance"];
+const range = (values: number[]) => Math.max(...values) - Math.min(...values);
 
 describe("Goshawk", () => {
   describeSpinnerContract(GoshawkSpinner, GOSHAWK_INFO, {
     spec: "054-goshawk",
     scientificName: "Astur gentilis",
-    behaviors: { "flap-glide": 3, soar: 6, "sky-dance": 4 },
-    morphs: ["normal", "juvenile", "white"],
+    behaviors: CYCLE,
+    morphs: [...MORPHS],
     primary: "body",
     secondary: "mark",
   });
@@ -85,61 +108,50 @@ describe("Goshawk", () => {
     });
   });
 
-  it("FR-002: the tail reaches far behind the wings, has four bars, and the wing tips are the widest point", () => {
-    const { frame } = setup();
-    const ys = (part: string) => {
-      const d = frame.querySelector(`.rs-gk-${part}`)?.getAttribute("d") ?? "";
-      return [...d.matchAll(/[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]));
-    };
-    const tail = frame.querySelector(".rs-gk-tail .rs-gk-q")?.getAttribute("d") ?? "";
-    const end = Math.max(...[...tail.matchAll(/[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1])));
-    const wing = Math.max(...ys("lift .rs-gk-q"));
-    const front = Math.min(...ys("throat"));
+  it("FR-002: the tail reaches far behind the wings and has four bars, all of them behind the feet", () => {
+    const { pose } = scene("flap-glide");
+    const end = pose.box(".rs-gk-tail > .rs-gk-q", "rest").bottom;
+    const wing = pose.box(pose.all(".rs-gk-lift")[1] as Element, "rest").bottom;
+    const front = pose.box(".rs-gk-throat", "rest").top;
     expect((end - wing) / (end - front)).toBeGreaterThan(0.35);
-    const bars = (frame.querySelector(".rs-gk-bars")?.getAttribute("d") ?? "").split("M").slice(1);
+    const feet = pose.box(pose.all(".rs-gk-foot")[0] as Element, "rest").bottom;
+    const bars = pose.strokes(".rs-gk-bars", "rest");
     expect(bars).toHaveLength(4);
-    // All four clear the feet, and end inside the tail, so that in mono they do not cut it into pieces.
-    const feet = Math.max(...ys("foot"));
-    const [, x = "0", y = "0"] = /H53\.4L([\d.]+) ([\d.]+)/.exec(tail) ?? [];
     for (const bar of bars) {
-      const [, top = 0, ...rest] = (bar.match(/[\d.]+/g) ?? []).map(Number);
-      const side = 53.4 + ((Number(x) - 53.4) * (top - 52)) / (Number(y) - 52);
-      expect(top).toBeGreaterThanOrEqual(feet + 1);
-      expect(rest.at(-2)).toBeLessThan(side - 1);
+      const [x, y] = bar.at(-1) as Point;
+      expect(y).toBeGreaterThanOrEqual(feet + 1);
+      // It ends inside the tail, so that in mono it does not cut it into pieces
+      const side = 53.4 + ((58.4 - 53.4) * (y - 52)) / (74.6 - 52);
+      expect(x).toBeLessThan(side - 1);
+      expect(bar[0]?.[0]).toBeCloseTo(100 - x);
     }
   });
 
   it("FR-003: the wings are mirror images and move alike in the beats", () => {
     for (const behavior of ["flap-glide", "sky-dance"] as const) {
-      const { frame, css } = setup({ behavior });
-      const [left, right] = [...frame.querySelectorAll(".rs-gk-lift")];
-      expect(left?.outerHTML).toBe(right?.outerHTML);
-      expect(left?.parentElement?.getAttribute("transform")).toBe("matrix(-1 0 0 1 100 0)");
-      const parts = (wing?: Element) =>
-        [...(wing?.querySelectorAll("*") ?? [])].map((part) => appliedMotion(part, css));
-      expect(parts(left)).toEqual(parts(right));
+      const { pose, own } = scene(behavior);
+      const [left, right] = pose.all(".rs-gk-lift") as [Element, Element];
+      expect(left.outerHTML).toBe(right.outerHTML);
+      expect(left.parentElement?.getAttribute("transform")).toBe("matrix(-1 0 0 1 100 0)");
+      const inner = [...right.querySelectorAll("g")];
+      for (const t of moments(CYCLE[behavior])) {
+        expect(own(left, t)).toEqual(own(right, t));
+        [...left.querySelectorAll("g")].forEach((part, i) =>
+          expect(own(part, t)).toEqual(own(inner[i] as Element, t)),
+        );
+      }
     }
   });
 
-  it("FR-004: three beats, then a glide with still wings for more than a third of the cycle", () => {
-    const { steps, seconds } = motion("flap-glide", "lift", "scaleX");
-    const open = steps.filter((s) => s.n > 1).map((s) => s.at);
-    expect(open).toHaveLength(3);
-    const [first = 0, second = 0, third = 0] = open;
+  it("FR-004, SC-001: three beats, then a glide with still wings for more than a third of the cycle", () => {
+    const { times, right } = scene("flap-glide");
+    const [first = 0, second = 0, third = 0, ...more] = peaks(times, right.span, 1.01);
+    expect(third).toBeGreaterThan(second);
+    expect(more).toEqual([]);
     expect(second - first).toBeCloseTo(third - second, 1);
-    for (const [part, fn] of [
-      ["lift", "scaleX"],
-      ["lift", "rotate"],
-      ["hand", "rotate"],
-      ["f", "rotate"],
-    ] as const) {
-      const curve = motion("flap-glide", part, fn).steps;
-      const last = curve.at(-1);
-      const still = curve.filter((s) => s.n !== last?.n).at(-1);
-      const from = curve.find((s) => s.at > (still?.at ?? 0));
-      expect(from?.n, part).toBe(last?.n);
-      expect(((100 - (from?.at ?? 100)) / 100) * seconds, part).toBeGreaterThanOrEqual(1.1);
-      expect(curve[0]?.n, part).toBe(last?.n);
+    for (const [part, value] of Object.entries(right)) {
+      const moving = times.filter((t) => Math.abs(value(t) - value(0)) > 1e-6);
+      expect(3 - (moving.at(-1) ?? 3), part).toBeGreaterThanOrEqual(1.1);
     }
   });
 
@@ -148,105 +160,102 @@ describe("Goshawk", () => {
       ["flap-glide", 3],
       ["sky-dance", 2],
     ] as const) {
-      const arm = motion(behavior, "lift", "rotate").steps;
-      const span = motion(behavior, "lift", "scaleX").steps;
-      const hand = motion(behavior, "hand", "rotate").steps;
-      const fan = motion(behavior, "f", "rotate").steps;
-      const at = (steps: typeof arm, time: number) => {
-        const found = steps.filter((s) => s.at === time);
-        expect(found, `${behavior} ${time}%`).toHaveLength(1);
-        return found[0]?.n ?? Number.NaN;
-      };
-      const folds = arm.filter((s) => s.n === Math.min(...arm.map((step) => step.n)));
-      const opens = span.filter((s) => s.n > 1);
+      const { times, right } = scene(behavior);
+      const { arm, span, hand, fan } = right;
+      const folds = peaks(times, (t) => -arm(t), 18);
+      const opens = peaks(times, span, 1.01);
       expect(folds, behavior).toHaveLength(beats);
       expect(opens, behavior).toHaveLength(beats);
-      const rest = { hand: hand[0]?.n ?? Number.NaN, fan: fan[0]?.n ?? Number.NaN };
-      folds.forEach(({ at: up, n }, i) => {
-        // Folded: the arm turned forward, the hand swept back against it, its feathers closed.
-        expect(n).toBeLessThanOrEqual(-20);
-        expect(at(hand, up)).toBeGreaterThan(rest.hand + 20);
-        expect(Math.abs(at(fan, up))).toBeLessThan(Math.abs(rest.fan) / 2);
-        // Then open, wider than in the glide, and forward again at the bottom of the stroke.
-        const open = opens[i]?.at ?? Number.NaN;
+      folds.forEach((up, i) => {
+        // Folded: the arm turned forward, the hand swept back against it, its feathers closed
+        expect(arm(up)).toBeLessThan(-20);
+        expect(hand(up)).toBeGreaterThan(hand(0) + 20);
+        expect(Math.abs(fan(up))).toBeLessThan(Math.abs(fan(0)) / 2);
+        // Then open, wider than in the glide
+        const open = opens[i] as number;
         expect(open).toBeGreaterThan(up);
-        expect(open).toBeLessThan(folds[i + 1]?.at ?? 100);
-        expect(at(hand, open)).toBeLessThan(rest.hand);
-        expect(at(fan, open)).toBeLessThan(rest.fan);
-        const bottom = arm.find((s) => s.at > open);
-        expect(bottom?.n).toBeLessThan(at(arm, open) - 8);
-        expect(bottom?.n).toBeGreaterThan(n);
+        expect(open).toBeLessThan(folds[i + 1] ?? CYCLE[behavior]);
+        expect(hand(open)).toBeLessThan(hand(0));
+        expect(fan(open)).toBeLessThan(fan(0));
+        // And forward at the bottom of the stroke, still spread
+        const forward = times.find((t) => t > open && arm(t) < arm(open) - 8) as number;
+        expect(forward).toBeLessThan(folds[i + 1] ?? CYCLE[behavior]);
+        expect(hand(forward)).toBeLessThan(hand(0) + 10);
+        expect(fan(forward)).toBeLessThan(fan(0) * 0.8);
       });
-      // The joints do it: the wing is never squeezed to look short.
-      expect(Math.min(...span.map((s) => s.n))).toBeGreaterThanOrEqual(0.85);
+      // The joints do it: the wing is never squeezed to look short
+      expect(Math.min(...times.map(span))).toBeGreaterThanOrEqual(0.85);
     }
   });
 
-  it("FR-006: soaring is one full circle, flown forwards, without beats", () => {
-    const { frame, css } = setup({ behavior: "soar" });
-    const [start, end, ...rest] = timeline(css, "rs-gk-circle");
-    expect(rest).toEqual([]);
-    expect(amount(end?.value ?? "", "rotate") - amount(start?.value ?? "", "rotate")).toBe(360);
-    // Flying up the frame and turning clockwise: the center of the circle is on the bird's right.
-    const x = amount(start?.value ?? "", "translate");
-    expect(x).toBeLessThanOrEqual(-10);
-    expect(end?.value.split(" ").slice(1)).toEqual(start?.value.split(" ").slice(1));
-    // The inner wing is the right one: always shorter than the outer, and drawn in at the wrist.
-    const both = (part: string, fn: string) =>
-      [...frame.querySelectorAll(`.rs-gk-${part}`)].map((wing) =>
-        timeline(css, appliedMotion(wing, css)?.name ?? "").map((s) => amount(s.value, fn)),
-      );
-    const [left = [], right = []] = both("lift", "scaleX"); // the first is the left wing
-    expect(Math.max(...right)).toBeLessThan(Math.min(...left) - 0.1);
-    const [reach = [], tuck = []] = both("hand", "rotate");
-    expect(Math.min(...tuck)).toBeGreaterThan(Math.max(...reach));
-    // Neither beats: no joint turns by more than 10 degrees.
-    for (const turn of [...both("lift", "rotate"), reach, tuck]) {
-      expect(Math.max(...turn) - Math.min(...turn)).toBeLessThan(10);
+  it("FR-006: soaring is one full circle, flown forwards and evenly", () => {
+    const { pose, own } = scene("soar");
+    const bird = pose.all(".rs-gk-bird")[0] as Element;
+    const place = (t: number) => pose.point(bird, [50, 50], t);
+    for (const t of moments(6, 0.25)) {
+      const turned = turnOf(own(bird, t));
+      expect((((turned - t * 60) % 360) + 360 + 1) % 360, `heading at ${t}`).toBeCloseTo(1);
+      // The way it goes is the way its head points
+      const [[x, y], [u, v]] = [place(t), place(t + 0.01)];
+      const heading = (turned * Math.PI) / 180;
+      const along = (u - x) * Math.sin(heading) - (v - y) * Math.cos(heading);
+      expect(along / Math.hypot(u - x, v - y), `course at ${t}`).toBeGreaterThan(0.9);
+      expect(Math.hypot(x - 50, y - 50)).toBeGreaterThanOrEqual(10);
+      // It stays in the frame all the way round, and is not much smaller than in the other behaviors
+      const { left, top, right, bottom } = pose.box(bird, t);
+      expect(Math.min(left, top), `frame at ${t}`).toBeGreaterThan(0.3);
+      expect(Math.max(right, bottom), `frame at ${t}`).toBeLessThan(99.7);
+      expect(Math.hypot(...own(bird, t).slice(0, 2))).toBeGreaterThan(0.79);
     }
-    // The fingers of the outer wing bend up under the load, and the tail twists to both sides.
-    const splay = motion("soar", "left .rs-gk-f", "rotate").steps.map((s) => s.n);
-    expect(8 * (Math.max(...splay) - Math.min(...splay))).toBeGreaterThan(10);
-    const twist = motion("soar", "tail", "rotate").steps.map((s) => s.n);
+  });
+
+  it("FR-006: in the circle the inner wing is drawn in, the outer one spread, and neither beats", () => {
+    const { times, left, right, tail } = scene("soar");
+    // The center is on the bird's right
+    for (const t of times) {
+      expect(right.span(t), `wings at ${t}`).toBeLessThan(left.span(t) - 0.1);
+      expect(right.hand(t), `wrists at ${t}`).toBeGreaterThan(left.hand(t));
+    }
+    for (const turn of [left.arm, right.arm, left.hand, right.hand])
+      expect(range(times.map(turn))).toBeLessThan(10);
+    // The fingers of the outer wing bend up under the load, each a little more than the one before
+    expect(8 * range(times.map(left.fan))).toBeGreaterThan(10);
+    // The tail twists to both sides, and is fanned wider than in the other behaviors
+    const twist = times.map(tail.turn);
     expect(Math.min(...twist)).toBeLessThan(-5);
     expect(Math.max(...twist)).toBeGreaterThan(5);
-    // The wing tips stay in the frame all the way round.
-    const scale = amount(start?.value ?? "", "scale");
-    expect(scale).toBeGreaterThanOrEqual(0.8);
-    const tip = (97.4 - 53) * Math.max(...left) + 3;
-    const [, y = "0"] = /translate\([^,]+,([\d.]+)px/.exec(start?.value ?? "") ?? [];
-    expect(Math.hypot(tip * scale - x, -15 * scale + Number(y))).toBeLessThan(50);
-    // The tail is fanned wider than in the other behaviors.
-    const fan = (behavior: GoshawkBehavior) =>
-      motion(behavior, "tail", "scaleX").steps.map((s) => s.n);
-    expect(Math.min(...fan("soar"))).toBeGreaterThan(
-      Math.max(...fan("flap-glide"), ...fan("sky-dance")),
+    const widths = (behavior: GoshawkBehavior) => {
+      const other = scene(behavior);
+      return other.times.map(other.tail.width);
+    };
+    expect(Math.min(...widths("soar"))).toBeGreaterThan(
+      Math.max(...widths("flap-glide"), ...widths("sky-dance")),
     );
   });
 
   it("FR-007: the coverts are out and the tail is closed before the first beat and until after the last", () => {
-    const puff = motion("sky-dance", "puff", "scale").steps;
-    const tail = motion("sky-dance", "tail", "scaleX").steps;
-    const wing = motion("sky-dance", "lift", "rotate").steps;
-    const beating = wing.filter((s) => s.n !== wing[0]?.n).map((s) => s.at);
-    const full = puff.filter((s) => s.n > 1).map((s) => s.at);
-    const closed = tail.filter((s) => s.n <= 0.5).map((s) => s.at);
-    for (const held of [full, closed]) {
-      expect(held).toHaveLength(2);
-      expect(held[0]).toBeLessThan(beating[0] ?? 0);
-      expect(held[1]).toBeGreaterThan(beating.at(-1) ?? 100);
+    const { pose, times, right, tail, puff } = scene("sky-dance");
+    const beating = times.filter((t) => Math.abs(right.arm(t) - right.arm(0)) > 1);
+    const [first, last] = [beating[0], beating.at(-1)] as [number, number];
+    expect(last - first).toBeGreaterThan(2);
+    for (const t of times.filter((t) => t >= first + 0.12 && t <= last + 0.12)) {
+      expect(puff(t), `coverts at ${t}`).toBeGreaterThan(1);
+      expect(tail.width(t), `tail at ${t}`).toBeLessThan(0.52);
+      // On both sides of it
+      const [coverts, feathers] = [".rs-gk-puff", ".rs-gk-tail"].map((name) => pose.box(name, t));
+      expect(coverts?.left).toBeLessThan((feathers?.left ?? 0) - 3);
+      expect(coverts?.right).toBeGreaterThan((feathers?.right ?? 99) + 3);
     }
   });
 
-  it("FR-007: its beats are slower and deeper than those of the ordinary flight", () => {
+  it("FR-007, FR-012: its beats are slower and deeper than those of the ordinary flight", () => {
     const beat = (behavior: GoshawkBehavior) => {
-      const { seconds, steps } = motion(behavior, "lift", "scaleX");
-      const open = steps.filter((s) => s.n > 1).map((s) => s.at);
-      const sweep = motion(behavior, "lift", "rotate").steps.map((s) => s.n);
+      const { times, right } = scene(behavior);
+      const [first = 0, second = 0] = peaks(times, right.span, 1.01);
       return {
-        period: (((open[1] ?? 0) - (open[0] ?? 0)) / 100) * seconds,
-        depth: Math.max(...sweep) - Math.min(...sweep),
-        fold: Math.max(...motion(behavior, "hand", "rotate").steps.map((s) => s.n)),
+        period: second - first,
+        depth: range(times.map(right.arm)),
+        fold: Math.max(...times.map(right.hand)),
       };
     };
     const [flight, dance] = [beat("flap-glide"), beat("sky-dance")];
@@ -257,38 +266,55 @@ describe("Goshawk", () => {
   });
 
   it("FR-007, FR-011: the coverts stay folded in the other behaviors", () => {
+    for (const behavior of ["flap-glide", "soar"] as const) {
+      const { pose, puff } = scene(behavior);
+      expect(pose.motion(".rs-gk-puff")).toBeUndefined();
+      expect(puff(0)).toBeLessThan(0.3);
+    }
+  });
+
+  it("SC-002: nothing jumps at the seam", () => {
+    for (const behavior of BEHAVIORS) expectSeamless(scene(behavior).pose);
+  });
+
+  it("reduced motion: it glides in every behavior, with spread wings and folded coverts", () => {
+    const glide = scene("flap-glide");
     for (const behavior of BEHAVIORS) {
-      const { frame, css } = setup({ behavior });
-      for (const puff of frame.querySelectorAll(".rs-gk-puff")) {
-        const moves = appliedMotion(puff, css) !== undefined;
-        expect(moves).toBe(behavior === "sky-dance");
-      }
-      expect(css).toMatch(/\.rs-gk-puff\{[^}]*transform:scale\(\.2,\.5\)\}/);
+      const { left, right, tail, puff } = scene(behavior);
+      for (const wing of [left, right])
+        for (const joint of ["arm", "span", "hand", "fan"] as const)
+          expect(wing[joint]("rest"), `${behavior}: ${joint}`).toBeCloseTo(glide.right[joint](2.4));
+      expect(tail.width("rest")).toBeCloseTo(1);
+      expect(puff("rest")).toBeLessThan(0.3);
     }
   });
 
   it("FR-008: the juvenile is streaked lengthwise, the others are barred across", () => {
-    const { frame, css } = setup();
-    expect(css).toContain(".rs-gk-streak,.rs-gk-m-juvenile .rs-gk-cross{display:none}");
-    expect(css).toMatch(/\.rs-gk-m-juvenile \.rs-gk-streak\{display:inline/);
-    const d = (part: string) => frame.querySelector(`.rs-gk-${part}`)?.getAttribute("d") ?? "";
-    // The streaks are vertical lines; every bar runs from one side to the other at one height.
-    expect(d("streak")).toMatch(/^(M[\d.]+ [\d.]+V[\d.]+)+$/);
-    for (const bar of d("cross").split("M").slice(1)) {
-      const [x0 = 0, y0 = 0, ...rest] = (bar.match(/[\d.]+/g) ?? []).map(Number);
-      expect(rest.at(-1)).toBe(y0);
-      expect(x0 + (rest.at(-2) ?? 0)).toBeCloseTo(100, 5);
+    for (const morph of MORPHS) {
+      const pose = poseOf(setup({ morph }).frame);
+      expect(pose.opacity(".rs-gk-streak", 0), morph).toBe(morph === "juvenile" ? 1 : 0);
+      expect(pose.opacity(".rs-gk-cross", 0), morph).toBe(morph === "juvenile" ? 0 : 1);
+      for (const [from, to] of pose.strokes(".rs-gk-streak", "rest") as [Point, Point][]) {
+        expect(to[0]).toBe(from[0]);
+        expect(to[1] - from[1]).toBeGreaterThan(2);
+      }
+      // Every bar runs from one side to the other at one height
+      for (const bar of pose.strokes(".rs-gk-cross", "rest")) {
+        const [from, to] = [bar[0], bar.at(-1)] as [Point, Point];
+        expect(to[1]).toBe(from[1]);
+        expect(from[0] + to[0]).toBeCloseTo(100, 5);
+      }
     }
   });
 
   it("FR-009, FR-011: gray bars without rust in the adult, white coverts, yellow feet and eyes", () => {
-    const color = (morph: "normal" | "juvenile" | "white", name: string) =>
+    const color = (morph: (typeof MORPHS)[number], name: string) =>
       setup({ morph }).frame.style.getPropertyValue(`--rs-${name}`);
     for (const name of ["mark", "bar", "tail", "wing"]) {
       const [red, , blue] = channels(color("normal", name));
       expect(Math.abs(red - blue), name).toBeLessThan(0x18);
     }
-    for (const morph of ["normal", "juvenile", "white"] as const) {
+    for (const morph of MORPHS) {
       expect(lightness(color(morph, "covert"))).toBeGreaterThan(lightness(color(morph, "wing")));
       for (const name of ["iris", "gold"]) {
         const [red, green, blue] = channels(color(morph, name));
@@ -299,16 +325,20 @@ describe("Goshawk", () => {
     expect(lightness(color("normal", "cap"))).toBeLessThan(lightness(color("juvenile", "cap")));
   });
 
-  it("the white form keeps a dark edge and dark flight feathers for a white page", () => {
-    const { frame, css } = setup({ morph: "white" });
+  it("the white form keeps a dark, wider edge and dark flight feathers for a white page", () => {
+    const { frame } = setup({ morph: "white" });
     const light = (name: string) => lightness(frame.style.getPropertyValue(`--rs-${name}`));
     expect(light("edge")).toBeLessThan(light("body") - 300);
     expect(light("wing")).toBeLessThan(light("body") - 150);
-    expect(css).toMatch(/\.rs-gk-m-white \.rs-gk-q[^}]*\{stroke-width:1\.2\}/);
+    const width = (morph: (typeof MORPHS)[number]) => {
+      const pose = poseOf(setup({ morph }).frame);
+      return Number(pose.value(pose.all(".rs-gk-q")[0] as Element, "stroke-width", 0));
+    };
+    expect(width("white")).toBeCloseTo(2 * width("normal"));
   });
 
   it("FR-010: mono closes the outline in ink and cuts out the pattern", () => {
-    for (const morph of ["normal", "juvenile", "white"] as const) {
+    for (const morph of MORPHS) {
       const { style } = setup({ morph, variant: "mono" }).frame;
       const ink = ["body", "wing", "edge", "bar", "cap", "throat", "gold", "bill"];
       for (const name of ink) {
@@ -318,15 +348,14 @@ describe("Goshawk", () => {
         expect(style.getPropertyValue(`--rs-${name}`), name).toBe("var(--rs-paper)");
       }
     }
+    const { frame } = setup();
+    const pose = poseOf(frame);
     // The paper edge of the body is open at the end, so that the tail stays joined to it.
-    const hem = setup().frame.querySelector(".rs-gk-hem")?.getAttribute("d") ?? "";
-    expect(hem).not.toContain("Z");
+    const ends = pose.strokes(".rs-gk-hem", "rest").map((side) => side.at(-1) as Point);
+    expect(ends).toHaveLength(2);
+    expect((ends[1]?.[0] ?? 0) - (ends[0]?.[0] ?? 0)).toBeGreaterThan(2);
     // The white coverts have a rim of ink, so that they join the body and the tail.
-    expect(setup().css).toMatch(/\.rs-gk-cov\{stroke:var\(--rs-edge\)/);
-    const ends = hem
-      .split("M")
-      .slice(1)
-      .map((side) => Number((side.match(/[\d.]+/g) ?? []).at(-2)));
-    expect((ends[1] ?? 0) - (ends[0] ?? 0)).toBeGreaterThan(2);
+    for (const covert of pose.all(".rs-gk-cov"))
+      expect(pose.value(covert, "stroke", 0)).toBe(frame.style.getPropertyValue("--rs-edge"));
   });
 });
