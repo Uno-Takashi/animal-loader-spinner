@@ -43,7 +43,8 @@ yarn add animal-loader-spinner
   works where the runtime can require an ES module (Node.js 22.12 or later, or 20.19 or later in the 20
   line; checked on Node.js 26); on an older runtime use `await import("animal-loader-spinner")`.
 - **Types** (optional) are included. They need TypeScript 5.0 or later, with `moduleResolution` set to
-  `bundler`, `node16` or `nodenext`, and `@types/react` 18.2.6 or later.
+  `bundler`, `node16` or `nodenext`, and `@types/react` 18.2.6 or later. On TypeScript 5.0, a library that emits
+  declarations of a wrapped spinner has to import it from the package or its group, not from the path of the species.
 - **Browsers**: the current versions of Chrome, Edge, Firefox and Safari.
 
 ## Usage

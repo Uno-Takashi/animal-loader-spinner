@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Veiled chameleon (Chamaeleo calyptratus). Spec: specs/004-veiled-chameleon/spec.md
 //
 // Perched on a branch, seen from the side (head to the left). A tall crest (casque), a laterally

@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Crested gecko (Correlophus ciliatus). Spec: specs/008-crested-gecko/spec.md
 //
 // Perched on a branch, seen directly from the side (head to the right). The crest of eyelash-like

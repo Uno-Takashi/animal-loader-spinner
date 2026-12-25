@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Frilled lizard (Chlamydosaurus kingii). Spec: specs/012-frilled-lizard/spec.md
 //
 // Seen from the side (head to the right), standing on four long, slender legs. The tail is longer

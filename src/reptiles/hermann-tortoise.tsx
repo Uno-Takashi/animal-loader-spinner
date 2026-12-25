@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Hermann's tortoise (Testudo hermanni). Spec: specs/006-hermann-tortoise/spec.md
 //
 // Seen from directly above (head up). The shell is an oval, and its seams draw the 5 vertebral

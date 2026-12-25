@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Japanese mamushi (Gloydius blomhoffii). Spec: specs/028-japanese-mamushi/spec.md
 //
 // Seen from the side. A short, stout body coiled into a low pile: it runs along the ground, folds

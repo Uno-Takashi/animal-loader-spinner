@@ -105,21 +105,23 @@ first version is published that way; see `docs/publishing.md`).
 
 ## Public names
 
-| Name                                                                                              | Kind      | From           | Description                                                                                                                                               |
-| ------------------------------------------------------------------------------------------------- | --------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<Species>Spinner`                                                                                | Component | Every depth    | The spinner of each species, one per per-species spec (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, …). The full list is in the README and in `SPECIES` |
-| `<SPECIES>_INFO`                                                                                  | Constant  | Every depth    | The metadata of that species (`LEOPARD_GECKO_INFO`; [data-model.md](../data-model.md))                                                                    |
-| `<Species>Morph`, `<Species>Behavior`                                                             | Type      | Every depth    | The names of the morphs and behaviors of that species (`LeopardGeckoMorph`)                                                                               |
-| `REPTILES`                                                                                        | Constant  | Group, package | The metadata of the group's species, in spec number order                                                                                                 |
-| `ReptileSpinner`                                                                                  | Component | Group, package | Picks a species of the group with `species`. It imports every species of the group                                                                        |
-| `ReptileId`, `ReptileSpinnerByNameProps`                                                          | Type      | Group, package | The identifiers of the group's species, and the props of `ReptileSpinner`                                                                                 |
-| `SPECIES`                                                                                         | Constant  | Package        | The metadata of every species, in spec number order                                                                                                       |
-| `AnimalSpinner`                                                                                   | Component | Package        | Picks any species with `species`. It imports every species, so tree-shaking does not apply                                                                |
-| `SpeciesId`, `AnimalSpinnerByNameProps`                                                           | Type      | Package        | The identifiers of every species, and the props of `AnimalSpinner`                                                                                        |
-| `AnimalSpinnerProps`, `AnimalGroup`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type      | Group, package | The common types                                                                                                                                          |
+| Name                                                                        | Kind      | From           | Description                                                                                                                                               |
+| --------------------------------------------------------------------------- | --------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Species>Spinner`                                                          | Component | Every depth    | The spinner of each species, one per per-species spec (`LeopardGeckoSpinner`, `BeardedDragonSpinner`, …). The full list is in the README and in `SPECIES` |
+| `<SPECIES>_INFO`                                                            | Constant  | Every depth    | The metadata of that species (`LEOPARD_GECKO_INFO`; [data-model.md](../data-model.md))                                                                    |
+| `<Species>Morph`, `<Species>Behavior`                                       | Type      | Every depth    | The names of the morphs and behaviors of that species (`LeopardGeckoMorph`)                                                                               |
+| `REPTILES`                                                                  | Constant  | Group, package | The metadata of the group's species, in spec number order                                                                                                 |
+| `ReptileSpinner`                                                            | Component | Group, package | Picks a species of the group with `species`. It imports every species of the group                                                                        |
+| `ReptileId`, `ReptileSpinnerByNameProps`                                    | Type      | Group, package | The identifiers of the group's species, and the props of `ReptileSpinner`                                                                                 |
+| `SPECIES`                                                                   | Constant  | Package        | The metadata of every species, in spec number order                                                                                                       |
+| `AnimalSpinner`                                                             | Component | Package        | Picks any species with `species`. It imports every species, so tree-shaking does not apply                                                                |
+| `SpeciesId`, `AnimalSpinnerByNameProps`                                     | Type      | Package        | The identifiers of every species, and the props of `AnimalSpinner`                                                                                        |
+| `AnimalSpinnerProps`                                                        | Type      | Every depth    | The common props                                                                                                                                          |
+| `AnimalGroup`, `SpeciesInfo`, `BehaviorInfo`, `MorphInfo`, `SpinnerVariant` | Type      | Group, package | The common types                                                                                                                                          |
 
-The names of a group follow from its folder: `amphibians` would give `AMPHIBIANS`, `AmphibianSpinner` and
-`AmphibianId`.
+The names of a group come from its folder and from its singular in `src/core/groups.ts`: `amphibians` and
+`Amphibian` would give `AMPHIBIANS`, `AmphibianSpinner` and `AmphibianId`. `AnimalSpinnerProps` is exported at
+every depth, so that an app that emits declarations can name the props of a spinner it wraps.
 
 ## Props
 

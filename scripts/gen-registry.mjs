@@ -4,6 +4,9 @@
 //   node scripts/gen-registry.mjs          generate and write
 //   node scripts/gen-registry.mjs --check  without writing, check that the output for the
 //                                          registered species matches what is committed
+//   node scripts/gen-registry.mjs --check --all
+//                                          the same, and fail on a species that is not registered
+//                                          (before a release: its file is in the package already)
 //
 // Any other argument is an error, so that a mistyped --check does not write.
 //
@@ -12,7 +15,7 @@
 // be separate from the PR that registers and publishes it (the generated files do not collide
 // even when species are added in parallel). It fails if a registered species has no file.
 //
-// A species file (src/<group>/<id>.tsx), named after its id, exports these two:
+// A species file (src/<group>/<id>.tsx), named after its id, exports the type of the common props and these:
 //   export const <SPECIES>_INFO = { id, group, nameJa, nameEn, scientificName, behaviors, morphs, spec } as const satisfies SpeciesInfo;
 //   export function <Species>Spinner(props: AnimalSpinnerProps) { … }
 // The first is evaluated on its own, without the rest of the file, so it is a plain object literal: no
@@ -37,20 +40,26 @@ import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { runInNewContext } from "node:vm";
 import { format } from "oxfmt";
-import { GROUPS } from "../src/core/groups.ts";
+import { GROUPS, SINGULAR } from "../src/core/groups.ts";
 
 let check = false;
+let everySpecies = false;
 try {
   const { values } = parseArgs({
     // pnpm passes the `--` of `pnpm run registry -- --check` through as is.
     args: process.argv.slice(2).filter((arg, i) => !(i === 0 && arg === "--")),
-    options: { check: { type: "boolean", default: false } },
+    options: {
+      check: { type: "boolean", default: false },
+      all: { type: "boolean", default: false },
+    },
   });
   check = values.check;
+  everySpecies = values.all;
+  if (everySpecies && !check) throw new Error("--all goes with --check");
 } catch (error) {
   console.error(`${error.message}
 Usage: node scripts/gen-registry.mjs          generate and write
-       node scripts/gen-registry.mjs --check  check without writing`);
+       node scripts/gen-registry.mjs --check  check without writing (--all: and that every species is registered)`);
   process.exit(2);
 }
 
@@ -132,6 +141,10 @@ const all = GROUPS.flatMap((group) =>
     if (!source.includes(`export function ${component}(`)) {
       problems.push(`missing \`export function ${component}(\``);
     }
+    // Without it, an app that imports the species' path and emits declarations cannot name the props.
+    if (!source.includes('export type { AnimalSpinnerProps } from "../core/types.js";')) {
+      problems.push('missing `export type { AnimalSpinnerProps } from "../core/types.js";`');
+    }
     for (const type of [`${name}Morph`, `${name}Behavior`]) {
       if (!source.includes(`export type ${type} =`))
         problems.push(`missing \`export type ${type} =\``);
@@ -195,9 +208,9 @@ export type {
 } from "./core/types.js";
 `;
 
-/** `reptiles` → the names of what its registry exports. */
+/** The names of what the registry of a group exports. */
 function namesOf(group) {
-  const one = pascal(group.replace(/s$/, ""));
+  const one = SINGULAR[group];
   return {
     list: group.toUpperCase().replaceAll("-", "_"),
     id: `${one}Id`,
@@ -350,4 +363,5 @@ if (unregistered.length > 0) {
   console.log(
     `Species not registered yet: ${unregistered.map((s) => s.id).join(", ")} (register them with pnpm run registry)`,
   );
+  if (everySpecies) process.exit(1);
 }

@@ -241,7 +241,7 @@ describe("SPECIES", () => {
       const entry = (await import(`../src/${group}.ts`)) as Record<string, unknown>;
       const members = SPECIES.filter((s) => s.group === group);
       expect(members.length).toBeGreaterThan(0);
-      expect(entry[group.toUpperCase()]).toEqual(members);
+      expect(entry[group.toUpperCase().replaceAll("-", "_")]).toEqual(members);
       // One component per species, and the one that picks a species by name
       const components = Object.keys(entry).filter((name) => name.endsWith("Spinner"));
       expect(components).toHaveLength(members.length + 1);

@@ -97,6 +97,10 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      # The file of a species is in the package before it is registered: a release must not be cut in between.
+      - name: Check that every species is registered
+        run: pnpm run registry:check --all
+
       # Among them: CHANGELOG.md has a dated section with an entry for this version.
       - name: Test
         run: pnpm run test

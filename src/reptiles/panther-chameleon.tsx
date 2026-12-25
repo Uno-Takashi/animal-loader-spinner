@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Panther chameleon (Furcifer pardalis). Spec: specs/014-panther-chameleon/spec.md
 //
 // An adult male perched on a branch, seen from the side (head to the right). A low crest (casque)

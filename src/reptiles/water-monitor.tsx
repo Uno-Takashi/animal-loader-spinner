@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Asian water monitor (Varanus salvator). Spec: specs/030-water-monitor/spec.md
 //
 // Seen from directly above, lying along the diagonal of the frame (head toward the top right) to

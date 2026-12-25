@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Leopard gecko (Eublepharis macularius). Spec: specs/002-leopard-gecko/spec.md
 //
 // Seen from directly above (head up). The toes are drawn thin (it has no adhesive toe pads, so

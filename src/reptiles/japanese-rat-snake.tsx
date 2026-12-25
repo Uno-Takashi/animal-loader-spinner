@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Japanese rat snake (Elaphe climacophora). Spec: specs/018-japanese-rat-snake/spec.md
 //
 // The snake is seen from its back and drawn as a "line" on an open path that winds gently left

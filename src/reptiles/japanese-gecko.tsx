@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Schlegel's Japanese gecko (Gekko japonicus). Spec: specs/007-japanese-gecko/spec.md
 //
 // Clinging to a wall, seen from the back. The toe tips fan out (adhesive toe pads), the tail is

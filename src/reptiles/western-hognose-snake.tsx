@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Western hognose snake (Heterodon nasicus). Spec: specs/010-western-hognose-snake/spec.md
 //
 // Seen from directly above. A short, stout body bent into an S; at the tip of the head the upturned

@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Green tree python (Morelia viridis). Spec: specs/025-green-tree-python/spec.md
 //
 // Seen from the side, at the height of the branch. The body is draped over a horizontal branch in

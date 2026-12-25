@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Saltwater crocodile (Crocodylus porosus). Spec: specs/026-saltwater-crocodile/spec.md
 //
 // Seen from directly side-on (head on the right). The outline shows the long toothed jaws (upper

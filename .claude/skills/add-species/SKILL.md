@@ -29,8 +29,10 @@ is named after it (`bearded-dragon.tsx`); the component is PascalCase (`BeardedD
 `grep -rhoE "rs-[a-z]+-" src | sort -u`).
 
 `<group>` is the group of the animal, a folder under `src/` listed in `src/core/groups.ts` (`reptiles`). The first
-species of a new group adds the group there, and its entry and pattern to `exports` in `package.json`
-(`tests/package.test.ts` compares the two).
+species of a new group adds the group and its singular there, and its entry and pattern to `exports` in `package.json`
+(`tests/package.test.ts` compares the two). The PR that opens a group
+is not one of several in parallel: it runs `pnpm run registry` and commits the result, because the build and the
+tests need `src/<group>.ts` of every group in the list.
 
 ## 0. Workspace
 
@@ -428,7 +430,9 @@ pnpm run test            # the species list, generic component and story file te
 
 No test renders the Gallery. Look at the new species there at a small size: `gallery--small` (§6).
 
-A species becomes part of the package when it is registered, and from then on users can see it. In the
+The file of a species is in the package from the PR that adds it; its name is in the lists when it is registered.
+A release refuses to run in between (`pnpm run registry:check --all`). From the registration on, users can see it,
+and from then on users can see it. In the
 same PR, add a line to `CHANGELOG.md` under `## [Unreleased]` (create the group heading if it is not there
 yet), in words a user of the package understands:
 

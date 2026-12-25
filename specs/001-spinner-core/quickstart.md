@@ -138,7 +138,7 @@ pnpm run check:consumer --tarball .captures/pack/animal-loader-spinner-0.0.0.tgz
 npm publish .captures/pack/animal-loader-spinner-0.0.0.tgz --access public --dry-run   # never without --dry-run
 ```
 
-Expected: no finding, the two checks end with `OK`, and `npm publish --dry-run` lists the 43 files and says
+Expected: no finding, the two checks end with `OK`, and `npm publish --dry-run` lists the 83 files and says
 "(dry-run)". Each `run:` script of `.github/workflows/package-release.yml` takes its input from environment
 variables, so it can be copied into a file and run with
 `GITHUB_REF_NAME=v0.1.0 PACKAGE=animal-loader-spinner RUNNER_TEMP=<dir> bash -eo pipefail <file>`. For example, the

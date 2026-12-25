@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Loggerhead sea turtle (Caretta caretta). Spec: specs/021-loggerhead-sea-turtle/spec.md
 //
 // Seen from directly above (head up). A large head, a slightly heart-shaped reddish-brown carapace

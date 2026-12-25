@@ -71,6 +71,15 @@ const outside = edges.filter(
     !from.startsWith("registry/") &&
     !to.startsWith("core/"),
 );
+// A group's entry and its registry load the species of that group and of no other.
+const ofGroup = (from) => /^(?:registry\/)?([^/]+)\.js$/.exec(from)?.[1];
+outside.push(
+  ...edges.filter(
+    ([from, to]) =>
+      groups.some((group) => group !== ofGroup(from) && to.startsWith(`${group}/`)) &&
+      groups.includes(ofGroup(from)),
+  ),
+);
 for (const [from, to] of outside) failures.push(`dist/${from} loads dist/${to}`);
 if (!edges.some(([from]) => from.startsWith(`${groups[0]}/`))) {
   failures.push("no import of a species' file was seen, so what it loads was not checked");

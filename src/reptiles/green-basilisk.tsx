@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Plumed basilisk (Basiliscus plumifrons). Spec: specs/022-green-basilisk/spec.md
 //
 // Seen from directly side-on (head on the right). The artwork is the rest pose: sitting on a branch

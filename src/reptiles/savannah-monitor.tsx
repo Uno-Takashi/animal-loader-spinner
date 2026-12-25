@@ -1,6 +1,8 @@
 import { SpinnerFrame } from "../core/SpinnerFrame.js";
 import type { Palette, AnimalSpinnerProps, SpeciesInfo } from "../core/types.js";
 
+export type { AnimalSpinnerProps } from "../core/types.js";
+
 // Savannah monitor (Varanus exanthematicus). Spec: specs/024-savannah-monitor/spec.md
 //
 // Seen from directly above (head up). Stocky for a monitor: a wide head with a short blunt snout,
