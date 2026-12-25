@@ -10,6 +10,8 @@ the same pull request.
 Nothing here is done by an agent on its own. An agent never runs `npm login` or `npm publish`, never asks
 for or stores an npm token, and never reads `~/.npmrc`. It prepares the release pull request and, after
 asking, pushes the tag; publishing happens in the workflow or, for the first version, at the owner's hands.
+The steps of a release, one by one, are the skill
+[`release`](../.claude/skills/release/SKILL.md); this file is what that skill rests on.
 
 ## Contents
 
@@ -30,8 +32,11 @@ asking, pushes the tag; publishing happens in the workflow or, for the first ver
 | GitHub release | The tarball the workflow packed from the tag (the very file it published; for `0.1.0`, a second packing of the same commit, since that version is published by hand), with the version's section of `CHANGELOG.md` as the notes | The same workflow, after npm has the version | Nobody after the tag |
 | Catalog, <https://uno-takashi.github.io/reptiles-spinner/> | Storybook with every species | `Storybook / Deploy` on every push to `main` that touches the package | Nobody |
 
-The release workflow is added by its own pull request. Until it is on `main`, steps 1 to 3 below can be
-taken and step 4 onwards cannot.
+What `Package / Release` checks, what it refuses and why it has two jobs is in
+[`.github/AGENTS.md`](../.github/AGENTS.md). In short: a tag is released only when it is `v` + the version
+in `package.json`, the version is `X.Y.Z`, the commit is on `main` and `CHANGELOG.md` has the version's
+section; every check runs on the tagged commit before the approval is asked for; and a run can be repeated,
+because a version npm already has is not published again.
 
 Versions follow Semantic Versioning; what counts as a patch, a minor and a breaking change is in
 [`specs/001-spinner-core/contracts/public-api.md`](../specs/001-spinner-core/contracts/public-api.md)
@@ -116,9 +121,10 @@ What it needs:
   only this about which file that is: when a workflow reaches the publish command through `workflow_call`,
   or is started with `workflow_dispatch`, "validation checks the calling workflow's name instead of the
   workflow that actually contains the publish command". So the publish step stays in `package-release.yml`
-  itself and the run is started by the tag and nothing else, which leaves one file name in play. That a
-  run started by a tag is matched on the file that holds the publish step is what this implies, not
-  something the page states; the first version published by the workflow is what confirms it.
+  itself and the run is started by the tag and nothing else, which leaves one file name in play. The page
+  does not state that a run started by a tag is matched on that file, but it works: the owner's package
+  `mirabox-streamdock-plugin-skills` published its 0.2.0 this way on 2026-12-25 (a `v*` tag, the publish
+  step in the tagged workflow file, the environment `npm`, no token), with provenance.
 - That file is not renamed. "Existing trusted publisher connections cannot be changed": a new file name
   means deleting the trusted publisher and creating it again.
 
@@ -207,6 +213,15 @@ Repository **Settings**, **Environments**, **New environment**, name `npm`. Then
 - **Deployment branches**: choose **Selected branches and tags**, then **Add deployment branch or tag
   rule**, ref type **Tag**, name pattern `v*`. A job that runs from anything but a version tag cannot use
   the environment.
+- Leave **Prevent self-review** off. The tag is pushed with the owner's credentials, and with it on, the
+  person who started a run cannot approve it.
+
+The same from the command line, and the commands that show what is set, are in
+[`.github/AGENTS.md`](../.github/AGENTS.md) ("One-time repository settings").
+
+Create it before the first tag is pushed. "Running a workflow that references an environment that does not
+exist will create an environment with the referenced name", and that environment "will not have any
+protection rules": the publishing job would then run with nobody approving it.
 
 ([Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments))
 The trusted publisher of step 5 names this environment. npm's page describes the field in one line ("If
@@ -260,7 +275,10 @@ npm logout
 Then check it ([How to verify a release](#how-to-verify-a-release)), and let the release go on: the tag
 `v0.1.0` is pushed, and the publishing job of `Package / Release` waits for the owner's approval of the
 deployment to `npm` like any other (step 2). Once approved it finds `0.1.0` on npm, does not publish again,
-and creates the GitHub release with the tarball and the changelog section.
+and creates the GitHub release with the tarball and the changelog section. The run also says, as a notice
+or a warning on its page, whether the tarball it packed is byte for byte the file on npm. (In the Dev
+Container, two separate clones of the same commit pack to the same bytes; whether the runner's build does
+too is what that line reports.)
 
 ### 4. Nothing, until the second version is ready
 
@@ -291,9 +309,24 @@ The owner answers the question "push the tag?" and approves the deployment to `n
 ```bash
 npm view reptiles-spinner@<V> version dist.tarball dist.shasum
 npm view reptiles-spinner dist-tags.latest            # <V>
-npm view reptiles-spinner@<V> dist.attestations       # nothing for 0.1.0 (published by hand); set from the second version on
+npm view reptiles-spinner@<V> dist.attestations       # nothing for 0.1.0 (published by hand); from the second version on,
+                                                      # a url and provenance: { predicateType: 'https://slsa.dev/provenance/v1' }
 sha1sum .captures/release/reptiles-spinner-<V>.tgz    # equals dist.shasum, when the tarball was packed here
 ```
+
+The GitHub release, once the workflow has run (`gh` on the host):
+
+```bash
+gh release view v<V> --json name,isDraft,isPrerelease,assets --jq '{name, isDraft, isPrerelease, assets: [.assets[].name]}'
+dir="$(mktemp -d)" && gh release download v<V> --dir "$dir" && sha1sum "$dir"/*.tgz   # equals dist.shasum
+```
+
+Neither a draft nor a pre-release, one asset `reptiles-spinner-<V>.tgz`, and its SHA-1 is the one npm
+reports. For a version published by hand the two files were packed apart and may differ; the run says
+which it is.
+
+npm may need a few minutes before it shows a version it has accepted ("Your package is being processed and
+may take a few minutes to become available"). Repeat the commands before calling it a failure.
 
 Signatures and provenance, in a new directory outside the repository. Use npm there, not pnpm: under the
 repository's release-age rule pnpm refuses a version that was published minutes ago.
@@ -302,13 +335,18 @@ repository's release-age rule pnpm refuses a version that was published minutes 
 dir="$(mktemp -d)" && cd "$dir" && npm init -y >/dev/null
 npm install --ignore-scripts reptiles-spinner@<V> react react-dom
 npm audit signatures
+npm audit signatures --json --include-attestations | jq -r '.verified[] | select(.name == "reptiles-spinner") | .attestations.url'
 node -e 'const { renderToString } = require("react-dom/server"); const { createElement } = require("react"); const { LeopardGeckoSpinner } = require("reptiles-spinner"); console.log(renderToString(createElement(LeopardGeckoSpinner)).length, "characters")'
 ```
 
 `npm audit signatures` checks the registry's signature of every installed package and "will also verify the
 provenance attestations of downloaded packages"
 ([npm audit](https://docs.npmjs.com/cli/v12/commands/npm-audit/),
-[Verifying registry signatures](https://docs.npmjs.com/verifying-registry-signatures)).
+[Verifying registry signatures](https://docs.npmjs.com/verifying-registry-signatures)). Its summary counts
+every installed package together ("4 packages have verified registry signatures", "3 packages have verified
+attestations"), and React has attestations of its own, so the count does not say whether `reptiles-spinner` is
+among them. The line after it does: it prints the attestation's URL when `reptiles-spinner` itself is
+verified, and nothing for a version published by hand.
 
 Then open <https://www.npmjs.com/package/reptiles-spinner> and look at the page itself: the picture shows,
 the links open, the install commands are there, and the "not on npm yet" note is gone. Whether npmjs.com
