@@ -1,6 +1,6 @@
 ---
 name: add-animal
-description: Use when one animal is to be investigated and brought into animal-loader-spinner, from only its name ("add an axolotl", "look into X as a spinner", "is X a good candidate", "〇〇を追加して", "〇〇を調べて入れて", "次の動物を入れて"). The flow from the name to a merged spinner - which species it is, what is really known about its behavior, morphology, morphs and legal status, whether a loop of it reads at small size and differs from what is there, drawn alternatives for the owner, then the build with the skill add-species and an independent review. When the spec is already written, or for a change to existing art, use add-species directly.
+description: Use when one animal is to be investigated and brought into animal-loader-spinner, from only its name ("add an axolotl", "look into X as a spinner", "is X a good candidate", "〇〇を追加して", "〇〇を調べて入れて", "次の動物を入れて"). The flow from the name to a merged spinner - which species it is, what is really known about its behavior, morphology and morphs, whether a loop of it reads at small size and differs from what is there, drawn alternatives for the owner, then the build with the skill add-species and an independent review. When the spec is already written, or for a change to existing art, use add-species directly.
 ---
 
 # Add an animal (animal-loader-spinner)
@@ -50,13 +50,8 @@ names (ウーパールーパー for the axolotl): add by hand what people in Jap
   other name is evidence for a relative, not for this species.
 - The group is the class people look it up under (woodlice are not insects). A new group is opened in this PR
   (AGENTS.md, "Adding a species").
-- Note the legal status in Japan with its source. It does not forbid a drawing. Tell the owner if the animal is
-  regulated.
-  - 特定外来生物: <https://www.env.go.jp/nature/intro/2outline/list.html>
-  - 特定動物: <https://www.env.go.jp/nature/dobutsu/aigo/1_law/sp-list.html>
-  - CITES: <https://checklist.cites.org/>. 種の保存法: the list of 国内希少野生動植物種 for a Japanese species; for a
-    foreign one, start from CITES Appendix I. A site that refuses
-    automated access is opened in a browser by a person, or the status is reported as not checked.
+- The legal status plays no part. CITES and the rules on keeping or trading an animal are about specimens, not about
+  drawings: a regulated species is as welcome as any other, and there is nothing to look up or to report.
 
 ## 2. Behavior
 
@@ -127,6 +122,8 @@ follows from the answer, not from what is easy to draw.
 - A morph changes colors and pattern, not the shape. Sexes and life stages of the wild type are the exception
   (`add-species`, "Rules for morphs"). Breeds that differ in shape need the owner's decision.
 - Write down the eye color of each morph: leucistic and albino differ there.
+- Check what a trade name means in this species, in Japanese too: a yellow axolotl is a ゴールデンアルビノ, and the plain
+  アルビノ is a white one.
 
 ## 5. Fit
 
@@ -147,7 +144,7 @@ Compare with the behaviors in the tables of `README.md` and answer each in a sen
 - **Change the plan** when another behavior of the same animal does better. Say what changed and why.
 - **Stop** when neither exists. Report what was looked for, and offer the closest animal that would work.
 
-Ask the owner only for what is theirs: which of two equal species, a regulated or disliked animal, breeds of
+Ask the owner only for what is theirs: which of two equal species, an animal many people dislike, breeds of
 different shape, a new group whose name is not obvious. Give the finding and a recommendation, and put the question in
 a paragraph of its own.
 
@@ -162,6 +159,9 @@ first drawn on a horizontal branch, and was redrawn because it is an animal that
 - If two views are defensible, **draw both and let the owner pick**: rough SVG with the signature motion, in color on
   light and in mono on dark, and at 32 px, side by side on one private page (an artifact), with one sentence each on
   what it shows best and what it costs. Offer 2–3, with a recommendation.
+- **What footage shows from the chosen side decides how each part moves.** Look at the frames part by part before
+  drawing: the axolotl's six gills were first all shortened alike, while on film the top pair stands up and stays long
+  and only the lowest disappears behind the head.
 - Look at the neighbors: 30 animals from above in the same pose are hard to tell apart.
 
 ## 8. Build
@@ -187,6 +187,8 @@ Follow `add-species` from §0 to §7. What the research adds to it:
   | A body that bends like a bow while it rolls (crocodile)              | The body keeps the shape it has in the animal            |
   | A head that flips over (hognose snake)                               | A turn has in-between poses that are real                |
   | Dark rims around a closed eye (leopard gecko)                        | What lies under a moving part does not show at its edge  |
+  | A silhouette that falls apart in mono (axolotl)                      | A paper-colored line ends inside the shape               |
+  | Two mouths while one fades into the other (axolotl)                  | One shape turns into the other                           |
   | A tail that is still hooked after the feet have left (crested gecko) | Contacts end and begin in the order the spec gives       |
 
 ## 9. Review
