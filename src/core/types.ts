@@ -30,8 +30,8 @@ export interface ReptileSpinnerProps<
   loading?: boolean;
   /**
    * Side of the square. Numbers are px; strings are CSS lengths (a positive number with `%` or a
-   * CSS length unit, or a `calc()`, `min()`, `max()`, `clamp()` or `var()` expression). Anything
-   * else gives the default, `64`.
+   * CSS length unit other than `lh`, or a `calc()`, `min()`, `max()`, `clamp()` or `var()`
+   * expression). Anything else gives the default, `64`.
    */
   size?: number | string;
   /** Color or mono. Defaults to `"color"`. */
