@@ -5,14 +5,12 @@ import {
   HoneyBeeSpinner,
 } from "../../src/insects/honey-bee";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, chroma, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Pose,
   type Time,
   distance,
-  expectInFrame,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -275,14 +273,6 @@ describe("Western honey bee", () => {
       expect(isOver(pose.all(".rs-hy-leg")[0] as Element, scenery)).toBe(true);
   });
 
-  it("SC-002: everything is inside the frame at any time, and no motion jumps at the seam", () => {
-    for (const { id, cycleSeconds } of BEHAVIORS) {
-      const pose = posed(id);
-      expectSeamless(pose);
-      expectInFrame(pose, cycleSeconds);
-    }
-  });
-
   it("FR-010: mono draws bee and scenery in ink, and cuts out eyes, rings and the edges of the wings", () => {
     const [ink, paper] = ["#112233", "#ddeeff"];
     const behavior = "flower-visit";
@@ -317,12 +307,12 @@ describe("Western honey bee", () => {
     expect(Math.min(red, green) - blue).toBeGreaterThan(100);
     expect(chroma(carniolan.body)).toBeLessThan(60);
     for (const part of ["body", "fuzz"] as const) {
-      expect(lightness(dark[part])).toBeLessThan(lightness(carniolan[part]));
-      expect(lightness(carniolan[part])).toBeLessThan(lightness(italian[part]));
+      expect(channelSum(dark[part])).toBeLessThan(channelSum(carniolan[part]));
+      expect(channelSum(carniolan[part])).toBeLessThan(channelSum(italian[part]));
     }
     for (const { body, tail, head, legs, band, hair } of [italian, carniolan, dark]) {
       expect(contrast(band, body)).toBeGreaterThan(1.8);
-      expect(lightness(tail)).toBeLessThan(lightness(body));
+      expect(channelSum(tail)).toBeLessThan(channelSum(body));
       expect(contrast(hair, tail)).toBeGreaterThan(3);
       for (const part of [body, head, legs]) {
         expect(contrast(part, "#ffffff")).toBeGreaterThan(1.9);

@@ -5,6 +5,7 @@ import {
 } from "../../src/reptiles/japanese-rat-snake";
 import { describeSpinnerContract } from "../contract";
 import { channels, chroma, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { type Point, distance, moments, poseOf, quantity, strokesOf } from "../pose";
 
 // The requirements in specs/018-japanese-rat-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -49,6 +50,11 @@ describe("Japanese rat snake", () => {
     secondary: "stripe",
     paper: ["stripe", "eye", "bark"],
     paperOf: { albino: ["eye", "bark"] },
+    unread: ".rs-jr-head", // on an offset-path
+    // The body is dashes of a line that is longer than the frame, see FR-017, and all that is left in slither.
+    // At the seam it has moved up the line by one pair of bends, and the line down by as much, see FR-003
+    leavesFrame: ".rs-jr-ln,.rs-jr-b-slither",
+    jumps: ".rs-jr-run,.rs-jr-ln",
   });
 
   describe("Shape", () => {
@@ -280,6 +286,46 @@ describe("Japanese rat snake", () => {
       // Fully out only for two short moments
       expect(flick).toContain("25%,31%,75%,81%{transform:scaleX(1)}");
     });
+  });
+
+  it("FR-017: the visible stretch of the body, and the head at the end of it, stay inside the frame", () => {
+    for (const { id, cycleSeconds } of JAPANESE_RAT_SNAKE_INFO.behaviors) {
+      const { frame } = setup({ behavior: id });
+      const pose = poseOf(frame);
+      const lines = pose.all(".rs-jr-ln");
+      const number = (part: Element | string, property: string, time: number | "rest") =>
+        quantity(pose.value(part, property, time) ?? "").n;
+      // How far the head reaches from its place on the track. In climb the tongue stays in
+      const parts = pose.all(`.rs-jr-head path:not(${id === "climb" ? ".rs-jr-tongue" : "g"})`);
+      const reach = Math.max(
+        ...parts.flatMap((part) => strokesOf(part).flat()).map((p) => distance(p, [0, 0])),
+      );
+      /** Fails if a circle around a point of the track leaves the frame. */
+      const expectInside = (point: Point | undefined, radius: number, what: string) => {
+        for (const n of point ?? [Number.NaN]) {
+          expect(n - radius, what).toBeGreaterThanOrEqual(0);
+          expect(n + radius, what).toBeLessThanOrEqual(100);
+        }
+      };
+      for (const time of ["rest" as const, ...moments(cycleSeconds)]) {
+        const [track = []] = pose.strokes(lines[0] as Element, time);
+        // The bends are all alike, so a share of the length is the same share of the points
+        const at = (share: number) => track[Math.round(share * (track.length - 1))];
+        for (const line of lines) {
+          const start = -number(line, "stroke-dashoffset", time);
+          const dashes = (pose.value(line, "stroke-dasharray", time) ?? "").split(" ");
+          const length = dashes.slice(0, -1).reduce((sum, dash) => sum + quantity(dash).n, 0);
+          for (let i = 0; i <= 20; i++)
+            expectInside(
+              at((start + (length * i) / 20) / 400),
+              number(line, "stroke-width", time) / 2,
+              `${line.getAttribute("class")} at ${time}`,
+            );
+        }
+        const head = at(number(".rs-jr-head", "offset-distance", time) / 100);
+        expectInside(head, reach, `head at ${time}`);
+      }
+    }
   });
 
   describe("Colors and morphs", () => {

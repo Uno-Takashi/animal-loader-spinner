@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { GOLDEN_HAMSTER_INFO, GoldenHamsterSpinner } from "../../src/mammals/golden-hamster";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { channels, channelSum, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
   type Time,
   boxOf,
   distance,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -126,6 +125,8 @@ describe("Golden hamster", () => {
       banded: ["eye", "inner", "line", "edge", "disc", "mark"],
       sable: ["ring", "inner", "line", "edge", "disc"],
     },
+    // The wheel has turned by whole ribs
+    jumps: ".rs-gh-spin",
   });
 
   it("FR-001: each behavior shows its own drawing and hides the other", () => {
@@ -196,11 +197,6 @@ describe("Golden hamster", () => {
       toe: 2,
       "prop dish": 1,
     });
-  });
-
-  it("SC-002: nothing but the ribs of the wheel is in another place at the seam of the cycle", () => {
-    expectSeamless(runner().pose, ".rs-gh-spin");
-    expectSeamless(eater().pose);
   });
 
   it("FR-002, FR-012: the wheel is wide, and the hamster is at its bottom, upright, with a straight back", () => {
@@ -441,12 +437,12 @@ describe("Golden hamster", () => {
       const [red, green] = channels(color(morph, "eye"));
       expect(red - green > 80, morph).toBe(morph === "white");
     }
-    expect(lightness(color("sable", "body"))).toBeLessThan(260);
+    expect(channelSum(color("sable", "body"))).toBeLessThan(260);
     // The belly of the sable is dark too: only the rings are pale.
-    const pale = (part: string) => lightness(color("sable", part));
+    const pale = (part: string) => channelSum(color("sable", part));
     expect(pale("light") - pale("body")).toBeLessThan(60);
     expect(pale("ring") - pale("body")).toBeGreaterThan(300);
-    expect(lightness(color("white", "body"))).toBeGreaterThan(720);
+    expect(channelSum(color("white", "body"))).toBeGreaterThan(720);
     expect(token({ morph: "white" }, "edge")).toMatch(/^#/);
   });
 });

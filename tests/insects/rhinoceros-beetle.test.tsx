@@ -5,7 +5,7 @@ import {
 } from "../../src/insects/rhinoceros-beetle";
 import type { RhinocerosBeetleBehavior } from "../../src/insects/rhinoceros-beetle";
 import { describeSpinnerContract } from "../contract";
-import { contrast, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { contrast, channelSum, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -14,8 +14,6 @@ import {
   apply,
   boxOf,
   distance,
-  expectInFrame,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -68,6 +66,8 @@ describe("Japanese rhinoceros beetle", () => {
     primary: "body",
     secondary: "horn",
     paper: ["line", "sap"],
+    // A wing appears and goes under the closed case, see SC-002
+    jumps: ".rs-rb-w1,.rs-rb-w2",
   });
 
   it("FR-002: the horn of the head forks twice into four tips and is what reaches farthest", () => {
@@ -251,10 +251,6 @@ describe("Japanese rhinoceros beetle", () => {
     }
   });
 
-  it.each(BEHAVIORS)("$id: nothing leaves the frame", ({ id, cycleSeconds }) => {
-    expectInFrame(posed(id), cycleSeconds);
-  });
-
   it("FR-008: the cases rise first, the wings unfold; the cases close first, the wings are tucked in slowly", () => {
     const pose = posed("wing-spread");
     const seconds = moments(5, 0.01);
@@ -331,8 +327,7 @@ describe("Japanese rhinoceros beetle", () => {
     order.slice(1).forEach((part, i) => expect(isOver(part, order[i] as Element)).toBe(true));
   });
 
-  it("SC-002: every motion ends where it began, and a wing appears and goes only under the closed case", () => {
-    for (const { id } of BEHAVIORS) expectSeamless(posed(id), ".rs-rb-w1,.rs-rb-w2");
+  it("SC-002: a wing appears and goes only under the closed case", () => {
     const pose = posed("wing-spread");
     const cover = [own(".rs-rb-e1 path:first-child"), `${TRUNK} > .rs-rb-body`].map(
       (part) => pose.strokes(part, 0)[0] as Point[],
@@ -431,11 +426,11 @@ describe("Japanese rhinoceros beetle", () => {
 
   it("FR-011: the morphs differ in lightness", () => {
     const light = (morph: "normal" | "red" | "black", part: string) =>
-      lightness(paintOf(poseOf(setup({ morph }).frame), own(part)));
+      channelSum(paintOf(poseOf(setup({ morph }).frame), own(part)));
     for (const morph of ["normal", "red", "black"] as const) {
       // Dark, but none so dark that it is lost on the dark background (#0d1117)
       const horn = light(morph, ".rs-rb-dark");
-      expect(horn).toBeGreaterThan(lightness("#0d1117") + 90);
+      expect(horn).toBeGreaterThan(channelSum("#0d1117") + 90);
       expect(horn).toBeLessThan(light(morph, ".rs-rb-body"));
     }
     expect(light("black", ".rs-rb-body")).toBeLessThan(light("normal", ".rs-rb-body"));

@@ -4,7 +4,7 @@ import {
   ChineseSoftshellTurtleSpinner,
 } from "../../src/reptiles/chinese-softshell-turtle";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, lightness, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/020-chinese-softshell-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -501,7 +501,7 @@ describe("Chinese softshell turtle", () => {
         expect(r, token).toBeGreaterThan(g);
         expect(g, token).toBeGreaterThan(b);
       }
-      expect(lightness(value("skin"))).toBeGreaterThan(lightness(value("shell")));
+      expect(channelSum(value("skin"))).toBeGreaterThan(channelSum(value("shell")));
       // Reddish eyes
       const [r, g, b] = rgb("eye");
       expect(r).toBeGreaterThan(g * 2);

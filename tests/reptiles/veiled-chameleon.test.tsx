@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { VEILED_CHAMELEON_INFO, VeiledChameleonSpinner } from "../../src/reptiles/veiled-chameleon";
 import type { VeiledChameleonMorph } from "../../src/reptiles/veiled-chameleon";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { keyframes, channelSum, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/004-veiled-chameleon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -224,7 +224,7 @@ describe("Veiled chameleon", () => {
       // The patches are a pink that differs from the tongue color and is not too close to white
       // (the outline does not dissolve into a white background)
       expect(tFlesh).not.toBe(flesh);
-      expect(lightness(tFlesh ?? "")).toBeLessThan(0xe0 * 3);
+      expect(channelSum(tFlesh ?? "")).toBeLessThan(0xe0 * 3);
       // The patch parts have no rules for motion or color change
       const { css } = setup({ morph: "translucent", behavior: "display" });
       expect(css).not.toMatch(/\.rs-vc-b-[a-z-]+ [^{]*\.rs-vc-(patch|shin|foot)/);

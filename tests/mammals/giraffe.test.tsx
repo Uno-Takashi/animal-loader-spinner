@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { GIRAFFE_INFO, GiraffeSpinner } from "../../src/mammals/giraffe";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   boxOf,
   distance,
-  expectInFrame,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -52,6 +50,8 @@ describe("Giraffe", () => {
     primary: "body",
     secondary: "patch",
     paper: ["ear", "eye", "lip", "patch", "wave"],
+    // While it drinks the tongue stays in the mouth, see FR-005
+    leavesFrame: ".rs-gc-b-drink .rs-gc-to",
   });
 
   it("FR-002: the neck is long, and its three pieces and the head all move", () => {
@@ -78,7 +78,7 @@ describe("Giraffe", () => {
       const coat = poseOf(setup({ morph }).frame);
       const [dark, body] = [paintOf(coat, ".rs-gc-dk"), paintOf(coat, ".rs-gc-f:not(.rs-gc-fa *)")];
       expect(contrast(dark, body), morph).toBeGreaterThan(3);
-      expect(lightness(dark), morph).toBeLessThan(lightness(body) / 2);
+      expect(channelSum(dark), morph).toBeLessThan(channelSum(body) / 2);
     }
   });
 
@@ -284,7 +284,7 @@ describe("Giraffe", () => {
       return {
         width: Number.parseFloat(pose.value(patch, "stroke-width", "rest") ?? ""),
         jagged: /\d/.test(pose.value(patch, "stroke-dasharray", "rest") ?? ""),
-        light: lightness(color),
+        light: channelSum(color),
       };
     });
     type Edge = (typeof edges)[0];
@@ -295,10 +295,9 @@ describe("Giraffe", () => {
     expect(masai.light).toBeLessThan(Math.min(nubian.light, reticulated.light));
   });
 
-  it("SC-001: no motion jumps where it begins again, and the head moves smoothly", () => {
+  it("SC-001: the head moves smoothly, over the seam too", () => {
     for (const behavior of BEHAVIORS) {
       const pose = poseIn(behavior);
-      expectSeamless(pose);
       const muzzle = muzzleOf(pose);
       for (const time of TIMES)
         expect(
@@ -306,11 +305,5 @@ describe("Giraffe", () => {
           `${behavior} at ${time}`,
         ).toBeLessThan(7);
     }
-  });
-
-  it.each(BEHAVIORS)("SC-001: nothing leaves the frame in %s", (behavior) => {
-    // In drink the tongue stays in the mouth (FR-005)
-    const except = behavior === "drink" ? ".rs-gc-to" : undefined;
-    expectInFrame(poseIn(behavior), SECONDS, { except });
   });
 });

@@ -14,8 +14,6 @@ import {
   apply,
   boxOf,
   distance,
-  expectInFrame,
-  expectSeamless,
   moments,
   poseOf,
   range,
@@ -256,14 +254,6 @@ describe("Moon jellyfish", () => {
       const p = pose("pulse", id);
       const ring = p.value(p.all(".rs-mj-ho")[0] as Element, "stroke", 0) ?? "";
       expect(contrast(ring, p.value(half(p, CROWN, "left"), "fill", 0) ?? "")).toBeGreaterThan(1.6);
-    }
-  });
-
-  it("FR-011: nothing jumps at the seam and nothing leaves the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      const p = pose(behavior);
-      expectSeamless(p);
-      expectInFrame(p, CYCLES[behavior]);
     }
   });
 });

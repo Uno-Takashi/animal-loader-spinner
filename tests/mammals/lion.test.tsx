@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { LION_INFO, type LionMorph, LionSpinner } from "../../src/mammals/lion";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
   boxOf,
   dashesOf,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   isInside,
   moments,
   paintOf,
@@ -79,15 +77,7 @@ describe("Lion", () => {
     primary: "body",
     secondary: "mane",
     paper: ["edge", "eye", "line", "lock", "mouth", "tongue", "tooth"],
-  });
-
-  it.each(BEHAVIORS)("SC-002: %s goes on without a jump", (behavior) => {
-    expectSeamless(body(behavior).pose);
-  });
-
-  it.each(BEHAVIORS)("SC-004: %s stays inside the frame", (behavior) => {
-    const { pose, seconds } = body(behavior);
-    expectInFrame(pose, seconds, { except: ".rs-li-gr", overshoot: -0.5 });
+    leavesFrame: ".rs-li-gr", // the ground runs on
   });
 
   it("FR-001: the head is to the right of the tail, and the mouth in front of the mane", () => {
@@ -236,7 +226,7 @@ describe("Lion", () => {
 
   it("FR-009: the colors of the morphs", () => {
     const BODY = ".rs-li-f:not(.rs-li-far *)";
-    const light = (morph: LionMorph, part: string) => lightness(colorOf(morph, part));
+    const light = (morph: LionMorph, part: string) => channelSum(colorOf(morph, part));
     expect(light("dark-mane", ".rs-li-mn")).toBeLessThan(0.8 * light("male", ".rs-li-mn"));
     expect(light("white", BODY)).toBeGreaterThan(light("male", BODY));
     // Leucism, not albinism: nose, eye and mouth keep their pigment

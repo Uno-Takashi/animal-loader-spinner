@@ -3,7 +3,7 @@ import { AXOLOTL_INFO, AxolotlSpinner } from "../../src/amphibians/axolotl";
 import type { AxolotlBehavior } from "../../src/amphibians/axolotl";
 import { describeSpinnerContract } from "../contract";
 import { channels, spinnerSetup, tokenOf } from "../helpers";
-import { type Time, expectSeamless, isOver, moments, paintOf, poseOf, turnOf } from "../pose";
+import { type Time, isOver, moments, paintOf, poseOf, turnOf } from "../pose";
 
 // The requirements in specs/032-axolotl/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -191,10 +191,6 @@ describe("Axolotl", () => {
       "rs-ax-mouth",
       "rs-ax-lip",
     ]);
-  });
-
-  it("SC-002: no motion jumps where it begins again", () => {
-    for (const { id } of AXOLOTL_INFO.behaviors) expectSeamless(posed(id));
   });
 
   it("FR-009, FR-010: speckles and a shiny iris only where they belong", () => {

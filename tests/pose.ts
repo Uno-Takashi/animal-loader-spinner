@@ -57,7 +57,7 @@ interface Quantity {
 }
 
 /** A number with its unit; `calc()` is worked out. */
-function quantity(text: string): Quantity {
+export function quantity(text: string): Quantity {
   const plain = QUANTITY.exec(text.trim());
   if (plain) return { n: Number(plain[1]), unit: plain[2] ?? "" };
   const fail = () => new Error(`a value that cannot be read: ${text}`);
@@ -613,6 +613,8 @@ export interface Pose {
   painted(target: Target, time: Time): Box | undefined;
   /** A property of the element itself, with `var()` filled in. Not inherited; `transform` is for `matrix`. */
   value(target: Target, property: string, time: Time): string | undefined;
+  /** `value`, or what the element inherits from the groups around it. */
+  inherited(target: Target, property: string, time: Time): string | undefined;
   /** How opaque an element is with every group around it; 0 if one of them is not displayed. */
   opacity(target: Target, time: Time): number;
   /** The motion the cascade leaves on an element, if any. */
@@ -892,9 +894,8 @@ export function poseOf(frame: HTMLElement): Pose {
     return product;
   };
 
-  /** A property with what is inherited from the groups around the element. */
-  const inherited = (element: Element, property: string, time: Time): string | undefined => {
-    for (let e: Element | null = element; e && e !== frame; e = e.parentElement) {
+  const inherited = (target: Target, property: string, time: Time): string | undefined => {
+    for (let e: Element | null = one(target); e && e !== frame; e = e.parentElement) {
       const found = value(e, property, time);
       if (found !== undefined && found !== "inherit") return found;
     }
@@ -960,6 +961,7 @@ export function poseOf(frame: HTMLElement): Pose {
     matrix,
     painted,
     opacity,
+    inherited,
     own: (target, time) => {
       check(time);
       return own(one(target), time);
@@ -1031,7 +1033,7 @@ export function runs<T>(times: number[], label: (time: number) => T) {
 
 /** The length after which the dashes of a line repeat, in the coordinates it is drawn in. */
 function dashLength(pose: Pose, line: Target, time: Time): number {
-  const dashes = (pose.value(line, "stroke-dasharray", time) ?? "").split(/[\s,]+/);
+  const dashes = (pose.value(line, "stroke-dasharray", time) ?? "").split(/[\s,]+(?![^(]*\))/);
   // With an odd number of dashes, dashes and gaps change places from one repetition to the next
   return dashes.reduce((sum, dash) => sum + quantity(dash).n, 0) * (1 + (dashes.length % 2));
 }
@@ -1124,6 +1126,31 @@ export function expectPlanted(
     if (repeat) slip -= Math.round(slip / repeat) * repeat;
     expect(Math.abs(slip), `slides at ${time}`).toBeLessThan(slack);
     expect(Math.abs(v - y), `height at ${time}`).toBeLessThan(slack);
+  }
+}
+
+/**
+ * Fails unless the animal is seen in the frame at 0 s (what a user sees first) and at rest (what a user sees under
+ * reduced motion): what is painted in its main color at rest, at least half opaque, has to cover 2 percent of the
+ * frame, each part taken as its box. `color` is what the `color` prop was set to.
+ */
+export function expectSeen(pose: Pose, color: string, except?: string): void {
+  const body = pose
+    .all(SHAPES.join())
+    .filter((shape) =>
+      ["fill", "stroke"].some((paint) => pose.inherited(shape, paint, "rest") === color),
+    )
+    .filter((shape) => !(except && shape.closest(except)));
+  for (const time of ["rest", 0] as const) {
+    let area = 0;
+    for (const shape of body) {
+      const box = pose.painted(shape, time);
+      if (!box || pose.opacity(shape, time) < 0.5) continue;
+      const width = Math.min(box.right, 100) - Math.max(box.left, 0);
+      const height = Math.min(box.bottom, 100) - Math.max(box.top, 0);
+      area += Math.max(width, 0) * Math.max(height, 0);
+    }
+    expect(area / 100, `percent of the frame in the main color at ${time}`).toBeGreaterThan(2);
   }
 }
 

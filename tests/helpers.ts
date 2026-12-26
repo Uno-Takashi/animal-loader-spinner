@@ -67,10 +67,13 @@ export function channels(hex: string): [number, number, number] {
   return [r, g, b];
 }
 
-/** The sum of the channels of a `#rrggbb` color: larger is lighter. */
-export function lightness(hex: string): number {
+/** The sum of the channels of a `#rrggbb` color, 0 to 765: larger is lighter. For 0 to 1 see `luminance`. */
+export function channelSum(hex: string): number {
   return channels(hex).reduce((sum, channel) => sum + channel, 0);
 }
+
+/** @deprecated The old name of `channelSum`, for branches that began with it. To be removed after them. */
+export const lightness = channelSum;
 
 /** How vivid a `#rrggbb` color is: its largest channel less the smallest; 0 for a gray. */
 export function chroma(hex: string): number {

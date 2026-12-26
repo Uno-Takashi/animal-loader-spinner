@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../../src/insects/hercules-beetle";
 import type { HerculesBeetleBehavior } from "../../src/insects/hercules-beetle";
 import { describeSpinnerContract } from "../contract";
-import { contrast, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { contrast, channelSum, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Pose,
@@ -10,8 +10,6 @@ import {
   apply,
   boxOf,
   distance,
-  expectInFrame,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -309,14 +307,6 @@ describe("Hercules beetle", () => {
     for (const t of seconds) expect(horn(pose)(t)).toBeCloseTo(horn(pose)("rest"));
   });
 
-  it("SC-002: nothing leaves the frame, and no motion jumps where it begins again", () => {
-    for (const { id, cycleSeconds } of BEHAVIORS) {
-      const pose = posed(id);
-      expectSeamless(pose);
-      expectInFrame(pose, cycleSeconds, { overshoot: -1 });
-    }
-  });
-
   it("FR-009: one male and nothing else: two horns, one eye, no rival", () => {
     const pose = posed("pincer");
     expect(own(pose, ".rs-hb-head")).toHaveLength(1);
@@ -414,7 +404,7 @@ describe("Hercules beetle", () => {
     const token = (props: Parameters<typeof setup>[0], name: string) =>
       tokenOf(setup(props).frame, name);
     const [olive, dark] = (["normal", "dark"] as const).map((morph) =>
-      lightness(paintOf(poseOf(setup({ morph }).frame), ".rs-hb-case:not(.rs-hb-edge *)")),
+      channelSum(paintOf(poseOf(setup({ morph }).frame), ".rs-hb-case:not(.rs-hb-edge *)")),
     ) as [number, number];
     expect(olive - dark).toBeGreaterThan(200);
     for (const name of ["horn", "edge", "fur", "line", "shine", "bark"]) {

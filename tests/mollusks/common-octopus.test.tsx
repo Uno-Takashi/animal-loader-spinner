@@ -6,14 +6,12 @@ import {
   CommonOctopusSpinner,
 } from "../../src/mollusks/common-octopus";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, chroma, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Pose,
   type Time,
   distance,
-  expectInFrame,
-  expectSeamless,
   paintOf,
   poseOf,
   range,
@@ -110,7 +108,7 @@ describe("Common octopus", () => {
       for (const behavior of BEHAVIORS) {
         const p = pose(behavior, morph);
         for (const t of ["rest", 0, 3] as const) {
-          const [near, far] = [NEAR, FAR].map((part) => lightness(paintOf(p, part, "fill", t)));
+          const [near, far] = [NEAR, FAR].map((part) => channelSum(paintOf(p, part, "fill", t)));
           expect(far, `${morph}, ${behavior} at ${t}`).toBeLessThan((near as number) - 60);
         }
       }
@@ -217,8 +215,8 @@ describe("Common octopus", () => {
       const p = pose("camouflage", morph);
       const ground = p.value(".rs-oc-ro", "fill", "rest") as string;
       const [dots, patches] = [p.all(".rs-oc-sp"), p.all(".rs-oc-m .rs-oc-mo")];
-      expect(lightness(p.value(patches[0] as Element, "fill", 3) ?? "")).toBeLessThan(
-        lightness(ground) - 80,
+      expect(channelSum(p.value(patches[0] as Element, "fill", 3) ?? "")).toBeLessThan(
+        channelSum(ground) - 80,
       );
       for (const t of range(2.3, 4.2, 0.1)) {
         expect(p.value(MANTLE, "fill", t)).toBe(ground);
@@ -291,8 +289,8 @@ describe("Common octopus", () => {
 
   it("FR-009: normal is red-brown, pale is light and gray, dark is a deep red", () => {
     const [normal, pale, dark] = MORPHS.map((morph) => paintOf(pose("jet", morph), NEAR));
-    expect(lightness(pale as string)).toBeGreaterThan(lightness(normal as string) + 80);
-    expect(lightness(dark as string)).toBeLessThan(lightness(normal as string) - 80);
+    expect(channelSum(pale as string)).toBeGreaterThan(channelSum(normal as string) + 80);
+    expect(channelSum(dark as string)).toBeLessThan(channelSum(normal as string) - 80);
     expect(chroma(pale as string)).toBeLessThan(50);
     for (const hex of [normal, dark] as string[]) {
       const [r, g, b] = channels(hex);
@@ -317,12 +315,5 @@ describe("Common octopus", () => {
     }
     expect(p.opacity(".rs-oc-sl", 0)).toBe(0);
     expect(p.box(".rs-oc-ro", 0).height).toBeLessThan(2);
-  });
-
-  it("FR-011: nothing jumps at the seam, and the animal stays in the frame", () => {
-    for (const { id, cycleSeconds } of COMMON_OCTOPUS_INFO.behaviors) {
-      expectSeamless(pose(id));
-      expectInFrame(pose(id), cycleSeconds, { overshoot: -1 });
-    }
   });
 });

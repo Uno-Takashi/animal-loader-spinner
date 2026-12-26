@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ORCA_INFO, OrcaSpinner } from "../../src/mammals/orca";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Box,
   type Point,
   type Pose,
   type Time,
   boxOf,
-  expectInFrame,
-  expectSeamless,
   isInside,
   moments,
   poseOf,
@@ -77,6 +75,8 @@ describe("Orca", () => {
     primary: "body",
     secondary: "belly",
     paper: ["belly", "eye", "saddle", "seam"],
+    // It has moved by whole waves, see SC-003
+    jumps: ".rs-or-wave",
   });
 
   it("FR-001: nothing of the orca is painted under the surface", () => {
@@ -224,7 +224,7 @@ describe("Orca", () => {
     expect(contrast(color(normal, "body"), color(normal, "belly"))).toBeGreaterThan(8);
     const white = setup({ morph: "white" }).frame;
     expect(Math.min(...channels(color(white, "body")))).toBeGreaterThan(190);
-    expect(lightness(color(white, "saddle"))).toBeLessThan(lightness(color(white, "body")));
+    expect(channelSum(color(white, "saddle"))).toBeLessThan(channelSum(color(white, "body")));
     // The line that keeps it apart from a white page
     expect(contrast(color(white, "edge"), "#ffffff")).toBeGreaterThan(2);
   });
@@ -273,13 +273,7 @@ describe("Orca", () => {
     expect(pose.box(".rs-or-nod .rs-or-eye", 0).bottom).toBeLessThan(SURFACE);
   });
 
-  it("SC-003: all of it is in the frame at any time and nothing jumps at the seam", () => {
-    for (const behavior of ["spy-hop", "surface"] as const) {
-      const pose = poseOf(setup({ behavior }).frame);
-      expectInFrame(pose, CYCLE);
-      expectSeamless(pose, ".rs-or-wave");
-    }
-    // The wave has moved by whole waves: it has the same height everywhere
+  it("SC-003: the wave has moved by whole waves at the seam: it has the same height everywhere", () => {
     const { pose } = surfacing();
     const [end, start] = [2.5 - 1e-7, 0].map((t) => pose.strokes(".rs-or-wave", t)[0] as Point[]);
     const repeats = ([x, height]: Point) =>

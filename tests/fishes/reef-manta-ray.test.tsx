@@ -6,15 +6,13 @@ import {
   ReefMantaRaySpinner,
 } from "../../src/fishes/reef-manta-ray";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Box,
   type Point,
   type Pose,
   type Time,
   boxOf,
-  expectInFrame,
-  expectSeamless,
   distance,
   isInside,
   moments,
@@ -69,7 +67,7 @@ describe("Reef manta ray", () => {
     paperOf: { black: ["blaze", "gill", "rim"] },
   });
 
-  it("FR-001: it starts with its back to the viewer and its head up, and stays in the frame", () => {
+  it("FR-001: it starts with its back to the viewer and its head up", () => {
     for (const behavior of BEHAVIORS) {
       const pose = scene(behavior);
       for (const time of ["rest", 0] as const) {
@@ -81,7 +79,6 @@ describe("Reef manta ray", () => {
         );
         expect(around(pose, TAIL, time).bottom).toBeGreaterThan(disc.bottom + 10);
       }
-      expectInFrame(pose, behavior === "cruise" ? 3 : 4);
     }
   });
 
@@ -165,7 +162,6 @@ describe("Reef manta ray", () => {
     expect(around(pose, EYE, 2).top).toBeGreaterThan(disc.y);
     // Then the tail end: neither mouth, eyes nor head fins
     for (const part of [RIM, EYE, LOBE]) expect(around(pose, part, 3).height).toBeLessThan(0.1);
-    expectSeamless(pose);
   });
 
   it("FR-004: one face at a time, and they change while the disc is edge-on", () => {
@@ -253,7 +249,6 @@ describe("Reef manta ray", () => {
     }
     const heights = moments(3).map((time) => pose.point(tips[0] as Element, TIP, time)[1]);
     expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(12);
-    expectSeamless(pose);
   });
 
   it("FR-008: in cruise the head fins are rolled up, and neither mouth nor belly is seen", () => {
@@ -278,13 +273,13 @@ describe("Reef manta ray", () => {
     const black = scene("somersault", "black");
     for (const part of [DISC, BELLY, ".rs-mr-mark", ".rs-mr-spot"]) {
       const color = channels(fillOf(black, part));
-      expect(lightness(fillOf(black, part))).toBeLessThan(300);
+      expect(channelSum(fillOf(black, part))).toBeLessThan(300);
       expect(Math.max(...color) - Math.min(...color)).toBeLessThan(25);
     }
     for (const pose of [normal, black]) {
       const slit = pose.value(pose.all(".rs-mr-gill")[0] as Element, "stroke", "rest") as string;
       expect(contrast(slit, fillOf(pose, BELLY))).toBeGreaterThan(2.5);
-      expect(lightness(fillOf(pose, EYE))).toBeLessThan(150);
+      expect(channelSum(fillOf(pose, EYE))).toBeLessThan(150);
     }
     expect(fillOf(black, ".rs-mr-mark")).toBe(fillOf(black, DISC));
     expect(fillOf(black, ".rs-mr-spot")).toBe(fillOf(black, BELLY));

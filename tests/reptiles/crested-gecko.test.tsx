@@ -45,6 +45,8 @@ describe("Crested gecko", () => {
     secondary: "spot",
     paper: ["spot", "eye"],
     paperOf: { normal: ["eye"] },
+    // It leaps from one trunk to the other: the one it is not on is out of the frame
+    leavesFrame: ".rs-cg-tr-b,.rs-cg-b-leap .rs-cg-tr-a",
   });
 
   describe("Morphology", () => {

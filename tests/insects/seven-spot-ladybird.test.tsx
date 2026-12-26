@@ -9,9 +9,7 @@ import {
   type Point,
   boxOf,
   distance,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   isInside,
   isOver,
   paintOf,
@@ -254,7 +252,6 @@ describe("Seven-spot ladybird", () => {
         for (const { foot } of s.legs)
           expect(isInside(s.onLeaf(foot(t), t), leaf, 0.5), `${t}`).toBe(true);
       }
-      expectInFrame(s.pose, CYCLE, { overshoot: -0.6 });
     }
   });
 
@@ -289,10 +286,5 @@ describe("Seven-spot ladybird", () => {
     expect(frame.querySelector(".rs-ld-leaf, .rs-ld-rib")).toBeNull();
     expect(pose.opacity(".rs-ld-line", 0)).toBe(1);
     expect(pose.opacity(".rs-ld-line", 3)).toBeLessThan(0.4);
-  });
-
-  it("FR-013: every motion closes without a jump", () => {
-    expectSeamless(scene("take-off").pose);
-    expectSeamless(scene("walk").pose);
   });
 });

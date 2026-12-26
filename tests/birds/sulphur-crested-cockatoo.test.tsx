@@ -5,15 +5,13 @@ import {
   SulphurCrestedCockatooSpinner,
 } from "../../src/birds/sulphur-crested-cockatoo";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, chroma, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Pose,
   type Time,
   distance,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   isOver,
   moments,
   paintOf,
@@ -29,7 +27,6 @@ import {
 const setup = spinnerSetup(SulphurCrestedCockatooSpinner);
 const posed = (behavior: SulphurCrestedCockatooBehavior, variant: "color" | "mono" = "color") =>
   poseOf(setup({ behavior, variant }).frame);
-const BEHAVIORS = SULPHUR_CRESTED_COCKATOO_INFO.behaviors;
 const BEAT = 0.8;
 const CREST = 4.8;
 
@@ -84,12 +81,6 @@ describe("Sulphur-crested cockatoo", () => {
       expect(Math.abs((pose.box(foot, "rest").bottom as number) - branch)).toBeLessThan(1);
   });
 
-  it.each(BEHAVIORS)("FR-001, SC-001: $id stays in the frame and has no seam", (b) => {
-    const pose = posed(b.id);
-    expectInFrame(pose, b.cycleSeconds);
-    expectSeamless(pose);
-  });
-
   it("FR-002: a white bird in a gray rim that shows on a white page", () => {
     const pose = posed("dance");
     for (const part of [HEAD, BODY]) {
@@ -124,8 +115,8 @@ describe("Sulphur-crested cockatoo", () => {
   it("FR-002, FR-009: a dark eye in a pale ring without a hue", () => {
     const pose = posed("dance");
     const ring = paintOf(pose, ".rs-ck-ring");
-    expect(lightness(paintOf(pose, ".rs-ck-eye"))).toBeLessThan(120);
-    expect(lightness(ring)).toBeGreaterThan(550);
+    expect(channelSum(paintOf(pose, ".rs-ck-eye"))).toBeLessThan(120);
+    expect(channelSum(ring)).toBeGreaterThan(550);
     expect(chroma(ring)).toBeLessThan(20);
     const [eye, around] = [pose.box(".rs-ck-eye", "rest"), pose.box(".rs-ck-ring", "rest")];
     expect(eye.right - eye.left).toBeGreaterThan((around.right - around.left) / 2);

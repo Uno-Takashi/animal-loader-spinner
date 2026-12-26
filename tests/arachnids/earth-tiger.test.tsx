@@ -7,8 +7,6 @@ import {
   type Point,
   type Time,
   distance,
-  expectInFrame,
-  expectSeamless,
   isOver,
   moments,
   paintOf,
@@ -82,6 +80,8 @@ describe("Earth tiger", () => {
     primary: "leg",
     secondary: "body",
     paper: ["hole", "mark", "lip", "thread"],
+    // A crumb comes up and goes under the animal and the edge of the hole, see FR-008
+    jumps: ".rs-et-in,.rs-et-away",
   });
 
   it("FR-001, FR-002: from above, head down, with eight legs and two short palps", () => {
@@ -324,14 +324,6 @@ describe("Earth tiger", () => {
       last.forEach((n, i) => expect(n).toBeCloseTo(first[i] ?? NaN, 3));
       expect(pose.box(comes, start).width).toBeCloseTo(0);
       expect(pose.box(goes, start + 3.2 - 1e-6).width).toBeCloseTo(0, 3);
-    }
-  });
-
-  it("FR-010, SC-002: nothing leaves the frame, and every pose comes back at the end of the cycle", () => {
-    for (const { id, cycleSeconds } of BEHAVIORS) {
-      const { pose } = play(id);
-      expectInFrame(pose, cycleSeconds, { overshoot: -0.7 });
-      expectSeamless(pose, ".rs-et-in,.rs-et-away"); // the crumbs, see FR-008
     }
   });
 

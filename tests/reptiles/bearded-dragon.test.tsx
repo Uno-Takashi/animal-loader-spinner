@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BEARDED_DRAGON_INFO, BeardedDragonSpinner } from "../../src/reptiles/bearded-dragon";
 import type { BeardedDragonMorph } from "../../src/reptiles/bearded-dragon";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { keyframes, channelSum, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/003-bearded-dragon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -215,8 +215,8 @@ describe("Central bearded dragon", () => {
       'morph %s has a "beard" that is pale by default',
       (morph: BeardedDragonMorph) => {
         const { frame } = setup({ morph });
-        expect(lightness(tokenOf(frame, "beard"))).toBeGreaterThan(
-          lightness(tokenOf(frame, "body")),
+        expect(channelSum(tokenOf(frame, "beard"))).toBeGreaterThan(
+          channelSum(tokenOf(frame, "body")),
         );
       },
     );
@@ -234,8 +234,8 @@ describe("Central bearded dragon", () => {
       const body = tokenOf(normal, "body");
       const spot = tokenOf(normal, "spot");
       const hypo = setup({ morph: "hypo" }).frame;
-      expect(lightness(tokenOf(hypo, "body"))).toBeGreaterThan(lightness(body));
-      expect(lightness(tokenOf(hypo, "spot"))).toBeGreaterThan(lightness(spot));
+      expect(channelSum(tokenOf(hypo, "body"))).toBeGreaterThan(channelSum(body));
+      expect(channelSum(tokenOf(hypo, "spot"))).toBeGreaterThan(channelSum(spot));
     });
   });
 });

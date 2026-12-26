@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CAPYBARA_INFO, type CapybaraBehavior, CapybaraSpinner } from "../../src/mammals/capybara";
 import { describeSpinnerContract } from "../contract";
 import { spinnerSetup } from "../helpers";
-import { type Time, expectSeamless, isOver, moments, poseOf, turnOf } from "../pose";
+import { type Time, isOver, moments, poseOf, turnOf } from "../pose";
 
 // The requirements in specs/048-capybara/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -47,6 +47,8 @@ describe("Capybara", () => {
     primary: "body",
     secondary: "mark",
     paper: ["eye", "edge", "line", "foam", "yuzu", "leaf"],
+    // A wave starts again where it has shrunk to nothing, see SC-002
+    jumps: ".rs-cb-wave",
   });
 
   it("FR-002, FR-010: the parts of the plan and nothing else, so no tail, no towel and no teeth", () => {
@@ -310,11 +312,9 @@ describe("Capybara", () => {
     }
   });
 
-  it("SC-002: nothing jumps at the seam", () => {
-    // A wave starts again where it has shrunk to nothing
+  it("SC-002: a wave starts again where it has shrunk to nothing", () => {
     for (const behavior of BEHAVIORS) {
       const { pose } = scene(behavior);
-      expectSeamless(pose, ".rs-cb-wave");
       for (const wave of behavior === "soak" ? [] : pose.all(".rs-cb-wave")) {
         const { delay = 0, seconds = 0 } = pose.motion(wave) ?? {};
         for (const t of [delay, delay + seconds - 1e-6])

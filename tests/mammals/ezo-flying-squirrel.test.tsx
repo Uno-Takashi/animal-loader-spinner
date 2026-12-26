@@ -4,13 +4,12 @@ import {
   EzoFlyingSquirrelSpinner,
 } from "../../src/mammals/ezo-flying-squirrel";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { channels, channelSum, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
   boxOf,
   distance,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -128,12 +127,6 @@ describe("Ezo flying squirrel", () => {
         jaw: 1,
         ln: 1,
       });
-  });
-
-  it("SC-002: nothing jumps at the seam of the cycle", () => {
-    expectSeamless(squirrel("glide").pose);
-    expectSeamless(squirrel("nibble").pose);
-    expectSeamless(squirrel("peek").pose);
   });
 
   it("FR-002: four digits on each hand and five on each foot, and the feet are larger", () => {
@@ -466,7 +459,7 @@ describe("Ezo flying squirrel", () => {
     const warmth = { winter: 0, summer: 0 };
     for (const morph of ["winter", "summer"] as const) {
       const pose = poseOf(setup({ morph }).frame);
-      const light = (part: string) => lightness(paintOf(pose, part));
+      const light = (part: string) => channelSum(paintOf(pose, part));
       const [r, , b] = channels(paintOf(pose, ".rs-ef-f"));
       warmth[morph] = r - b;
       expect(light(".rs-ef-w")).toBeGreaterThan(700);

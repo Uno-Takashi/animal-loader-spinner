@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { JAPANESE_SKINK_INFO, JapaneseSkinkSpinner } from "../../src/reptiles/japanese-skink";
 import { describeSpinnerContract } from "../contract";
 import { channels, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { poseOf, range } from "../pose";
 
 // The requirements in specs/017-japanese-skink/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with stills captured at fixed
@@ -27,6 +28,8 @@ describe("Japanese five-lined skink", () => {
     secondary: "stripe",
     paper: ["stripe", "eye", "shine"],
     paperOf: { "adult-male": ["eye", "shine"] },
+    // It runs in through one edge and out through the other, see Edge Cases for the tail it leaves behind
+    leavesFrame: ".rs-js-b-tail-autotomy",
   });
 
   it("FR-021: no behavior fades the figure as a whole; only the shed tail ever changes opacity", () => {
@@ -228,6 +231,21 @@ describe("Japanese five-lined skink", () => {
       expect(css).toMatch(/rs-js-shed calc\(6s \/ var\(--rs-speed\)\) linear infinite/);
       // By then the whole figure is above the frame: its lowest part, the end of the stump
       // (y 63.2), is at 50 + (63.2 - 50) × 0.75 - 66 = -6.1 on screen
+    });
+
+    it("Edge Cases: the shed tail stays inside the frame until it has faded", () => {
+      const pose = poseOf(setup({ behavior: "tail-autotomy" }).frame);
+      const parts = pose.all(".rs-js-shed path");
+      // It breaks off at 14 % and is gone at 84 %
+      for (const t of range(0.84, 5, 0.04))
+        for (const part of parts) {
+          const box = pose.painted(part, t);
+          expect(box, `at ${t}`).toBeDefined();
+          for (const side of [box?.left, box?.top, box?.right, box?.bottom]) {
+            expect(side, `at ${t}`).toBeGreaterThanOrEqual(0);
+            expect(side, `at ${t}`).toBeLessThanOrEqual(100);
+          }
+        }
     });
 
     it("FR-008: the shed segments thrash only after the separation, later toward the tip, and die down", () => {

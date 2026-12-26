@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { SEA_OTTER_INFO, SeaOtterSpinner } from "../../src/mammals/sea-otter";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup } from "../helpers";
+import { channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
   apply,
   dashesOf,
   distance,
-  expectSeamless,
   moments,
   paintOf,
   poseOf,
@@ -377,10 +376,6 @@ describe("Sea otter", () => {
     }
   });
 
-  it("SC-002: nothing jumps at the seam", () => {
-    for (const behavior of BEHAVIORS) expectSeamless(scene(behavior).pose);
-  });
-
   it("Edge Cases: at rest the shell is raised over the stone, or both paws lie on the chest", () => {
     const { shell, bottom, stoneTop, near, far } = scene("crack-shell");
     expect(bottom("rest")[1]).toBeLessThan(stoneTop("rest") - 8);
@@ -416,7 +411,7 @@ describe("Sea otter", () => {
 
   it("FR-012: the head is paler than the body in every morph, palest in the white-headed one", () => {
     const light = (morph: (typeof MORPHS)[number], part: string) =>
-      lightness(paintOf(poseOf(setup({ morph }).frame), `.rs-so-${part}:not(.rs-so-hem *)`));
+      channelSum(paintOf(poseOf(setup({ morph }).frame), `.rs-so-${part}:not(.rs-so-hem *)`));
     for (const morph of MORPHS) {
       expect(light(morph, "head")).toBeGreaterThan(light(morph, "body"));
       expect(light(morph, "foot")).toBeLessThan(light(morph, "body"));

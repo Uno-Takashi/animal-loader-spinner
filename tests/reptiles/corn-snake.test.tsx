@@ -32,6 +32,7 @@ describe("Corn snake", () => {
     primary: "body",
     secondary: "blotch",
     paper: ["blotch", "eye"],
+    unread: ".rs-cs-on", // head and tail tip, on an offset-path
   });
 
   describe("Shape", () => {

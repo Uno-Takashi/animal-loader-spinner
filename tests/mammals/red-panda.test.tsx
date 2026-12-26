@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import { RED_PANDA_INFO, RedPandaSpinner } from "../../src/mammals/red-panda";
 import type { RedPandaBehavior } from "../../src/mammals/red-panda";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup } from "../helpers";
+import { channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
   dashesOf,
   distance,
   expectPlanted,
-  expectSeamless,
   moments,
   paintOf,
   poseOf,
@@ -149,7 +148,7 @@ describe("Red panda", () => {
     }
     const limb = paintOf(pose, ".rs-rp-limb");
     expect(paintOf(pose, ".rs-rp-limb", "stroke")).toBe(limb);
-    expect(lightness(limb)).toBeLessThan(lightness(paintOf(pose, ".rs-rp-f")) / 1.5);
+    expect(channelSum(limb)).toBeLessThan(channelSum(paintOf(pose, ".rs-rp-f")) / 1.5);
   });
 
   it("FR-004: two ears, two eyes, and on each side a brow, a cheek and a stripe below the eye", () => {
@@ -415,14 +414,10 @@ describe("Red panda", () => {
     expect(Math.abs(chin("rest")[1] - top)).toBeLessThan(2);
   });
 
-  it("SC-002: nothing jumps at the seam", () => {
-    for (const { id } of RED_PANDA_INFO.behaviors) expectSeamless(animal(id).pose);
-  });
-
   it("FR-011: the Chinese form is darker, with a darker face and a stronger contrast in the tail", () => {
     const tokens = (morph: "styani" | "fulgens") => {
       const pose = poseOf(setup({ morph }).frame);
-      const light = (part: string) => lightness(paintOf(pose, `.rs-rp-${part}`));
+      const light = (part: string) => channelSum(paintOf(pose, `.rs-rp-${part}`));
       return { body: light("f"), face: light("face"), rings: light("pale") - light("ring") };
     };
     const [chinese, himalayan] = [tokens("styani"), tokens("fulgens")];

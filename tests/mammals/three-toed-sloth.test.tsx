@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { THREE_TOED_SLOTH_INFO, ThreeToedSlothSpinner } from "../../src/mammals/three-toed-sloth";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Box,
   type Point,
   boxOf,
   dashesOf,
   distance,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -73,6 +71,7 @@ describe("Brown-throated sloth", () => {
     secondary: "face",
     paper: ["bark", "edge", "face", "glint", "line", "rim"],
     paperOf: { male: ["bark", "edge", "face", "glint", "line", "patch", "rim"] },
+    leavesFrame: ".rs-sl-br,.rs-sl-ba", // the branch and its bark run on
   });
 
   it.each(BEHAVIORS)("FR-001, FR-002: %s hangs under the branch, the face upright", (behavior) => {
@@ -93,7 +92,7 @@ describe("Brown-throated sloth", () => {
     const pose = poseIn("travel");
     const fill = (part: Element | string) => pose.value(part, "fill", 0) as string;
     const face = fill(".rs-sl-fc");
-    expect(lightness(fill(".rs-sl-ho"))).toBeLessThan(lightness(fill(".rs-sl-tr")));
+    expect(channelSum(fill(".rs-sl-ho"))).toBeLessThan(channelSum(fill(".rs-sl-tr")));
     expect(contrast(face, fill(".rs-sl-ho"))).toBeGreaterThan(3);
     expect(contrast(face, fill("ellipse"))).toBeGreaterThan(7);
     const eyes = pose.all("circle.rs-sl-ey");
@@ -238,7 +237,7 @@ describe("Brown-throated sloth", () => {
     expect(red).toBeGreaterThan(green + 50);
     expect(green).toBeGreaterThan(blue + 50);
     expect(contrast(patch, mark)).toBeGreaterThan(4);
-    expect(lightness(mark)).toBeLessThan(lightness(body) / 2);
+    expect(channelSum(mark)).toBeLessThan(channelSum(body) / 2);
     // The back is the lower side. The patch is nearer to the head than to the tail, the stripe under it
     const pose = poseIn("travel");
     const [trunk, orange] = [pose.box(".rs-sl-tr", 0), pose.box(".rs-sl-pa", 0)];
@@ -275,11 +274,5 @@ describe("Brown-throated sloth", () => {
       expect(width(rim)).toBeGreaterThan(width(claw) + 1);
       expect(rim.getAttribute("d")).toBe(claw.getAttribute("d"));
     }
-  });
-
-  it.each(BEHAVIORS)("SC-001: %s has no jump, and only the branch leaves the frame", (behavior) => {
-    const pose = poseIn(behavior);
-    expectSeamless(pose);
-    expectInFrame(pose, SECONDS, { except: ".rs-sl-br,.rs-sl-ba" });
   });
 });

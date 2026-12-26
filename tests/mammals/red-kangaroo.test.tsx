@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../../src/mammals/red-kangaroo";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup, tokenOf } from "../helpers";
-import {
-  type Point,
-  apply,
-  dashesOf,
-  expectInFrame,
-  expectPlanted,
-  expectSeamless,
-  paintOf,
-  poseOf,
-} from "../pose";
+import { channelSum, spinnerSetup, tokenOf } from "../helpers";
+import { type Point, apply, dashesOf, expectPlanted, paintOf, poseOf } from "../pose";
 
 // The requirements in specs/047-red-kangaroo/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -373,18 +364,10 @@ describe("Red kangaroo", () => {
     }
   });
 
-  it("SC-002: no motion jumps where it begins again, and the ground moves by whole patterns", () => {
-    for (const behavior of BEHAVIORS) expectSeamless(body(behavior).pose);
-  });
-
-  it("SC-002: nothing leaves the frame", () => {
-    for (const behavior of BEHAVIORS) expectInFrame(body(behavior).pose, SECONDS[behavior]);
-  });
-
   it("FR-009: white stripe and black nose on the face, light underside, dark paws", () => {
     const { frame } = setup();
     const pose = poseOf(frame);
-    const light = (part: string) => lightness(paintOf(pose, part));
+    const light = (part: string) => channelSum(paintOf(pose, part));
     const near = (part: string) => light(`${part}:not(.rs-rk-far *)`);
     const far = (part: string) => light(`.rs-rk-far ${part}`);
     expect(light(".rs-rk-st")).toBeGreaterThan(light(".rs-rk-be"));
