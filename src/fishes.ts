@@ -19,3 +19,4 @@ export * from "./fishes/seahorse.js";
 export * from "./fishes/great-white-shark.js";
 export * from "./fishes/reef-manta-ray.js";
 export * from "./fishes/whale-shark.js";
+export * from "./fishes/porcupinefish.js";

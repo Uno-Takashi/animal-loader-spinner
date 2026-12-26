@@ -81,6 +81,7 @@ import { seahorse } from "./seahorse.js";
 import { greatWhiteShark } from "./great-white-shark.js";
 import { reefMantaRay } from "./reef-manta-ray.js";
 import { whaleShark } from "./whale-shark.js";
+import { porcupinefish } from "./porcupinefish.js";
 import { earthTiger } from "./earth-tiger.js";
 import { commonOctopus } from "./common-octopus.js";
 import { gardenSnail } from "./garden-snail.js";
@@ -172,6 +173,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["great-white-shark", greatWhiteShark],
   ["reef-manta-ray", reefMantaRay],
   ["whale-shark", whaleShark],
+  ["porcupinefish", porcupinefish],
   ["earth-tiger", earthTiger],
   ["common-octopus", commonOctopus],
   ["garden-snail", gardenSnail],
