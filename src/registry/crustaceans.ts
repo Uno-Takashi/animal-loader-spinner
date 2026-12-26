@@ -4,9 +4,13 @@ import { spinnerByName } from "../core/byName.js";
 import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 import { HERMIT_CRAB_INFO, HermitCrabSpinner } from "../crustaceans/hermit-crab.js";
+import { FIDDLER_CRAB_INFO, FiddlerCrabSpinner } from "../crustaceans/fiddler-crab.js";
 
 /** The metadata of the crustaceans, ordered by spec number. */
-export const CRUSTACEANS = [HERMIT_CRAB_INFO] as const satisfies readonly SpeciesInfo[];
+export const CRUSTACEANS = [
+  HERMIT_CRAB_INFO,
+  FIDDLER_CRAB_INFO,
+] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the crustaceans. */
 export type CrustaceanId = (typeof CRUSTACEANS)[number]["id"];
@@ -16,6 +20,7 @@ export type CrustaceanSpinnerByNameProps = SpinnerByNameProps<CrustaceanId>;
 
 const SPINNERS: Record<CrustaceanId, AnySpinner> = {
   "hermit-crab": HermitCrabSpinner as AnySpinner,
+  "fiddler-crab": FiddlerCrabSpinner as AnySpinner,
 };
 
 /**

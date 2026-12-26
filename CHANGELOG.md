@@ -37,7 +37,7 @@ What the first release, 0.1.0, will contain.
   - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray,
     whale shark, long-spine porcupinefish.
   - Arachnids: earth tiger tarantula (cobalt blue), peacock spider.
-  - Crustaceans: Caribbean hermit crab.
+  - Crustaceans: Caribbean hermit crab, ring-legged fiddler crab.
   - Jellyfishes: moon jellyfish.
   - Mollusks: common octopus, garden snail.
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the

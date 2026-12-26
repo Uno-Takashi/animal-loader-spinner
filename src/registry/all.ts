@@ -144,6 +144,7 @@ import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-oc
 import { GARDEN_SNAIL_INFO, GardenSnailSpinner } from "../mollusks/garden-snail.js";
 import { MOON_JELLYFISH_INFO, MoonJellyfishSpinner } from "../jellyfishes/moon-jellyfish.js";
 import { HERMIT_CRAB_INFO, HermitCrabSpinner } from "../crustaceans/hermit-crab.js";
+import { FIDDLER_CRAB_INFO, FiddlerCrabSpinner } from "../crustaceans/fiddler-crab.js";
 
 /** The metadata of every species, ordered by group, then by spec number. */
 export const SPECIES = [
@@ -240,6 +241,7 @@ export const SPECIES = [
   GARDEN_SNAIL_INFO,
   MOON_JELLYFISH_INFO,
   HERMIT_CRAB_INFO,
+  FIDDLER_CRAB_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of every species. */
@@ -342,6 +344,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "garden-snail": GardenSnailSpinner as AnySpinner,
   "moon-jellyfish": MoonJellyfishSpinner as AnySpinner,
   "hermit-crab": HermitCrabSpinner as AnySpinner,
+  "fiddler-crab": FiddlerCrabSpinner as AnySpinner,
 };
 
 /**
