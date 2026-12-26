@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 83. For behaviors and morphs, the first one is the default.
+Species available: 84. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -238,6 +238,7 @@ Import path: `animal-loader-spinner/insects`, or `animal-loader-spinner/insects/
 | [Seven-spot ladybird](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/064-seven-spot-ladybird/spec.md)<br>ナナホシテントウ | _Coccinella septempunctata_ | `SevenSpotLadybirdSpinner`<br>`"seven-spot-ladybird"` | `take-off` (Take off)<br>`walk` (Walk)                                               | `normal` (Normal)                                                            |
 | [European mantis](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/075-praying-mantis/spec.md)<br>ウスバカマキリ            | _Mantis religiosa_          | `PrayingMantisSpinner`<br>`"praying-mantis"`          | `peer` (Peer from side to side)<br>`threat` (Threat display)                         | `green` (Green)<br>`brown` (Brown)<br>`yellow` (Yellow)                      |
 | [Leafcutter ant](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/079-leafcutter-ant/spec.md)<br>ハキリアリ                 | _Atta cephalotes_           | `LeafcutterAntSpinner`<br>`"leafcutter-ant"`          | `leaf-carry` (Carrying a leaf)<br>`leaf-rider` (Rider on the leaf)                   | `normal` (Normal)                                                            |
+| [Emperor dragonfly](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/085-emperor-dragonfly/spec.md)<br>コウテイギンヤンマ   | _Anax imperator_            | `EmperorDragonflySpinner`<br>`"emperor-dragonfly"`    | `patrol` (Patrol flight)<br>`groom` (Grooming)                                       | `male` (Male)<br>`female` (Female)                                           |
 
 ### Birds
 
