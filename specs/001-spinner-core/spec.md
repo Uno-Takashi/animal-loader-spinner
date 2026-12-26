@@ -187,6 +187,10 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [068-ruby-throated-hummingbird](../068-ruby-throated-hummingbird/spec.md) | Ruby-throated hummingbird (ノドアカハチドリ)                           | _Archilochus colubris_      | Hovering at a flower, Keeping watch                                   | 2      |
 | [067-tiger](../067-tiger/spec.md)                                         | Tiger (トラ)                                                           | _Panthera tigris_           | Stalk, Swim                                                           | 3      |
 | [071-hermit-crab](../071-hermit-crab/spec.md)                             | Caribbean hermit crab (カリブオカヤドカリ)                             | _Coenobita clypeatus_       | Hide in its shell, Walk                                               | 2      |
+| [070-great-white-shark](../070-great-white-shark/spec.md)                 | Great white shark (ホホジロザメ)                                       | _Carcharodon carcharias_    | Swim up, glide down, Spy-hop                                          | 1      |
+| [072-orca](../072-orca/spec.md)                                           | Orca (シャチ)                                                          | _Orcinus orca_              | Spy-hop, Surfacing                                                    | 2      |
+| [073-indian-peafowl](../073-indian-peafowl/spec.md)                       | Indian peafowl (インドクジャク)                                        | _Pavo cristatus_            | Train display, Turn with the fan open                                 | 4      |
+| [074-three-toed-sloth](../074-three-toed-sloth/spec.md)                   | Brown-throated sloth (ノドチャミユビナマケモノ)                        | _Bradypus variegatus_       | Travel under a branch, Look around                                    | 3      |
 
 ---
 
