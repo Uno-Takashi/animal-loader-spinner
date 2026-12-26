@@ -31,7 +31,7 @@ What the first release, 0.1.0, will contain.
     otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara, lion, African
     elephant, bottlenose dolphin, giraffe, koala, tiger, orca, brown-throated sloth, horse, polar bear, gray wolf, hippopotamus, humpback whale, cow (Holstein Friesian).
   - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
-    cockroach, western honey bee, seven-spot ladybird, European mantis, leafcutter ant, emperor dragonfly, orange oakleaf.
+    cockroach, western honey bee, seven-spot ladybird, European mantis, leafcutter ant, emperor dragonfly, orange oakleaf, sacred scarab.
   - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo,
     ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo, toco toucan, chicken, blue-footed booby.
   - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray,
