@@ -94,6 +94,7 @@ import { commonOctopus } from "./common-octopus.js";
 import { gardenSnail } from "./garden-snail.js";
 import { moonJellyfish } from "./moon-jellyfish.js";
 import { hermitCrab } from "./hermit-crab.js";
+import { fiddlerCrab } from "./fiddler-crab.js";
 
 /** The translations of every registered species, by its id. */
 export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
@@ -193,4 +194,5 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["garden-snail", gardenSnail],
   ["moon-jellyfish", moonJellyfish],
   ["hermit-crab", hermitCrab],
+  ["fiddler-crab", fiddlerCrab],
 ]);

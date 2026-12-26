@@ -211,6 +211,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [091-humpback-whale](../091-humpback-whale/spec.md)                       | Humpback whale (ザトウクジラ)                                          | _Megaptera novaeangliae_    | Fluking dive, Breach                                                  | 4      |
 | [092-cow](../092-cow/spec.md)                                             | Cow (Holstein Friesian) (ウシ（ホルスタイン）)                         | _Bos taurus_                | Chewing the cud, Licking its nose, Shooing flies                      | 2      |
 | [093-blue-footed-booby](../093-blue-footed-booby/spec.md)                 | Blue-footed booby (アオアシカツオドリ)                                 | _Sula nebouxii_             | Courtship dance, Sky-pointing                                         | 1      |
+| [094-fiddler-crab](../094-fiddler-crab/spec.md)                           | Ring-legged fiddler crab (インドシオマネキ)                            | _Austruca annulipes_        | Claw wave, Feed                                                       | 3      |
 
 ---
 
