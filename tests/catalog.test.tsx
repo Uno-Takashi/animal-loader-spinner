@@ -35,12 +35,17 @@ const SCRIPT: Record<Locale, { has?: RegExp; not: RegExp }> = {
   de: { not: /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/ },
   "pt-BR": { not: /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/ },
 };
-/** Names that many species share, by their English name, in zh-CN, ko, es, fr, de and pt-BR. */
+/**
+ * Names that many species share, by their English name, in zh-CN, ko, es, fr, de and pt-BR. A name whose
+ * words depend on the group (a young bird is a "Jungvogel", a young snake is not) has the group before it.
+ */
 const SHARED_NAMES = new Map([
   ["walk", ["行走", "걷기", "Caminar", "Marcher", "Gehen", "Andar"]],
   ["swim", ["游泳", "헤엄치기", "Nadar", "Nager", "Schwimmen", "Nadar"]],
   ["normal", ["原色", "노멀", "Normal", "Normal", "Normal", "Normal"]],
   ["albino", ["白化", "알비노", "Albino", "Albinos", "Albino", "Albino"]],
+  ["birds/adult", ["成鸟", "성조", "Adulto", "Adulte", "Altvogel", "Adulto"]],
+  ["birds/juvenile", ["幼鸟", "유조", "Juvenil", "Juvénile", "Jungvogel", "Juvenil"]],
 ]);
 const locales = Object.keys(LOCALES) as Locale[];
 const species: readonly SpeciesInfo[] = SPECIES;
@@ -163,18 +168,31 @@ describe("The languages of the catalog", () => {
         ...behaviors.map((b) => [b, own.map((t) => t.behaviors[b.id]?.name ?? "")] as const),
         ...morphs.map((m) => [m, own.map((t) => t.morphs[m.id] ?? "")] as const),
       ]) {
-        const shared = SHARED_NAMES.get(base(nameEn));
-        if (!shared) continue;
-        used.add(base(nameEn));
-        expect.soft(names.map(word), `${id}: ${nameEn}`).toEqual(shared);
+        const key = [`${group}/${base(nameEn)}`, base(nameEn)].find((k) => SHARED_NAMES.has(k));
+        if (!key) continue;
+        used.add(key);
+        expect.soft(names.map(word), `${id}: ${nameEn}`).toEqual(SHARED_NAMES.get(key));
         // What stands in the parenthesis is the same too where it is in English and in Japanese.
-        const key = `${nameEn} / ${nameJa}`;
-        const other = first.get(key) ?? { id, names };
-        first.set(key, other);
+        const both = `${nameEn} / ${nameJa}`;
+        const other = first.get(both) ?? { id, names };
+        first.set(both, other);
         expect.soft(names, `${id} and ${other.id}: ${nameEn}`).toEqual(other.names);
       }
     }
     expect([...used].sort()).toEqual([...SHARED_NAMES.keys()].sort());
+  });
+
+  it("an apostrophe in or after a word is the curved one (’)", async () => {
+    // From the files, so that a species that is not registered yet is checked too.
+    for (const folder of ["messages", "translations"]) {
+      for (const file of readdirSync(`src/stories/${folder}`)) {
+        if (file === "index.ts") continue;
+        const name = file.replace(/\.ts$/, "");
+        const content = (await import(`../src/stories/${folder}/${name}.ts`)) as object;
+        for (const [path, text] of texts(content))
+          expect.soft(text, `${folder}/${file}${path}`).not.toMatch(/\p{L}'/u);
+      }
+    }
   });
 
   it("a species that is not registered yet is in English where a translation is missing", () => {

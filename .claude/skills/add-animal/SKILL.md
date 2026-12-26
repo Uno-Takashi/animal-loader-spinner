@@ -121,7 +121,7 @@ follows from the answer, not from what is easy to draw.
   apart at small size.
 - A morph changes colors and pattern, not the shape. Sexes and life stages of the wild type are the exception
   (`add-species`, "Rules for morphs"). Breeds that differ in shape need the owner's decision.
-- Write down the eye color of each morph: leucistic and albino differ there.
+- Write down the eye color of each morph: leucistic, albino and young animals differ there.
 - Check what a trade name means in this species, in Japanese too: a yellow axolotl is a ゴールデンアルビノ, and the plain
   アルビノ is a white one.
 
