@@ -17,3 +17,4 @@ export * from "./fishes/garden-eel.js";
 export * from "./fishes/clownfish.js";
 export * from "./fishes/seahorse.js";
 export * from "./fishes/great-white-shark.js";
+export * from "./fishes/reef-manta-ray.js";

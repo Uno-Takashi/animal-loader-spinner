@@ -29,14 +29,14 @@ What the first release, 0.1.0, will contain.
   - Amphibians: axolotl.
   - Mammals: cat, dog (Shiba Inu), rabbit, golden hamster, four-toed hedgehog, Ezo flying squirrel, sea
     otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara, lion, African
-    elephant, bottlenose dolphin, giraffe, koala, tiger, orca, brown-throated sloth.
+    elephant, bottlenose dolphin, giraffe, koala, tiger, orca, brown-throated sloth, horse.
   - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
-    cockroach, western honey bee, seven-spot ladybird.
+    cockroach, western honey bee, seven-spot ladybird, European mantis, leafcutter ant.
   - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo,
-    ruby-throated hummingbird, Indian peafowl.
-  - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark.
+    ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo.
+  - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray.
   - Arachnids: earth tiger tarantula (cobalt blue).
-  - Crustaceans: caribbean hermit crab.
+  - Crustaceans: Caribbean hermit crab.
   - Jellyfishes: moon jellyfish.
   - Mollusks: common octopus.
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the

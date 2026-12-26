@@ -7,6 +7,7 @@ import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
 import { GREAT_WHITE_SHARK_INFO, GreatWhiteSharkSpinner } from "../fishes/great-white-shark.js";
+import { REEF_MANTA_RAY_INFO, ReefMantaRaySpinner } from "../fishes/reef-manta-ray.js";
 
 /** The metadata of the fishes, ordered by spec number. */
 export const FISHES = [
@@ -14,6 +15,7 @@ export const FISHES = [
   CLOWNFISH_INFO,
   SEAHORSE_INFO,
   GREAT_WHITE_SHARK_INFO,
+  REEF_MANTA_RAY_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the fishes. */
@@ -27,6 +29,7 @@ const SPINNERS: Record<FishId, AnySpinner> = {
   clownfish: ClownfishSpinner as AnySpinner,
   seahorse: SeahorseSpinner as AnySpinner,
   "great-white-shark": GreatWhiteSharkSpinner as AnySpinner,
+  "reef-manta-ray": ReefMantaRaySpinner as AnySpinner,
 };
 
 /**

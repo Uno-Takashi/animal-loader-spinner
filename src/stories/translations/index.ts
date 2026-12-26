@@ -52,6 +52,7 @@ import { tiger } from "./tiger.js";
 import { koala } from "./koala.js";
 import { orca } from "./orca.js";
 import { threeToedSloth } from "./three-toed-sloth.js";
+import { horse } from "./horse.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
@@ -59,6 +60,8 @@ import { genjiFirefly } from "./genji-firefly.js";
 import { redRunnerRoach } from "./red-runner-roach.js";
 import { honeyBee } from "./honey-bee.js";
 import { sevenSpotLadybird } from "./seven-spot-ladybird.js";
+import { prayingMantis } from "./praying-mantis.js";
+import { leafcutterAnt } from "./leafcutter-ant.js";
 import { humboldtPenguin } from "./humboldt-penguin.js";
 import { griffonVulture } from "./griffon-vulture.js";
 import { goshawk } from "./goshawk.js";
@@ -66,10 +69,12 @@ import { eagleOwl } from "./eagle-owl.js";
 import { americanFlamingo } from "./american-flamingo.js";
 import { rubyThroatedHummingbird } from "./ruby-throated-hummingbird.js";
 import { indianPeafowl } from "./indian-peafowl.js";
+import { sulphurCrestedCockatoo } from "./sulphur-crested-cockatoo.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
 import { seahorse } from "./seahorse.js";
 import { greatWhiteShark } from "./great-white-shark.js";
+import { reefMantaRay } from "./reef-manta-ray.js";
 import { earthTiger } from "./earth-tiger.js";
 import { commonOctopus } from "./common-octopus.js";
 import { moonJellyfish } from "./moon-jellyfish.js";
@@ -131,6 +136,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["koala", koala],
   ["orca", orca],
   ["three-toed-sloth", threeToedSloth],
+  ["horse", horse],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],
@@ -138,6 +144,8 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["red-runner-roach", redRunnerRoach],
   ["honey-bee", honeyBee],
   ["seven-spot-ladybird", sevenSpotLadybird],
+  ["praying-mantis", prayingMantis],
+  ["leafcutter-ant", leafcutterAnt],
   ["humboldt-penguin", humboldtPenguin],
   ["griffon-vulture", griffonVulture],
   ["goshawk", goshawk],
@@ -145,10 +153,12 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["american-flamingo", americanFlamingo],
   ["ruby-throated-hummingbird", rubyThroatedHummingbird],
   ["indian-peafowl", indianPeafowl],
+  ["sulphur-crested-cockatoo", sulphurCrestedCockatoo],
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
   ["seahorse", seahorse],
   ["great-white-shark", greatWhiteShark],
+  ["reef-manta-ray", reefMantaRay],
   ["earth-tiger", earthTiger],
   ["common-octopus", commonOctopus],
   ["moon-jellyfish", moonJellyfish],
