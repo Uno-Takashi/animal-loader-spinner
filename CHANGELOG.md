@@ -26,19 +26,20 @@ What the first release, 0.1.0, will contain.
   - Turtles and tortoises: Hermann's tortoise, Japanese pond turtle, Chinese softshell turtle, loggerhead
     sea turtle, Aldabra giant tortoise, alligator snapping turtle.
   - Crocodilians: saltwater crocodile.
-  - Amphibians: axolotl.
+  - Amphibians: axolotl, red-eyed tree frog.
   - Mammals: cat, dog (Shiba Inu), rabbit, golden hamster, four-toed hedgehog, Ezo flying squirrel, sea
     otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara, lion, African
-    elephant, bottlenose dolphin, giraffe, koala, tiger, orca, brown-throated sloth, horse.
+    elephant, bottlenose dolphin, giraffe, koala, tiger, orca, brown-throated sloth, horse, polar bear.
   - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
     cockroach, western honey bee, seven-spot ladybird, European mantis, leafcutter ant.
   - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo,
-    ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo.
-  - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray.
+    ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo, toco toucan.
+  - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray,
+    whale shark.
   - Arachnids: earth tiger tarantula (cobalt blue).
   - Crustaceans: Caribbean hermit crab.
   - Jellyfishes: moon jellyfish.
-  - Mollusks: common octopus.
+  - Mollusks: common octopus, garden snail.
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the
   leopard gecko's tail wave and tongue flick. The first is the default.
 - **Morphs** (`morph`): many species have two to six color and pattern varieties that really exist, such as

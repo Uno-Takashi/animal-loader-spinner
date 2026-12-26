@@ -14,3 +14,4 @@ export type { MolluskId, MolluskSpinnerByNameProps } from "./registry/mollusks.j
 
 // The species, in spec number order.
 export * from "./mollusks/common-octopus.js";
+export * from "./mollusks/garden-snail.js";

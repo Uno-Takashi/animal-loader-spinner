@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 78. For behaviors and morphs, the first one is the default.
+Species available: 83. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -189,9 +189,10 @@ Import path: `animal-loader-spinner/reptiles`, or `animal-loader-spinner/reptile
 
 Import path: `animal-loader-spinner/amphibians`, or `animal-loader-spinner/amphibians/<id>` for one species.
 
-| Species                                                                                                                 | Scientific name       | Component and id                | Behaviors (`behavior`)                                        | Morphs (`morph`)                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Axolotl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/032-axolotl/spec.md)<br>ウーパールーパー | _Ambystoma mexicanum_ | `AxolotlSpinner`<br>`"axolotl"` | `gill-flick` (Gill flick)<br>`suction-feed` (Suction feeding) | `leucistic` (Leucistic)<br>`wild` (Wild type)<br>`golden-albino` (Golden albino)<br>`melanoid` (Melanoid)<br>`copper` (Copper) |
+| Species                                                                                                                                       | Scientific name         | Component and id                                   | Behaviors (`behavior`)                                        | Morphs (`morph`)                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Axolotl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/032-axolotl/spec.md)<br>ウーパールーパー                       | _Ambystoma mexicanum_   | `AxolotlSpinner`<br>`"axolotl"`                    | `gill-flick` (Gill flick)<br>`suction-feed` (Suction feeding) | `leucistic` (Leucistic)<br>`wild` (Wild type)<br>`golden-albino` (Golden albino)<br>`melanoid` (Melanoid)<br>`copper` (Copper) |
+| [Red-eyed tree frog](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/080-red-eyed-tree-frog/spec.md)<br>アカメアマガエル | _Agalychnis callidryas_ | `RedEyedTreeFrogSpinner`<br>`"red-eyed-tree-frog"` | `wake` (Waking up)<br>`shake` (Shaking the branch)            | `blue-flanks` (Blue flanks)<br>`orange-flanks` (Orange flanks)<br>`purple-flanks` (Purple flanks)                              |
 
 ### Mammals
 
@@ -220,6 +221,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Orca](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/072-orca/spec.md)<br>シャチ                                               | _Orcinus orca_              | `OrcaSpinner`<br>`"orca"`                             | `spy-hop` (Spy-hop)<br>`surface` (Surfacing)                                            | `normal` (Normal)<br>`white` (White)                                                                                                                    |
 | [Brown-throated sloth](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/074-three-toed-sloth/spec.md)<br>ノドチャミユビナマケモノ | _Bradypus variegatus_       | `ThreeToedSlothSpinner`<br>`"three-toed-sloth"`       | `travel` (Travel under a branch)<br>`look-around` (Look around)                         | `normal` (Normal)<br>`algae` (Green with algae)<br>`male` (Male (back patch))                                                                           |
 | [Horse](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/076-horse/spec.md)<br>ウマ                                               | _Equus caballus_            | `HorseSpinner`<br>`"horse"`                           | `gallop` (Gallop)<br>`graze` (Graze)                                                    | `bay` (Bay)<br>`chestnut` (Chestnut)<br>`black` (Black)<br>`grey` (Grey)<br>`palomino` (Palomino)<br>`pinto` (Pinto)                                    |
+| [Polar bear](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/081-polar-bear/spec.md)<br>ホッキョクグマ                           | _Ursus maritimus_           | `PolarBearSpinner`<br>`"polar-bear"`                  | `swim` (Swimming)<br>`wait` (Waiting at a breathing hole)                               | `white` (White)<br>`yellowish` (Yellowish (summer))                                                                                                     |
 
 ### Insects
 
@@ -251,6 +253,7 @@ Import path: `animal-loader-spinner/birds`, or `animal-loader-spinner/birds/<id>
 | [Ruby-throated hummingbird](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/068-ruby-throated-hummingbird/spec.md)<br>ノドアカハチドリ | _Archilochus colubris_ | `RubyThroatedHummingbirdSpinner`<br>`"ruby-throated-hummingbird"` | `hover` (Hovering at a flower)<br>`perch` (Keeping watch)                                  | `male` (Male)<br>`female` (Female)                                                                         |
 | [Indian peafowl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/073-indian-peafowl/spec.md)<br>インドクジャク                         | _Pavo cristatus_       | `IndianPeafowlSpinner`<br>`"indian-peafowl"`                      | `display` (Train display)<br>`turn` (Turn with the fan open)                               | `normal` (Normal (wild type))<br>`white` (White)<br>`pied` (Pied)<br>`black-shouldered` (Black-shouldered) |
 | [Sulphur-crested cockatoo](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/078-sulphur-crested-cockatoo/spec.md)<br>キバタン           | _Cacatua galerita_     | `SulphurCrestedCockatooSpinner`<br>`"sulphur-crested-cockatoo"`   | `dance` (Dance)<br>`crest` (Crest raise)                                                   | `normal` (Normal (wild type))                                                                              |
+| [Toco toucan](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/083-toco-toucan/spec.md)<br>オニオオハシ                                 | _Ramphastos toco_      | `TocoToucanSpinner`<br>`"toco-toucan"`                            | `berry-toss` (Berry toss)<br>`sleep` (Sleep with the bill on the back)                     | `normal` (Normal (wild type))                                                                              |
 
 ### Fishes
 
@@ -263,6 +266,7 @@ Import path: `animal-loader-spinner/fishes`, or `animal-loader-spinner/fishes/<i
 | [Common seahorse](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/065-seahorse/spec.md)<br>クロウミウマ            | _Hippocampus kuda_       | `SeahorseSpinner`<br>`"seahorse"`                 | `hold` (Hold on by the tail)<br>`snick` (Flick and suck in prey)                                   | `yellow` (Yellow)<br>`dark` (Dark)<br>`spotted` (Spotted)                                   |
 | [Great white shark](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/070-great-white-shark/spec.md)<br>ホホジロザメ | _Carcharodon carcharias_ | `GreatWhiteSharkSpinner`<br>`"great-white-shark"` | `swim-glide` (Swim up, glide down)<br>`spy-hop` (Spy-hop)                                          | `normal` (Normal)                                                                           |
 | [Reef manta ray](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/077-reef-manta-ray/spec.md)<br>ナンヨウマンタ     | _Mobula alfredi_         | `ReefMantaRaySpinner`<br>`"reef-manta-ray"`       | `somersault` (Somersault feeding)<br>`cruise` (Cruise)                                             | `normal` (Normal)<br>`black` (Black (melanistic))                                           |
+| [Whale shark](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/082-whale-shark/spec.md)<br>ジンベエザメ             | _Rhincodon typus_        | `WhaleSharkSpinner`<br>`"whale-shark"`            | `vertical-feeding` (Vertical feeding)<br>`swim` (Swim)                                             | `normal` (Normal)                                                                           |
 
 ### Arachnids
 
@@ -276,9 +280,10 @@ Import path: `animal-loader-spinner/arachnids`, or `animal-loader-spinner/arachn
 
 Import path: `animal-loader-spinner/mollusks`, or `animal-loader-spinner/mollusks/<id>` for one species.
 
-| Species                                                                                                                                 | Scientific name    | Component and id                             | Behaviors (`behavior`)                   | Morphs (`morph`)                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
-| [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ | _Octopus vulgaris_ | `CommonOctopusSpinner`<br>`"common-octopus"` | `jet` (Jet)<br>`camouflage` (Camouflage) | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark) |
+| Species                                                                                                                                 | Scientific name    | Component and id                             | Behaviors (`behavior`)                                    | Morphs (`morph`)                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ | _Octopus vulgaris_ | `CommonOctopusSpinner`<br>`"common-octopus"` | `jet` (Jet)<br>`camouflage` (Camouflage)                  | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark)                                                                                          |
+| [Garden snail](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/084-garden-snail/spec.md)<br>ヒメリンゴマイマイ     | _Cornu aspersum_   | `GardenSnailSpinner`<br>`"garden-snail"`     | `glide` (Glide on its foot)<br>`hide` (Hide in its shell) | `normal` (Normal)<br>`yellow` (Yellow (no bands))<br>`uniform` (Uniform red-brown)<br>`albino` (Albino (shell))<br>`white-body` (White body) |
 
 ### Jellyfishes
 

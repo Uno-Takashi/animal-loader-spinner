@@ -4,9 +4,16 @@ import { spinnerByName } from "../core/byName.js";
 import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 import { AXOLOTL_INFO, AxolotlSpinner } from "../amphibians/axolotl.js";
+import {
+  RED_EYED_TREE_FROG_INFO,
+  RedEyedTreeFrogSpinner,
+} from "../amphibians/red-eyed-tree-frog.js";
 
 /** The metadata of the amphibians, ordered by spec number. */
-export const AMPHIBIANS = [AXOLOTL_INFO] as const satisfies readonly SpeciesInfo[];
+export const AMPHIBIANS = [
+  AXOLOTL_INFO,
+  RED_EYED_TREE_FROG_INFO,
+] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the amphibians. */
 export type AmphibianId = (typeof AMPHIBIANS)[number]["id"];
@@ -16,6 +23,7 @@ export type AmphibianSpinnerByNameProps = SpinnerByNameProps<AmphibianId>;
 
 const SPINNERS: Record<AmphibianId, AnySpinner> = {
   axolotl: AxolotlSpinner as AnySpinner,
+  "red-eyed-tree-frog": RedEyedTreeFrogSpinner as AnySpinner,
 };
 
 /**

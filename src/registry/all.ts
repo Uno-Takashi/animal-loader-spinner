@@ -64,6 +64,10 @@ import {
 import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../reptiles/water-monitor.js";
 import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../reptiles/tokay-gecko.js";
 import { AXOLOTL_INFO, AxolotlSpinner } from "../amphibians/axolotl.js";
+import {
+  RED_EYED_TREE_FROG_INFO,
+  RedEyedTreeFrogSpinner,
+} from "../amphibians/red-eyed-tree-frog.js";
 import { CAT_INFO, CatSpinner } from "../mammals/cat.js";
 import { SHIBA_INU_INFO, ShibaInuSpinner } from "../mammals/shiba-inu.js";
 import { RABBIT_INFO, RabbitSpinner } from "../mammals/rabbit.js";
@@ -91,6 +95,7 @@ import { KOALA_INFO, KoalaSpinner } from "../mammals/koala.js";
 import { ORCA_INFO, OrcaSpinner } from "../mammals/orca.js";
 import { THREE_TOED_SLOTH_INFO, ThreeToedSlothSpinner } from "../mammals/three-toed-sloth.js";
 import { HORSE_INFO, HorseSpinner } from "../mammals/horse.js";
+import { POLAR_BEAR_INFO, PolarBearSpinner } from "../mammals/polar-bear.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
@@ -117,13 +122,16 @@ import {
   SULPHUR_CRESTED_COCKATOO_INFO,
   SulphurCrestedCockatooSpinner,
 } from "../birds/sulphur-crested-cockatoo.js";
+import { TOCO_TOUCAN_INFO, TocoToucanSpinner } from "../birds/toco-toucan.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
 import { GREAT_WHITE_SHARK_INFO, GreatWhiteSharkSpinner } from "../fishes/great-white-shark.js";
 import { REEF_MANTA_RAY_INFO, ReefMantaRaySpinner } from "../fishes/reef-manta-ray.js";
+import { WHALE_SHARK_INFO, WhaleSharkSpinner } from "../fishes/whale-shark.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
+import { GARDEN_SNAIL_INFO, GardenSnailSpinner } from "../mollusks/garden-snail.js";
 import { MOON_JELLYFISH_INFO, MoonJellyfishSpinner } from "../jellyfishes/moon-jellyfish.js";
 import { HERMIT_CRAB_INFO, HermitCrabSpinner } from "../crustaceans/hermit-crab.js";
 
@@ -160,6 +168,7 @@ export const SPECIES = [
   WATER_MONITOR_INFO,
   TOKAY_GECKO_INFO,
   AXOLOTL_INFO,
+  RED_EYED_TREE_FROG_INFO,
   CAT_INFO,
   SHIBA_INU_INFO,
   RABBIT_INFO,
@@ -181,6 +190,7 @@ export const SPECIES = [
   ORCA_INFO,
   THREE_TOED_SLOTH_INFO,
   HORSE_INFO,
+  POLAR_BEAR_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
   ASIAN_SWALLOWTAIL_INFO,
@@ -198,13 +208,16 @@ export const SPECIES = [
   RUBY_THROATED_HUMMINGBIRD_INFO,
   INDIAN_PEAFOWL_INFO,
   SULPHUR_CRESTED_COCKATOO_INFO,
+  TOCO_TOUCAN_INFO,
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   SEAHORSE_INFO,
   GREAT_WHITE_SHARK_INFO,
   REEF_MANTA_RAY_INFO,
+  WHALE_SHARK_INFO,
   EARTH_TIGER_INFO,
   COMMON_OCTOPUS_INFO,
+  GARDEN_SNAIL_INFO,
   MOON_JELLYFISH_INFO,
   HERMIT_CRAB_INFO,
 ] as const satisfies readonly SpeciesInfo[];
@@ -247,6 +260,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "water-monitor": WaterMonitorSpinner as AnySpinner,
   "tokay-gecko": TokayGeckoSpinner as AnySpinner,
   axolotl: AxolotlSpinner as AnySpinner,
+  "red-eyed-tree-frog": RedEyedTreeFrogSpinner as AnySpinner,
   cat: CatSpinner as AnySpinner,
   "shiba-inu": ShibaInuSpinner as AnySpinner,
   rabbit: RabbitSpinner as AnySpinner,
@@ -268,6 +282,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   orca: OrcaSpinner as AnySpinner,
   "three-toed-sloth": ThreeToedSlothSpinner as AnySpinner,
   horse: HorseSpinner as AnySpinner,
+  "polar-bear": PolarBearSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,
@@ -285,13 +300,16 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "ruby-throated-hummingbird": RubyThroatedHummingbirdSpinner as AnySpinner,
   "indian-peafowl": IndianPeafowlSpinner as AnySpinner,
   "sulphur-crested-cockatoo": SulphurCrestedCockatooSpinner as AnySpinner,
+  "toco-toucan": TocoToucanSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   seahorse: SeahorseSpinner as AnySpinner,
   "great-white-shark": GreatWhiteSharkSpinner as AnySpinner,
   "reef-manta-ray": ReefMantaRaySpinner as AnySpinner,
+  "whale-shark": WhaleSharkSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
   "common-octopus": CommonOctopusSpinner as AnySpinner,
+  "garden-snail": GardenSnailSpinner as AnySpinner,
   "moon-jellyfish": MoonJellyfishSpinner as AnySpinner,
   "hermit-crab": HermitCrabSpinner as AnySpinner,
 };
