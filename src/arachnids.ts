@@ -14,3 +14,4 @@ export type { ArachnidId, ArachnidSpinnerByNameProps } from "./registry/arachnid
 
 // The species, in spec number order.
 export * from "./arachnids/earth-tiger.js";
+export * from "./arachnids/peacock-spider.js";

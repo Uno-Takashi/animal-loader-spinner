@@ -207,6 +207,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [088-chicken](../088-chicken/spec.md)                                     | Chicken (ニワトリ)                                                     | _Gallus domesticus_         | Scratch and peck, Crow                                                | 3      |
 | [086-gray-wolf](../086-gray-wolf/spec.md)                                 | Gray wolf (タイリクオオカミ)                                           | _Canis lupus_               | Howl, Trot                                                            | 3      |
 | [087-hippopotamus](../087-hippopotamus/spec.md)                           | Hippopotamus (カバ)                                                    | _Hippopotamus amphibius_    | Wide gape, Coming up for air                                          | 2      |
+| [090-peacock-spider](../090-peacock-spider/spec.md)                       | Peacock spider (ピーコックスパイダー)                                  | _Maratus volans_            | Fan dance, Fan raise, Jump                                            | 1      |
 
 ---
 

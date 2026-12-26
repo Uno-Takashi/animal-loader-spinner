@@ -36,7 +36,7 @@ What the first release, 0.1.0, will contain.
     ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo, toco toucan, chicken.
   - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray,
     whale shark, long-spine porcupinefish.
-  - Arachnids: earth tiger tarantula (cobalt blue).
+  - Arachnids: earth tiger tarantula (cobalt blue), peacock spider.
   - Crustaceans: Caribbean hermit crab.
   - Jellyfishes: moon jellyfish.
   - Mollusks: common octopus, garden snail.
