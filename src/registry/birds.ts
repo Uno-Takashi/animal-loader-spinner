@@ -12,6 +12,7 @@ import {
   RUBY_THROATED_HUMMINGBIRD_INFO,
   RubyThroatedHummingbirdSpinner,
 } from "../birds/ruby-throated-hummingbird.js";
+import { INDIAN_PEAFOWL_INFO, IndianPeafowlSpinner } from "../birds/indian-peafowl.js";
 
 /** The metadata of the birds, ordered by spec number. */
 export const BIRDS = [
@@ -21,6 +22,7 @@ export const BIRDS = [
   EAGLE_OWL_INFO,
   AMERICAN_FLAMINGO_INFO,
   RUBY_THROATED_HUMMINGBIRD_INFO,
+  INDIAN_PEAFOWL_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the birds. */
@@ -36,6 +38,7 @@ const SPINNERS: Record<BirdId, AnySpinner> = {
   "eagle-owl": EagleOwlSpinner as AnySpinner,
   "american-flamingo": AmericanFlamingoSpinner as AnySpinner,
   "ruby-throated-hummingbird": RubyThroatedHummingbirdSpinner as AnySpinner,
+  "indian-peafowl": IndianPeafowlSpinner as AnySpinner,
 };
 
 /**

@@ -6,12 +6,14 @@ import type { SpeciesInfo } from "../core/types.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
+import { GREAT_WHITE_SHARK_INFO, GreatWhiteSharkSpinner } from "../fishes/great-white-shark.js";
 
 /** The metadata of the fishes, ordered by spec number. */
 export const FISHES = [
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   SEAHORSE_INFO,
+  GREAT_WHITE_SHARK_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the fishes. */
@@ -24,6 +26,7 @@ const SPINNERS: Record<FishId, AnySpinner> = {
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   seahorse: SeahorseSpinner as AnySpinner,
+  "great-white-shark": GreatWhiteSharkSpinner as AnySpinner,
 };
 
 /**
