@@ -99,6 +99,7 @@ import { POLAR_BEAR_INFO, PolarBearSpinner } from "../mammals/polar-bear.js";
 import { GRAY_WOLF_INFO, GrayWolfSpinner } from "../mammals/gray-wolf.js";
 import { HIPPOPOTAMUS_INFO, HippopotamusSpinner } from "../mammals/hippopotamus.js";
 import { HUMPBACK_WHALE_INFO, HumpbackWhaleSpinner } from "../mammals/humpback-whale.js";
+import { COW_INFO, CowSpinner } from "../mammals/cow.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
@@ -202,6 +203,7 @@ export const SPECIES = [
   GRAY_WOLF_INFO,
   HIPPOPOTAMUS_INFO,
   HUMPBACK_WHALE_INFO,
+  COW_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
   ASIAN_SWALLOWTAIL_INFO,
@@ -302,6 +304,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "gray-wolf": GrayWolfSpinner as AnySpinner,
   hippopotamus: HippopotamusSpinner as AnySpinner,
   "humpback-whale": HumpbackWhaleSpinner as AnySpinner,
+  cow: CowSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,

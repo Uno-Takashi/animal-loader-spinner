@@ -34,6 +34,7 @@ import { POLAR_BEAR_INFO, PolarBearSpinner } from "../mammals/polar-bear.js";
 import { GRAY_WOLF_INFO, GrayWolfSpinner } from "../mammals/gray-wolf.js";
 import { HIPPOPOTAMUS_INFO, HippopotamusSpinner } from "../mammals/hippopotamus.js";
 import { HUMPBACK_WHALE_INFO, HumpbackWhaleSpinner } from "../mammals/humpback-whale.js";
+import { COW_INFO, CowSpinner } from "../mammals/cow.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -62,6 +63,7 @@ export const MAMMALS = [
   GRAY_WOLF_INFO,
   HIPPOPOTAMUS_INFO,
   HUMPBACK_WHALE_INFO,
+  COW_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -96,6 +98,7 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   "gray-wolf": GrayWolfSpinner as AnySpinner,
   hippopotamus: HippopotamusSpinner as AnySpinner,
   "humpback-whale": HumpbackWhaleSpinner as AnySpinner,
+  cow: CowSpinner as AnySpinner,
 };
 
 /**
