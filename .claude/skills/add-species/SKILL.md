@@ -362,17 +362,27 @@ describe("Leopard gecko", () => {
 `tests/contract.ts` then checks the metadata, the conventions for the CSS, the names in both languages,
 the defaults and the fallback for unknown names, that every behavior and morph can be selected, the common
 props, that every color token the CSS uses has a value in every morph (color and mono), that each morph has a
-primary color of its own, that a morph changes neither the artwork nor the motion, and what the color props
-replace. **Do not write any of that again in the species file.** It runs whether or not the species is
-registered, and `tests/species.test.ts` fails for a species file whose test does not call it. Two exceptions
-are declared in the call: `sameColorAs` (a morph that differs in the pattern only) and `keepsPrimaryColor` (a
-token that repeats the primary color on purpose; the default is to point it at `var(--rs-<primary>)`).
+primary color of its own, that a morph changes neither the artwork nor the motion, what the color props
+replace, and for every behavior that **nothing jumps at the seam, nothing that is painted leaves the frame, and the
+animal is seen at 0 s and at rest**. **Do not write any of that again in the species file.** It runs whether or not
+the species is registered, and `tests/species.test.ts` fails for a species file whose test does not call it.
+Exceptions are declared in the call, each with its reason in a comment:
+
+- `sameColorAs`: a morph that differs in the pattern only.
+- `keepsPrimaryColor`: a token that repeats the primary color on purpose; the default is to point it at
+  `var(--rs-<primary>)`.
+- `leavesFrame`: selects what may leave the frame, such as a ground that runs on (`".rs-lg-ground"`).
+- `jumps`: selects what may jump at the seam, such as a pattern that has moved on by whole lengths.
+- `unread`: selects what `tests/pose.ts` cannot place (a part on an `offset-path`).
+
+The contract fails for a `leavesFrame`, `jumps` or `unread` that is not needed. An animal that is cut off or jumps is a
+mistake in the artwork, never an exception.
 
 After that come the tests of this species alone. `setup(props)` renders the spinner and returns
 `{ frame, svg, css }`; it can be called several times in one test. `poseOf(frame)` in `tests/pose.ts` says where any
 part of the drawing is at any second (`matrix`, `point`, `strokes`, `box`, `value`, `opacity`), through all the groups it is in
-and with the motion the cascade really applies; `expectPlanted` (with `dashesOf` for a dashed ground), `expectSeamless` and
-`expectInFrame` check feet, the seam and the edges of the frame. `tests/helpers.ts`
+and with the motion the cascade really applies; `expectPlanted` (with `dashesOf` for a dashed ground) checks feet, and
+`expectInFrame` with a negative `overshoot` a distance from the edge, if a requirement asks for one. `tests/helpers.ts`
 reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
 write it as a comment.
@@ -389,7 +399,7 @@ transforms or keyframes of its own.
   passes). Not by searching for a class name: nobody would draw the mistake under that name.
 - Colors: **the color painted on the part** (`paintOf(pose, selector)` in `tests/pose.ts`), not a token (`tokenOf`), which
   may be used nowhere. Ask for a **hue or a contrast** ("orange", "darker than the body"; `channels`, `chroma`,
-  `luminance` and `contrast` in `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment
+  `luminance` (0 to 1), `channelSum` (0 to 765) and `contrast` in `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment
   is `paper` in the contract.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked

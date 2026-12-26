@@ -10,6 +10,7 @@ import {
   expectInFrame,
   expectPlanted,
   expectSeamless,
+  expectSeen,
   isInside,
   isOver,
   moments,
@@ -571,6 +572,33 @@ describe("checks over a cycle", () => {
     expect(() => expectPlanted((t) => [40 - 9 * t, 90], ground, short)).toThrow("greater than");
   });
 
+  it("expectSeen: fails unless enough of the main color is in the frame at 0 s and at rest", () => {
+    const check =
+      (css: string, art = `<g class="a"><rect width="20" height="20"/></g>`, except?: string) =>
+      () =>
+        expectSeen(posed(css, art), "#123456", except);
+    const [main, other] = [".a{fill:#123456}", ".a{fill:#654321}"];
+    const start = (from: string, rest = "") =>
+      `${main}.a{${rest}${RUN("k")}}@keyframes k{0%,100%{${from}}50%{transform:none}}`;
+    expect(check(main)).not.toThrow();
+    expect(check(".a{fill:none;stroke:#123456}")).not.toThrow();
+    expect(check(other)).toThrow("at rest");
+    expect(check(main, `<circle class="a" cx="50" cy="50" r="6"/>`)).toThrow("at rest");
+    expect(check(start("transform:none"))).not.toThrow();
+    for (const gone of [
+      "opacity:0",
+      "opacity:0.4",
+      "transform:scale(0)",
+      "transform:translateX(90px)",
+    ]) {
+      expect(check(start(gone)), gone).toThrow("at 0:");
+      expect(check(start("opacity:1;transform:none", `${gone};`)), gone).toThrow("at rest");
+    }
+    // The body by its color at rest: it may have another at the start
+    expect(check(start("fill:#654321"))).not.toThrow();
+    expect(check(main, undefined, ".a")).toThrow("at rest");
+  });
+
   it("expectSeamless: fails for what jumps, unless it is hidden or a pattern repeats", () => {
     const pose = (from: string, to: string, more = "") =>
       posed(`.a{${more}${RUN("k")}}@keyframes k{0%{${from}}100%{${to}}}`, DOT);
@@ -590,6 +618,12 @@ describe("checks over a cycle", () => {
     expect(() => expectSeamless(pose("opacity:0", "opacity:1"))).toThrow(/opacity/);
     // Nothing left to check is not a pass
     expect(() => expectSeamless(jump, ".a")).toThrow();
+    // A dash may be a sum
+    const sum = "stroke-dasharray:3px calc(4px - 3px);";
+    expectSeamless(pose("stroke-dashoffset:0px", "stroke-dashoffset:-8px", sum));
+    expect(() =>
+      expectSeamless(pose("stroke-dashoffset:0px", "stroke-dashoffset:-6px", sum)),
+    ).toThrow();
     // With a delay the seam is at another time, and the value around it is the same
     const late = "animation-delay:calc(-1s / var(--rs-speed))";
     const css = `.a{${RUN("k")};${late}}@keyframes k{0%,100%{transform:none}50%{transform:scale(2)}}`;

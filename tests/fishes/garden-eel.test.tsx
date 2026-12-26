@@ -2,19 +2,8 @@ import { describe, expect, it } from "vitest";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../../src/fishes/garden-eel";
 import type { GardenEelBehavior } from "../../src/fishes/garden-eel";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup, tokenOf } from "../helpers";
-import {
-  type Point,
-  type Pose,
-  type Time,
-  apply,
-  expectInFrame,
-  expectSeamless,
-  moments,
-  paintOf,
-  poseOf,
-  turnOf,
-} from "../pose";
+import { channelSum, spinnerSetup, tokenOf } from "../helpers";
+import { type Point, type Pose, type Time, apply, moments, paintOf, poseOf, turnOf } from "../pose";
 
 // The requirements in specs/036-garden-eel/spec.md that can be verified from the structure and from
 // where the parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -118,10 +107,9 @@ describe("Spotted garden eel", () => {
     }
   });
 
-  it("FR-004: at any time all three face left, stay in the frame and keep the tail in the sand", () => {
-    for (const { id, cycleSeconds } of GARDEN_EEL_INFO.behaviors) {
+  it("FR-004: at any time all three face left and keep the tail in the sand", () => {
+    for (const { id } of GARDEN_EEL_INFO.behaviors) {
       const pose = posed(id);
-      expectInFrame(pose, cycleSeconds, { overshoot: -1.4 });
       for (const eel of EELS) {
         const { eye, joints, snout } = eelOf(pose, eel);
         const base = joints(0)[0];
@@ -278,19 +266,15 @@ describe("Spotted garden eel", () => {
     }
   });
 
-  it("SC-002: no motion jumps where it begins again", () => {
-    for (const { id } of GARDEN_EEL_INFO.behaviors) expectSeamless(posed(id));
-  });
-
   it("FR-010: black on a pale body as an adult, dark without a visible pattern as a juvenile", () => {
     const [adult, juvenile] = [setup().frame, setup({ morph: "juvenile" }).frame];
     for (const [body, spot, property] of [
       [".rs-ge-body", ".rs-ge-spot", "fill"],
       [".rs-ge-rod", ".rs-ge-dots", "stroke"],
     ] as const) {
-      expect(lightness(paintOf(poseOf(adult), body, property))).toBeGreaterThan(3 * 0xc0);
-      expect(lightness(paintOf(poseOf(adult), spot, property))).toBeLessThan(3 * 0x40);
-      expect(lightness(paintOf(poseOf(juvenile), body, property))).toBeLessThan(3 * 0x60);
+      expect(channelSum(paintOf(poseOf(adult), body, property))).toBeGreaterThan(3 * 0xc0);
+      expect(channelSum(paintOf(poseOf(adult), spot, property))).toBeLessThan(3 * 0x40);
+      expect(channelSum(paintOf(poseOf(juvenile), body, property))).toBeLessThan(3 * 0x60);
     }
     expect(tokenOf(juvenile, "spot")).toBe("var(--rs-body)");
   });

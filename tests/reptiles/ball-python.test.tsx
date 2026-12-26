@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BALL_PYTHON_INFO, BallPythonSpinner } from "../../src/reptiles/ball-python";
 import type { BallPythonMorph } from "../../src/reptiles/ball-python";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, lightness, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/009-ball-python/spec.md that can be verified from the structure. The
 // look (outline, colors, impression of the motion) is verified with the videos and stills attached
@@ -297,8 +297,8 @@ describe("Ball python", () => {
       expect(normal.blotch).toBe(normal.body);
       expect(normal.back).toBe("#3b281b");
       // The edge is neither near white nor near black
-      expect(lightness(normal.body ?? "")).toBeGreaterThan(0x60 * 3);
-      expect(lightness(normal.body ?? "")).toBeLessThan(0xd0 * 3);
+      expect(channelSum(normal.body ?? "")).toBeGreaterThan(0x60 * 3);
+      expect(channelSum(normal.body ?? "")).toBeLessThan(0xd0 * 3);
     });
 
     it("FR-012: the line between neighboring turns has the color of the blotches, so that mono cuts it out", () => {
@@ -350,7 +350,7 @@ describe("Ball python", () => {
     it("FR-016: Banana has a lighter, lavender-toned ground and yellow-orange blotches", () => {
       const normal = colorsOf("normal");
       const banana = colorsOf("banana");
-      expect(lightness(banana.back ?? "")).toBeGreaterThan(lightness(normal.back ?? "") + 0x100);
+      expect(channelSum(banana.back ?? "")).toBeGreaterThan(channelSum(normal.back ?? "") + 0x100);
       const [backRed = 0, backGreen = 0, backBlue = 0] = channels(banana.back ?? "");
       // Lavender: green is the weakest channel
       expect(backGreen).toBeLessThan(backRed);
@@ -363,21 +363,21 @@ describe("Ball python", () => {
     it("FR-016: Pastel has brighter, yellower blotches than Normal on a ground that stays dark, and paler eyes", () => {
       const normal = colorsOf("normal");
       const pastel = colorsOf("pastel");
-      expect(lightness(pastel.blotch ?? "")).toBeGreaterThan(lightness(normal.blotch ?? ""));
+      expect(channelSum(pastel.blotch ?? "")).toBeGreaterThan(channelSum(normal.blotch ?? ""));
       const [red = 0, green = 0, blue = 0] = channels(pastel.blotch ?? "");
       const [normalRed = 0, normalGreen = 0] = channels(normal.blotch ?? "");
       // Yellower: green is closer to red than in Normal
       expect(red - green).toBeLessThan(normalRed - normalGreen);
       expect(green).toBeGreaterThan(blue + 0x60);
       expect(Math.max(...channels(pastel.back ?? ""))).toBeLessThan(0x50);
-      expect(lightness(pastel.eye ?? "")).toBeGreaterThan(lightness(normal.eye ?? "") + 0x100);
+      expect(channelSum(pastel.eye ?? "")).toBeGreaterThan(channelSum(normal.eye ?? "") + 0x100);
     });
 
     it("FR-017: Mojave has a ground at least as dark as Normal, yellowish-brown blotches and a cream edge", () => {
       const normal = colorsOf("normal");
       const mojave = colorsOf("mojave");
-      expect(lightness(mojave.back ?? "")).toBeLessThanOrEqual(lightness(normal.back ?? ""));
-      expect(lightness(mojave.body ?? "")).toBeGreaterThan(lightness(mojave.blotch ?? ""));
+      expect(channelSum(mojave.back ?? "")).toBeLessThanOrEqual(channelSum(normal.back ?? ""));
+      expect(channelSum(mojave.body ?? "")).toBeGreaterThan(channelSum(mojave.blotch ?? ""));
       const [red = 0, green = 0, blue = 0] = channels(mojave.blotch ?? "");
       expect(red).toBeGreaterThan(green);
       expect(green).toBeGreaterThan(blue + 0x40);

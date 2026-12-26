@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { AFRICAN_ELEPHANT_INFO, AfricanElephantSpinner } from "../../src/mammals/african-elephant";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
   boxOf,
   dashesOf,
   distance,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   moments,
   paintOf,
   poseOf,
@@ -76,6 +74,7 @@ describe("African elephant", () => {
     primary: "body",
     secondary: "ear",
     paper: ["edge", "eye", "line", "nail", "rim"],
+    leavesFrame: ".rs-ae-gr", // the ground runs on
   });
 
   it("FR-001: the back is lower in the middle than at the rump and the withers", () => {
@@ -243,11 +242,9 @@ describe("African elephant", () => {
       }
   });
 
-  it("SC-002: nothing jumps, and every part stays inside the frame", () => {
+  it("SC-002: nothing jumps on the way", () => {
     for (const behavior of BEHAVIORS) {
-      const { pose, tip, legs } = body(behavior);
-      expectSeamless(pose);
-      expectInFrame(pose, CYCLES[behavior], { except: ".rs-ae-gr" });
+      const { tip, legs } = body(behavior);
       for (const t of moments(CYCLES[behavior], 0.04)) {
         for (const point of [tip, ...legs.map(({ toe }) => toe)])
           expect(distance(point(t), point(t + 0.02)), `${behavior} at ${t}`).toBeLessThan(5);
@@ -268,7 +265,7 @@ describe("African elephant", () => {
       expect(red - blue).toBeGreaterThan(80);
       expect(green - blue).toBeLessThan(45);
     }
-    expect(lightness(etosha[0] ?? "")).toBeGreaterThan(lightness(gray[0] ?? "") + 10);
+    expect(channelSum(etosha[0] ?? "")).toBeGreaterThan(channelSum(gray[0] ?? "") + 10);
     for (const i of [1, 2, 3]) expect(warmth(etosha[i])).toBeLessThan(warmth(gray[i]) / 2);
   });
 });

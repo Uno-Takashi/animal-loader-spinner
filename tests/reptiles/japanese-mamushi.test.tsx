@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { JAPANESE_MAMUSHI_INFO, JapaneseMamushiSpinner } from "../../src/reptiles/japanese-mamushi";
 import type { JapaneseMamushiMorph } from "../../src/reptiles/japanese-mamushi";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, lightness, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from "../helpers";
 
 // The requirements in specs/028-japanese-mamushi/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -374,14 +374,14 @@ describe("Japanese mamushi", () => {
       expect(normal.blotch).toBe("#3d2b1f");
       expect(normal.core).toBe("#8a6542");
       // The middle of a blotch is darker than the body and lighter than its rim
-      expect(lightness(normal.core ?? "")).toBeLessThan(lightness(normal.body ?? ""));
-      expect(lightness(normal.core ?? "")).toBeGreaterThan(lightness(normal.blotch ?? ""));
+      expect(channelSum(normal.core ?? "")).toBeLessThan(channelSum(normal.body ?? ""));
+      expect(channelSum(normal.core ?? "")).toBeGreaterThan(channelSum(normal.blotch ?? ""));
       // The body is neither near white nor near black
-      expect(lightness(normal.body ?? "")).toBeGreaterThan(0x60 * 3);
-      expect(lightness(normal.body ?? "")).toBeLessThan(0xd0 * 3);
+      expect(channelSum(normal.body ?? "")).toBeGreaterThan(0x60 * 3);
+      expect(channelSum(normal.body ?? "")).toBeLessThan(0xd0 * 3);
       // The eye is lighter than the body, and the pupil (the tongue color) is darker
-      expect(lightness(normal.eye ?? "")).toBeGreaterThan(lightness(normal.body ?? ""));
-      expect(lightness(normal.tongue ?? "")).toBeLessThan(lightness(normal.body ?? ""));
+      expect(channelSum(normal.eye ?? "")).toBeGreaterThan(channelSum(normal.body ?? ""));
+      expect(channelSum(normal.tongue ?? "")).toBeLessThan(channelSum(normal.body ?? ""));
       expect(normal.leaf).not.toBe(normal.body);
     });
 
@@ -403,8 +403,8 @@ describe("Japanese mamushi", () => {
       expect(r - g).toBeGreaterThan(normalRed - normalGreen + 0x20);
       expect(g).toBeGreaterThan(b);
       // Rim, middle and body are still three different shades
-      expect(lightness(red.blotch ?? "")).toBeLessThan(lightness(red.core ?? ""));
-      expect(lightness(red.core ?? "")).toBeLessThan(lightness(red.body ?? ""));
+      expect(channelSum(red.blotch ?? "")).toBeLessThan(channelSum(red.core ?? ""));
+      expect(channelSum(red.core ?? "")).toBeLessThan(channelSum(red.body ?? ""));
       // The tongue and the leaves are those of Normal
       expect(red.tongue).toBe(normal.tongue);
       expect(red.leaf).toBe(normal.leaf);
@@ -425,8 +425,10 @@ describe("Japanese mamushi", () => {
       });
       expect(Math.min(...rim)).toBeGreaterThan(0x20);
       // In color the eye is duller than in Normal, but still lighter than the body
-      expect(lightness(melanistic.eye ?? "")).toBeLessThan(lightness(colorsOf("normal").eye ?? ""));
-      expect(lightness(melanistic.eye ?? "")).toBeGreaterThan(lightness(melanistic.body ?? ""));
+      expect(channelSum(melanistic.eye ?? "")).toBeLessThan(
+        channelSum(colorsOf("normal").eye ?? ""),
+      );
+      expect(channelSum(melanistic.eye ?? "")).toBeGreaterThan(channelSum(melanistic.body ?? ""));
     });
 
     it("FR-016: a morph changes only colors (no rule depends on the morph)", () => {

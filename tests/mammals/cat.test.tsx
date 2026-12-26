@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CAT_INFO, CatSpinner } from "../../src/mammals/cat";
 import { describeSpinnerContract } from "../contract";
-import { lightness, spinnerSetup, tokenOf } from "../helpers";
+import { channelSum, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Matrix,
   type Point,
   type Pose,
   boxOf,
   distance,
-  expectInFrame,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -74,10 +72,6 @@ describe("Cat", () => {
       "brown-tabby": ["iris", "line", "pink", "hem", "mark"],
       "red-tabby": ["iris", "line", "pink", "hem", "mark"],
     },
-  });
-
-  it("SC-002: nothing jumps at the seam of the cycle", () => {
-    for (const behavior of BEHAVIORS) expectSeamless(cat(behavior).pose);
   });
 
   it("FR-001, FR-002, FR-003: two ears, two eyes, four paws and one tail, and nothing unknown", () => {
@@ -196,10 +190,6 @@ describe("Cat", () => {
       .filter((way) => Math.abs(way) > 4);
     expect(ways.map(Math.sign)).toEqual([-1, 1]);
     for (const step of steps) expect(Math.abs(step) / (4 / 100)).toBeLessThan(450);
-  });
-
-  it.each(BEHAVIORS)("%s: nothing leaves the frame", (behavior) => {
-    expectInFrame(cat(behavior).pose, SECONDS[behavior]);
   });
 
   it("FR-005: the tail stays above the ground all the way, and is in one piece", () => {
@@ -470,7 +460,7 @@ describe("Cat", () => {
       tokenOf(setup({ morph }).frame, name);
     const light = (morph: (typeof MORPHS)[number], part: string, property?: string) => {
       const own = `:is(${part}):not(.rs-ct-edge *, .rs-ct-hem *)`;
-      return lightness(paintOf(poseOf(setup({ morph }).frame), own, property));
+      return channelSum(paintOf(poseOf(setup({ morph }).frame), own, property));
     };
     for (const morph of ["brown-tabby", "red-tabby"] as const) {
       const body = light(morph, ".rs-ct-f");

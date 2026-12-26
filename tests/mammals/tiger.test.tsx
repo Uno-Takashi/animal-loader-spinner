@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { TIGER_INFO, type TigerMorph, TigerSpinner } from "../../src/mammals/tiger";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   boxOf,
   dashesOf,
   distance,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   isInside,
   moments,
   poseOf,
@@ -55,14 +53,8 @@ describe("Tiger", () => {
     primary: "body",
     secondary: "stripe",
     paper: ["iris", "line", "nose", "stripe"],
-  });
-
-  it("SC-001, FR-001: no seam, nothing outside the frame", () => {
-    for (const pose of [stalk, swim]) {
-      // The wave passes by whole crests, see FR-012
-      expectSeamless(pose, ".rs-ti-w1");
-      expectInFrame(pose, pose === stalk ? 4 : 3, { except: ".rs-ti-gr,.rs-ti-wa" });
-    }
+    leavesFrame: ".rs-ti-gr,.rs-ti-wa", // the ground and the water run on
+    jumps: ".rs-ti-w1", // the wave passes by whole crests, see FR-012
   });
 
   it("FR-001: it goes to the right, with the face turned halfway to the viewer", () => {
@@ -88,7 +80,7 @@ describe("Tiger", () => {
 
   it("FR-002: a ringed tail with a dark tip, and white belly, cheeks, muzzle and brows", () => {
     expect(boxes(".rs-ti-t0 .rs-ti-ri").length).toBeGreaterThanOrEqual(3);
-    expect(lightness(stalk.value(".rs-ti-ti", "stroke", 0) as string)).toBeLessThan(200);
+    expect(channelSum(stalk.value(".rs-ti-ti", "stroke", 0) as string)).toBeLessThan(200);
     const white = stalk.all(".rs-ti-k .rs-ti-li,.rs-ti-hd path.rs-ti-li,.rs-ti-hd ellipse");
     expect(white).toHaveLength(4);
     for (const element of white)
@@ -255,12 +247,12 @@ describe("Tiger", () => {
     const [normal, white, golden] = [paint("normal"), paint("white"), paint("golden")];
     const [r, g, b] = channels(normal.body);
     expect(Math.min(r - g, g - b)).toBeGreaterThan(60);
-    expect(lightness(normal.stripe)).toBeLessThan(150);
+    expect(channelSum(normal.stripe)).toBeLessThan(150);
     expect(Math.min(normal.iris[0], normal.iris[1])).toBeGreaterThan(normal.iris[2] + 100);
     expect(Math.min(...channels(white.body))).toBeGreaterThan(205);
     expect(spread(channels(white.body))).toBeLessThan(30);
     expect(white.iris[2]).toBeGreaterThan(white.iris[0] + 50);
-    expect(lightness(golden.body)).toBeGreaterThan(lightness(normal.body) + 80);
+    expect(channelSum(golden.body)).toBeGreaterThan(channelSum(normal.body) + 80);
     const [red, green, blue] = channels(golden.stripe);
     expect(red).toBeGreaterThan(1.5 * green);
     expect(green).toBeGreaterThan(blue);

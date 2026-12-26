@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { HORSE_INFO, type HorseMorph, HorseSpinner } from "../../src/mammals/horse";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
   apply,
   dashesOf,
   distance,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -91,13 +89,7 @@ describe("Horse", () => {
     secondary: "mane",
     paper: ["eye"],
     paperOf: { pinto: ["eye", "patch"] },
-  });
-
-  it("SC-001, FR-001: no seam, and only the ground leaves the frame", () => {
-    expectSeamless(gallop);
-    expectSeamless(graze);
-    expectInFrame(gallop, 2.4, { except: ".rs-hr-gr" });
-    expectInFrame(graze, 6, { except: ".rs-hr-gr" });
+    leavesFrame: ".rs-hr-gr", // the ground runs on
   });
 
   it("FR-001: it faces right, and the ground passes to the left", () => {
@@ -272,8 +264,8 @@ describe("Horse", () => {
       expect(r).toBeGreaterThan(g * 1.4);
       expect(g).toBeGreaterThan(b);
     }
-    expect(lightness(bay(MANE))).toBeLessThan(lightness(bay(BODY)) * 0.8);
-    expect(lightness(bay(LEG, "stroke"))).toBeLessThan(lightness(bay(BODY)) * 0.8);
+    expect(channelSum(bay(MANE))).toBeLessThan(channelSum(bay(BODY)) * 0.8);
+    expect(channelSum(bay(LEG, "stroke"))).toBeLessThan(channelSum(bay(BODY)) * 0.8);
     expect(chestnut(LEG, "stroke")).toBe(chestnut(BODY));
     const [r, , b] = channels(chestnut(MANE));
     expect(r).toBeGreaterThan(b * 3);
@@ -286,15 +278,15 @@ describe("Horse", () => {
         const c = channels(color(part));
         expect(Math.max(...c) - Math.min(...c)).toBeLessThan(20);
       }
-    for (const part of [BODY, MANE]) expect(lightness(black(part))).toBeLessThan(300);
-    expect(lightness(black(LEG, "stroke"))).toBeLessThan(300);
-    expect(lightness(grey(MANE))).toBeLessThan(lightness(grey(BODY)) - 100);
-    expect(lightness(grey(LEG, "stroke"))).toBeLessThan(lightness(grey(BODY)) - 100);
-    expect(lightness(grey(BODY))).toBeGreaterThan(500);
+    for (const part of [BODY, MANE]) expect(channelSum(black(part))).toBeLessThan(300);
+    expect(channelSum(black(LEG, "stroke"))).toBeLessThan(300);
+    expect(channelSum(grey(MANE))).toBeLessThan(channelSum(grey(BODY)) - 100);
+    expect(channelSum(grey(LEG, "stroke"))).toBeLessThan(channelSum(grey(BODY)) - 100);
+    expect(channelSum(grey(BODY))).toBeGreaterThan(500);
     const [r, g, b] = channels(palomino(BODY));
     expect(r).toBeGreaterThan(g);
     expect(g).toBeGreaterThan(b * 2);
-    expect(lightness(palomino(MANE))).toBeGreaterThan(lightness(palomino(BODY)) + 150);
+    expect(channelSum(palomino(MANE))).toBeGreaterThan(channelSum(palomino(BODY)) + 150);
   });
 
   it("FR-009: only the pinto has white patches, one of them across the back, and white lower legs", () => {
@@ -304,8 +296,8 @@ describe("Horse", () => {
       [".rs-hr-sa", "fill"],
       [LEG, "stroke"],
     ] as const)
-      expect(lightness(pinto(part, property))).toBeGreaterThan(620);
-    expect(lightness(pinto(FAR_LEG, "stroke"))).toBeGreaterThan(500);
+      expect(channelSum(pinto(part, property))).toBeGreaterThan(620);
+    expect(channelSum(pinto(FAR_LEG, "stroke"))).toBeGreaterThan(500);
     const trunk = gallop.box(gallop.all(BODY)[0] as Element, "rest");
     expect(gallop.box(".rs-hr-sa", "rest").top).toBeLessThan(trunk.top + 1.5);
     for (const morph of ["bay", "chestnut", "black", "grey", "palomino"] as const)

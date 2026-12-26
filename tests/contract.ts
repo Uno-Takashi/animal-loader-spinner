@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import type { AnimalSpinnerProps, SpeciesInfo } from "../src/core/types";
 import { expectSpinnerConventions, speciesCss, spinnerSetup } from "./helpers";
+import { type Pose, expectInFrame, expectSeamless, expectSeen, poseOf } from "./pose";
 
 /**
  * What a species' spec fixes and the contract cannot work out by itself. Written out in the species
@@ -35,6 +36,22 @@ export interface SpeciesPin {
   paper: string[];
   /** The morphs for which that is another list. */
   paperOf?: Record<string, string[]>;
+  /**
+   * Selects what may leave the frame, with everything in it: scenery that passes by or runs on, or a part
+   * that is out of sight behind another. Begin with the class of a behavior (`.rs-lg-b-<id> .rs-lg-…`) for that
+   * behavior only; that class alone is all of it. Say why next to it.
+   */
+  leavesFrame?: string;
+  /**
+   * Selects elements that may jump at the seam, without what is in them: a pattern that has moved on by whole
+   * lengths, or a part that comes and goes unseen. Say why next to it.
+   */
+  jumps?: string;
+  /**
+   * Selects what tests/pose.ts cannot place (a part on an `offset-path`). It is not checked at the seam, nor are the
+   * frame and the first look for it and everything in it.
+   */
+  unread?: string;
 }
 
 const HEX = /^#[0-9a-f]{6}$/;
@@ -138,6 +155,69 @@ export function describeSpinnerContract<P extends AnimalSpinnerProps>(
 
     it.each(pin.morphs)("morph %s can be selected", (morph) => {
       expectShown({ morph }, defaultBehavior, morph);
+    });
+
+    /** The default morph, and each that has rules of its own: other parts, or another size of them. */
+    const looks = (css: string) =>
+      pin.morphs.filter(
+        (morph) => morph === defaultMorph || new RegExp(`-m-${morph}(?![\\w-])`).test(css),
+      );
+    const color = "#123456";
+    const either = (...selectors: (string | undefined)[]) =>
+      selectors.filter(Boolean).join() || undefined;
+
+    /** Every look of a behavior. */
+    const posesOf = (behavior: string) =>
+      looks(setup({ behavior }).css).map((morph) =>
+        poseOf(setup({ behavior, morph, color }).frame),
+      );
+
+    it.each(Object.entries(pin.behaviors))(
+      "%s: nothing jumps at the seam, and nothing that is painted leaves the frame",
+      (behavior, seconds) => {
+        const except = either(pin.leavesFrame, pin.unread);
+        const all = except && setup({ behavior }).svg?.matches(except);
+        for (const pose of posesOf(behavior)) {
+          expectSeamless(pose, either(pin.jumps, pin.unread));
+          if (!all) expectInFrame(pose, seconds, { except });
+        }
+      },
+    );
+
+    it.each(behaviors)("%s: the animal is seen in the frame at 0 s and at rest", (behavior) => {
+      for (const pose of posesOf(behavior)) expectSeen(pose, color, pin.unread);
+    });
+
+    // One that is not would hide a mistake made later
+    it("every exception for the seam and the frame is needed", () => {
+      /** Fails unless the check of what each selector finds fails with this message in some behavior. */
+      const expectNeeded = (
+        selectors: string | undefined,
+        message: string,
+        check: (pose: Pose, selector: string, seconds: number) => void,
+      ) => {
+        for (const selector of selectors?.split(",") ?? []) {
+          const failures: string[] = [];
+          for (const [behavior, seconds] of Object.entries(pin.behaviors))
+            for (const pose of posesOf(behavior)) {
+              try {
+                check(pose, selector, seconds);
+              } catch (error) {
+                failures.push(String(error));
+              }
+            }
+          expect(failures.join("\n"), selector).toContain(message);
+        }
+      };
+      expectNeeded(pin.leavesFrame, "over the edge of the frame", (pose, parts, seconds) =>
+        expectInFrame(pose, seconds, { parts, except: pin.unread }),
+      );
+      expectNeeded(pin.jumps, "the seam of", (pose, selector) =>
+        expectSeamless(pose, `:not(${selector})`),
+      );
+      expectNeeded(pin.unread, "cannot be read", (pose, selector) => {
+        for (const part of pose.all(selector)) pose.own(part, 0);
+      });
     });
 
     it("takes the common props", () => {

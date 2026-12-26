@@ -4,7 +4,7 @@ import {
   WesternHognoseSnakeSpinner,
 } from "../../src/reptiles/western-hognose-snake";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, keyframes, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { channels, chroma, keyframes, channelSum, spinnerSetup, tokenOf } from "../helpers";
 
 // The requirements in specs/010-western-hognose-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -404,8 +404,8 @@ describe("Western hognose snake", () => {
       const body = tokenOf(normal, "body");
       const blotch = tokenOf(normal, "blotch");
       const arctic = setup({ morph: "arctic" }).frame;
-      expect(lightness(tokenOf(arctic, "body"))).toBeGreaterThan(lightness(body));
-      expect(lightness(tokenOf(arctic, "blotch"))).toBeLessThan(lightness(blotch));
+      expect(channelSum(tokenOf(arctic, "body"))).toBeGreaterThan(channelSum(body));
+      expect(channelSum(tokenOf(arctic, "blotch"))).toBeLessThan(channelSum(blotch));
     });
   });
 });

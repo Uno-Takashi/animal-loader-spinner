@@ -30,6 +30,8 @@ describe("Plumed basilisk", () => {
     secondary: "spot",
     sameColorAs: { female: "normal" },
     paper: ["line", "spot", "eye"],
+    // The drops have faded, and start again from nothing
+    jumps: ".rs-gb-splash",
   });
 
   describe("Morphology", () => {

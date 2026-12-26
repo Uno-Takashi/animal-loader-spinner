@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { GORILLA_INFO, type GorillaBehavior, GorillaSpinner } from "../../src/mammals/gorilla";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup, tokenOf } from "../helpers";
+import { channels, channelSum, spinnerSetup, tokenOf } from "../helpers";
 import {
   type Point,
   type Time,
   apply,
   distance,
   expectPlanted,
-  expectSeamless,
   moments,
   paintOf,
   poseOf,
@@ -75,6 +74,9 @@ describe("Western lowland gorilla", () => {
     primary: "body",
     secondary: "silver",
     paper: ["eye", "line", "hem"],
+    // The marks on the ground pass by, and repeat after the way they make, see FR-009
+    leavesFrame: ".rs-gr-g",
+    jumps: ".rs-gr-g",
   });
 
   it("FR-001, FR-002, FR-010: two arms, two legs, one face with two eyes, and nothing else", () => {
@@ -332,12 +334,6 @@ describe("Western lowland gorilla", () => {
     before.forEach((mark, i) => expect(distance(mark, after[i] as Point)).toBeLessThan(0.1));
   });
 
-  it("SC-002: nothing jumps at the seam", () => {
-    // The marks repeat after the way they make, see FR-009
-    expectSeamless(scene("chest-beat").pose);
-    expectSeamless(scene("knuckle-walk").pose, ".rs-gr-g");
-  });
-
   it("reduced motion: it stands on its knuckles and soles, in the walk with the marks", () => {
     for (const behavior of ["chest-beat", "knuckle-walk"] as const) {
       const { near, far } = scene(behavior);
@@ -364,9 +360,9 @@ describe("Western lowland gorilla", () => {
 
   it("FR-011: the colors of the three", () => {
     const male = poseOf(setup({ morph: "silverback" }).frame);
-    const black = lightness(paintOf(male, ".rs-gr-f:not(.rs-gr-far *)"));
-    expect(lightness(paintOf(male, ".rs-gr-s"))).toBeGreaterThan(2 * black);
-    expect(lightness(paintOf(male, ".rs-gr-fl", "stroke"))).toBeGreaterThan(2 * black);
+    const black = channelSum(paintOf(male, ".rs-gr-f:not(.rs-gr-far *)"));
+    expect(channelSum(paintOf(male, ".rs-gr-s"))).toBeGreaterThan(2 * black);
+    expect(channelSum(paintOf(male, ".rs-gr-fl", "stroke"))).toBeGreaterThan(2 * black);
     expect(tokenOf(setup({ morph: "female" }).frame, "silver")).toBe("var(--rs-body)");
     // White hair, pink skin, blue eyes
     const albino = poseOf(setup({ morph: "albino" }).frame);

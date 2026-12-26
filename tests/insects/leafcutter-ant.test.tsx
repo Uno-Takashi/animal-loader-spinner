@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { LEAFCUTTER_ANT_INFO, LeafcutterAntSpinner } from "../../src/insects/leafcutter-ant";
 import { describeSpinnerContract } from "../contract";
-import { channels, lightness, spinnerSetup } from "../helpers";
+import { channels, channelSum, spinnerSetup } from "../helpers";
 import {
   type Point,
   type Time,
   boxOf,
   dashesOf,
   distance,
-  expectInFrame,
   expectPlanted,
-  expectSeamless,
   isInside,
   isOver,
   poseOf,
@@ -24,7 +22,6 @@ import {
 const setup = spinnerSetup(LeafcutterAntSpinner);
 const SECONDS = { "leaf-carry": 2, "leaf-rider": 4 };
 type Behavior = keyof typeof SECONDS;
-const BEHAVIORS = Object.keys(SECONDS) as Behavior[];
 
 /** The parts of the drawing in one behavior. */
 function scene(behavior: Behavior = "leaf-carry") {
@@ -73,6 +70,7 @@ describe("Leafcutter ant", () => {
     primary: "body",
     secondary: "leaf",
     paper: ["eye", "vein", "edge", "wing", "red"],
+    leavesFrame: ".rs-la-gr", // the ground runs on
   });
 
   it("FR-001: it faces right, and the ground passes to the left below it", () => {
@@ -291,10 +289,10 @@ describe("Leafcutter ant", () => {
     for (const part of [".rs-la-ga", ".rs-la-th"]) expect(fill(part)).toBe(fill(".rs-la-he"));
     const [r, g, b] = channels(fill(".rs-la-lf"));
     expect(g).toBeGreaterThan(Math.max(r, b) * 1.3);
-    const body = lightness(fill(".rs-la-he"));
-    expect(lightness(fill(".rs-la-jw"))).toBeLessThan(body - 60);
+    const body = channelSum(fill(".rs-la-he"));
+    expect(channelSum(fill(".rs-la-jw"))).toBeLessThan(body - 60);
     const shade = (side: boolean) =>
-      lightness(
+      channelSum(
         pose.value(legs.find((leg) => leg.far === side)?.thigh as Element, "stroke", 0) ?? "",
       );
     expect(shade(false)).toBeLessThan(body - 30);
@@ -317,13 +315,5 @@ describe("Leafcutter ant", () => {
       distance(from, elbow as Point),
       1,
     );
-  });
-
-  it("SC-001: nothing jumps at the seam, and nothing but the ground leaves the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      const { pose } = scene(behavior);
-      expectSeamless(pose);
-      expectInFrame(pose, SECONDS[behavior], { except: ".rs-la-gr" });
-    }
   });
 });

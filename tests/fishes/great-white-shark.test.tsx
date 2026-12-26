@@ -5,7 +5,7 @@ import {
   GreatWhiteSharkSpinner,
 } from "../../src/fishes/great-white-shark";
 import { describeSpinnerContract } from "../contract";
-import { channels, contrast, lightness, spinnerSetup } from "../helpers";
+import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Box,
   type Pose,
@@ -13,8 +13,6 @@ import {
   apply,
   boxOf,
   dashesOf,
-  expectInFrame,
-  expectSeamless,
   isInside,
   isOver,
   moments,
@@ -149,7 +147,7 @@ describe("Great white shark", () => {
     const body = p.value(HEAD, "fill", 0) ?? "";
     const belly = p.value(only(p, ".rs-ws-belly"), "fill", 0) ?? "";
     expect(Math.max(...channels(body)) - Math.min(...channels(body))).toBeLessThan(40);
-    expect(lightness(belly)).toBeGreaterThan(650);
+    expect(channelSum(belly)).toBeGreaterThan(650);
     expect(contrast(body, belly)).toBeGreaterThan(3);
     for (const page of ["#ffffff", "#0d1117"]) expect(contrast(body, page)).toBeGreaterThan(3);
     // The border on the head, from the back to the snout
@@ -282,12 +280,5 @@ describe("Great white shark", () => {
     expect(drawn).toEqual([line, gap, only(p, HEAD)]);
     for (const t of ["rest" as const, ...moments(5, 0.25)])
       p.matrix(gap, t).forEach((n, i) => expect(n).toBeCloseTo(p.matrix(TRUNK, t)[i] as number, 6));
-  });
-
-  it("FR-012: nothing jumps at the seam and nothing leaves the frame", () => {
-    for (const behavior of BEHAVIORS) {
-      expectSeamless(pose(behavior));
-      expectInFrame(pose(behavior), CYCLES[behavior]);
-    }
   });
 });
