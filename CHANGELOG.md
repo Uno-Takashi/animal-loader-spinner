@@ -33,7 +33,7 @@ What the first release, 0.1.0, will contain.
   - Insects: Japanese rhinoceros beetle, Hercules beetle, Asian swallowtail, Genji firefly, red runner
     cockroach, western honey bee, seven-spot ladybird, European mantis, leafcutter ant, emperor dragonfly, orange oakleaf.
   - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo,
-    ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo, toco toucan, chicken.
+    ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo, toco toucan, chicken, blue-footed booby.
   - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray,
     whale shark, long-spine porcupinefish.
   - Arachnids: earth tiger tarantula (cobalt blue), peacock spider.
