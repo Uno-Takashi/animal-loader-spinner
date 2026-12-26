@@ -248,6 +248,7 @@ mono, and that the species descriptions are there.
 
 1. **Given** the published catalog, **When** it is opened, **Then** the spinners of every species are listed
    in motion, 30 to a page, and the buttons above and below the list lead to the other pages.
+   The name of a species leads to its own page.
 2. **Given** one species' page in the catalog, **When** the display variant, size, speed or color is changed,
    **Then** the spinner reflects it on the spot.
 3. **Given** one species' page in the catalog, **When** the description is read, **Then** it gives the

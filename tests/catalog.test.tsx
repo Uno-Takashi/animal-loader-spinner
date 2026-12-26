@@ -232,6 +232,29 @@ describe("The languages of the catalog", () => {
     for (const { scientificName } of species) expect(captions).toContain(scientificName);
   });
 
+  it("a name in the Gallery is a link to the page of its species, in the same language", () => {
+    system(false);
+    const Gallery = gallery.component;
+    const onOpen = vi.fn();
+    render(
+      <CatalogProvider globals={{ locale: "ja" }}>
+        <Gallery {...gallery.args} onOpen={onOpen} />
+      </CatalogProvider>,
+    );
+    const [gecko] = species;
+    if (!gecko) throw new Error("no species");
+    const link = screen.getByRole("link", { name: gecko.nameJa });
+    expect(link.getAttribute("href")).toBe(
+      "./?path=/docs/reptiles-leopardgecko--docs&globals=locale:ja",
+    );
+    // The catalog is around the frame the Gallery is in
+    expect(link.getAttribute("target")).toBe("_top");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onOpen.mock.calls).toEqual([["reptiles-leopardgecko--docs"]]);
+    fireEvent.click(link, { ctrlKey: true });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   describe("The pages of the Gallery", () => {
     const Gallery = gallery.component;
     const open = (page: number, onPage = vi.fn(), perPage = gallery.args.perPage) => {

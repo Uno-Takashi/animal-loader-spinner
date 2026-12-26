@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { CSSProperties } from "react";
-import { useArgs } from "storybook/preview-api";
+import type { CSSProperties, MouseEvent } from "react";
+import { SELECT_STORY } from "storybook/internal/core-events";
+import { addons, useArgs } from "storybook/preview-api";
 import { AnimalSpinner, SPECIES } from "../registry/all.js";
 import { useCatalog } from "./catalog.js";
+import { speciesDocsId } from "./speciesDocs.js";
 import { speciesTexts } from "./speciesTexts.js";
 import { DARK, LIGHT, paint } from "./theme.js";
 
@@ -44,9 +46,11 @@ interface GalleryProps {
   page: number;
   perPage: number;
   onPage?: (page: number) => void;
+  /** Opens the page of a species without loading the catalog again, which following the link does. */
+  onOpen?: (docsId: string) => void;
 }
 
-function Gallery({ size, speedMultiplier, page: asked, perPage, onPage }: GalleryProps) {
+function Gallery({ size, speedMultiplier, page: asked, perPage, onPage, onOpen }: GalleryProps) {
   const { locale, page: colors, t } = useCatalog();
   const line = `1px solid ${colors.line}`;
   const length = Math.max(1, Math.floor(perPage) || 1);
@@ -55,6 +59,12 @@ function Gallery({ size, speedMultiplier, page: asked, perPage, onPage }: Galler
   const from = (page - 1) * length;
   const shown = SPECIES.slice(from, from + length);
 
+  const open = (event: MouseEvent, docsId: string) => {
+    // With a modifier the browser opens the link in a new tab or window
+    if (!onOpen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onOpen(docsId);
+  };
   const button = (to: number, text: string | number) => (
     <button
       key={text}
@@ -113,7 +123,16 @@ function Gallery({ size, speedMultiplier, page: asked, perPage, onPage }: Galler
               </div>
             </div>
             <div style={{ padding: "12px 16px 16px", borderTop: line }}>
-              <h2 style={{ margin: 0, fontSize: 16 }}>{texts.name}</h2>
+              <h2 style={{ margin: 0, fontSize: 16 }}>
+                <a
+                  href={`./?path=/docs/${speciesDocsId(species)}&globals=locale:${locale}`}
+                  target="_top"
+                  onClick={(event) => open(event, speciesDocsId(species))}
+                  style={{ color: "inherit", textUnderlineOffset: 3 }}
+                >
+                  {texts.name}
+                </a>
+              </h2>
               <p style={{ margin: "2px 0 8px", fontSize: 12, opacity: 0.8 }}>
                 <i lang="la">{species.scientificName}</i>
               </p>
@@ -148,6 +167,7 @@ const meta = {
     page: { control: { type: "number", min: 1 } },
     perPage: { control: { type: "number", min: 1 } },
     onPage: { table: { disable: true } },
+    onOpen: { table: { disable: true } },
   },
   args: { size: 120, speedMultiplier: 1, page: 1, perPage: 30 },
   // The page is an arg, so that it is in the URL and in the controls.
@@ -157,7 +177,9 @@ const meta = {
       updateArgs({ page });
       window.scrollTo(0, 0);
     };
-    return <Gallery {...args} onPage={onPage} />;
+    const onOpen = (storyId: string) =>
+      addons.getChannel().emit(SELECT_STORY, { storyId, viewMode: "docs" });
+    return <Gallery {...args} onPage={onPage} onOpen={onOpen} />;
   },
 } satisfies Meta<typeof Gallery>;
 
