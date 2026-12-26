@@ -209,7 +209,7 @@ describe("Lion", () => {
   it("FR-002: only the female is without a mane; all have the tuft on the tail", () => {
     for (const { id: morph } of LION_INFO.morphs) {
       const pose = poseOf(setup({ morph }).frame);
-      const shown = (selector: string) => pose.value(selector, "display", "rest") !== "none";
+      const shown = (selector: string) => pose.seen(selector, "fill", "rest");
       expect(shown(".rs-li-mn"), morph).toBe(morph !== "female");
       expect(shown(".rs-li-rf"), morph).toBe(morph !== "female");
       expect(shown(".rs-li-c"), morph).toBe(morph === "female");
@@ -241,7 +241,7 @@ describe("Lion", () => {
     const outlines = pose
       .all(".rs-li-mn, .rs-li-rf, .rs-li-d .rs-li-f")
       .flatMap((part) => pose.strokes(part, "rest"));
-    const lines = pose.all(".rs-li-ed, .rs-li-lk").filter((line) => pose.opacity(line, "rest") > 0);
+    const lines = pose.all(".rs-li-ed, .rs-li-lk").filter((line) => pose.painted(line, "rest"));
     const outside = lines
       .flatMap((line) => pose.strokes(line, "rest").flat())
       .filter((point) => !outlines.some((outline) => isInside(point, outline, 0.3)));

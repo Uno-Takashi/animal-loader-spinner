@@ -377,8 +377,8 @@ describe("Japanese rat snake", () => {
     });
 
     it("FR-014: Albino uses no dark pigment on the snake, has no pattern, and has red eyes", () => {
-      const { frame } = setup({ morph: "albino" });
-      const paint = painter(frame);
+      const { frame } = setup({ morph: "albino", behavior: "slither" });
+      const paint = painter(frame, 1.2); // the tongue is out
       for (const [name, parts] of Object.entries(PARTS)) {
         const hex = paint(...parts);
         expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeGreaterThan(0x90);

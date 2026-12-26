@@ -13,7 +13,7 @@ const setup = spinnerSetup(BallPythonSpinner);
 
 /** What the parts of a morph are painted with, on the head, the coil and the tail alike. */
 function colorsOf(morph: BallPythonMorph) {
-  const paint = painter(setup({ morph }).frame);
+  const paint = painter(setup({ morph, behavior: "tongue-flick" }).frame, 1); // the tongue is out
   return {
     body: paint(".rs-bp-body", ".rs-bp-bd", ".rs-bp-nk"),
     back: paint(".rs-bp-back", ".rs-bp-bk", ".rs-bp-st", ".rs-bp-ns"),

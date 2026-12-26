@@ -321,12 +321,15 @@ describe("American flamingo", () => {
 
   it("FR-011: mono cuts out only the eye, the lines of the wing and the edges of wing and bill", () => {
     const [ink, paper] = ["#112233", "#ddeeff"];
-    const pose = poseOf(setup({ variant: "mono", color: ink, secondaryColor: paper }).frame);
+    const mono = (behavior: AmericanFlamingoBehavior) =>
+      poseOf(setup({ variant: "mono", color: ink, secondaryColor: paper, behavior }).frame);
+    const pose = mono("filter-feed");
     const filled = ["body", "skull", "wing", "web", "ankle", "bill", "mid", "tip", "pupil"];
     expect(paintOf(pose, filled.map((part) => `.rs-fg-${part}`).join())).toBe(ink);
     expect(paintOf(pose, ".rs-fg-neck,.rs-fg-leg,.rs-fg-wave", "stroke")).toBe(ink);
     expect(paintOf(pose, ".rs-fg-iris")).toBe(paper);
-    expect(paintOf(pose, ".rs-fg-line,.rs-fg-wing,.rs-fg-seam,.rs-fg-lid", "stroke")).toBe(paper);
+    expect(paintOf(pose, ".rs-fg-line,.rs-fg-wing,.rs-fg-seam", "stroke")).toBe(paper);
+    expect(paintOf(mono("one-leg"), ".rs-fg-lid", "stroke")).toBe(paper);
     // The water is a line only
     expect(pose.opacity(".rs-fg-water", 0)).toBe(0);
     expect(poseOf(setup().frame).opacity(".rs-fg-water", 0)).toBeGreaterThan(0.2);

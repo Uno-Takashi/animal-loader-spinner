@@ -11,8 +11,8 @@ import {
 } from "./helpers";
 
 // Where the artwork of a rendered spinner is at a time: transforms, animations and outlines worked out as a
-// browser does. Whatever is not understood throws. Not taken into account: whatever a part is hidden behind
-// and, outside `painted`, stroke widths and clipping.
+// browser does. Whatever is not understood throws. Not taken into account: whatever a part is hidden behind and,
+// outside `painted`, clipping. Stroke widths count in `painted` and `seen` only.
 
 export type Point = [x: number, y: number];
 /** x' = a x + c y + e, y' = b x + d y + f, in the order of CSS `matrix()`. */
@@ -21,6 +21,8 @@ export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: 
 export type Time = number | "rest";
 /** An element, or a selector that finds exactly one. */
 export type Target = Element | string;
+/** What a shape is painted with. */
+export type Paint = "fill" | "stroke";
 
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
@@ -606,8 +608,13 @@ export interface Pose {
   /** The box around the outline in the frame. */
   box(target: Target, time: Time): Box;
   /**
+   * Whether the fill or the stroke of a shape is seen: neither hidden nor scaled to nothing, a stroke with a width, a
+   * fill with an area. Of a group: whether a shape that takes the paint from it is. `transparent` counts as paint: a
+   * token that is transparent in color has a color in mono. What clips or covers the shape does not count.
+   */
+  seen(target: Target, paint: Paint, time: Time): boolean;
+  /**
    * The box around what is painted of one shape, its stroke and its clips counted; undefined if nothing is.
-   * `transparent` counts as paint: a token that is transparent in color has a color in mono.
    * The stroke is that of a round pen: a sharp corner without `stroke-linejoin:round` reaches further.
    */
   painted(target: Target, time: Time): Box | undefined;
@@ -788,21 +795,18 @@ export function poseOf(frame: HTMLElement): Pose {
   /** What does not change over time in how an element is placed in the one around it. */
   const placing = new Map<
     Element,
-    { origin: Point; attribute: Matrix; ruled?: Matrix; port: Matrix }
+    { unknown?: string; origin: Point; attribute: Matrix; ruled?: Matrix; port: Matrix }
   >();
   const place = (element: Element) => {
     let found = placing.get(element);
     if (found) return found;
-    for (const property of UNKNOWN) {
-      if (declared(element, property) !== undefined)
-        throw new Error(`${property} on ${element.getAttribute("class")} cannot be read`);
-    }
     const lengths = (still(element, "transform-origin") ?? "0px 0px").split(/\s+(?![^(]*\))/);
     if (lengths.length !== 2) throw new Error(`a transform-origin of ${lengths.join(" ")}`);
     const origin = lengths.map((length) => amount(length, "px")) as Point;
     const text = declared(element, "transform");
     const attribute = element.getAttribute("transform");
     found = {
+      unknown: UNKNOWN.find((property) => declared(element, property) !== undefined),
       origin,
       attribute: toMatrix(parseTransform(attribute ?? "none", true)),
       ruled: text === undefined ? undefined : toMatrix(parseTransform(fill(element, text))),
@@ -814,7 +818,8 @@ export function poseOf(frame: HTMLElement): Pose {
 
   /** From an element's own coordinates to those of the element around it. */
   const placed = (element: Element, time: Time): Matrix => {
-    const { origin, attribute, ruled, port } = place(element);
+    const { unknown, origin, attribute, ruled, port } = place(element);
+    if (unknown) throw new Error(`${unknown} on ${element.getAttribute("class")} cannot be read`);
     const moving = time === "rest" ? undefined : track(element, "transform");
     let moved = ruled;
     if (moving) {
@@ -924,22 +929,72 @@ export function poseOf(frame: HTMLElement): Pose {
     );
   };
 
+  const strokeWidth = (shape: Element, time: Time): number => {
+    const { n, unit } = quantity(inherited(shape, "stroke-width", time) ?? "1");
+    if (unit !== "" && unit !== "px") throw new Error(`a stroke ${unit} wide`);
+    return n;
+  };
+
+  const areas = new Map<Element, boolean>();
+  /** Whether the outline of a shape is more than a point or a line that is level or upright. */
+  const hasArea = (shape: Element): boolean => {
+    if (!areas.has(shape)) {
+      const { width, height } = boxOf(outline(shape).flat());
+      areas.set(shape, width > 0 && height > 0);
+    }
+    return areas.get(shape) as boolean;
+  };
+
+  /** Whether a shape has a fill or a stroke that would be seen if the shape is. */
+  const hasPaint = (shape: Element, paint: Paint, time: Time): boolean => {
+    const color = inherited(shape, paint, time) ?? (paint === "fill" ? "#000000" : "none");
+    if (color === "none" || amount(inherited(shape, `${paint}-opacity`, time) ?? "1", "") === 0)
+      return false;
+    if (paint === "stroke" && strokeWidth(shape, time) === 0) return false;
+    // Without an area a line has no fill, and a circle or a rectangle is not drawn at all
+    const isLine = !["circle", "ellipse", "rect"].includes(shape.tagName);
+    return hasArea(shape) || (paint === "stroke" && isLine);
+  };
+
+  /** Whether nothing of a shape is seen, whatever its paint: it or a group around it is hidden or scaled to nothing. */
+  const isHidden = (shape: Element, time: Time): boolean => {
+    if (opacity(shape, time) === 0) return true;
+    for (let e: Element | null = shape; e && e !== root; e = e.parentElement) {
+      if (UNDRAWN.includes(e.tagName)) return true;
+      // What cannot be placed is taken to keep its size
+      const [a, b, c, d] = place(e).unknown ? IDENTITY : own(e, time);
+      if (Math.abs(a * d - b * c) < 1e-9) return true;
+    }
+    return false;
+  };
+
+  const expectShape = (element: Element) => {
+    if (!SHAPES.includes(element.tagName)) throw new Error(`<${element.tagName}> is not one shape`);
+  };
+
+  const seen = (target: Target, paint: Paint, time: Time): boolean => {
+    const element = one(target);
+    if (element.tagName === "g")
+      return [...element.children].some(
+        (child) =>
+          !UNDRAWN.includes(child.tagName) &&
+          value(child, paint, time) === undefined &&
+          seen(child, paint, time),
+      );
+    expectShape(element);
+    return hasPaint(element, paint, time) && !isHidden(element, time);
+  };
+
   const painted = (target: Target, time: Time): Box | undefined => {
     const shape = one(target);
-    if (!SHAPES.includes(shape.tagName)) throw new Error(`<${shape.tagName}> is not one shape`);
-    for (let e: Element | null = shape; e && e !== root; e = e.parentElement)
-      if (UNDRAWN.includes(e.tagName)) return undefined;
+    expectShape(shape);
+    if (isHidden(shape, time)) return undefined;
+    const width = hasPaint(shape, "stroke", time) ? strokeWidth(shape, time) : 0;
+    if (width === 0 && !hasPaint(shape, "fill", time)) return undefined;
     const m = matrix(shape, time);
-    if (Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-9 || opacity(shape, time) === 0) return undefined;
-    const width =
-      (inherited(shape, "stroke", time) ?? "none") !== "none"
-        ? quantity(inherited(shape, "stroke-width", time) ?? "1")
-        : { n: 0, unit: "" };
-    if (width.unit !== "" && width.unit !== "px") throw new Error(`a stroke ${width.unit} wide`);
-    if (width.n === 0 && inherited(shape, "fill", time) === "none") return undefined;
     // How far a circle around a point reaches once the matrix has made an ellipse of it
     const [rx, ry] = [Math.hypot(m[0], m[2]), Math.hypot(m[1], m[3])].map(
-      (scale) => (scale * width.n) / 2,
+      (scale) => (scale * width) / 2,
     ) as Point;
     const box = boxOf(draw(shape, m, time).flat());
     let [left, right, top, bottom] = [box.left - rx, box.right + rx, box.top - ry, box.bottom + ry];
@@ -959,6 +1014,7 @@ export function poseOf(frame: HTMLElement): Pose {
   return {
     all,
     matrix,
+    seen,
     painted,
     opacity,
     inherited,
@@ -974,39 +1030,56 @@ export function poseOf(frame: HTMLElement): Pose {
   };
 }
 
-function oneColor(colors: (string | undefined)[], what: string): string {
-  expect([...new Set(colors)], what).toEqual([expect.stringMatching(HEX)]);
+/**
+ * The one color of all that the selectors, or lists of them, find; `read` says which paint of a part counts, and
+ * its color. Fails if two parts differ, if one has no color, and if nothing a selector finds is seen at that time.
+ * One part that is seen is enough: many species have a hidden copy of a part, or parts that are never seen all at
+ * once.
+ */
+function colorOf(
+  pose: Pose,
+  selectors: string[],
+  time: Time,
+  read: (part: Element) => [Paint, string | undefined],
+): string {
+  const each = selectors.flatMap((list) => list.split(/,(?![^(]*\))/));
+  const colors = each.flatMap((selector) => {
+    const parts = pose.all(selector).map((part) => [part, ...read(part)] as const);
+    const seen = parts.some(([part, paint]) => pose.seen(part, paint, time));
+    expect(seen, `${selector} is seen at ${time}`).toBe(true);
+    return parts.map(([, , color]) => color);
+  });
+  expect([...new Set(colors)], `the one color of ${selectors.join(", ")} at ${time}`).toEqual([
+    expect.stringMatching(HEX),
+  ]);
   return colors[0] as string;
 }
 
 /**
- * The color of a part: what a selector finds is all painted in it. `property` is "stroke" for a line. Fails for
- * a part that is given no color, and if two of them differ.
+ * The color of a part that is seen: what a selector finds is all painted in it, not by a group around it.
+ * `property` is "stroke" for a line. Fails as `colorOf` does.
  */
-export function paintOf(pose: Pose, selector: string, property = "fill", time: Time = "rest") {
-  const colors = pose.all(selector).map((part) => pose.value(part, property, time));
-  return oneColor(colors, `${property} of ${selector} at ${time}`);
+export function paintOf(
+  pose: Pose,
+  selector: string,
+  property: Paint = "fill",
+  time: Time = "rest",
+) {
+  return colorOf(pose, [selector], time, (part) => [property, pose.value(part, property, time)]);
 }
 
 /**
  * Reads what the parts of a spinner are painted with: `painter(setup({ morph }).frame)(".rs-lg-body", ".rs-lg-limb")` is
  * the one color of all they find, the fill of a shape and the stroke of a line (`fill:none`), inherited or not.
- * Fails if two parts differ, if one has no color, and if nothing a selector finds is seen at that time.
+ * Fails as `colorOf` does.
  */
 export function painter(frame: HTMLElement, time: Time = "rest") {
   const pose = poseOf(frame);
-  return (...selectors: string[]): string => {
-    const colors = selectors.flatMap((selector) => {
-      const parts = pose.all(selector);
-      const seen = parts.some((part) => pose.opacity(part, time) > 0);
-      expect(seen, `${selector} is seen at ${time}`).toBe(true);
-      return parts.map((part) => {
-        const fill = pose.inherited(part, "fill", time);
-        return fill === "none" ? pose.inherited(part, "stroke", time) : fill;
-      });
+  return (...selectors: string[]): string =>
+    colorOf(pose, selectors, time, (part) => {
+      const paint = pose.inherited(part, "fill", time) === "none" ? "stroke" : "fill";
+      return [paint, pose.inherited(part, paint, time)];
     });
-    return oneColor(colors, `${selectors.join(", ")} at ${time}`);
-  };
 }
 
 /** What an inner svg does to the coordinates in it. */
@@ -1150,6 +1223,21 @@ export function expectPlanted(
     expect(Math.abs(slip), `slides at ${time}`).toBeLessThan(slack);
     expect(Math.abs(v - y), `height at ${time}`).toBeLessThan(slack);
   }
+}
+
+/** The colors that are not seen at any of the times: no shape shows a fill or a stroke of them. */
+export function unseenColors(pose: Pose, colors: string[], times: Time[]): string[] {
+  const shapes = pose.all(SHAPES.join());
+  const unseen = new Set(colors);
+  for (const time of times) {
+    if (unseen.size === 0) break;
+    for (const shape of shapes)
+      for (const paint of ["fill", "stroke"] as const) {
+        const color = pose.inherited(shape, paint, time) ?? "";
+        if (unseen.has(color) && pose.seen(shape, paint, time)) unseen.delete(color);
+      }
+  }
+  return [...unseen];
 }
 
 /**

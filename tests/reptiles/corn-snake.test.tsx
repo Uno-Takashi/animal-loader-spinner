@@ -29,6 +29,8 @@ const PARTS = {
   eye: [".rs-cs-eye"],
   tongue: [".rs-cs-tongue"],
 };
+/** When the tongue is out in "slither", in seconds. */
+const TONGUE_OUT = 1.3;
 
 describe("Corn snake", () => {
   describeSpinnerContract(CornSnakeSpinner, CORN_SNAKE_INFO, {
@@ -245,7 +247,7 @@ describe("Corn snake", () => {
     });
 
     it("FR-016: Amelanistic uses no black pigment. The blotch edges are whitish and the eyes are red", () => {
-      const paint = painter(setup({ morph: "amelanistic" }).frame);
+      const paint = painter(setup({ morph: "amelanistic" }).frame, TONGUE_OUT);
       for (const [name, parts] of Object.entries(PARTS)) {
         const hex = paint(...parts);
         expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeGreaterThan(0x90);
@@ -259,7 +261,7 @@ describe("Corn snake", () => {
     });
 
     it("FR-017: Anerythristic uses no red or orange (gray, black and gray-brown)", () => {
-      const paint = painter(setup({ morph: "anerythristic" }).frame);
+      const paint = painter(setup({ morph: "anerythristic" }).frame, TONGUE_OUT);
       for (const [name, parts] of Object.entries(PARTS)) {
         const hex = paint(...parts);
         // Low saturation (the difference between red and the other colors is small)

@@ -302,7 +302,7 @@ describe("Goshawk", () => {
   });
 
   it("FR-009, FR-011: gray bars without rust in the adult, white coverts, yellow feet and eyes", () => {
-    const color = (morph: (typeof MORPHS)[number], part: string, property?: string) =>
+    const color = (morph: (typeof MORPHS)[number], part: string, property?: "fill" | "stroke") =>
       paintOf(poseOf(setup({ morph }).frame), part, property);
     const light = (morph: (typeof MORPHS)[number], part: string) => channelSum(color(morph, part));
     for (const part of [".rs-gk-m", ".rs-gk-b", ".rs-gk-bars", ".rs-gk-q"]) {

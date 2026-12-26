@@ -38,7 +38,7 @@ const PECTORAL = ".rs-cl-pec > .rs-cl-fin";
 const bars = (pose: Pose) =>
   pose
     .all(".rs-cl-bar")
-    .filter((bar) => pose.opacity(bar, "rest") > 0)
+    .filter((bar) => pose.painted(bar, "rest"))
     .sort((a, b) => pose.box(b, "rest").x - pose.box(a, "rest").x);
 /** The front end of the mouth. */
 const mouth = (pose: Pose, time: Time) => pose.strokes(".rs-cl-lip", time)[0]?.[0] ?? [NaN, NaN];

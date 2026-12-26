@@ -23,13 +23,15 @@ function stops(css: string, name: string, value: string): number[] {
 
 /** The body and the eyelid, and the limbs with the feet. */
 const BODY = [".rs-pc-body", ".rs-pc-limb", ".rs-pc-foot"];
+/** When the tongue is out in "tongue-strike", in seconds. */
+const STRIKE = 2.7;
 /** When the colors of "excited-colour" are at their brightest, in seconds. */
 const EXCITED = 2;
 const excited = (morph: PantherChameleonMorph, time: number) =>
   painter(setup({ morph, behavior: "excited-colour" }).frame, time);
-/** What the parts of a locale are painted with, at rest and excited (`glow` the body, `shine` the bars). */
+/** What the parts of a locale are painted with, calm and excited (`glow` the body, `shine` the bars). */
 function colorsOf(morph: PantherChameleonMorph) {
-  const paint = painter(setup({ morph }).frame);
+  const paint = painter(setup({ morph }).frame, STRIKE);
   const bright = excited(morph, EXCITED);
   return {
     body: paint(...BODY),

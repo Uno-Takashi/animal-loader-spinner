@@ -368,7 +368,7 @@ describe("Red runner cockroach", () => {
   });
 
   it("FR-011: the male is orange-brown, the female dark, the nymph red in front and dark behind", () => {
-    const color = (morph: "male" | "female" | "nymph", part: string, property?: string) =>
+    const color = (morph: "male" | "female" | "nymph", part: string, property?: "stroke") =>
       paintOf(poseOf(setup({ morph }).frame), part, property);
     const [r, g, b] = channels(color("male", ".rs-rr-body"));
     expect(r).toBeGreaterThan(g * 1.4);
@@ -376,7 +376,7 @@ describe("Red runner cockroach", () => {
     expect(channelSum(color("female", ".rs-rr-body"))).toBeLessThan(
       channelSum(color("male", ".rs-rr-body")) / 2,
     );
-    expect(channelSum(color("female", ".rs-rr-stripe,.rs-rr-rim", "stroke"))).toBeGreaterThan(
+    expect(channelSum(color("female", ".rs-rr-stripe", "stroke"))).toBeGreaterThan(
       channelSum(color("female", ".rs-rr-body")) * 3,
     );
     expect(channels(color("nymph", ".rs-rr-shield"))[0]).toBeGreaterThan(

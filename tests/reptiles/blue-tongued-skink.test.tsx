@@ -18,9 +18,11 @@ const PARTS = {
   bands: [".rs-bt-band", ".rs-bt-streak"], // and the streak behind the eye
   lines: [".rs-bt-rim", ".rs-bt-lip"],
   mouth: [".rs-bt-mouth"],
-  tongue: [".rs-bt-tongue", ".rs-bt-tip"],
+  tongue: [".rs-bt-tongue"],
   eye: [".rs-bt-eye"],
 };
+/** When the tongue is out in "tongue-display", in seconds. */
+const TONGUE_OUT = 2;
 
 /** The bounding box of the end points of a path's segments (M, L, C and A commands, absolute). */
 function box(element: Element | null) {
@@ -283,19 +285,21 @@ describe("Blue-tongued skink", () => {
 
   describe("Colors and morphs", () => {
     it("FR-013: Normal is grayish brown with dark brown bands, a pink mouth and a blue tongue", () => {
-      const paint = painter(setup().frame);
+      const paint = painter(setup().frame, TONGUE_OUT);
       expect(paint(...PARTS.body)).toBe("#ab9a80");
       expect(paint(...PARTS.bands)).toBe("#54443a");
       expect(paint(...PARTS.mouth)).toBe("#f09aa5");
       const tongue = paint(...PARTS.tongue);
       expect(tongue).toBe("#3a66d6");
+      // In a flick only the tip of it comes out
+      expect(painter(setup({ behavior: "tongue-flick" }).frame, 1)(".rs-bt-tip")).toBe(tongue);
       const [r, g, b] = channels(tongue);
       expect(b).toBeGreaterThan(r);
       expect(b).toBeGreaterThan(g);
     });
 
     it("FR-016: Albino uses no black pigment, has a red eye, and its tongue is pink instead of blue", () => {
-      const paint = painter(setup({ morph: "albino" }).frame);
+      const paint = painter(setup({ morph: "albino" }).frame, TONGUE_OUT);
       for (const [name, parts] of Object.entries(PARTS)) {
         const hex = paint(...parts);
         expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeGreaterThan(0x90);
@@ -308,7 +312,7 @@ describe("Blue-tongued skink", () => {
     });
 
     it("FR-017: Hypermelanistic is close to black all over, eye included, but not pure black", () => {
-      const paint = painter(setup({ morph: "hypermelanistic" }).frame);
+      const paint = painter(setup({ morph: "hypermelanistic" }).frame, TONGUE_OUT);
       for (const name of ["body", "bands", "eye"] as const) {
         const hex = paint(...PARTS[name]);
         expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeLessThan(0x60);

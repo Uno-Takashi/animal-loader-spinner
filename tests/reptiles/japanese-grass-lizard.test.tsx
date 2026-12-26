@@ -402,7 +402,8 @@ describe("Japanese grass lizard", () => {
       expect(band).toBe("#5b4330");
       expect(keel).toBe("#7d6040");
       expect(paint(".rs-gl-eye")).toBe("#211810");
-      expect(paint(".rs-gl-tongue")).toBe("#d98a94");
+      const flick = painter(setup({ behavior: "tongue-flick" }).frame, 0.7);
+      expect(flick(".rs-gl-tongue")).toBe("#d98a94");
       for (const color of [body, band, keel]) {
         const [r, g, b] = channels(color);
         // Brown: red above green above blue

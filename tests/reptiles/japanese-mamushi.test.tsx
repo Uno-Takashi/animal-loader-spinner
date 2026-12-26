@@ -11,17 +11,18 @@ import { paintOf, painter, poseOf } from "../pose";
 
 const setup = spinnerSetup(JapaneseMamushiSpinner);
 
-/** What the parts are painted with, in "ambush": the behavior that has leaves. */
+/** What the parts are painted with, in "ambush", which has leaves, and with the tongue out. */
 function colorsOf(morph: JapaneseMamushiMorph, props: Parameters<typeof setup>[0] = {}) {
   const { frame } = setup({ ...props, morph, behavior: "ambush" });
   const paint = painter(frame);
+  const flick = painter(setup({ ...props, morph, behavior: "tongue-flick" }).frame, 1);
   return {
     body: paint(".rs-jm-body", ".rs-jm-bd"),
     // The rims and the center spots, the stripe behind the eye and the pit
     blotch: paint(".rs-jm-c1", ".rs-jm-c3", ".rs-jm-n1", ".rs-jm-st", ".rs-jm-dk"),
     core: paint(".rs-jm-c2", ".rs-jm-n2"),
     eye: paint(".rs-jm-eye", ".rs-jm-sm"), // and the lines between overlapping parts
-    tongue: paint(".rs-jm-tg", ".rs-jm-pu"), // and the pupil
+    tongue: flick(".rs-jm-tg", ".rs-jm-pu"), // and the pupil
     leaf: paint(".rs-jm-leaf"),
     leafEdge: paintOf(poseOf(frame), ".rs-jm-leaf", "stroke"),
   };

@@ -19,7 +19,7 @@ const setup = spinnerSetup(GreenTreePythonSpinner);
 
 /** What the parts of a morph are painted with. */
 function colorsOf(morph: GreenTreePythonMorph) {
-  const paint = painter(setup({ morph }).frame);
+  const paint = painter(setup({ morph, behavior: "tongue-flick" }).frame, 1); // the tongue is out
   return {
     body: paint(".rs-gt-body", ".rs-gt-head", ".rs-gt-bd", ".rs-gt-nk", ".rs-gt-w0"),
     seam: paint(".rs-gt-sm", ".rs-gt-ns"),
