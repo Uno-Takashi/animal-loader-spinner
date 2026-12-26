@@ -204,6 +204,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [085-emperor-dragonfly](../085-emperor-dragonfly/spec.md)                 | Emperor dragonfly (コウテイギンヤンマ)                                 | _Anax imperator_            | Patrol flight, Grooming                                               | 2      |
 | [101-orange-oakleaf](../101-orange-oakleaf/spec.md)                       | Orange oakleaf (コノハチョウ)                                          | _Kallima inachus_           | Wing opening, Sap feeding                                             | 2      |
 | [089-porcupinefish](../089-porcupinefish/spec.md)                         | Long-spine porcupinefish (ハリセンボン)                                | _Diodon holocanthus_        | Inflate, Swim                                                         | 1      |
+| [088-chicken](../088-chicken/spec.md)                                     | Chicken (ニワトリ)                                                     | _Gallus domesticus_         | Scratch and peck, Crow                                                | 3      |
 
 ---
 

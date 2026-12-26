@@ -22,3 +22,4 @@ export * from "./birds/ruby-throated-hummingbird.js";
 export * from "./birds/indian-peafowl.js";
 export * from "./birds/sulphur-crested-cockatoo.js";
 export * from "./birds/toco-toucan.js";
+export * from "./birds/chicken.js";

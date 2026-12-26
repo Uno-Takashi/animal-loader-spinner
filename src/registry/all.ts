@@ -125,6 +125,7 @@ import {
   SulphurCrestedCockatooSpinner,
 } from "../birds/sulphur-crested-cockatoo.js";
 import { TOCO_TOUCAN_INFO, TocoToucanSpinner } from "../birds/toco-toucan.js";
+import { CHICKEN_INFO, ChickenSpinner } from "../birds/chicken.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
@@ -214,6 +215,7 @@ export const SPECIES = [
   INDIAN_PEAFOWL_INFO,
   SULPHUR_CRESTED_COCKATOO_INFO,
   TOCO_TOUCAN_INFO,
+  CHICKEN_INFO,
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   SEAHORSE_INFO,
@@ -309,6 +311,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "indian-peafowl": IndianPeafowlSpinner as AnySpinner,
   "sulphur-crested-cockatoo": SulphurCrestedCockatooSpinner as AnySpinner,
   "toco-toucan": TocoToucanSpinner as AnySpinner,
+  chicken: ChickenSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   seahorse: SeahorseSpinner as AnySpinner,
