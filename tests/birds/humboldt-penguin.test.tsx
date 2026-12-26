@@ -335,7 +335,7 @@ describe("Humboldt penguin", () => {
 
   it("FR-003, FR-011: the throat and the border of the face are white, in the juvenile dull", () => {
     const [adult, young] = [poseOf(setup().frame), poseOf(setup({ morph: "juvenile" }).frame)];
-    const light = (pose: typeof adult, part: string, property?: string) =>
+    const light = (pose: typeof adult, part: string, property?: "stroke") =>
       channelSum(paintOf(pose, part, property));
     const border = (pose: typeof adult) =>
       light(pose, ".rs-hp-pale", "stroke") - light(pose, ".rs-hp-f");

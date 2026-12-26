@@ -361,8 +361,8 @@ describe("Leopard gecko", () => {
 
 `tests/contract.ts` then checks the metadata, the conventions for the CSS, the names in both languages,
 the defaults and the fallback for unknown names, that every behavior and morph can be selected, the common
-props, that every color token the CSS uses has a value in every morph (color and mono), that each morph has a
-primary color of its own, that a morph changes neither the artwork nor the motion, what the color props
+props, that every color token the CSS uses has a value in every morph (color and mono) and paints a part that is seen
+at some time, that each morph has a primary color of its own, that a morph changes neither the artwork nor the motion, what the color props
 replace, and for every behavior that **nothing jumps at the seam, nothing that is painted leaves the frame, and the
 animal is seen at 0 s and at rest**. **Do not write any of that again in the species file.** It runs whether or not
 the species is registered, and `tests/species.test.ts` fails for a species file whose test does not call it.
@@ -398,7 +398,10 @@ transforms or keyframes of its own.
 - What must not be drawn: by what is there instead (the number of toes, what is painted at a place, the angle a part never
   passes). Not by searching for a class name: nobody would draw the mistake under that name.
 - Colors: **the color painted on the part** (`paintOf(pose, selector)` in `tests/pose.ts`, or `painter(frame)(...selectors)`
-  for shapes and lines that share one), not a token (`tokenOf`), which may be used nowhere. Ask for a **hue or a contrast**
+  for shapes and lines that share one), not a token (`tokenOf`), which may be used nowhere. Both fail for a part that
+  nobody sees at that time (at rest, if you give none): read it in the behavior, the morph and the moment that show it,
+  or ask `pose.seen(part, paint, time)`. One part that is seen is enough for a selector, so give two parts that both
+  have to be there (near and far) a selector each. Ask for a **hue or a contrast**
   ("orange", "darker than the body"; `channels`, `chroma`, `luminance` (0 to 1), `channelSum` (0 to 765) and `contrast` in
   `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment is `paper` in the contract.
 

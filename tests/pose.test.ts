@@ -23,6 +23,7 @@ import {
   strokesOf,
   times,
   turnOf,
+  unseenColors,
 } from "./pose";
 
 /** A frame as `SpinnerFrame` renders it, around the artwork and the CSS given. */
@@ -254,15 +255,19 @@ describe("value and opacity", () => {
   });
 });
 
-it("paintOf: the one color of all parts found; fails if one differs or has none, or there is no part", () => {
+it("paintOf: the one color of all parts found; fails if one differs, has none or is not seen, or there is no part", () => {
   const pair = `${DOT}<circle class="a b" r="1"/>`;
   const css = `.a{fill:var(--rs-body);${RUN("k")}}@keyframes k{0%{stroke:#000000}100%{stroke:#ffffff}}`;
   const pose = posed(css, pair, "--rs-body:#ff0000");
   expect(paintOf(pose, ".a")).toBe("#ff0000");
   expect(paintOf(pose, ".a", "stroke", 2)).toBe("#808080");
-  for (const bad of [".a{fill:#ff0000}.b{fill:#fe0000}", ".b{fill:#ff0000}", ".a{fill:none}"])
-    expect(() => paintOf(posed(bad, pair), ".a"), bad).toThrow("fill of .a at rest");
+  for (const bad of [".a{fill:#ff0000}.b{fill:#fe0000}", ".b{fill:#ff0000}"])
+    expect(() => paintOf(posed(bad, pair), ".a"), bad).toThrow("the one color of .a at rest");
   expect(() => paintOf(pose, ".c")).toThrow("nothing is .c");
+  // One part that is seen is enough, but for each selector of a list
+  const red = ".a{fill:#ff0000}.b{opacity:0}";
+  expect(paintOf(posed(red, pair), ".a")).toBe("#ff0000");
+  expect(() => paintOf(posed(red, pair), ".a,.b")).toThrow(".b is seen at rest");
 });
 
 it("painter: the one color of shapes and lines, also inherited; fails if one differs, has none or is not seen", () => {
@@ -272,11 +277,10 @@ it("painter: the one color of shapes and lines, also inherited; fails if one dif
   expect(painter(frame)(".a", ".b")).toBe("#ff0000");
   expect(painter(frame, 2)(".b")).toBe("#0000ff");
   expect(() => painter(frame, 2)(".a", ".b")).toThrow(".a, .b at 2");
-  expect(() => painter(framed(".b{fill:none}", art))(".b")).toThrow(".b at rest");
+  expect(() => painter(framed(".b{fill:none}", art))(".b")).toThrow(".b is seen at rest");
   expect(() => painter(framed("", art))(".a")).toThrow(".a at rest");
-  expect(() => painter(framed(`${css}.g{opacity:0}`, art))(".b", ".a")).toThrow(
-    ".a is seen at rest",
-  );
+  const hidden = framed(`${css}.g{opacity:0}`, art, "--rs-body:#ff0000");
+  expect(() => painter(hidden)(".b", ".a")).toThrow(".a is seen at rest");
   expect(() => painter(frame)(".c")).toThrow("nothing is .c");
 });
 
@@ -428,6 +432,71 @@ describe("outlines", () => {
   });
 });
 
+describe("seen", () => {
+  const LINE = `<path class="a" d="M10 20H30"/>`;
+  const SHOWN = "fill:#ff0000;stroke:#0000ff;";
+  /** Whether the fill and the stroke of `.a` in the group `.b` are seen. */
+  const seen = (css: string, shape = DOT, time: number | "rest" = 0) => {
+    const pose = posed(css, `<g class="b">${shape}</g>`);
+    return (["fill", "stroke"] as const).map((paint) => pose.seen(".a", paint, time));
+  };
+
+  it("is each paint a shape has, its own or inherited; without any a shape is filled", () => {
+    expect(seen(`.b{${SHOWN}}`)).toEqual([true, true]);
+    expect(seen("")).toEqual([true, false]);
+    expect(seen(`.a{${SHOWN}fill:none}`)).toEqual([false, true]);
+    // In mono the token has a color
+    expect(seen(".a{fill:transparent}")).toEqual([true, false]);
+  });
+
+  it("is not a stroke of width 0, a paint of opacity 0 or the fill of a line", () => {
+    expect(seen(`.a{${SHOWN}stroke-width:0}`)).toEqual([true, false]);
+    expect(seen(`.a{${SHOWN}}.b{stroke-width:0px}`)).toEqual([true, false]);
+    expect(seen(`.a{${SHOWN}fill-opacity:0}`)).toEqual([false, true]);
+    expect(seen(`.a{${SHOWN}}.b{stroke-opacity:0}`)).toEqual([true, false]);
+    expect(seen(`.a{${SHOWN}}`, LINE)).toEqual([false, true]);
+  });
+
+  it("is nothing of a shape that is hidden, flat or without a size", () => {
+    for (const css of [
+      ".a{opacity:0}",
+      ".b{opacity:0}",
+      ".b{display:none}",
+      ".b{transform:scale(0)}",
+      ".a{transform:scaleX(0)}",
+    ])
+      expect(seen(`.a{${SHOWN}}${css}`), css).toEqual([false, false]);
+    for (const none of [`<circle class="a" r="0"/>`, `<rect class="a" width="4" height="0"/>`])
+      expect(seen(`.a{${SHOWN}}`, none), none).toEqual([false, false]);
+    for (const around of ["defs", "clipPath", "mask"])
+      expect(seen(`.a{${SHOWN}}`, `<${around}>${DOT}</${around}>`), around).toEqual([false, false]);
+    const fades = `.a{${SHOWN}${RUN("k")}}@keyframes k{0%{opacity:0}50%,100%{opacity:1}}`;
+    expect([0, 2].map((time) => seen(fades, DOT, time)[0])).toEqual([false, true]);
+  });
+
+  it("is that of a group if a shape in it takes the paint from the group", () => {
+    const group = (css: string) =>
+      posed(`.g{fill:#ff0000}${css}`, `<g class="g"><title>a</title><g>${DOT}</g></g>`);
+    expect(group("").seen(".g", "fill", 0)).toBe(true);
+    for (const css of [".a{fill:#0000ff}", ".a{opacity:0}", ".g{opacity:0}"])
+      expect(group(css).seen(".g", "fill", 0), css).toBe(false);
+    expect(() => posed("", `<title class="a">a</title>`).seen(".a", "fill", 0)).toThrow("not one");
+  });
+
+  it("can be told of a part whose place cannot be read", () => {
+    const track = `.b{offset-path:path("M0 0H9")}`;
+    expect(seen(track)[0]).toBe(true);
+    expect(seen(`${track}.a{transform:scale(0)}`)[0]).toBe(false);
+  });
+
+  it("unseenColors: those that no shape shows at one of the times", () => {
+    const css = `.a{${SHOWN}${RUN("k")}}@keyframes k{0%,50%{opacity:0}75%{opacity:1}}`;
+    const colors = ["#ff0000", "#00ff00", "#0000ff"];
+    expect(unseenColors(posed(css, DOT), colors, [0, 1])).toEqual(colors);
+    expect(unseenColors(posed(css, DOT), colors, [0, 3])).toEqual(["#00ff00"]);
+  });
+});
+
 describe("painted", () => {
   const LINE = `<path class="a" d="M10 20H30"/>`;
   const sides = (css: string, art = LINE, time: number | "rest" = 0) => {
@@ -453,14 +522,10 @@ describe("painted", () => {
     for (const css of [
       ".a{fill:none}",
       ".a{stroke:#000000;fill:none;stroke-width:0}",
-      ".a{opacity:0}",
-      ".b{display:none}",
-      ".b{transform:scale(0)}",
-      ".a{transform:scaleX(0)}",
+      ".a{stroke:#000000;opacity:0}",
+      ".a{stroke:#000000;stroke-opacity:0}",
     ])
-      expect(posed(css, `<g class="b">${LINE}</g>`).painted(".a", 0), css).toBeUndefined();
-    for (const around of ["defs", "clipPath", "mask"])
-      expect(sides("", `<${around}>${LINE}</${around}>`), around).toBeUndefined();
+      expect(sides(css), css).toBeUndefined();
     expect(() => sides("", `<g class="a"/>`)).toThrow("not one shape");
   });
 

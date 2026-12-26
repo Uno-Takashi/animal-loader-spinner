@@ -33,6 +33,8 @@ const EYE = ".rs-kl-eye";
 const LEGS = "svg > .rs-kl-l:not(.rs-kl-twig)";
 const TWIG = ".rs-kl-twig";
 const TONGUE = ".rs-kl-tongue";
+/** When the wings are open in "wing-open", in seconds. */
+const OPEN = 2.1;
 
 /** How wide a wing is seen: 1 as it is drawn, negative when it lies on the other side of the body. */
 const spread = (pose: Pose, wing: string, t: Time) => pose.own(wing, t)[0];
@@ -106,10 +108,12 @@ describe("Orange oakleaf", () => {
   it("FR-003: the upper side is blue, with an orange band across the forewing before a dark tip", () => {
     const pose = posed("wing-open");
     for (const side of [".rs-kl-far", ".rs-kl-back"]) {
-      expect(isBlue(channels(paintOf(pose, `${side} .rs-kl-blue`)))).toBe(true);
-      expect(isOrange(channels(paintOf(pose, `${side} .rs-kl-band`)))).toBe(true);
-      const night = paintOf(pose, `${side} .rs-kl-night`);
-      expect(luminance(night)).toBeLessThan(luminance(paintOf(pose, `${side} .rs-kl-blue`)) / 2);
+      const [blue = "", orange = "", night = ""] = ["blue", "band", "night"].map((part) =>
+        paintOf(pose, `${side} .rs-kl-${part}`, "fill", OPEN),
+      );
+      expect(isBlue(channels(blue))).toBe(true);
+      expect(isOrange(channels(orange))).toBe(true);
+      expect(luminance(night)).toBeLessThan(luminance(blue) / 2);
       const [band, dark] = ["band", "night"].map((part) =>
         boxOf(strokesOf(pose.all(`${side} .rs-kl-${part}`)[0]).flat()),
       );
@@ -123,17 +127,19 @@ describe("Orange oakleaf", () => {
   it("FR-003: two white spots on each wing: at the inner edge of the band and in the dark tip", () => {
     const pose = posed("wing-open");
     for (const side of [".rs-kl-far", ".rs-kl-back"]) {
-      const band = outline(pose, `${side} .rs-kl-band`, 2.1);
-      const night = outline(pose, `${side} .rs-kl-night`, 2.1);
+      const band = outline(pose, `${side} .rs-kl-band`, OPEN);
+      const night = outline(pose, `${side} .rs-kl-night`, OPEN);
       const spots = pose.all(`${side} .rs-kl-glint`);
       expect(spots).toHaveLength(2);
-      const color = paintOf(pose, `${side} .rs-kl-glint`);
-      expect(contrast(color, paintOf(pose, `${side} .rs-kl-night`))).toBeGreaterThan(7);
-      const middle = pose.box(".rs-kl-torso", 2.1).x;
+      const [white = "", dark = ""] = ["glint", "night"].map((part) =>
+        paintOf(pose, `${side} .rs-kl-${part}`, "fill", OPEN),
+      );
+      expect(contrast(white, dark)).toBeGreaterThan(7);
+      const middle = pose.box(".rs-kl-torso", OPEN).x;
       const [inner, outer] = spots.map((spot) => {
-        const { x, y, top, bottom } = pose.box(spot, 2.1);
+        const { x, y, top, bottom } = pose.box(spot, OPEN);
         expect(bottom - top).toBeGreaterThan(1.5);
-        expect(pose.opacity(spot, 2.1)).toBe(1);
+        expect(pose.opacity(spot, OPEN)).toBe(1);
         expect(isInside([x, y], night)).toBe(true);
         expect(isInside([x, y], band)).toBe(false);
         return { from: Math.abs(x - middle), toBand: gap([x, y], band) };

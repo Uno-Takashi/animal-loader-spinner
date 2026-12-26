@@ -236,7 +236,7 @@ describe("Tokay gecko", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a blue-gray body with orange spots", () => {
-      const paint = painter(setup().frame);
+      const paint = painter(setup().frame, 2); // the mouth is open
       expect(paint(...BODY)).toBe("#6c8cb0");
       expect(paint(SPOTS)).toBe("#ec6a2c");
       expect(paint(".rs-tg-eye")).toBe("#d9c46a");

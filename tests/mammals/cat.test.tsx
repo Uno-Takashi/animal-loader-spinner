@@ -458,7 +458,7 @@ describe("Cat", () => {
   it("FR-011: the coats: stripes darker than the body, three colors, white parts, one color", () => {
     const token = (morph: (typeof MORPHS)[number], name: string) =>
       tokenOf(setup({ morph }).frame, name);
-    const light = (morph: (typeof MORPHS)[number], part: string, property?: string) => {
+    const light = (morph: (typeof MORPHS)[number], part: string, property?: "stroke") => {
       const own = `:is(${part}):not(.rs-ct-edge *, .rs-ct-hem *)`;
       return channelSum(paintOf(poseOf(setup({ morph }).frame), own, property));
     };

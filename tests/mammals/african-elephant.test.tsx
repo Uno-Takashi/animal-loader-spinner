@@ -256,7 +256,11 @@ describe("African elephant", () => {
     const colors = (morph?: "tsavo-red" | "etosha-white") => {
       const pose = poseOf(setup({ morph }).frame);
       const skin = [".rs-ae-f:not(.rs-ae-far *)", ".rs-ae-d", ".rs-ae-c"];
-      return [...skin.map((part) => paintOf(pose, part)), paintOf(pose, ".rs-ae-gr", "stroke")];
+      const time = 2.2; // the dust is in the air
+      return [
+        ...skin.map((part) => paintOf(pose, part, "fill", time)),
+        paintOf(pose, ".rs-ae-gr", "stroke", time),
+      ];
     };
     const [gray, tsavo, etosha] = [colors(), colors("tsavo-red"), colors("etosha-white")];
     const warmth = (color = "") => channels(color)[0] - channels(color)[2];

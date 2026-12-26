@@ -185,8 +185,10 @@ describe("Eurasian eagle-owl", () => {
 
   it("FR-004, FR-006: the markings and the bill stand out dark in both birds", () => {
     for (const morph of ["normal", "siberian"] as const) {
-      const pose = poseOf(setup({ morph }).frame);
-      const color = (part: string, property?: string) => channelSum(paintOf(pose, part, property));
+      const pose = poseOf(setup({ morph, behavior: "blink" }).frame);
+      // With the eyes shut, which shows their rims
+      const color = (part: string, property?: "stroke") =>
+        channelSum(paintOf(pose, part, property, 2));
       const mark = color(".rs-eo-spot,.rs-eo-streak,.rs-eo-rim", "stroke");
       expect(color(".rs-eo-body,.rs-eo-skull") - mark).toBeGreaterThan(150);
       expect(color(".rs-eo-wing") - mark).toBeGreaterThan(100);

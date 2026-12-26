@@ -329,7 +329,7 @@ describe("Rabbit", () => {
 
   const token = (morph: (typeof MORPHS)[number], name: string) =>
     tokenOf(setup({ morph }).frame, name);
-  const color = (morph: (typeof MORPHS)[number], part: string, property?: string) =>
+  const color = (morph: (typeof MORPHS)[number], part: string, property?: "stroke") =>
     paintOf(poseOf(setup({ morph }).frame), `${part}:not(.rs-rt-edge *)`, property);
   const light = (morph: (typeof MORPHS)[number], part: string) => channelSum(color(morph, part));
   const BODY = ".rs-rt-f:not(.rs-rt-ff)";

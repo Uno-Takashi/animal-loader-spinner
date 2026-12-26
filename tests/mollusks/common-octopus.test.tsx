@@ -307,11 +307,13 @@ describe("Common octopus", () => {
     const [color, secondaryColor] = ["#112233", "#ddeeff"];
     const { frame } = setup({ variant: "mono", behavior: "camouflage", color, secondaryColor });
     const p = poseOf(frame);
-    for (const t of [0, 3]) {
+    // The marks of its own colors, and those it has against the ground
+    for (const [t, marks] of [
+      [0, ".rs-oc-sp"],
+      [3, ".rs-oc-m .rs-oc-mo"],
+    ] as const) {
       expect(paintOf(p, ".rs-oc-bo,.rs-oc-pu,.rs-oc-ro", "fill", t)).toBe(color);
-      expect(paintOf(p, `${EYE},.rs-oc-su,.rs-oc-sp,.rs-oc-m .rs-oc-mo`, "fill", t)).toBe(
-        secondaryColor,
-      );
+      expect(paintOf(p, `${EYE},.rs-oc-su,${marks}`, "fill", t)).toBe(secondaryColor);
     }
     expect(p.opacity(".rs-oc-sl", 0)).toBe(0);
     expect(p.box(".rs-oc-ro", 0).height).toBeLessThan(2);

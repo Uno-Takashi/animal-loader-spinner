@@ -193,7 +193,7 @@ describe("Red-eyed tree frog", () => {
     expect(isOver(s.all(LID)[0] as Element, s.all(EYE)[0] as Element)).toBe(true);
     for (const foot of Object.keys(FEET))
       expect(s.box(foot, asleep).width).toBeLessThan(0.8 * s.box(foot, 0).width);
-    const [r, g, b] = channels(paintOf(s, ".rs-tf-slit"));
+    const [r, g, b] = channels(paintOf(s, ".rs-tf-slit", "fill", asleep));
     expect(Math.min(r, g)).toBeGreaterThan(1.8 * b);
     expect(s.painted(".rs-tf-slit", 0)).toBeUndefined();
     expect(s.box(".rs-tf-slit", asleep).width).toBeGreaterThan(14);

@@ -251,7 +251,7 @@ describe("Frilled lizard", () => {
   describe("Colors and morph", () => {
     it("FR-012: a grey-brown body, an orange-red frill with darker ridges, a yellow mouth, a dark eye", () => {
       const { frame } = setup();
-      const paint = painter(frame);
+      const paint = painter(frame, 2); // with the frill spread
       expect(paint(".rs-fl-body", ".rs-fl-limb")).toBe("#8c7a64");
       expect(paint(".rs-fl-ruff")).toBe("#dd6a35");
       expect(paint(".rs-fl-line")).toBe("#4a3626");

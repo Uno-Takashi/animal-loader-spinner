@@ -385,11 +385,12 @@ describe("Saltwater crocodile", () => {
   describe("Colors and morphs", () => {
     it("FR-016: a dark greenish-drab body, darker markings, a pale yellow underside and teeth", () => {
       const { frame } = setup();
-      const paint = painter(frame, 2); // in the middle of the roll, belly up
+      // In the roll, back up and belly up
+      const [paint, turned] = [painter(frame, 2), painter(frame, 1.7)];
       expect(paint(".rs-sc-body", ".rs-sc-core", ".rs-sc-leg")).toBe("#6a7a43");
       // The teeth take the color of the underside
       expect(frame.querySelectorAll(".rs-sc-tooth").length).toBe(2);
-      expect(paint(".rs-sc-belly", ".rs-sc-under", ".rs-sc-tooth")).toBe("#d9c77f");
+      expect(turned(".rs-sc-belly", ".rs-sc-under", ".rs-sc-tooth")).toBe("#d9c77f");
       // The markings and the bands of the tail
       expect(paint(".rs-sc-mark", ".rs-sc-bars")).toBe("#35401f");
       expect(paint(".rs-sc-eye")).toBe("#e6da55");
@@ -398,8 +399,9 @@ describe("Saltwater crocodile", () => {
 
     it("FR-017: the line of the mouth and the ridge of the snout have the color of the markings", () => {
       const lines = [".rs-sc-lip", ".rs-sc-ridge", ".rs-sc-mark", ".rs-sc-bars"];
-      expect(painter(setup().frame)(...lines)).toBe("#35401f");
-      expect(painter(setup(MONO).frame)(...lines)).toBe(MONO.secondaryColor);
+      // In the middle of the roll: the bands of the tail are seen only while it turns
+      expect(painter(setup().frame, 2)(...lines)).toBe("#35401f");
+      expect(painter(setup(MONO).frame, 2)(...lines)).toBe(MONO.secondaryColor);
     });
 
     it("FR-019: there is only one morph, the wild type, and no morph-specific CSS", () => {

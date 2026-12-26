@@ -254,7 +254,11 @@ describe("Hippopotamus", () => {
       for (const run of shut) expect(run.to - run.from).toBeLessThan(0.6);
       expect(uncovered(pose, EYE, "rest", [skin])).toEqual([]);
       expect(isOver(pose.all(LID)[0]!, pose.all(EYE)[0]!)).toBe(true);
-      expect(contrast(paintOf(pose, skin), paintOf(pose, line, "stroke"))).toBeGreaterThan(2);
+      const [lid, crease] = [
+        paintOf(pose, skin, "fill", shut[0]!.from),
+        paintOf(pose, line, "stroke", shut[0]!.from),
+      ];
+      expect(contrast(lid, crease)).toBeGreaterThan(2);
       expect(widthOf(pose, line)).toBeGreaterThan(1);
     }
   });

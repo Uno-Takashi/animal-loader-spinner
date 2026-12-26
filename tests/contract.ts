@@ -4,7 +4,15 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import type { AnimalSpinnerProps, SpeciesInfo } from "../src/core/types";
 import { expectSpinnerConventions, speciesCss, spinnerSetup } from "./helpers";
-import { type Pose, expectInFrame, expectSeamless, expectSeen, poseOf } from "./pose";
+import {
+  type Pose,
+  expectInFrame,
+  expectSeamless,
+  expectSeen,
+  moments,
+  poseOf,
+  unseenColors,
+} from "./pose";
 
 /**
  * What a species' spec fixes and the contract cannot work out by itself. Written out in the species
@@ -186,6 +194,28 @@ export function describeSpinnerContract<P extends AnimalSpinnerProps>(
 
     it.each(behaviors)("%s: the animal is seen in the frame at 0 s and at rest", (behavior) => {
       for (const pose of posesOf(behavior)) expectSeen(pose, color, pin.unread);
+    });
+
+    it("every color token paints a part that is seen, in some behavior and morph at some time", () => {
+      const { frame, css } = setup();
+      const tokens = [...tokensOf(frame).keys()];
+      // A color of its own for each. On a circle, so that no color on the way between two is that of a third
+      const marks = tokens.map((_, i) => {
+        const turn = (2 * Math.PI * i) / tokens.length;
+        const channels = [Math.cos(turn), Math.sin(turn), 0].map((n) => Math.round(128 + 127 * n));
+        return `#${channels.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+      });
+      let unseen = marks;
+      for (const morph of looks(css))
+        for (const [behavior, seconds] of Object.entries(pin.behaviors)) {
+          if (unseen.length === 0) break;
+          const { frame } = setup({ behavior, morph });
+          tokens.forEach((token, i) =>
+            frame.style.setProperty(`--rs-${token}`, marks[i] as string),
+          );
+          unseen = unseenColors(poseOf(frame), unseen, moments(seconds, 0.1));
+        }
+      expect(unseen.map((mark) => tokens[marks.indexOf(mark)])).toEqual([]);
     });
 
     // One that is not would hide a mistake made later

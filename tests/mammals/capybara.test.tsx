@@ -151,9 +151,7 @@ describe("Capybara", () => {
     expect(ear(0)).toBeCloseTo(0);
     expect(head(0).bottom).toBeLessThan(water - 1.5);
     // The rings on the water start where and when the chin reaches it
-    const ring = times.find(
-      (t) => pose.box(".rs-cb-ring", t).width > 0 && pose.opacity(".rs-cb-ring", t) > 0,
-    ) as number;
+    const ring = times.find((t) => pose.painted(".rs-cb-ring", t)) as number;
     expect(Math.abs(head(ring).bottom - water)).toBeLessThan(1);
   });
 

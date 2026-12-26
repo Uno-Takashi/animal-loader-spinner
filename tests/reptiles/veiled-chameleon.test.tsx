@@ -227,7 +227,8 @@ describe("Veiled chameleon", () => {
       // The patches are a pink that differs from the tongue color of Normal and is not too close to white
       // (the outline does not dissolve into a white background)
       const patches = painter(setup({ morph: "translucent" }).frame)(...PATCHES);
-      expect(patches).not.toBe(painter(setup().frame)(".rs-vc-tongue", ".rs-vc-tip"));
+      const strike = painter(setup({ behavior: "tongue-strike" }).frame, 1.3);
+      expect(patches).not.toBe(strike(".rs-vc-tongue", ".rs-vc-tip"));
       expect(channelSum(patches)).toBeLessThan(0xe0 * 3);
       // The patch parts have no rules for motion or color change
       const { css } = setup({ morph: "translucent", behavior: "display" });

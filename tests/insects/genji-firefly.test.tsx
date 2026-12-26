@@ -388,7 +388,7 @@ describe("Genji firefly", () => {
   });
 
   it("FR-010: pink, black and yellow-green, an ivory lantern, and a rim lighter than the body", () => {
-    const { frame } = setup();
+    const { frame } = setup({ behavior: "perch" }); // the only one with `lit`
     const pose = poseOf(frame);
     const [r, g, b] = channels(paintOf(pose, ".rs-gf-pink"));
     expect(r).toBeGreaterThan(Math.max(g, b) * 1.5);

@@ -306,7 +306,7 @@ describe("Savannah monitor", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: a grey-brown body, pale yellowish spots and a blue tongue", () => {
-      const paint = painter(setup().frame);
+      const paint = painter(setup().frame, 0.6); // the tongue is out
       expect(paint(".rs-sm-body", ".rs-sm-limb", ".rs-sm-toe")).toBe("#8f8068");
       // The spots of the back and the rings of the tail
       expect(paint(".rs-sm-spot")).toBe("#e6d49a");

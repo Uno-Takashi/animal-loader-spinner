@@ -316,7 +316,7 @@ describe("Crested gecko", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a tan body with a dark eye, a pink tongue and a darker brown trunk", () => {
-      const paint = painter(setup().frame);
+      const paint = painter(setup().frame, 1); // it licks its eye
       expect(paint(...BODY)).toBe("#cf9552");
       expect(paint(".rs-cg-eye")).toBe("#3b2516");
       expect(paint(".rs-cg-tongue")).toBe("#e58a9b");

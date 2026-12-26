@@ -259,7 +259,8 @@ describe("Seven-spot ladybird", () => {
     for (const behavior of ["take-off", "walk"] as const) {
       const { pose } = scene(behavior);
       for (const t of ["rest", 0, 3] as const) {
-        const paint = (selector: string, property?: string) => paintOf(pose, selector, property, t);
+        const paint = (selector: string, property?: "stroke") =>
+          paintOf(pose, selector, property, t);
         const [red, white] = [paint(".rs-ld-case"), paint(".rs-ld-white")];
         const [r, g, b] = channels(red);
         expect(r).toBeGreaterThan(200);
