@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 88. For behaviors and morphs, the first one is the default.
+Species available: 89. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -223,6 +223,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Horse](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/076-horse/spec.md)<br>ウマ                                               | _Equus caballus_            | `HorseSpinner`<br>`"horse"`                           | `gallop` (Gallop)<br>`graze` (Graze)                                                    | `bay` (Bay)<br>`chestnut` (Chestnut)<br>`black` (Black)<br>`grey` (Grey)<br>`palomino` (Palomino)<br>`pinto` (Pinto)                                    |
 | [Polar bear](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/081-polar-bear/spec.md)<br>ホッキョクグマ                           | _Ursus maritimus_           | `PolarBearSpinner`<br>`"polar-bear"`                  | `swim` (Swimming)<br>`wait` (Waiting at a breathing hole)                               | `white` (White)<br>`yellowish` (Yellowish (summer))                                                                                                     |
 | [Gray wolf](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/086-gray-wolf/spec.md)<br>タイリクオオカミ                           | _Canis lupus_               | `GrayWolfSpinner`<br>`"gray-wolf"`                    | `howl` (Howl)<br>`trot` (Trot)                                                          | `normal` (Normal)<br>`black` (Black)<br>`white` (White)                                                                                                 |
+| [Hippopotamus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/087-hippopotamus/spec.md)<br>カバ                                 | _Hippopotamus amphibius_    | `HippopotamusSpinner`<br>`"hippopotamus"`             | `gape` (Wide gape)<br>`surface` (Coming up for air)                                     | `normal` (Normal (wild type))<br>`pink` (Pink (leucistic))                                                                                              |
 
 ### Insects
 

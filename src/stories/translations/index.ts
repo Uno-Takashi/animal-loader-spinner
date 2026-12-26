@@ -56,6 +56,7 @@ import { threeToedSloth } from "./three-toed-sloth.js";
 import { horse } from "./horse.js";
 import { polarBear } from "./polar-bear.js";
 import { grayWolf } from "./gray-wolf.js";
+import { hippopotamus } from "./hippopotamus.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
@@ -150,6 +151,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["horse", horse],
   ["polar-bear", polarBear],
   ["gray-wolf", grayWolf],
+  ["hippopotamus", hippopotamus],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],
