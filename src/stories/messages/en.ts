@@ -47,7 +47,7 @@ export const en = {
     loading: "Renders nothing when false.",
     size: "Side of the square. Numbers are px; strings are CSS lengths (a positive number with `%` or a CSS length unit other than `lh`, or a `calc()`, `min()`, `max()`, `clamp()` or `var()` expression). Anything else gives the default.",
     variant:
-      "Color (the species' natural body colors) or mono (a one-color silhouette with cut-outs).",
+      "Color (the species’ natural body colors) or mono (a one-color silhouette with cut-outs).",
     color:
       "Mono: the drawing color (defaults to the text color). Color: replaces the main body color.",
     secondaryColor:
@@ -63,7 +63,7 @@ export const en = {
     "`loading`, `color`, `size`, and `speedMultiplier` have the same names and meanings as in react-spinners, and `secondaryColor` as in react-loader-spinner.",
     "Any other attribute (`className`, `style`, `data-*`, `aria-*`) is passed to the outer `span[role=status]`.",
     "",
-    "Each species defines the names you can pick for `behavior` and `morph`. The egg's are made up to show how the mechanism works.",
+    "Each species defines the names you can pick for `behavior` and `morph`. The egg’s are made up to show how the mechanism works.",
   ].join("\n"),
   behaviors: "Behaviors",
   morphs: "Morphs",

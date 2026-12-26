@@ -20,7 +20,7 @@ the spinner core (001). No additional setup.
 ## Phase 2: Foundational
 
 - [x] T001 Research the behaviors, the morphology and the color forms, open every source URL, confirm the
-      papers with Crossref, and write `specs/018-japanese-rat-snake/spec.md` and `checklists/requirements.md`
+      papers with Crossref, and write `specs/018-japanese-rat-snake/spec.md`
       (tail vibration could not be confirmed for this species, so it is listed as not built)
 
 ## Phase 3: User Story 1 - Recognizable as a snake that climbs straight up a tree trunk (Priority: P1) 🎯 MVP

@@ -9,13 +9,13 @@ With only the name of an animal, start with the skill `add-animal`: it finds out
 and the view, and comes back here to build.
 
 1 species = 1 spec = 1 component = 1 PR. The models to follow are `specs/059-clownfish/` (without the sections §1 leaves
-out) and `src/reptiles/leopard-gecko.tsx`. Common behavior (options, color and mono, accessibility) is handled by
-`specs/001-spinner-core/` and `src/core/`. It is not repeated here.
+out), `src/reptiles/leopard-gecko.tsx` and `tests/insects/seven-spot-ladybird.test.tsx`. Common behavior (options, color
+and mono, accessibility) is in `specs/001-spinner-core/` and `src/core/`, and is not repeated here.
 
 | §   | Stage                  | Output                                                                                                 |
 | --- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | 0   | Workspace              | A worktree (when working in parallel), installed dependencies                                          |
-| 1   | Spec                   | `specs/<NNN>-<id>/spec.md`, `checklists/requirements.md`                                               |
+| 1   | Spec                   | `specs/<NNN>-<id>/spec.md`                                                                             |
 | 2   | Plan and tasks         | `specs/<NNN>-<id>/plan.md`, `tasks.md`                                                                 |
 | 3   | Implementation         | `src/<group>/<id>.tsx`                                                                                 |
 | 4   | Story                  | `src/<group>/<id>.stories.tsx`                                                                         |
@@ -60,14 +60,13 @@ devcontainer exec --workspace-folder <repository root> bash -lc \
 - Put captured images in the worktree's `.captures/` (git ignores it; they can be read directly from the
   host).
 - **When working in parallel, do not touch shared files**: `src/index.ts`, `src/<group>.ts`,
-  `src/registry/`, `src/stories/translations/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`, `package.json`, `CHANGELOG.md`.
-  Touch only the
-  places that belong to your species (`specs/<NNN>-<id>/`, `src/<group>/<id>.tsx`, `<id>.stories.tsx`,
-  `src/stories/translations/<id>.ts`, `tests/<group>/<id>.test.tsx`).
+  `src/registry/`, `src/stories/translations/index.ts` (generated files), `specs/001-spinner-core/`, `AGENTS.md`,
+  `package.json`, `CHANGELOG.md`. Touch only the places that belong to your species (`specs/<NNN>-<id>/`,
+  `src/<group>/<id>.tsx`, `<id>.stories.tsx`, `src/stories/translations/<id>.ts`, `tests/<group>/<id>.test.tsx`).
 
 ## 1. Spec (what and why)
 
-Write `specs/<NNN>-<id>/spec.md` with the structure of `specs/059-clownfish/spec.md`.
+The spec holds:
 
 - **Species profile**: Japanese name / English name, scientific name, classification, distribution, why it
   was chosen.
@@ -84,16 +83,18 @@ Write `specs/<NNN>-<id>/spec.md` with the structure of `specs/059-clownfish/spec
   each URL to check it (`curl -s -o /dev/null -w '%{http_code}'`). For papers, cross-check the title, journal
   and authors against Crossref (`https://api.crossref.org/works/<DOI>`). **State explicitly which statements
   could not be verified.** Do not invent sources. Of a clip, write what it really shows (how many animals, from which
-  side, which part of the motion), not what it was looked up for.
+  side, which part of the motion), not what it was looked up for, and compare the place it was filmed with the range of the
+  species: outside it, it may show a relative.
 
 Constitution II (biological accuracy) comes first. If research cannot confirm in this species the behavior
 you meant to make the signature, change it to a behavior that can be confirmed. Put expressions whose
 meaning is easy to get wrong (for example, the bearded dragon's arm waving and head bobbing, a signal with
 the opposite meaning) under what must not be drawn.
 
-**Say each thing once.** A spec is about 1,200 words at most, sources included, and a plan about 500. One or two scenarios per
-user story, and none that only repeats a requirement; a requirement is one or two sentences; "What could not be
-confirmed" has one line per statement. Long specs were written before this rule: do not copy their length.
+**Say each thing once.** A spec has at most 1,450 words and a plan at most 750, by `wc -w` on the whole file, tables
+and sources included. One or two scenarios per user story, and none that only repeats a requirement; a requirement is
+one or two sentences; "What could not be confirmed" has one line per statement. The specs up to 055 are longer: do not
+copy their length.
 
 The templates of Spec Kit ask for more than a species needs. Leave out of the files:
 
@@ -103,15 +104,12 @@ The templates of Spec Kit ask for more than a species needs. Leave out of the fi
 - Plan: of "Technical Context" only the link to the core's plan and what differs. **"Constitution Check" stays, in one line**
   (the constitution asks for the check): "Principles I to VI: PASS", with the reason only where it is not
   obvious. No table, and "Complexity Tracking" only for a violation. "Project Structure" is the four files of the species.
-
-Copy `checklists/requirements.md` from an existing species and change only the species name (check every
-item before marking it `[x]`).
+- The checklist that `/speckit-specify` writes (`checklists/requirements.md`): go through it, then delete it.
 
 ## 2. Plan and tasks (how to build it)
 
-Write `plan.md` and `tasks.md` with the structure of `specs/059-clownfish/`. The plan includes
-"Artwork design" (a table of part, position, how it is drawn) and "Motion design" (a table of motion,
-target, keyframes, period, content). If things change during implementation, update the plan too.
+The plan includes "Artwork design" (a table of part, position, how it is drawn) and "Motion design" (a table of
+motion, target, keyframes, period, content). If things change during implementation, update the plan too.
 
 ## 3. Implementation (`src/<group>/<id>.tsx`)
 
@@ -129,12 +127,11 @@ export const BEARDED_DRAGON_INFO = {
   id: "bearded-dragon",
   group: "reptiles", // the folder of the file
   nameJa: "…", nameEn: "…", scientificName: "Genus species",
-  // Selectable behaviors. One or more. The first is the default.
+  // The first behavior and the first morph are the defaults.
   behaviors: [
     { id: "arm-wave", nameJa: "…", nameEn: "…", descriptionJa: "… (as a behavior observed in that species; 1–2 sentences)", descriptionEn: "…", cycleSeconds: 4 },
     { id: "…", … },
   ],
-  // Selectable morphs. One or more. The first is the default (the wild type, or the most common one).
   morphs: [{ id: "normal", nameJa: "ノーマル", nameEn: "Normal" }, { id: "…", … }],
   spec: "003-bearded-dragon",
 } as const satisfies SpeciesInfo;
@@ -184,8 +181,7 @@ rest of the file, and stops when it refers to another constant.
 - Add **only behaviors observed in that species**, after writing them into the spec with sources. One or
   more behaviors, **ideally 2–3** (if only one behavior can be confirmed, one is fine. Do not force more).
   The first is the default; make it the one that best represents the species.
-- Behaviors with opposite meanings (for example, the bearded dragon's arm waving = submission and head
-  bobbing = display) are **separate behaviors**. Do not mix them within one behavior.
+- Behaviors with opposite meanings are **separate behaviors**, never mixed in one.
 - The frame turns the selected behavior into the SVG class `rs-<abbreviation>-b-<behavior>`. Write the
   motion rules under it: `.rs-bd-b-arm-wave .rs-bd-arm{animation:…}`. Rules without a behavior class apply
   in every behavior (blinking, breathing, and so on).
@@ -199,9 +195,7 @@ rest of the file, and stops when it refers to another constant.
     on the ground).
 - **The artwork without animation, together with the static rules of the behavior, is the "rest pose" of
   that behavior.** Write it in the spec's Edge Cases, per behavior where it differs. Do not turn one way into the other in an existing species without checking its spec.
-- One cycle (`cycleSeconds`) may be set per behavior (2–6 seconds). Make the period of every motion that
-  applies in that behavior a divisor of it. Make the period of rules without a behavior class
-  **a divisor of one cycle of every behavior**.
+- One cycle (`cycleSeconds`) is set per behavior, 2–6 seconds.
 
 ### Rules for morphs (`morph`)
 
@@ -225,26 +219,26 @@ rest of the file, and stops when it refers to another constant.
   body color. The same goes for any token that is meant to be the body's color.
 - Only when the shape of the pattern needs to change (switching between stripes and patternless, and so
   on), write the showing and hiding of elements in the species' CSS under `rs-<abbreviation>-m-<morph>`.
-- A near-black or near-white morph has a weak outline against one of the backgrounds. Do not use pure black
-  or white; use a color shifted slightly away from it.
+- A young animal's eyes often have another color than the adult's: look them up separately, with a source.
 
 ### Rules for the artwork (the same for every species)
 
-- Coordinates are `viewBox="0 0 100 100"`. The artwork uses 80–90 % of the frame and
-  **never goes outside the frame at any moment of the motion** (whatever goes outside is clipped).
+- Coordinates are `viewBox="0 0 100 100"`. The artwork fills 80–90 % of the frame, **the animal alone at least half
+  of its width**, and **never leaves the frame at any moment of the motion** (what is outside is clipped).
 - **A flat design: solid fills and solid strokes** (thick lines for limbs, tails and snake bodies; a thin edge
   only where it separates overlapping parts). No gradients, shadows or filters. Simple rounded shapes; details
   are circles, ellipses and short lines.
 - 3–6 color tokens (`body`, `spot`, `eye`, and so on); more only when a part or a behavior needs a color of
   its own, with the reason in the plan. Color uses the species' natural body colors, chosen
-  so that **the outline is visible on both white (`#ffffff`) and a dark background (`#0d1117`)** (do not use
-  near-white or near-black colors for the parts that form the outline).
+  so that **the outline is visible on both white (`#ffffff`) and a dark background (`#0d1117`)** (for a
+  near-white or near-black animal, a color shifted away from white or black).
 - Mono assigns `ink` to the parts that form the outline and `paper` to the details (spots, eyes, seams).
+  A body part that is only a stroke (a leg, an antenna) is never `paper`: it would vanish into the page. **Scenery is a
+  thin `ink` line**, never a filled shape behind the animal.
   To tell overlapping parts apart, put a thin `paper` edge between them. **At the peak of its motion the moving part
   leaves the outline of the body or is parted from it by a `paper` line**; ink on ink does not move.
 - `primary` is the token for the main body color; `secondary` is the second token, such as the markings.
-- Use a shape that keeps its outline and the fact that it is moving even at 16–24 px (details may be lost).
-- The color tokens also include the colors of parts shown only in a behavior (a tongue, and so on).
+- The outline and the motion are still seen at 16–24 px (details may be lost).
 
 ### Rules for CSS
 
@@ -281,9 +275,9 @@ judged by eye.
   the cascade out by counting classes (a delay must have at least as many as every shorthand that selects
   the same element, and come later when the count is equal), so the selectors of rules with motion are
   made of classes and the descendant combinator only.
-- **For each behavior, make the period of every motion a divisor of that behavior's one cycle
-  (`cycleSeconds`)** (for 4 seconds: 4, 2, 1, 0.5 seconds). That way the pose does not jump at the seam of
-  the cycle. The longest period must equal one cycle. One cycle is 2–6 seconds.
+- **The period of every motion is a divisor of the behavior's `cycleSeconds`** (for 4 seconds: 4, 2, 1, 0.5), so that
+  the pose does not jump at the seam; of a rule without a behavior class, a divisor of the cycle of every behavior. The
+  longest period equals one cycle.
 - Animate only `transform`, `opacity`, `stroke-dashoffset`, `offset-distance` and colors (`fill`, `stroke`).
   A keyframe may also set `animation-timing-function`, the easing up to the next keyframe (`steps(1)` holds
   the pose and then jumps, for a move made while out of sight). No flashing.
@@ -302,6 +296,8 @@ judged by eye.
   long time at rest.
 - **Rotating (a forelimb, an eye)**: put the pivot in `transform-origin` and `rotate`. If there are two
   joints, nest `<g>` elements.
+- **Views or patterns that replace each other**: never both visible, not even half faded, and never both gone. Swap
+  them in one instant (`62%{opacity:1}62.01%{opacity:0}`, the other the reverse), or while they are out of sight.
 - **Happening in sequence**: within keyframes one cycle long, allot the time in % (`0%,40%{…}50%{…}`).
 
 ## 4. Story (`src/<group>/<id>.stories.tsx`)
@@ -329,8 +325,8 @@ from), `showcaseStory` (the four panels) and `variationsStory` (the `Behaviors` 
     name, and **check it against the scientific name in each language** (the Wikipedia article in it, iNaturalist's
     common names): it must not be the name of a relative or of the whole genus.
   - A behavior or a morph that other species have too gets their wording. `SHARED_NAMES` in
-    `tests/catalog.test.tsx` holds the most common ones (walk, swim, normal, albino) and the test fails on another; look up the rest with
-    `grep` in `src/stories/translations/`. A walk that differs says so in `nameEn` too ("Belly walk").
+    `tests/catalog.test.tsx` holds the most common ones (walk, swim, normal, albino, the adult and the juvenile bird)
+    and the test fails on another; look up the rest with `grep` in `src/stories/translations/`. A walk that differs says so in `nameEn` too ("Belly walk").
   - Say what the English and the Japanese descriptions say: no fact more, none less.
   - Leave a morph's trade name in English where keepers who write in that language do (most in Spanish, French,
     German and Portuguese), and use the established word where there is one (most in Chinese and Korean).
@@ -341,8 +337,7 @@ from), `showcaseStory` (the four panels) and `variationsStory` (the `Behaviors` 
 
 ## 5. Tests (`tests/<group>/<id>.test.tsx`)
 
-Using `tests/reptiles/leopard-gecko.test.tsx` as the model, write tests for those of the spec's functional
-requirements **that can be checked structurally**.
+Write tests for those of the spec's functional requirements **that can be checked structurally**.
 
 **Start with the contract shared by every species.** Call it once, first thing inside the species'
 `describe`, with the values from the spec written out (do not read them from the component or from `INFO`: the
@@ -383,19 +378,19 @@ assert arithmetic on numbers typed into the test: compute from what was read fro
 write it as a comment.
 
 **A test has to be able to fail, and says something the others do not.** No case that contradicts another, repeats the
-contract, or restates a number of the source. A species test is about 250 lines at most, and has no evaluator of
+contract, or restates a number of the source. A species test is about 300 lines at most, and has no evaluator of
 transforms or keyframes of its own.
 
 - **Every trait in a MUST sentence that can be checked gets one assertion**: a sentence with three traits needs three.
-- Per behavior: that there are motion rules under that behavior's class, that the elements for the moving
-  parts exist, the order and frequency (the allotment in %), and that other behaviors' motions are not mixed
-  in.
+- Per behavior: which parts move, in which order and how often, read from the pose, and that other behaviors' motions
+  are not mixed in.
 - Per morph: whether there is a pattern, and the traits of the real morph (for example, an albino has no black).
-- What must not be drawn: that the element and the motion are absent.
-- Colors: a **hue or a contrast** ("orange", "darker than the body"; `channels`, `chroma`, `lightness` and `contrast` in
-  `tests/helpers.ts`), not the hex that the source has. Ask for the color a part is painted with
-  (`paintOf(pose, selector)` in `tests/pose.ts`): the value of a token (`tokenOf`) does not show which part has it.
-  The mono `ink` / `paper` assignment is `paper` in the contract.
+- What must not be drawn: by what is there instead (the number of toes, what is painted at a place, the angle a part never
+  passes). Not by searching for a class name: nobody would draw the mistake under that name.
+- Colors: **the color painted on the part** (`paintOf(pose, selector)` in `tests/pose.ts`), not a token (`tokenOf`), which
+  may be used nowhere. Ask for a **hue or a contrast** ("orange", "darker than the body"; `channels`, `chroma`,
+  `luminance` and `contrast` in `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment
+  is `paper` in the contract.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
 automatically. Look at it with your own eyes in §6.
@@ -420,16 +415,18 @@ light and dark background). What to look at:
   **Is there nothing that must not be drawn?**
 - **Per behavior**: does the behavior show up as a different pose at each stopped time (is it moving)? Can
   the behaviors be told apart?
-- **Per morph**: do the morph's traits come through? Does the outline stay distinct on the white background?
-- Color: does the outline stay distinct from the background on both the white and the dark background?
-- Mono: can the silhouette be made out? Do overlapping parts stay distinct?
+- **Per morph**: do the morph's traits come through? Does the outline stay distinct on the white and the
+  dark background?
+- Mono: can the silhouette be made out? Do overlapping parts stay distinct? On a dark page look with `secondaryColor`
+  set to the page's color, as the Showcase does; in another story with
+  `--globals scheme:dark --args "variant:mono;secondaryColor:!hex(0d1117)"`.
+- Views or patterns that replace each other: 6 to 8 frames across the change (`--at` in small steps, with `--sheet`).
 - Does it stay inside the frame (the 240 px square of each panel) at every time?
 - The seam of the cycle: are the two captures from `--at 0,<one cycle>` the same picture?
 - Small and large: capture the story `--playground` with `--args "behavior:<behavior>;size:24"` (does the outline survive?)
   and with `size:480` and `--viewport 520x520` (**joints of chained parts**, gaps, edges that show under a moving part).
 
-If something is off, fix it and capture again. **Do not stop after one pass.** Do not say "done" without
-having looked.
+If something is off, fix it and capture again. **Do not stop after one pass.**
 
 When it is finished, record it for the PR.
 
@@ -453,7 +450,7 @@ pnpm run build && pnpm run check:size      # fails above 5 kB compressed
 ```
 
 `check:size` measures only the published (registered) components. When working in parallel too, run
-`pnpm run registry` locally before measuring, and restore the generated files before committing.
+`pnpm run registry` before measuring (§8 says how to restore the files).
 **Stay at 4.85 kB or less, measured again after the fixes of the review**: above it, simplify the artwork (fewer digits in
 coordinates, fewer parts, fewer behaviors).
 
@@ -483,12 +480,10 @@ A change nobody using the package can see (tests, stories, a refactor with the s
 `tests/package.test.ts` checks the shape of the file, not whether a line was added: that is the checkbox in
 the PR template.
 
-When working in parallel, do not commit the registration or the changelog line (the generated files and
-`CHANGELOG.md` would conflict; the integrator writes the lines for the species being registered). Running
-`pnpm run registry` locally to check is fine, but restore the files with
-`git checkout -- 'src/*.ts' src/registry src/stories/translations/index.ts README.md` before committing. The
-integrator opens the registry PR after the species branches have been merged into `main`. `registry:check`
-(and the tests) pass even when there are species files that are not registered yet.
+When working in parallel, commit neither the generated files nor the changelog line: the integrator does, after
+the species branches have been merged into `main`. After running `pnpm run registry` to check, restore the files with
+`git checkout -- 'src/*.ts' src/registry src/stories/translations/index.ts README.md`. `registry:check` and the tests
+pass while species files are not registered yet.
 
 ## 9. PR
 
