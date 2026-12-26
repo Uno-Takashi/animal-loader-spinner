@@ -174,9 +174,11 @@ Follow `add-species` from §0 to §7. What the research adds to it:
 - The motion is looked at as a strip, not frame by frame from memory:
 
   ```bash
-  pnpm run capture --story <group>-<name>--playground --args "behavior:<id>" --out .captures --name <id> \
-    --no-video --viewport 200x200 --at 0,0.2,0.4,0.6,0.8,1 --sheet     # .captures/<id>-sheet.png
+  pnpm run capture --story <group>-<name>--playground --args "behavior:<id>" --args "behavior:<id>;variant:mono" \
+    --out .captures --name <id> --no-video --at 0,0.2,0.4,0.6,0.8,1 --sheet     # .captures/<id>-sheet.png
   ```
+
+  A row for each `--args`; more rows with the dark page and small sizes are in `add-species` §6.
 
   Take steps of 0.05 s where something happens, and look for what the owner has sent back before:
 
@@ -197,7 +199,8 @@ Someone who did not draw it looks for what is wrong, in three separate reviews t
 your own opinion of the result:
 
 1. **Biology**: the spec against its sources, opened again, and the drawing and the texts against the spec.
-2. **Motion**: the rendered frames of every behavior, over the seam of the loop, in mono, and at 16–24 px.
+2. **Motion**: the rendered frames of every behavior, over the seam of the loop, in mono, and at 16–24 px
+   (one sheet: `add-species` §6).
 3. **Code and tests**: the rules of `add-species`, and whether the tests fail when a requirement is broken (try it in a
    copy).
 

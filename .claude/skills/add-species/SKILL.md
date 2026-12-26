@@ -411,15 +411,18 @@ automatically. Look at it with your own eyes in §6.
 # Inside the container. <story> is <group>-<lowercase species name>--showcase
 pnpm run build-storybook
 pnpm run capture --story <story> --out .captures --name <id> --no-video --at 0,1,2,3
-# Capture with a different behavior and morph (--args is the args of the Storybook URL)
-pnpm run capture --story <story> --args "behavior:<behavior>" --out .captures --name <id>-<behavior> --no-video --at 0,1,2,3
+# Everything to compare in one picture, .captures/<id>-looks-sheet.png: a row for each combination of --args (repeat it for each
+# behavior and morph, in color and mono), --globals and --size, a column for each time, and the reduced-motion pose
+pnpm run capture --story <…>--playground --out .captures --name <id>-looks --no-video --sheet --at 0,0.5,1,1.5,2,2.5 \
+  --args "behavior:<behavior>" --args "behavior:<behavior>;variant:mono" --args "morph:<morph>" \
+  --globals scheme:light --globals scheme:dark --size 120,32,16
 # The stories that line up everything selectable (<group>-<lowercase species name>--behaviors / --morphs)
 pnpm run capture --story <…>--behaviors --out .captures --name <id>-behaviors --no-video --viewport 640x480 --at 0.5,1.5,2.5
 pnpm run capture --story <…>--morphs --out .captures --name <id>-morphs --no-video --viewport 640x480
 ```
 
-**Open `.captures/<id>-t<seconds>.png` as an image and look at it** (it shows four panels: color and mono ×
-light and dark background). What to look at:
+**Open `.captures/<id>-t<seconds>.png` (four panels: color and mono × light and dark background) and the sheet as images
+and look at them.** What to look at:
 
 - Does it look like the species? Is the spec's "morphology to respect" drawn?
   **Is there nothing that must not be drawn?**
@@ -427,14 +430,13 @@ light and dark background). What to look at:
   the behaviors be told apart?
 - **Per morph**: do the morph's traits come through? Does the outline stay distinct on the white and the
   dark background?
-- Mono: can the silhouette be made out? Do overlapping parts stay distinct? On a dark page look with `secondaryColor`
-  set to the page's color, as the Showcase does; in another story with
-  `--globals scheme:dark --args "variant:mono;secondaryColor:!hex(0d1117)"`.
-- Views or patterns that replace each other: 6 to 8 frames across the change (`--at` in small steps, with `--sheet`).
+- Mono: can the silhouette be made out? Do overlapping parts stay distinct? (`--sheet` sets `secondaryColor` to
+  the page's color in a row with `variant:mono`, as the Showcase does.)
+- Views or patterns that replace each other: 6 to 8 frames across the change (a sheet with `--at` in small steps).
 - Does it stay inside the frame (the 240 px square of each panel) at every time?
 - The seam of the cycle: are the two captures from `--at 0,<one cycle>` the same picture?
-- Small and large: capture the story `--playground` with `--args "behavior:<behavior>;size:24"` (does the outline survive?)
-  and with `size:480` and `--viewport 520x520` (**joints of chained parts**, gaps, edges that show under a moving part).
+- Small and large: does the outline survive at 16 to 32 px (the sheet shows these sizes enlarged too)? Look also at
+  `--size 480` (**joints of chained parts**, gaps, edges that show under a moving part).
 
 If something is off, fix it and capture again. **Do not stop after one pass.**
 
