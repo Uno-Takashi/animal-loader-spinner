@@ -108,6 +108,7 @@ import {
 } from "../insects/seven-spot-ladybird.js";
 import { PRAYING_MANTIS_INFO, PrayingMantisSpinner } from "../insects/praying-mantis.js";
 import { LEAFCUTTER_ANT_INFO, LeafcutterAntSpinner } from "../insects/leafcutter-ant.js";
+import { EMPEROR_DRAGONFLY_INFO, EmperorDragonflySpinner } from "../insects/emperor-dragonfly.js";
 import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../birds/humboldt-penguin.js";
 import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vulture.js";
 import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
@@ -200,6 +201,7 @@ export const SPECIES = [
   SEVEN_SPOT_LADYBIRD_INFO,
   PRAYING_MANTIS_INFO,
   LEAFCUTTER_ANT_INFO,
+  EMPEROR_DRAGONFLY_INFO,
   HUMBOLDT_PENGUIN_INFO,
   GRIFFON_VULTURE_INFO,
   GOSHAWK_INFO,
@@ -292,6 +294,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "seven-spot-ladybird": SevenSpotLadybirdSpinner as AnySpinner,
   "praying-mantis": PrayingMantisSpinner as AnySpinner,
   "leafcutter-ant": LeafcutterAntSpinner as AnySpinner,
+  "emperor-dragonfly": EmperorDragonflySpinner as AnySpinner,
   "humboldt-penguin": HumboldtPenguinSpinner as AnySpinner,
   "griffon-vulture": GriffonVultureSpinner as AnySpinner,
   goshawk: GoshawkSpinner as AnySpinner,

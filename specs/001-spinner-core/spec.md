@@ -201,6 +201,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [082-whale-shark](../082-whale-shark/spec.md)                             | Whale shark (ジンベエザメ)                                             | _Rhincodon typus_           | Vertical feeding, Swim                                                | 1      |
 | [083-toco-toucan](../083-toco-toucan/spec.md)                             | Toco toucan (オニオオハシ)                                             | _Ramphastos toco_           | Berry toss, Sleep with the bill on the back                           | 1      |
 | [084-garden-snail](../084-garden-snail/spec.md)                           | Garden snail (ヒメリンゴマイマイ)                                      | _Cornu aspersum_            | Glide on its foot, Hide in its shell                                  | 5      |
+| [085-emperor-dragonfly](../085-emperor-dragonfly/spec.md)                 | Emperor dragonfly (コウテイギンヤンマ)                                 | _Anax imperator_            | Patrol flight, Grooming                                               | 2      |
 
 ---
 
