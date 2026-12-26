@@ -4,7 +4,8 @@ import {
   JapaneseGrassLizardSpinner,
 } from "../../src/reptiles/japanese-grass-lizard";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channels, keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/016-japanese-grass-lizard/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -394,18 +395,19 @@ describe("Japanese grass lizard", () => {
 
   describe("Colors and morphs", () => {
     it("FR-011: Normal is brown with dark brown bands, slightly darker keels and dark eyes; no green", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#9c7b52");
-      expect(tokenOf(frame, "band")).toBe("#5b4330");
-      expect(tokenOf(frame, "keel")).toBe("#7d6040");
-      expect(tokenOf(frame, "eye")).toBe("#211810");
-      expect(tokenOf(frame, "tongue")).toBe("#d98a94");
-      for (const token of ["body", "band", "keel"]) {
-        const hex = tokenOf(frame, token);
-        const [r, g, b] = channels(hex);
+      const paint = painter(setup().frame);
+      const body = paint(".rs-gl-body", ".rs-gl-leg", ".rs-gl-toe");
+      const [band, keel] = [paint(".rs-gl-band"), paint(".rs-gl-keel")];
+      expect(body).toBe("#9c7b52");
+      expect(band).toBe("#5b4330");
+      expect(keel).toBe("#7d6040");
+      expect(paint(".rs-gl-eye")).toBe("#211810");
+      expect(paint(".rs-gl-tongue")).toBe("#d98a94");
+      for (const color of [body, band, keel]) {
+        const [r, g, b] = channels(color);
         // Brown: red above green above blue
-        expect(r, token).toBeGreaterThan(g);
-        expect(g, token).toBeGreaterThan(b);
+        expect(r, color).toBeGreaterThan(g);
+        expect(g, color).toBeGreaterThan(b);
       }
     });
 

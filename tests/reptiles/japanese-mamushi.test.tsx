@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { JAPANESE_MAMUSHI_INFO, JapaneseMamushiSpinner } from "../../src/reptiles/japanese-mamushi";
 import type { JapaneseMamushiMorph } from "../../src/reptiles/japanese-mamushi";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from "../helpers";
+import { MONO, channelSum, channels, keyframes, spinnerSetup, stops } from "../helpers";
+import { paintOf, painter, poseOf } from "../pose";
 
 // The requirements in specs/028-japanese-mamushi/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -10,12 +11,20 @@ import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from ".
 
 const setup = spinnerSetup(JapaneseMamushiSpinner);
 
-const TOKENS = ["body", "blotch", "core", "eye", "tongue", "leaf"] as const;
-
-/** The colors of the tokens of a morph, in the color variant. */
-function colorsOf(morph: JapaneseMamushiMorph): Record<string, string> {
-  const { frame } = setup({ morph });
-  return Object.fromEntries(TOKENS.map((token) => [token, tokenOf(frame, token)]));
+/** What the parts are painted with, in "ambush": the behavior that has leaves. */
+function colorsOf(morph: JapaneseMamushiMorph, props: Parameters<typeof setup>[0] = {}) {
+  const { frame } = setup({ ...props, morph, behavior: "ambush" });
+  const paint = painter(frame);
+  return {
+    body: paint(".rs-jm-body", ".rs-jm-bd"),
+    // The rims and the center spots, the stripe behind the eye and the pit
+    blotch: paint(".rs-jm-c1", ".rs-jm-c3", ".rs-jm-n1", ".rs-jm-st", ".rs-jm-dk"),
+    core: paint(".rs-jm-c2", ".rs-jm-n2"),
+    eye: paint(".rs-jm-eye", ".rs-jm-sm"), // and the lines between overlapping parts
+    tongue: paint(".rs-jm-tg", ".rs-jm-pu"), // and the pupil
+    leaf: paint(".rs-jm-leaf"),
+    leafEdge: paintOf(poseOf(frame), ".rs-jm-leaf", "stroke"),
+  };
 }
 
 /** Every coordinate pair written in a path (absolute commands only). */
@@ -205,7 +214,7 @@ describe("Japanese mamushi", () => {
     });
 
     it("FR-011: the tongue is dark brown, not pink or red, and the tail tip has no color of its own", () => {
-      const [red = 0, green = 0, blue = 0] = channels(colorsOf("normal").tongue ?? "");
+      const [red = 0, green = 0, blue = 0] = channels(colorsOf("normal").tongue);
       const { frame } = setup();
       expect(red).toBeLessThan(0x80);
       expect(red - green).toBeLessThan(0x40);
@@ -218,7 +227,7 @@ describe("Japanese mamushi", () => {
     it("FR-011: the only colors are the body, the blotches, their middles, the eye, the tongue and the leaves", () => {
       const tokens = new Set([...setup().css.matchAll(/var\(--rs-([a-z]+)\)/g)].map((m) => m[1]));
       tokens.delete("speed");
-      expect([...tokens].sort()).toEqual([...TOKENS].sort());
+      expect([...tokens].sort()).toEqual(["blotch", "body", "core", "eye", "leaf", "tongue"]);
     });
   });
 
@@ -374,37 +383,50 @@ describe("Japanese mamushi", () => {
       expect(normal.blotch).toBe("#3d2b1f");
       expect(normal.core).toBe("#8a6542");
       // The middle of a blotch is darker than the body and lighter than its rim
-      expect(channelSum(normal.core ?? "")).toBeLessThan(channelSum(normal.body ?? ""));
-      expect(channelSum(normal.core ?? "")).toBeGreaterThan(channelSum(normal.blotch ?? ""));
+      expect(channelSum(normal.core)).toBeLessThan(channelSum(normal.body));
+      expect(channelSum(normal.core)).toBeGreaterThan(channelSum(normal.blotch));
       // The body is neither near white nor near black
-      expect(channelSum(normal.body ?? "")).toBeGreaterThan(0x60 * 3);
-      expect(channelSum(normal.body ?? "")).toBeLessThan(0xd0 * 3);
+      expect(channelSum(normal.body)).toBeGreaterThan(0x60 * 3);
+      expect(channelSum(normal.body)).toBeLessThan(0xd0 * 3);
       // The eye is lighter than the body, and the pupil (the tongue color) is darker
-      expect(channelSum(normal.eye ?? "")).toBeGreaterThan(channelSum(normal.body ?? ""));
-      expect(channelSum(normal.tongue ?? "")).toBeLessThan(channelSum(normal.body ?? ""));
-      expect(normal.leaf).not.toBe(normal.body);
+      expect(channelSum(normal.eye)).toBeGreaterThan(channelSum(normal.body));
+      expect(channelSum(normal.tongue)).toBeLessThan(channelSum(normal.body));
+      // Russet: redder than the body
+      const [[red, green], [bodyRed, bodyGreen]] = [channels(normal.leaf), channels(normal.body)];
+      expect(red - green).toBeGreaterThan(bodyRed - bodyGreen + 0x20);
     });
 
-    it("FR-013: the lines that set overlapping parts apart have the color of the eye", () => {
-      const { frame, css } = setup({ variant: "mono" });
-      // The lines that set overlapping parts apart are painted with the eye token, which stays
-      // paper in every morph: between the two rows of the coil, under the jaw, and around each leaf
-      expect(css).toContain(".rs-jm-sm{stroke:var(--rs-eye);stroke-width:1.3}");
+    it("FR-013: mono cuts out the pattern, the pit, the eye and the lines between overlapping parts, which have the color of the eye", () => {
+      const { frame, css } = setup();
+      // Between the two rows of the coil, under the jaw, and around each leaf
+      expect(css).toMatch(/\.rs-jm-sm\{[^}]*stroke-width:1\.3\}/);
       expect(frame.querySelectorAll(".rs-jm-sm").length).toBe(2);
-      expect(css).toMatch(/\.rs-jm-leaf\{fill:var\(--rs-leaf\);stroke:var\(--rs-eye\);/);
-      expect(css).toContain(".rs-jm-pu{fill:var(--rs-tongue)}");
+      const { color: ink, secondaryColor: paper } = MONO;
+      expect(colorsOf("normal", MONO)).toEqual({
+        body: ink,
+        blotch: paper,
+        core: ink,
+        eye: paper,
+        tongue: ink,
+        leaf: ink,
+        leafEdge: paper,
+      });
+      for (const { id } of JAPANESE_MAMUSHI_INFO.morphs) {
+        const { eye, leafEdge } = colorsOf(id);
+        expect(leafEdge, id).toBe(eye);
+      }
     });
 
     it("FR-014: Red is clearly redder than Normal and keeps the pattern", () => {
       const normal = colorsOf("normal");
       const red = colorsOf("red");
-      const [normalRed = 0, normalGreen = 0] = channels(normal.body ?? "");
-      const [r = 0, g = 0, b = 0] = channels(red.body ?? "");
+      const [normalRed = 0, normalGreen = 0] = channels(normal.body);
+      const [r = 0, g = 0, b = 0] = channels(red.body);
       expect(r - g).toBeGreaterThan(normalRed - normalGreen + 0x20);
       expect(g).toBeGreaterThan(b);
       // Rim, middle and body are still three different shades
-      expect(channelSum(red.blotch ?? "")).toBeLessThan(channelSum(red.core ?? ""));
-      expect(channelSum(red.core ?? "")).toBeLessThan(channelSum(red.body ?? ""));
+      expect(channelSum(red.blotch)).toBeLessThan(channelSum(red.core));
+      expect(channelSum(red.core)).toBeLessThan(channelSum(red.body));
       // The tongue and the leaves are those of Normal
       expect(red.tongue).toBe(normal.tongue);
       expect(red.leaf).toBe(normal.leaf);
@@ -412,23 +434,21 @@ describe("Japanese mamushi", () => {
 
     it("FR-015: Melanistic is dark all over without pure black, and its blotches are nearly the body color", () => {
       const melanistic = colorsOf("melanistic");
-      const body = channels(melanistic.body ?? "");
+      const body = channels(melanistic.body);
       expect(Math.max(...body)).toBeLessThan(0x50);
       expect(Math.min(...body)).toBeGreaterThan(0x30);
-      // The middles are the body color (they point at the body token); the rims are a shade darker
+      // The middles are the body color; the rims are a shade darker
       // (less than 0x20 per channel)
-      expect(melanistic.core).toBe("var(--rs-body)");
-      const rim = channels(melanistic.blotch ?? "");
+      expect(melanistic.core).toBe(melanistic.body);
+      const rim = channels(melanistic.blotch);
       body.forEach((channel, i) => {
         expect(channel - (rim[i] ?? 0)).toBeGreaterThan(0);
         expect(channel - (rim[i] ?? 0)).toBeLessThan(0x20);
       });
       expect(Math.min(...rim)).toBeGreaterThan(0x20);
       // In color the eye is duller than in Normal, but still lighter than the body
-      expect(channelSum(melanistic.eye ?? "")).toBeLessThan(
-        channelSum(colorsOf("normal").eye ?? ""),
-      );
-      expect(channelSum(melanistic.eye ?? "")).toBeGreaterThan(channelSum(melanistic.body ?? ""));
+      expect(channelSum(melanistic.eye)).toBeLessThan(channelSum(colorsOf("normal").eye));
+      expect(channelSum(melanistic.eye)).toBeGreaterThan(channelSum(melanistic.body));
     });
 
     it("FR-016: a morph changes only colors (no rule depends on the morph)", () => {
@@ -436,9 +456,8 @@ describe("Japanese mamushi", () => {
     });
 
     it("FR-015: with the color prop, the middles of the Melanistic blotches are still the body's color", () => {
-      // FR-015: the middles of the Melanistic blotches are still the body's color
-      const melanistic = setup({ morph: "melanistic", color: "#123456" }).frame;
-      expect(tokenOf(melanistic, "core")).toBe("var(--rs-body)");
+      const melanistic = colorsOf("melanistic", { color: "#123456" });
+      expect([melanistic.body, melanistic.core]).toEqual(["#123456", "#123456"]);
     });
   });
 });

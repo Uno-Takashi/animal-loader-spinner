@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { BALL_PYTHON_INFO, BallPythonSpinner } from "../../src/reptiles/ball-python";
 import type { BallPythonMorph } from "../../src/reptiles/ball-python";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from "../helpers";
+import { MONO, channelSum, channels, chroma, keyframes, spinnerSetup, stops } from "../helpers";
+import { painter, poseOf } from "../pose";
 
 // The requirements in specs/009-ball-python/spec.md that can be verified from the structure. The
 // look (outline, colors, impression of the motion) is verified with the videos and stills attached
@@ -10,15 +11,16 @@ import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from ".
 
 const setup = spinnerSetup(BallPythonSpinner);
 
-/** The colors of the tokens of a morph, in the color variant. */
-function colorsOf(morph: BallPythonMorph): Record<string, string> {
-  const { frame } = setup({ morph });
-  return Object.fromEntries(
-    ["body", "back", "blotch", "eye", "tongue", "pied"].map((token) => [
-      token,
-      tokenOf(frame, token),
-    ]),
-  );
+/** What the parts of a morph are painted with, on the head, the coil and the tail alike. */
+function colorsOf(morph: BallPythonMorph) {
+  const paint = painter(setup({ morph }).frame);
+  return {
+    body: paint(".rs-bp-body", ".rs-bp-bd", ".rs-bp-nk"),
+    back: paint(".rs-bp-back", ".rs-bp-bk", ".rs-bp-st", ".rs-bp-ns"),
+    blotch: paint(".rs-bp-bl", ".rs-bp-sm"), // and the line between neighboring turns
+    eye: paint(".rs-bp-eye"),
+    tongue: paint(".rs-bp-tg"),
+  };
 }
 
 /** The numbers of a `C` (cubic Bézier) path, as end points of its segments. */
@@ -297,39 +299,42 @@ describe("Ball python", () => {
       expect(normal.blotch).toBe(normal.body);
       expect(normal.back).toBe("#3b281b");
       // The edge is neither near white nor near black
-      expect(channelSum(normal.body ?? "")).toBeGreaterThan(0x60 * 3);
-      expect(channelSum(normal.body ?? "")).toBeLessThan(0xd0 * 3);
+      expect(channelSum(normal.body)).toBeGreaterThan(0x60 * 3);
+      expect(channelSum(normal.body)).toBeLessThan(0xd0 * 3);
     });
 
     it("FR-012: the line between neighboring turns has the color of the blotches, so that mono cuts it out", () => {
       const { frame, css } = setup();
-      expect(css).toContain(".rs-bp-sm{stroke:var(--rs-blotch);stroke-width:1.2}");
+      expect(css).toMatch(/\.rs-bp-sm\{[^}]*stroke-width:1\.2\}/);
       expect(frame.querySelectorAll(".rs-bp-coil .rs-bp-sm").length).toBe(1);
+      expect(painter(frame)(".rs-bp-sm", ".rs-bp-bl")).toBe("#c69453");
+      expect(painter(setup(MONO).frame)(".rs-bp-sm", ".rs-bp-bl")).toBe(MONO.secondaryColor);
     });
 
     it("FR-014: Albino uses no black pigment, has near-white blotches on a yellow-gold ground and reddish eyes", () => {
       const albino = colorsOf("albino");
-      for (const token of ["body", "back", "blotch", "eye", "tongue"]) {
-        const hex = albino[token] ?? "";
+      for (const token of ["body", "back", "blotch", "eye", "tongue"] as const) {
+        const hex = albino[token];
         expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
       }
-      expect(Math.min(...channels(albino.blotch ?? ""))).toBeGreaterThan(0xe0);
-      const [backRed = 0, backGreen = 0, backBlue = 0] = channels(albino.back ?? "");
+      expect(Math.min(...channels(albino.blotch))).toBeGreaterThan(0xe0);
+      const [backRed = 0, backGreen = 0, backBlue = 0] = channels(albino.back);
       expect(backRed).toBeGreaterThan(backGreen);
       expect(backGreen).toBeGreaterThan(backBlue + 0x40);
-      const [red = 0, green = 0, blue = 0] = channels(albino.eye ?? "");
+      const [red = 0, green = 0, blue = 0] = channels(albino.eye);
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
     });
 
     it("FR-015: only Piebald shows the milk-white stretches, over the pattern and under the line between the turns", () => {
-      const colors = colorsOf("piebald");
       const { frame, css } = setup({ morph: "piebald" });
-      // Hidden unless the morph is Piebald
-      expect(css).toMatch(/\.rs-bp-pd\{stroke:var\(--rs-pied\);stroke-width:15;[^}]*opacity:0\}/);
-      expect(css).toContain(".rs-bp-m-piebald .rs-bp-pd{opacity:1}");
+      for (const { id } of BALL_PYTHON_INFO.morphs)
+        expect(poseOf(setup({ morph: id }).frame).opacity(".rs-bp-pd", "rest"), id).toBe(
+          id === "piebald" ? 1 : 0,
+        );
       expect([...css.matchAll(/\.rs-bp-m-([a-z-]+)/g)].every((m) => m[1] === "piebald")).toBe(true);
       // As wide as the body, on the same center line, in two stretches
+      expect(css).toMatch(/\.rs-bp-pd\{[^}]*stroke-width:15;/);
       const pied = frame.querySelector(".rs-bp-coil .rs-bp-pd");
       expect(pied?.getAttribute("d")).toBe(frame.querySelector(".rs-bp-bd")?.getAttribute("d"));
       expect(
@@ -340,45 +345,46 @@ describe("Ball python", () => {
       // The head is not inside the coil group, so it keeps its normal color and pattern
       expect(frame.querySelector(".rs-bp-hd .rs-bp-pd")).toBeNull();
       // Milk-white: light, slightly warm, not pure white. The other colors are those of Normal
-      const [red = 0, green = 0, blue = 0] = channels(colors.pied ?? "");
+      const [red = 0, green = 0, blue = 0] = channels(painter(frame)(".rs-bp-pd"));
       expect(Math.min(red, green, blue)).toBeGreaterThan(0xc0);
       expect(red).toBeGreaterThan(blue);
-      expect(colors.pied).not.toBe("#ffffff");
-      expect(colors.back).toBe("#3b281b");
+      expect(colorsOf("piebald")).toEqual(colorsOf("normal"));
     });
 
     it("FR-016: Banana has a lighter, lavender-toned ground and yellow-orange blotches", () => {
       const normal = colorsOf("normal");
       const banana = colorsOf("banana");
-      expect(channelSum(banana.back ?? "")).toBeGreaterThan(channelSum(normal.back ?? "") + 0x100);
-      const [backRed = 0, backGreen = 0, backBlue = 0] = channels(banana.back ?? "");
+      expect(channelSum(banana.back)).toBeGreaterThan(channelSum(normal.back) + 0x100);
+      const [backRed = 0, backGreen = 0, backBlue = 0] = channels(banana.back);
       // Lavender: green is the weakest channel
       expect(backGreen).toBeLessThan(backRed);
       expect(backGreen).toBeLessThan(backBlue);
-      const [red = 0, green = 0, blue = 0] = channels(banana.blotch ?? "");
+      const [red = 0, green = 0, blue = 0] = channels(banana.blotch);
       expect(red).toBeGreaterThan(green);
       expect(green).toBeGreaterThan(blue + 0x40);
+      // Not the brown of Normal
+      expect(chroma(banana.blotch)).toBeGreaterThan(chroma(normal.blotch) + 0x20);
     });
 
     it("FR-016: Pastel has brighter, yellower blotches than Normal on a ground that stays dark, and paler eyes", () => {
       const normal = colorsOf("normal");
       const pastel = colorsOf("pastel");
-      expect(channelSum(pastel.blotch ?? "")).toBeGreaterThan(channelSum(normal.blotch ?? ""));
-      const [red = 0, green = 0, blue = 0] = channels(pastel.blotch ?? "");
-      const [normalRed = 0, normalGreen = 0] = channels(normal.blotch ?? "");
+      expect(channelSum(pastel.blotch)).toBeGreaterThan(channelSum(normal.blotch));
+      const [red = 0, green = 0, blue = 0] = channels(pastel.blotch);
+      const [normalRed = 0, normalGreen = 0] = channels(normal.blotch);
       // Yellower: green is closer to red than in Normal
       expect(red - green).toBeLessThan(normalRed - normalGreen);
       expect(green).toBeGreaterThan(blue + 0x60);
-      expect(Math.max(...channels(pastel.back ?? ""))).toBeLessThan(0x50);
-      expect(channelSum(pastel.eye ?? "")).toBeGreaterThan(channelSum(normal.eye ?? "") + 0x100);
+      expect(Math.max(...channels(pastel.back))).toBeLessThan(0x50);
+      expect(channelSum(pastel.eye)).toBeGreaterThan(channelSum(normal.eye) + 0x100);
     });
 
     it("FR-017: Mojave has a ground at least as dark as Normal, yellowish-brown blotches and a cream edge", () => {
       const normal = colorsOf("normal");
       const mojave = colorsOf("mojave");
-      expect(channelSum(mojave.back ?? "")).toBeLessThanOrEqual(channelSum(normal.back ?? ""));
-      expect(channelSum(mojave.body ?? "")).toBeGreaterThan(channelSum(mojave.blotch ?? ""));
-      const [red = 0, green = 0, blue = 0] = channels(mojave.blotch ?? "");
+      expect(channelSum(mojave.back)).toBeLessThanOrEqual(channelSum(normal.back));
+      expect(channelSum(mojave.body)).toBeGreaterThan(channelSum(mojave.blotch));
+      const [red = 0, green = 0, blue = 0] = channels(mojave.blotch);
       expect(red).toBeGreaterThan(green);
       expect(green).toBeGreaterThan(blue + 0x40);
     });

@@ -4,13 +4,23 @@ import {
   BlueTonguedSkinkSpinner,
 } from "../../src/reptiles/blue-tongued-skink";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channels, keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/011-blue-tongued-skink/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
 const setup = spinnerSetup(BlueTonguedSkinkSpinner);
+
+const PARTS = {
+  body: [".rs-bt-body", ".rs-bt-limb"],
+  bands: [".rs-bt-band", ".rs-bt-streak"], // and the streak behind the eye
+  lines: [".rs-bt-rim", ".rs-bt-lip"],
+  mouth: [".rs-bt-mouth"],
+  tongue: [".rs-bt-tongue", ".rs-bt-tip"],
+  eye: [".rs-bt-eye"],
+};
 
 /** The bounding box of the end points of a path's segments (M, L, C and A commands, absolute). */
 function box(element: Element | null) {
@@ -273,38 +283,39 @@ describe("Blue-tongued skink", () => {
 
   describe("Colors and morphs", () => {
     it("FR-013: Normal is grayish brown with dark brown bands, a pink mouth and a blue tongue", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#ab9a80");
-      expect(tokenOf(frame, "spot")).toBe("#54443a");
-      expect(tokenOf(frame, "mouth")).toBe("#f09aa5");
-      expect(tokenOf(frame, "tongue")).toBe("#3a66d6");
-      const [r, g, b] = channels(tokenOf(frame, "tongue"));
+      const paint = painter(setup().frame);
+      expect(paint(...PARTS.body)).toBe("#ab9a80");
+      expect(paint(...PARTS.bands)).toBe("#54443a");
+      expect(paint(...PARTS.mouth)).toBe("#f09aa5");
+      const tongue = paint(...PARTS.tongue);
+      expect(tongue).toBe("#3a66d6");
+      const [r, g, b] = channels(tongue);
       expect(b).toBeGreaterThan(r);
       expect(b).toBeGreaterThan(g);
     });
 
     it("FR-016: Albino uses no black pigment, has a red eye, and its tongue is pink instead of blue", () => {
-      const { frame } = setup({ morph: "albino" });
-      for (const token of ["body", "spot", "shade", "eye"]) {
-        const hex = tokenOf(frame, token);
-        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
+      const paint = painter(setup({ morph: "albino" }).frame);
+      for (const [name, parts] of Object.entries(PARTS)) {
+        const hex = paint(...parts);
+        expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeGreaterThan(0x90);
       }
-      const [eyeR, eyeG, eyeB] = channels(tokenOf(frame, "eye"));
+      const [eyeR, eyeG, eyeB] = channels(paint(...PARTS.eye));
       expect(eyeR).toBeGreaterThan(eyeG * 2);
       expect(eyeR).toBeGreaterThan(eyeB * 2);
-      const [r, , b] = channels(tokenOf(frame, "tongue"));
+      const [r, , b] = channels(paint(...PARTS.tongue));
       expect(r).toBeGreaterThan(b);
     });
 
     it("FR-017: Hypermelanistic is close to black all over, eye included, but not pure black", () => {
-      const { frame } = setup({ morph: "hypermelanistic" });
-      for (const token of ["body", "spot", "eye"]) {
-        const hex = tokenOf(frame, token);
-        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeLessThan(0x60);
+      const paint = painter(setup({ morph: "hypermelanistic" }).frame);
+      for (const name of ["body", "bands", "eye"] as const) {
+        const hex = paint(...PARTS[name]);
+        expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeLessThan(0x60);
       }
-      expect(Math.max(...channels(tokenOf(frame, "body")))).toBeGreaterThan(0x30);
+      expect(Math.max(...channels(paint(...PARTS.body)))).toBeGreaterThan(0x30);
       // The tongue keeps the default blue
-      expect(tokenOf(frame, "tongue")).toBe("#3a66d6");
+      expect(paint(...PARTS.tongue)).toBe("#3a66d6");
     });
 
     it("FR-018: a morph changes only the colors (no morph-specific shape or motion rules)", () => {

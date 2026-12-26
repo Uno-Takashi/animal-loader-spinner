@@ -2,13 +2,20 @@ import { describe, expect, it } from "vitest";
 import { VEILED_CHAMELEON_INFO, VeiledChameleonSpinner } from "../../src/reptiles/veiled-chameleon";
 import type { VeiledChameleonMorph } from "../../src/reptiles/veiled-chameleon";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, channelSum, spinnerSetup, tokenOf } from "../helpers";
+import { keyframes, channelSum, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/004-veiled-chameleon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(VeiledChameleonSpinner);
+/** The torso, the head and the eyelid, and the upper limbs with the tail. */
+const BODY = [".rs-vc-body", ".rs-vc-limb"];
+/** What loses its pigment in Translucent: on the casque and the jaw, the lower legs and the feet. */
+const PATCHES = [".rs-vc-patch", ".rs-vc-shin", ".rs-vc-foot"];
+/** When the bands are at their brightest in "look-around", in seconds. */
+const BRIGHT = 2;
 
 /** The times (%) in a keyframes rule at which a given transform or value applies. */
 function stops(css: string, name: string, value: string): number[] {
@@ -190,10 +197,10 @@ describe("Veiled chameleon", () => {
 
   describe("Colors and morphs", () => {
     it("FR-008: Normal is a green body with yellow bands. The brightened bands are blue-green", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#58a83c");
-      expect(tokenOf(frame, "band")).toBe("#d9b534");
-      expect(tokenOf(frame, "glow")).toBe("#5ff2e0");
+      const paint = painter(setup().frame, BRIGHT);
+      expect(paint(...BODY)).toBe("#58a83c");
+      expect(paint(".rs-vc-band")).toBe("#d9b534");
+      expect(paint(".rs-vc-glow")).toBe("#5ff2e0");
     });
 
     it("FR-017: the depigmented patches (toes up to the lower legs, casque, jaw) take the pigment-free color only in Translucent", () => {
@@ -203,28 +210,25 @@ describe("Veiled chameleon", () => {
       expect(frame.querySelector(".rs-vc-shin")?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
       expect(frame.querySelectorAll(".rs-vc-foot").length).toBe(1);
       expect(frame.querySelector(".rs-vc-patch")?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
-      // By default (Normal) they are the body color. Only the Translucent class switches the patch
-      // color
-      expect(css).toContain(".rs-vc-patch{fill:var(--rs-vc-p,var(--rs-body))}");
-      expect(css).toMatch(
-        /\.rs-vc-shin,\.rs-vc-foot\{[^}]*stroke:var\(--rs-vc-p,var\(--rs-body\)\)/,
-      );
-      expect(css).toContain(".rs-vc-m-translucent{--rs-vc-p:var(--rs-flesh)}");
+      // In Normal they are the body color
+      expect(painter(frame)(...PATCHES, ...BODY)).toBe("#58a83c");
+      const translucent = painter(setup({ morph: "translucent" }).frame);
+      expect(translucent(...PATCHES)).toBe("#eeaaa6");
+      expect(translucent(...BODY)).toBe("#58a83c");
       expect(css).not.toContain(".rs-vc-m-normal");
     });
 
     it("FR-018: the body and band colors of Translucent are the same as Normal. The patch color does not change with the behavior", () => {
-      const tokens = (morph: VeiledChameleonMorph) => {
-        const { frame } = setup({ morph });
-        return ["body", "band", "glow", "flesh"].map((t) => tokenOf(frame, t));
+      const colorsOf = (morph: VeiledChameleonMorph) => {
+        const paint = painter(setup({ morph }).frame, BRIGHT);
+        return [paint(...BODY), paint(".rs-vc-band"), paint(".rs-vc-glow")];
       };
-      const [body, band, glow, flesh] = tokens("normal");
-      const [tBody, tBand, tGlow, tFlesh] = tokens("translucent");
-      expect([tBody, tBand, tGlow]).toEqual([body, band, glow]);
-      // The patches are a pink that differs from the tongue color and is not too close to white
+      expect(colorsOf("translucent")).toEqual(colorsOf("normal"));
+      // The patches are a pink that differs from the tongue color of Normal and is not too close to white
       // (the outline does not dissolve into a white background)
-      expect(tFlesh).not.toBe(flesh);
-      expect(channelSum(tFlesh ?? "")).toBeLessThan(0xe0 * 3);
+      const patches = painter(setup({ morph: "translucent" }).frame)(...PATCHES);
+      expect(patches).not.toBe(painter(setup().frame)(".rs-vc-tongue", ".rs-vc-tip"));
+      expect(channelSum(patches)).toBeLessThan(0xe0 * 3);
       // The patch parts have no rules for motion or color change
       const { css } = setup({ morph: "translucent", behavior: "display" });
       expect(css).not.toMatch(/\.rs-vc-b-[a-z-]+ [^{]*\.rs-vc-(patch|shin|foot)/);

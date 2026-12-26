@@ -974,16 +974,39 @@ export function poseOf(frame: HTMLElement): Pose {
   };
 }
 
+function oneColor(colors: (string | undefined)[], what: string): string {
+  expect([...new Set(colors)], what).toEqual([expect.stringMatching(HEX)]);
+  return colors[0] as string;
+}
+
 /**
  * The color of a part: what a selector finds is all painted in it. `property` is "stroke" for a line. Fails for
  * a part that is given no color, and if two of them differ.
  */
 export function paintOf(pose: Pose, selector: string, property = "fill", time: Time = "rest") {
   const colors = pose.all(selector).map((part) => pose.value(part, property, time));
-  expect([...new Set(colors)], `${property} of ${selector} at ${time}`).toEqual([
-    expect.stringMatching(/^#[0-9a-f]{6}$/),
-  ]);
-  return colors[0] as string;
+  return oneColor(colors, `${property} of ${selector} at ${time}`);
+}
+
+/**
+ * Reads what the parts of a spinner are painted with: `painter(setup({ morph }).frame)(".rs-lg-body", ".rs-lg-limb")` is
+ * the one color of all they find, the fill of a shape and the stroke of a line (`fill:none`), inherited or not.
+ * Fails if two parts differ, if one has no color, and if nothing a selector finds is seen at that time.
+ */
+export function painter(frame: HTMLElement, time: Time = "rest") {
+  const pose = poseOf(frame);
+  return (...selectors: string[]): string => {
+    const colors = selectors.flatMap((selector) => {
+      const parts = pose.all(selector);
+      const seen = parts.some((part) => pose.opacity(part, time) > 0);
+      expect(seen, `${selector} is seen at ${time}`).toBe(true);
+      return parts.map((part) => {
+        const fill = pose.inherited(part, "fill", time);
+        return fill === "none" ? pose.inherited(part, "stroke", time) : fill;
+      });
+    });
+    return oneColor(colors, `${selectors.join(", ")} at ${time}`);
+  };
 }
 
 /** What an inner svg does to the coordinates in it. */

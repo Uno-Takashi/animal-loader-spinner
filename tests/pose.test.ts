@@ -15,6 +15,7 @@ import {
   isOver,
   moments,
   paintOf,
+  painter,
   pathStrokes,
   poseOf,
   range,
@@ -25,12 +26,13 @@ import {
 } from "./pose";
 
 /** A frame as `SpinnerFrame` renders it, around the artwork and the CSS given. */
-function posed(css: string, art: string, style = "") {
+function framed(css: string, art: string, style = "") {
   const frame = document.createElement("span");
   frame.innerHTML = `<svg viewBox="0 0 100 100" class="rs-svg rs-x-b-go"><style>${BASE_CSS}${css}</style>${art}</svg>`;
   frame.setAttribute("style", style);
-  return poseOf(frame);
+  return frame;
 }
+const posed = (...args: Parameters<typeof framed>) => poseOf(framed(...args));
 const RUN = (name: string, seconds = 4, easing = "linear") =>
   `animation:${name} calc(${seconds}s / var(--rs-speed)) ${easing} infinite`;
 const DOT = `<circle class="a" r="1"/>`;
@@ -261,6 +263,21 @@ it("paintOf: the one color of all parts found; fails if one differs or has none,
   for (const bad of [".a{fill:#ff0000}.b{fill:#fe0000}", ".b{fill:#ff0000}", ".a{fill:none}"])
     expect(() => paintOf(posed(bad, pair), ".a"), bad).toThrow("fill of .a at rest");
   expect(() => paintOf(pose, ".c")).toThrow("nothing is .c");
+});
+
+it("painter: the one color of shapes and lines, also inherited; fails if one differs, has none or is not seen", () => {
+  const art = `<g class="g">${DOT}</g><path class="b" d="M0 0H1" />`;
+  const css = `.g{fill:var(--rs-body)}.b{fill:none;stroke:#ff0000;${RUN("k")}}@keyframes k{50%{stroke:#0000ff}}`;
+  const frame = framed(css, art, "--rs-body:#ff0000");
+  expect(painter(frame)(".a", ".b")).toBe("#ff0000");
+  expect(painter(frame, 2)(".b")).toBe("#0000ff");
+  expect(() => painter(frame, 2)(".a", ".b")).toThrow(".a, .b at 2");
+  expect(() => painter(framed(".b{fill:none}", art))(".b")).toThrow(".b at rest");
+  expect(() => painter(framed("", art))(".a")).toThrow(".a at rest");
+  expect(() => painter(framed(`${css}.g{opacity:0}`, art))(".b", ".a")).toThrow(
+    ".a is seen at rest",
+  );
+  expect(() => painter(frame)(".c")).toThrow("nothing is .c");
 });
 
 describe("outlines", () => {

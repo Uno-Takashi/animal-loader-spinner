@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { AXOLOTL_INFO, AxolotlSpinner } from "../../src/amphibians/axolotl";
 import type { AxolotlBehavior } from "../../src/amphibians/axolotl";
 import { describeSpinnerContract } from "../contract";
-import { channels, spinnerSetup, tokenOf } from "../helpers";
-import { type Time, isOver, moments, paintOf, poseOf, turnOf } from "../pose";
+import { channels, spinnerSetup } from "../helpers";
+import { type Time, isOver, moments, paintOf, painter, poseOf, turnOf } from "../pose";
 
 // The requirements in specs/032-axolotl/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -193,15 +193,27 @@ describe("Axolotl", () => {
     ]);
   });
 
-  it("FR-009, FR-010: speckles and a shiny iris only where they belong", () => {
-    for (const morph of ["leucistic", "wild", "golden-albino", "melanoid", "copper"] as const) {
+  it("FR-010: speckles and a shiny iris only where they belong, red eyes and gills where the spec has them", () => {
+    for (const { id: morph } of AXOLOTL_INFO.morphs) {
       const { frame } = setup({ morph });
-      const token = (name: string) => tokenOf(frame, name);
-      expect(token("spot") === "var(--rs-body)").toBe(morph !== "wild" && morph !== "copper");
-      expect(token("iris") === "var(--rs-eye)").toBe(morph === "melanoid");
+      const paint = painter(frame);
+      const body = paint(".rs-ax-body", ".rs-ax-limb", ".rs-ax-toe");
+      const eye = paint(".rs-ax-eye");
+      expect(paint(".rs-ax-spot circle") === body, morph).toBe(
+        morph !== "wild" && morph !== "copper",
+      );
+      const iris = paintOf(poseOf(frame), ".rs-ax-eye", "stroke");
+      expect(iris === eye, morph).toBe(morph === "melanoid");
       // Only an animal without melanin has red eyes.
-      const red = channels(paintOf(poseOf(frame), ".rs-ax-eye"))[0];
-      expect(red > 0x90).toBe(morph === "golden-albino");
+      const isRed = (hex: string) => {
+        const [r, g, b] = channels(hex);
+        return r > 0x90 && r > Math.max(g, b) + 0x40;
+      };
+      expect(isRed(eye), morph).toBe(morph === "golden-albino");
+      // The gills differ from the head (User Story 2), and are red where the spec says so.
+      const gills = paint(".rs-ax-stalk", ".rs-ax-feather");
+      expect([body, eye], morph).not.toContain(gills);
+      if (morph !== "melanoid" && morph !== "copper") expect(isRed(gills), morph).toBe(true);
     }
   });
 });

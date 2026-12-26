@@ -397,10 +397,10 @@ transforms or keyframes of its own.
 - Per morph: whether there is a pattern, and the traits of the real morph (for example, an albino has no black).
 - What must not be drawn: by what is there instead (the number of toes, what is painted at a place, the angle a part never
   passes). Not by searching for a class name: nobody would draw the mistake under that name.
-- Colors: **the color painted on the part** (`paintOf(pose, selector)` in `tests/pose.ts`), not a token (`tokenOf`), which
-  may be used nowhere. Ask for a **hue or a contrast** ("orange", "darker than the body"; `channels`, `chroma`,
-  `luminance` (0 to 1), `channelSum` (0 to 765) and `contrast` in `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment
-  is `paper` in the contract.
+- Colors: **the color painted on the part** (`paintOf(pose, selector)` in `tests/pose.ts`, or `painter(frame)(...selectors)`
+  for shapes and lines that share one), not a token (`tokenOf`), which may be used nowhere. Ask for a **hue or a contrast**
+  ("orange", "darker than the body"; `channels`, `chroma`, `luminance` (0 to 1), `channelSum` (0 to 765) and `contrast` in
+  `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment is `paper` in the contract.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
 automatically. Look at it with your own eyes in §6.

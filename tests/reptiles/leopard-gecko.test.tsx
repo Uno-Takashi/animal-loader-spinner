@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { LEOPARD_GECKO_INFO, LeopardGeckoSpinner } from "../../src/reptiles/leopard-gecko";
 import { describeSpinnerContract } from "../contract";
-import { channels, expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import {
+  channelSum,
+  channels,
+  expectStrictlyDecreasing,
+  keyframes,
+  spinnerSetup,
+} from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/002-leopard-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(LeopardGeckoSpinner);
+/** The head and the torso, and the limbs. */
+const BODY = [".rs-lg-body", ".rs-lg-limb", ".rs-lg-toe"];
 
 describe("Leopard gecko", () => {
   describeSpinnerContract(LeopardGeckoSpinner, LEOPARD_GECKO_INFO, {
@@ -117,7 +126,7 @@ describe("Leopard gecko", () => {
     });
 
     it("FR-018: the line where the lids meet lies under the eye and is a shade of the body, never black", () => {
-      const { frame, css } = setup();
+      const { frame } = setup();
       const lids = [...frame.querySelectorAll(".rs-lg-lid")];
       const eyes = [...frame.querySelectorAll(".rs-lg-eye")];
       expect(lids.length).toBe(2);
@@ -127,14 +136,13 @@ describe("Leopard gecko", () => {
           expect(lid.compareDocumentPosition(eye) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         }
       }
-      expect(css).toMatch(/\.rs-lg-lid\{fill:none;stroke:var\(--rs-lid\);/);
-      for (const morph of LEOPARD_GECKO_INFO.morphs) {
-        const { frame } = setup({ morph: morph.id });
-        const lid = tokenOf(frame, "lid");
-        expect(Math.max(...channels(lid)), `${morph.id} ${lid}`).toBeGreaterThan(0x60);
-        expect(lid, morph.id).not.toBe(tokenOf(frame, "eye"));
-        expect(lid, morph.id).not.toBe(tokenOf(frame, "spot"));
-        expect(lid, morph.id).not.toBe(tokenOf(frame, "body"));
+      for (const { id } of LEOPARD_GECKO_INFO.morphs) {
+        const paint = painter(setup({ morph: id }).frame);
+        const [lid, body] = [paint(".rs-lg-lid"), paint(...BODY)];
+        expect(Math.max(...channels(lid)), `${id} ${lid}`).toBeGreaterThan(0x60);
+        expect([paint(".rs-lg-eye"), paint(".rs-lg-spot"), body], id).not.toContain(lid);
+        // Darker than the body, or lighter where that would be black
+        expect(channelSum(lid) > channelSum(body), id).toBe(id === "black-night");
       }
     });
   });
@@ -149,36 +157,37 @@ describe("Leopard gecko", () => {
   });
 
   describe("Colors and morphs", () => {
-    it("FR-009: Normal is a yellow body with dark spots", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#f0be3c");
-      expect(tokenOf(frame, "spot")).toBe("#3a2a1c");
+    it("FR-009: Normal is a yellow body with dark spots, and a whitish tail with dark bands", () => {
+      const paint = painter(setup().frame);
+      expect(paint(...BODY)).toBe("#f0be3c");
+      // The bands of the tail too, on a ground that is whitish
+      expect(paint(".rs-lg-spot")).toBe("#3a2a1c");
+      expect(Math.min(...channels(paint(".rs-lg-tail")))).toBeGreaterThan(0xc0);
     });
 
     it("FR-014: Blizzard has no pattern (the spots and tail bands are the body color)", () => {
-      const color = setup({ morph: "blizzard" }).frame;
-      // They point at the body token, so they are the body's color whatever it is
-      expect(tokenOf(color, "spot")).toBe("var(--rs-body)");
-      expect(tokenOf(color, "tail")).toBe("var(--rs-body)");
+      const paint = painter(setup({ morph: "blizzard" }).frame);
+      expect(paint(".rs-lg-spot", ".rs-lg-tail")).toBe(paint(...BODY));
     });
 
-    it("FR-015: Albino uses no black pigment (the spots and eyes are not close to black)", () => {
-      const { frame } = setup({ morph: "albino" });
-      for (const token of ["spot", "eye"]) {
-        const hex = tokenOf(frame, token);
-        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
+    it("FR-015: Albino uses no black pigment (no part is close to black) and has reddish eyes", () => {
+      const paint = painter(setup({ morph: "albino" }).frame);
+      for (const part of [...BODY, ".rs-lg-tail", ".rs-lg-spot", ".rs-lg-lid", ".rs-lg-eye"]) {
+        const hex = paint(part);
+        expect(Math.max(...channels(hex)), `${part} ${hex}`).toBeGreaterThan(0x90);
       }
+      const [r, g, b] = channels(paint(".rs-lg-eye"));
+      expect(r).toBeGreaterThan(Math.max(g, b) + 0x40);
     });
 
     it("FR-014: with the color prop, Blizzard still has no spots and no tail bands, unless secondaryColor asks for spots", () => {
-      // FR-014: Blizzard still has no spots and no tail bands. secondaryColor replaces the spots
-      // (the consumer asked for that color); the tail stays the body's
-      const blizzard = setup({ morph: "blizzard", color: "#123456" }).frame;
-      expect(tokenOf(blizzard, "spot")).toBe("var(--rs-body)");
-      expect(tokenOf(blizzard, "tail")).toBe("var(--rs-body)");
-      const asked = setup({ morph: "blizzard", color: "#123456", secondaryColor: "#654321" }).frame;
-      expect(tokenOf(asked, "spot")).toBe("#654321");
-      expect(tokenOf(asked, "tail")).toBe("var(--rs-body)");
+      // secondaryColor replaces the spots (the consumer asked for that color); the tail stays the body's
+      const blizzard = painter(setup({ morph: "blizzard", color: "#123456" }).frame);
+      expect(blizzard(".rs-lg-spot", ".rs-lg-tail", ...BODY)).toBe("#123456");
+      const props = { morph: "blizzard", color: "#123456", secondaryColor: "#654321" } as const;
+      const asked = painter(setup(props).frame);
+      expect(asked(".rs-lg-spot")).toBe("#654321");
+      expect(asked(".rs-lg-tail")).toBe("#123456");
     });
   });
 });

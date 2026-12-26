@@ -8,7 +8,8 @@ import type {
   GreenTreePythonMorph,
 } from "../../src/reptiles/green-tree-python";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channelSum, channels, keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/025-green-tree-python/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -16,15 +17,17 @@ import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
 
 const setup = spinnerSetup(GreenTreePythonSpinner);
 
-const TOKENS = ["body", "seam", "spot", "branch", "eye", "tongue"] as const;
-
-/** The values of the palette tokens for a morph and a variant. */
-function tokensOf(
-  morph: GreenTreePythonMorph,
-  variant: "color" | "mono" = "color",
-): Record<string, string> {
-  const { frame } = setup({ morph, variant });
-  return Object.fromEntries(TOKENS.map((token) => [token, tokenOf(frame, token)]));
+/** What the parts of a morph are painted with. */
+function colorsOf(morph: GreenTreePythonMorph) {
+  const paint = painter(setup({ morph }).frame);
+  return {
+    body: paint(".rs-gt-body", ".rs-gt-head", ".rs-gt-bd", ".rs-gt-nk", ".rs-gt-w0"),
+    seam: paint(".rs-gt-sm", ".rs-gt-ns"),
+    spot: paint(".rs-gt-sp"),
+    branch: paint(".rs-gt-branch", ".rs-gt-tw"),
+    eye: paint(".rs-gt-eye"),
+    tongue: paint(".rs-gt-tg"),
+  };
 }
 
 /** The largest angle (degrees) a keyframes rule rotates to. */
@@ -241,7 +244,7 @@ describe("Green tree python", () => {
     it("the only colors are the body, the seam, the flecks, the branch, the eyes and the tongue", () => {
       const tokens = new Set([...setup().css.matchAll(/var\(--rs-([a-z]+)\)/g)].map((m) => m[1]));
       tokens.delete("speed");
-      expect([...tokens].sort()).toEqual([...TOKENS].sort());
+      expect([...tokens].sort()).toEqual(Object.keys(colorsOf("normal")).sort());
     });
   });
 
@@ -340,7 +343,7 @@ describe("Green tree python", () => {
 
   describe("Colors and morphs", () => {
     it("FR-011: Normal is a bright green body with pale flecks on a brown branch", () => {
-      const colors = tokensOf("normal");
+      const colors = colorsOf("normal");
       expect(colors).toEqual({
         body: "#3fa63a",
         seam: "#256b2b",
@@ -349,26 +352,26 @@ describe("Green tree python", () => {
         eye: "#1c2616",
         tongue: "#ffc9d3",
       });
-      const [r, g, b] = channels(colors.body ?? "");
+      const [r, g, b] = channels(colors.body);
       expect(g).toBeGreaterThan(r * 1.5);
       expect(g).toBeGreaterThan(b * 1.5);
       // The branch is brown: red over green over blue
-      const [br, bg, bb] = channels(colors.branch ?? "");
+      const [br, bg, bb] = channels(colors.branch);
       expect(br).toBeGreaterThan(bg);
       expect(bg).toBeGreaterThan(bb);
     });
 
     it("FR-014: the juvenile is yellow, with no green anywhere on the animal", () => {
-      const yellow = tokensOf("yellow-juvenile");
+      const yellow = colorsOf("yellow-juvenile");
       expect(yellow.body).toBe("#f0c52c");
       for (const token of ["body", "seam", "spot", "tongue"] as const) {
-        const [r, g] = channels(yellow[token] ?? "");
+        const [r, g] = channels(yellow[token]);
         expect(r, token).toBeGreaterThan(g);
       }
       // The branch does not change
       expect(yellow.branch).toBe("#8b5e3c");
       // Yellow: red and green both high, blue low
-      const [yr, yg, yb] = channels(yellow.body ?? "");
+      const [yr, yg, yb] = channels(yellow.body);
       expect(yg).toBeGreaterThan(yr * 0.7);
       expect(yb).toBeLessThan(yg / 2);
     });
@@ -407,10 +410,10 @@ describe("Green tree python", () => {
         else expect(Number(dash)).toBeGreaterThan(Number(edge?.[1]));
       });
       // The edge is darker than the body, and the dots are near white
-      const colors = tokensOf("yellow-juvenile");
-      const sum = (hex: string) => channels(hex).reduce((total, channel) => total + channel, 0);
-      expect(sum(colors.seam ?? "")).toBeLessThan(sum(colors.body ?? ""));
-      expect(sum(colors.spot ?? "")).toBeGreaterThan(700);
+      const colors = colorsOf("yellow-juvenile");
+      expect(painter(frame)(".rs-gt-rm")).toBe(colors.seam);
+      expect(channelSum(colors.seam)).toBeLessThan(channelSum(colors.body));
+      expect(channelSum(colors.spot)).toBeGreaterThan(700);
     });
 
     it("FR-015: a morph changes only colors and pattern", () => {

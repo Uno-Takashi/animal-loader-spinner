@@ -4,7 +4,8 @@ import {
   AldabraGiantTortoiseSpinner,
 } from "../../src/reptiles/aldabra-giant-tortoise";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/027-aldabra-giant-tortoise/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the stills
@@ -362,25 +363,18 @@ describe("Aldabra giant tortoise", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: a plain gray-brown shell with darker seams, gray skin, and darker far legs", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "shell")).toBe("#7a6e60");
-      expect(tokenOf(frame, "seam")).toBe("#55493f");
-      expect(tokenOf(frame, "skin")).toBe("#8f897f");
-      expect(tokenOf(frame, "far")).toBe("#736d64");
+      const paint = painter(setup().frame);
+      expect(paint(".rs-ag-shell")).toBe("#7a6e60");
+      expect(paint(".rs-ag-seam")).toBe("#55493f");
+      // The head, the near legs and the tail, and the neck
+      expect(paint(".rs-ag-skin", ".rs-ag-line")).toBe("#8f897f");
+      expect(paint(".rs-ag-far")).toBe("#736d64");
     });
 
     it("FR-012: in color, the edge of the near legs is whatever color the skin is (it does not show)", () => {
-      // The edge has no color of its own: it refers to the skin token, which is set on the same
-      // element, so it cannot be left behind in the default gray when the skin is recolored.
-      const { frame, css } = setup();
-      expect(tokenOf(frame, "gap")).toBe("var(--rs-skin)");
-      // The edge and the leg on top of it are painted with those two tokens, not with a fixed color
-      expect(css).toContain(".rs-ag-gap{fill:var(--rs-gap)}");
-      expect(css).toContain(".rs-ag-skin{fill:var(--rs-skin)}");
-
-      const recolored = setup({ secondaryColor: "#654321" }).frame;
-      expect(tokenOf(recolored, "skin")).toBe("#654321");
-      expect(tokenOf(recolored, "gap")).toBe("var(--rs-skin)");
+      expect(painter(setup().frame)(".rs-ag-gap", ".rs-ag-skin")).toBe("#8f897f");
+      const recolored = painter(setup({ secondaryColor: "#654321" }).frame);
+      expect(recolored(".rs-ag-gap", ".rs-ag-skin")).toBe("#654321");
     });
 
     it("FR-015: there is only one morph, the wild type", () => {

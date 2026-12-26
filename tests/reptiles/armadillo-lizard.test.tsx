@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ARMADILLO_LIZARD_INFO, ArmadilloLizardSpinner } from "../../src/reptiles/armadillo-lizard";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/015-armadillo-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -77,7 +78,8 @@ describe("Armadillo girdled lizard", () => {
       // 10 segments + the throat + the lower jaw
       expect(bellies.length).toBe(12);
       for (const belly of bellies) expect(subpaths(belly)).toBe(1);
-      expect(tokenOf(frame, "belly")).not.toBe(tokenOf(frame, "body"));
+      const paint = painter(frame);
+      expect(paint(".rs-al-belly")).not.toBe(paint(".rs-al-body"));
     });
 
     it("FR-005: seams run across the back on the trunk and along the whole tail", () => {
@@ -216,11 +218,12 @@ describe("Armadillo girdled lizard", () => {
 
   describe("Colors and morphs", () => {
     it("FR-013: a straw-brown back, darker seams, a yellow belly and a dark eye", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#b9894b");
-      expect(tokenOf(frame, "scale")).toBe("#7a5730");
-      expect(tokenOf(frame, "belly")).toBe("#e6c86e");
-      expect(tokenOf(frame, "eye")).toBe("#2b1d12");
+      const paint = painter(setup().frame);
+      expect(paint(".rs-al-body", ".rs-al-limb", ".rs-al-toe")).toBe("#b9894b");
+      expect(paint(".rs-al-seam")).toBe("#7a5730");
+      // The lower jaw too
+      expect(paint(".rs-al-belly", ".rs-al-jaw path")).toBe("#e6c86e");
+      expect(paint(".rs-al-eye")).toBe("#2b1d12");
     });
 
     it("FR-017: there is only one morph, the wild type", () => {

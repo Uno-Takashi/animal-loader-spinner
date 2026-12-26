@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { JAPANESE_GECKO_INFO, JapaneseGeckoSpinner } from "../../src/reptiles/japanese-gecko";
 import { describeSpinnerContract } from "../contract";
-import { chroma, expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { chroma, expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/007-japanese-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -291,13 +292,13 @@ describe("Schlegel's Japanese gecko", () => {
 
   describe("Colors and morphs", () => {
     it("FR-009: a gray-brown body with a slightly darker pattern (no vivid colors)", () => {
-      const { frame } = setup();
-      const body = tokenOf(frame, "body");
-      const spot = tokenOf(frame, "spot");
+      const paint = painter(setup().frame);
+      const body = paint(".rs-jg-body", ".rs-jg-leg", ".rs-jg-pad");
+      const pattern = paint(".rs-jg-band", ".rs-jg-ring");
       expect(body).toBe("#a09382");
-      expect(spot).toBe("#7d7162");
+      expect(pattern).toBe("#7d7162");
       expect(chroma(body)).toBeLessThan(0x30);
-      expect(chroma(spot)).toBeLessThan(0x30);
+      expect(chroma(pattern)).toBeLessThan(0x30);
     });
 
     it("FR-017: there is only one morph, the wild type (it has no per-morph rules)", () => {

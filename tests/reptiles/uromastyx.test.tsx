@@ -2,13 +2,19 @@ import { describe, expect, it } from "vitest";
 import { UROMASTYX_INFO, UromastyxSpinner } from "../../src/reptiles/uromastyx";
 import type { UromastyxMorph } from "../../src/reptiles/uromastyx";
 import { describeSpinnerContract } from "../contract";
-import { luminance, expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { luminance, expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/023-uromastyx/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(UromastyxSpinner);
+/** The head, the torso and the tail, and the limbs. */
+const BODY = [".rs-um-body", ".rs-um-limb", ".rs-um-toe"];
+/** The body while basking, at a time in seconds: dull at 0, bright from 2.7 to 4.9. */
+const basking = (morph: UromastyxMorph, time: number) =>
+  painter(setup({ morph, behavior: "bask" }).frame, time)(...BODY);
 
 describe("Spiny-tailed lizard", () => {
   describeSpinnerContract(UromastyxSpinner, UROMASTYX_INFO, {
@@ -189,47 +195,42 @@ describe("Spiny-tailed lizard", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: Red is a red-orange body with lighter spots and darker tail seams", () => {
-      const { frame } = setup();
-      const body = tokenOf(frame, "body");
-      const spot = tokenOf(frame, "spot");
-      const ring = tokenOf(frame, "ring");
+      const paint = painter(setup().frame);
+      const [body, spots, seams] = [paint(...BODY), paint(".rs-um-spot"), paint(".rs-um-ring")];
       expect(body).toBe("#e0652b");
-      expect(spot).toBe("#f8cf7a");
-      expect(luminance(spot)).toBeGreaterThan(luminance(body));
-      expect(luminance(ring)).toBeLessThan(luminance(body));
+      expect(spots).toBe("#f8cf7a");
+      expect(luminance(spots)).toBeGreaterThan(luminance(body));
+      expect(luminance(seams)).toBeLessThan(luminance(body));
     });
 
     it.each(UROMASTYX_INFO.morphs.map((m) => [m.id] as const))(
       "morph %s has a dull shade for basking that is darker than its body color",
       (morph: UromastyxMorph) => {
-        const { frame } = setup({ morph });
-        const body = tokenOf(frame, "body");
-        const cool = tokenOf(frame, "cool");
-        expect(luminance(cool)).toBeLessThan(luminance(body));
+        const body = painter(setup({ morph }).frame)(...BODY);
+        expect(luminance(basking(morph, 0))).toBeLessThan(luminance(body));
+        expect(basking(morph, 4)).toBe(body);
       },
     );
 
     it("FR-015: each morph has a dull shade of its own (and a body color, see the contract), and no morph changes the shape", () => {
-      const shades = UROMASTYX_INFO.morphs.map((m) =>
-        tokenOf(setup({ morph: m.id }).frame, "cool"),
-      );
+      const shades = UROMASTYX_INFO.morphs.map((m) => basking(m.id, 0));
       expect(new Set(shades).size).toBe(shades.length);
       // No morph class in the CSS: a morph is a palette difference only
       expect(setup().css).not.toMatch(/\.rs-um-m-/);
     });
 
     it("FR-014: Yellow is a bright yellow body with lighter spots", () => {
-      const { frame } = setup({ morph: "yellow" });
-      const body = tokenOf(frame, "body");
+      const paint = painter(setup({ morph: "yellow" }).frame);
+      const body = paint(...BODY);
       expect(body).toBe("#e8b923");
-      expect(luminance(tokenOf(frame, "spot"))).toBeGreaterThan(luminance(body));
+      expect(luminance(paint(".rs-um-spot"))).toBeGreaterThan(luminance(body));
     });
 
     it("FR-014: Tan is a pale tan body with darker freckles instead of lighter spots", () => {
-      const { frame } = setup({ morph: "tan" });
-      const body = tokenOf(frame, "body");
+      const paint = painter(setup({ morph: "tan" }).frame);
+      const body = paint(...BODY);
       expect(body).toBe("#cfab80");
-      expect(luminance(tokenOf(frame, "spot"))).toBeLessThan(luminance(body));
+      expect(luminance(paint(".rs-um-spot"))).toBeLessThan(luminance(body));
     });
   });
 });

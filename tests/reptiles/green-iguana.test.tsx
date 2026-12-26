@@ -1,20 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { GREEN_IGUANA_INFO, GreenIguanaSpinner } from "../../src/reptiles/green-iguana";
 import { describeSpinnerContract } from "../contract";
-import {
-  channels,
-  expectStrictlyDecreasing,
-  keyframes,
-  speciesCss,
-  spinnerSetup,
-  tokenOf,
-} from "../helpers";
+import { MONO, channels, expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { paintOf, painter, poseOf } from "../pose";
 
 // The requirements in specs/013-green-iguana/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(GreenIguanaSpinner);
+/** The head, the torso, the crest and the tail, and the limbs. */
+const BODY = [".rs-gi-body", ".rs-gi-line"];
+const BANDS = "path.rs-gi-ring";
+/** The rim of the cheek scale; its face is what `painter` finds. */
+const rimOf = (frame: HTMLElement) => paintOf(poseOf(frame), ".rs-gi-shield", "stroke");
 
 /** The stops of a keyframes rule as [percent, declaration] pairs, in order of time. */
 function stops(css: string, name: string): [number, string][] {
@@ -275,49 +274,51 @@ describe("Green iguana", () => {
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a green body with a lighter yellow-green dewlap, dark bands and a pale rim on the cheek scale", () => {
       const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#4f9f45");
-      expect(tokenOf(frame, "dewlap")).toBe("#93c456");
-      expect(tokenOf(frame, "band")).toBe("#27472b");
-      expect(tokenOf(frame, "shield")).toBe("#d9e8bd");
-      expect(tokenOf(frame, "branch")).toBe("#8a623e");
+      const paint = painter(frame);
+      expect(paint(...BODY)).toBe("#4f9f45");
+      // The face of the cheek scale too: lighter than the body
+      expect(paint(".rs-gi-dewlap", ".rs-gi-shield")).toBe("#93c456");
+      expect(paint(BANDS)).toBe("#27472b");
+      expect(rimOf(frame)).toBe("#d9e8bd");
+      expect(paint(".rs-gi-branch")).toBe("#8a623e");
     });
 
     it("FR-013: the cheek scale is a ring, so that the eye stays the only hole in the head in mono", () => {
-      const { frame } = setup({ variant: "mono" });
-      // The cheek scale is a ring, not a hole: its face takes the dewlap token (ink in mono) and
-      // only its rim takes the shield token (paper), so the eye stays the only hole in the head
-      expect(speciesCss(frame)).toMatch(
-        /\.rs-gi-shield\{fill:var\(--rs-dewlap\);stroke:var\(--rs-shield\)/,
-      );
-      expect(speciesCss(frame)).toContain(".rs-gi-eye{fill:var(--rs-eye)}");
+      const { frame } = setup(MONO);
+      // The cheek scale is a ring, not a hole: its face is ink and only its rim is paper, so the eye stays
+      // the only hole in the head
+      const paint = painter(frame);
+      expect(paint(".rs-gi-shield", ...BODY)).toBe(MONO.color);
+      expect(rimOf(frame)).toBe(MONO.secondaryColor);
+      expect(paint(".rs-gi-eye")).toBe(MONO.secondaryColor);
     });
 
     it("Red is red on the body, the dewlap and the tail bands", () => {
-      const { frame } = setup({ morph: "red" });
-      for (const token of ["body", "dewlap", "band"]) {
-        const hex = tokenOf(frame, token);
+      const paint = painter(setup({ morph: "red" }).frame);
+      for (const parts of [BODY, [".rs-gi-dewlap"], [BANDS]]) {
+        const hex = paint(...parts);
         const [r, g, b] = channels(hex);
-        expect(r, `${token} ${hex}`).toBeGreaterThan(Math.max(g, b));
+        expect(r, `${parts.join()} ${hex}`).toBeGreaterThan(Math.max(g, b));
       }
     });
 
     it("FR-015: Blue uses no green or yellow on the body or the dewlap (blue is the strongest channel)", () => {
-      const { frame } = setup({ morph: "blue" });
-      for (const token of ["body", "dewlap"]) {
-        const hex = tokenOf(frame, token);
+      const paint = painter(setup({ morph: "blue" }).frame);
+      for (const parts of [BODY, [".rs-gi-dewlap"]]) {
+        const hex = paint(...parts);
         const [r, g, b] = channels(hex);
-        expect(b, `${token} ${hex}`).toBeGreaterThan(g);
-        expect(g, `${token} ${hex}`).toBeGreaterThan(r);
+        expect(b, `${parts.join()} ${hex}`).toBeGreaterThan(g);
+        expect(g, `${parts.join()} ${hex}`).toBeGreaterThan(r);
       }
     });
 
     it("FR-016: Albino uses no black pigment (nothing on the animal is close to black) and has a reddish eye", () => {
       const { frame } = setup({ morph: "albino" });
-      for (const token of ["body", "dewlap", "band", "shield", "eye"]) {
-        const hex = tokenOf(frame, token);
-        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
-      }
-      const [r, g, b] = channels(tokenOf(frame, "eye"));
+      const paint = painter(frame);
+      const animal = [...BODY, ".rs-gi-dewlap", BANDS, ".rs-gi-lip", ".rs-gi-shield", ".rs-gi-eye"];
+      for (const hex of [...animal.map((part) => paint(part)), rimOf(frame)])
+        expect(Math.max(...channels(hex)), hex).toBeGreaterThan(0x90);
+      const [r, g, b] = channels(paint(".rs-gi-eye"));
       expect(r).toBeGreaterThan(Math.max(g, b) + 0x40);
     });
 

@@ -4,7 +4,8 @@ import {
   ChineseSoftshellTurtleSpinner,
 } from "../../src/reptiles/chinese-softshell-turtle";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, channelSum, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channels, keyframes, channelSum, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/020-chinese-softshell-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -49,6 +50,9 @@ function shellFront(shell: Element | null): number {
   return Number(shell?.getAttribute("cy")) - Number(shell?.getAttribute("ry"));
 }
 
+/** The tail, the head with the neck, the webbing, the limbs and the claws. */
+const SKIN = [".rs-st-skin", ".rs-st-leg", ".rs-st-claw"];
+const BLOTCHES = ".rs-st-blotch circle";
 const LIMBS = ["fl", "fr", "hl", "hr"] as const;
 // How far the neck is drawn back at most (the anticipation of the strike), in viewBox units.
 const DRAWN_BACK = 21;
@@ -469,47 +473,48 @@ describe("Chinese softshell turtle", () => {
   describe("Colors and morphs", () => {
     it("FR-014: Normal is an olive shell with darker blotches and lighter olive skin", () => {
       const { frame } = setup();
-      expect(tokenOf(frame, "shell")).toBe("#76853a");
-      expect(tokenOf(frame, "blotch")).toBe("#465123");
-      expect(tokenOf(frame, "skin")).toBe("#9c9e58");
-      expect(tokenOf(frame, "eye")).toBe("#22260f");
-      expect(tokenOf(frame, "water")).toBe("#4a9cc2");
+      const paint = painter(frame, 2.4); // while the ripples spread
+      const [shell, blotches, skin] = [paint(".rs-st-shell"), paint(BLOTCHES), paint(...SKIN)];
+      expect(shell).toBe("#76853a");
+      expect(blotches).toBe("#465123");
+      expect(skin).toBe("#9c9e58");
+      expect(paint(".rs-st-eye")).toBe("#22260f");
+      expect(paint(".rs-st-ring")).toBe("#4a9cc2");
       // Olive: green is the largest channel and blue the smallest, in the shell, blotches and skin
-      for (const token of ["shell", "blotch", "skin"]) {
-        const [r, g, b] = channels(tokenOf(frame, token));
-        expect(g, token).toBeGreaterThanOrEqual(r);
-        expect(b, token).toBeLessThan(r);
+      for (const color of [shell, blotches, skin]) {
+        const [r, g, b] = channels(color);
+        expect(g, color).toBeGreaterThanOrEqual(r);
+        expect(b, color).toBeLessThan(r);
       }
-      // The tail, the head and neck, and the feet are painted with the skin token
+      // The tail, the head and neck, and the feet are skin
       expect(frame.querySelector(".rs-st-tail")?.classList.contains("rs-st-skin")).toBe(true);
       expect(frame.querySelector(".rs-st-head")?.classList.contains("rs-st-skin")).toBe(true);
       expect(frame.querySelectorAll(".rs-st-web .rs-st-skin").length).toBe(4);
     });
 
     it("FR-016: Albino is a golden-yellow shell without blotches, paler skin and reddish eyes, with no near-black color", () => {
-      const { frame } = setup({ morph: "albino" });
-      const value = (token: string) => tokenOf(frame, token);
-      const rgb = (token: string) => channels(value(token));
-      expect(value("shell")).toBe("#d99a2b");
-      expect(value("skin")).toBe("#e6b45c");
-      expect(value("eye")).toBe("#c2413a");
-      // No blotches: they point at the shell token, so they are the shell's color whatever it is
-      expect(value("blotch")).toBe("var(--rs-shell)");
+      const paint = painter(setup({ morph: "albino" }).frame);
+      const [shell, skin, eye] = [paint(".rs-st-shell"), paint(...SKIN), paint(".rs-st-eye")];
+      expect(shell).toBe("#d99a2b");
+      expect(skin).toBe("#e6b45c");
+      expect(eye).toBe("#c2413a");
+      // No blotches: they are the shell's color
+      expect(paint(BLOTCHES)).toBe(shell);
       // Golden yellow: red above green above blue, in the shell and the skin; the skin is paler
-      for (const token of ["shell", "skin"]) {
-        const [r, g, b] = rgb(token);
-        expect(r, token).toBeGreaterThan(g);
-        expect(g, token).toBeGreaterThan(b);
+      for (const color of [shell, skin]) {
+        const [r, g, b] = channels(color);
+        expect(r, color).toBeGreaterThan(g);
+        expect(g, color).toBeGreaterThan(b);
       }
-      expect(channelSum(value("skin"))).toBeGreaterThan(channelSum(value("shell")));
+      expect(channelSum(skin)).toBeGreaterThan(channelSum(shell));
       // Reddish eyes
-      const [r, g, b] = rgb("eye");
+      const [r, g, b] = channels(eye);
       expect(r).toBeGreaterThan(g * 2);
       expect(r).toBeGreaterThan(b * 2);
       // Nothing near black, and nothing near white either (the outline must survive on white)
-      for (const token of ["shell", "skin", "eye"]) {
-        expect(Math.max(...rgb(token)), token).toBeGreaterThan(0x90);
-        expect(Math.min(...rgb(token)), token).toBeLessThan(0xa0);
+      for (const color of [shell, skin, eye]) {
+        expect(Math.max(...channels(color)), color).toBeGreaterThan(0x90);
+        expect(Math.min(...channels(color)), color).toBeLessThan(0xa0);
       }
     });
 
@@ -519,9 +524,8 @@ describe("Chinese softshell turtle", () => {
     });
 
     it("FR-016: with both color props, Albino still has no blotches", () => {
-      // FR-016: Albino still has no blotches
-      const albino = setup({ morph: "albino", color: "#123456", secondaryColor: "#654321" }).frame;
-      expect(tokenOf(albino, "blotch")).toBe("var(--rs-shell)");
+      const props = { morph: "albino", color: "#123456", secondaryColor: "#654321" } as const;
+      expect(painter(setup(props).frame)(BLOTCHES, ".rs-st-shell")).toBe("#123456");
     });
   });
 });

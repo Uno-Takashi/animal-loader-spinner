@@ -4,13 +4,24 @@ import {
   WesternHognoseSnakeSpinner,
 } from "../../src/reptiles/western-hognose-snake";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, keyframes, channelSum, spinnerSetup, tokenOf } from "../helpers";
+import { channels, chroma, keyframes, channelSum, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/010-western-hognose-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
 const setup = spinnerSetup(WesternHognoseSnakeSpinner);
+
+/** When it lies on its back in "play-dead", in seconds: the belly and the mouth are seen. */
+const ON_BACK = 3;
+const PARTS = {
+  body: [".rs-wh-body", ".rs-wh-ln", ".rs-wh-co", ".rs-wh-cv"],
+  // Of the back, the tail, the neck and the head
+  blotches: [".rs-wh-bl", ".rs-wh-tb", ".rs-wh-blotch"],
+  belly: [".rs-wh-belly", ".rs-wh-bs"],
+  eyes: [".rs-wh-eye"],
+};
 
 /** The percentages at which a keyframes rule holds the given declaration. */
 function stops(body: string, declaration: string): string[] {
@@ -344,20 +355,20 @@ describe("Western hognose snake", () => {
 
   describe("Colors and morphs", () => {
     it("FR-013: Normal is a tan body with dark brown blotches and a near-black belly", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#c9a063");
-      expect(tokenOf(frame, "blotch")).toBe("#5a4028");
-      expect(tokenOf(frame, "belly")).toBe("#2d2622");
-      expect(Math.max(...channels(tokenOf(frame, "belly")))).toBeLessThan(0x40);
+      const paint = painter(setup().frame, ON_BACK);
+      expect(paint(...PARTS.body)).toBe("#c9a063");
+      expect(paint(...PARTS.blotches)).toBe("#5a4028");
+      expect(paint(...PARTS.belly)).toBe("#2d2622");
+      expect(Math.max(...channels(paint(...PARTS.belly)))).toBeLessThan(0x40);
     });
 
     it("FR-016: Albino uses no black pigment (blotches, belly and eyes are not close to black) and has reddish eyes", () => {
-      const { frame } = setup({ morph: "albino" });
-      for (const token of ["body", "blotch", "belly", "eye"]) {
-        const hex = tokenOf(frame, token);
-        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
+      const paint = painter(setup({ morph: "albino" }).frame, ON_BACK);
+      for (const [name, parts] of Object.entries(PARTS)) {
+        const hex = paint(...parts);
+        expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeGreaterThan(0x90);
       }
-      const [red = 0, green = 0, blue = 0] = channels(tokenOf(frame, "eye"));
+      const [red, green, blue] = channels(paint(...PARTS.eyes));
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
     });
@@ -385,7 +396,17 @@ describe("Western hognose snake", () => {
       expect(streaks[0]?.getAttribute("d")?.match(/M/g)?.length).toBe(2);
       expect(frame.querySelectorAll(".rs-wh-hd .rs-wh-blotch:not(.rs-wh-nx)").length).toBe(2);
       // The colors are those of Normal
-      expect(tokenOf(frame, "blotch")).toBe("#5a4028");
+      const [paint, normal] = [painter(frame, ON_BACK), painter(setup().frame, ON_BACK)];
+      const blotches = [".rs-wh-bl", ".rs-wh-blotch"];
+      for (const parts of [
+        PARTS.body,
+        blotches,
+        PARTS.belly,
+        PARTS.eyes,
+        [".rs-wh-mouth"],
+        [".rs-wh-tongue"],
+      ])
+        expect(paint(...parts), parts.join()).toBe(normal(...parts));
       // No other morph changes the pattern
       expect([...css.matchAll(/\.rs-wh-m-([a-z-]+)/g)].every((m) => m[1] === "anaconda")).toBe(
         true,
@@ -393,19 +414,18 @@ describe("Western hognose snake", () => {
     });
 
     it("FR-018: Axanthic uses no yellow or brown (body, blotches, belly and eyes are neutral grays)", () => {
-      const { frame } = setup({ morph: "axanthic" });
-      for (const token of ["body", "blotch", "belly", "eye"]) {
-        expect(chroma(tokenOf(frame, token)), token).toBeLessThanOrEqual(8);
-      }
+      const paint = painter(setup({ morph: "axanthic" }).frame, ON_BACK);
+      for (const [name, parts] of Object.entries(PARTS))
+        expect(chroma(paint(...parts)), name).toBeLessThanOrEqual(8);
     });
 
     it("FR-018: Arctic has a lighter ground and darker blotches than Normal", () => {
-      const normal = setup().frame;
-      const body = tokenOf(normal, "body");
-      const blotch = tokenOf(normal, "blotch");
-      const arctic = setup({ morph: "arctic" }).frame;
-      expect(channelSum(tokenOf(arctic, "body"))).toBeGreaterThan(channelSum(body));
-      expect(channelSum(tokenOf(arctic, "blotch"))).toBeLessThan(channelSum(blotch));
+      const normal = painter(setup().frame);
+      const arctic = painter(setup({ morph: "arctic" }).frame);
+      expect(channelSum(arctic(...PARTS.body))).toBeGreaterThan(channelSum(normal(...PARTS.body)));
+      expect(channelSum(arctic(...PARTS.blotches))).toBeLessThan(
+        channelSum(normal(...PARTS.blotches)),
+      );
     });
   });
 });

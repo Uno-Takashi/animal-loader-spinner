@@ -5,7 +5,8 @@ import {
 } from "../../src/reptiles/panther-chameleon";
 import type { PantherChameleonMorph } from "../../src/reptiles/panther-chameleon";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, luminance, spinnerSetup, tokenOf } from "../helpers";
+import { channels, keyframes, luminance, spinnerSetup } from "../helpers";
+import { moments, painter } from "../pose";
 
 // The requirements in specs/014-panther-chameleon/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -20,15 +21,26 @@ function stops(css: string, name: string, value: string): number[] {
   return (match?.[1] ?? "").split(",").map((v) => Number.parseFloat(v));
 }
 
-/** The color tokens of a morph in the color variant. */
-function tokens(morph: PantherChameleonMorph): Record<string, string> {
-  const { frame } = setup({ morph });
-  return Object.fromEntries(
-    ["body", "bar", "stripe", "glow", "shine", "eye", "branch", "flesh"].map((t) => [
-      t,
-      tokenOf(frame, t),
-    ]),
-  );
+/** The body and the eyelid, and the limbs with the feet. */
+const BODY = [".rs-pc-body", ".rs-pc-limb", ".rs-pc-foot"];
+/** When the colors of "excited-colour" are at their brightest, in seconds. */
+const EXCITED = 2;
+const excited = (morph: PantherChameleonMorph, time: number) =>
+  painter(setup({ morph, behavior: "excited-colour" }).frame, time);
+/** What the parts of a locale are painted with, at rest and excited (`glow` the body, `shine` the bars). */
+function colorsOf(morph: PantherChameleonMorph) {
+  const paint = painter(setup({ morph }).frame);
+  const bright = excited(morph, EXCITED);
+  return {
+    body: paint(...BODY),
+    bar: paint(".rs-pc-bar"), // and the rim of the eye
+    stripe: paint(".rs-pc-stripe"),
+    glow: bright(...BODY),
+    shine: bright(".rs-pc-bar"),
+    eye: paint(".rs-pc-pupil"),
+    branch: paint(".rs-pc-branch"),
+    flesh: paint(".rs-pc-tongue", ".rs-pc-tip"),
+  };
 }
 
 /** The y coordinates of the points written in a path. */
@@ -231,25 +243,34 @@ describe("Panther chameleon", () => {
     it.each(MORPH_IDS.map((m) => [m] as const))(
       "FR-010, FR-014: in %s the excited color is lighter than the resting body color, and the excited bars are lighter than the resting bars (nothing ever darkens)",
       (morph) => {
-        const t = tokens(morph);
-        expect(luminance(t.glow ?? "")).toBeGreaterThan(luminance(t.body ?? "") * 1.2);
-        expect(luminance(t.shine ?? "")).toBeGreaterThan(luminance(t.bar ?? "") * 1.2);
+        const t = colorsOf(morph);
+        expect(luminance(t.glow)).toBeGreaterThan(luminance(t.body) * 1.2);
+        expect(luminance(t.shine)).toBeGreaterThan(luminance(t.bar) * 1.2);
+        for (const time of moments(4, 0.2)) {
+          const paint = excited(morph, time);
+          expect(luminance(paint(...BODY)), `body at ${time}`).toBeGreaterThanOrEqual(
+            luminance(t.body),
+          );
+          expect(luminance(paint(".rs-pc-bar")), `bars at ${time}`).toBeGreaterThanOrEqual(
+            luminance(t.bar),
+          );
+        }
       },
     );
 
     it("FR-010: blue and purple bars turn as whitish as the side stripe; red bars stay red and only brighten", () => {
       for (const morph of ["ambilobe", "nosy-be", "ambanja"] as const) {
-        const t = tokens(morph);
+        const t = colorsOf(morph);
         // The resting bars are bluish (more blue than red)
-        expect(channels(t.bar ?? "")[2], morph).toBeGreaterThan(channels(t.bar ?? "")[0]);
+        expect(channels(t.bar)[2], morph).toBeGreaterThan(channels(t.bar)[0]);
         expect(t.shine, morph).toBe(t.stripe);
       }
       for (const morph of ["sambava", "tamatave"] as const) {
-        const t = tokens(morph);
+        const t = colorsOf(morph);
         // Red dominates the bars at rest and when excited: red pigment does not whiten
-        expect(channels(t.bar ?? "")[0], morph).toBeGreaterThan(channels(t.bar ?? "")[2] * 2);
-        expect(channels(t.shine ?? "")[0], morph).toBeGreaterThan(channels(t.shine ?? "")[2] * 2);
-        expect(channels(t.shine ?? "")[0], morph).toBeGreaterThan(channels(t.shine ?? "")[1] * 2);
+        expect(channels(t.bar)[0], morph).toBeGreaterThan(channels(t.bar)[2] * 2);
+        expect(channels(t.shine)[0], morph).toBeGreaterThan(channels(t.shine)[2] * 2);
+        expect(channels(t.shine)[0], morph).toBeGreaterThan(channels(t.shine)[1] * 2);
         expect(t.shine, morph).not.toBe(t.stripe);
         // The excited bars stay distinct from the excited body
         expect(t.shine, morph).not.toBe(t.glow);
@@ -315,14 +336,14 @@ describe("Panther chameleon", () => {
 
   describe("Colors and morphs", () => {
     it("FR-014: the default (Ambilobe) is a red body with blue bars and a whitish side stripe", () => {
-      const t = tokens("ambilobe");
+      const t = colorsOf("ambilobe");
       expect(t.body).toBe("#cf4630");
       expect(t.bar).toBe("#2f7ec6");
       expect(t.stripe).toBe("#eef0e4");
       expect(t.glow).toBe("#f5713f");
       // Red dominates the body and blue dominates the bars
-      expect(channels(t.body ?? "")[0]).toBeGreaterThan(channels(t.body ?? "")[2] * 2);
-      expect(channels(t.bar ?? "")[2]).toBeGreaterThan(channels(t.bar ?? "")[0] * 2);
+      expect(channels(t.body)[0]).toBeGreaterThan(channels(t.body)[2] * 2);
+      expect(channels(t.bar)[2]).toBeGreaterThan(channels(t.bar)[0] * 2);
     });
 
     it("FR-017: the morphs are the 5 locales, with Ambilobe first (no female, juvenile or mixed-locale option)", () => {
@@ -330,18 +351,18 @@ describe("Panther chameleon", () => {
     });
 
     it("FR-017: every locale has its own body, bar and excited colors; the stripe, the pupil, the branch and the tongue are shared", () => {
-      const all = MORPH_IDS.map((m) => tokens(m));
-      for (const token of ["body", "bar", "glow"]) {
+      const all = MORPH_IDS.map((m) => colorsOf(m));
+      for (const token of ["body", "bar", "glow"] as const) {
         expect(new Set(all.map((t) => t[token])).size, token).toBe(MORPH_IDS.length);
       }
-      for (const token of ["stripe", "eye", "branch", "flesh"]) {
+      for (const token of ["stripe", "eye", "branch", "flesh"] as const) {
         expect(new Set(all.map((t) => t[token])).size, token).toBe(1);
       }
       // No part that forms the outline is close to white or to black
       for (const t of all) {
-        for (const token of ["body", "glow"]) {
-          expect(luminance(t[token] ?? ""), token).toBeGreaterThan(0.08);
-          expect(luminance(t[token] ?? ""), token).toBeLessThan(0.7);
+        for (const token of ["body", "glow"] as const) {
+          expect(luminance(t[token]), token).toBeGreaterThan(0.08);
+          expect(luminance(t[token]), token).toBeLessThan(0.7);
         }
       }
     });
@@ -352,8 +373,8 @@ describe("Panther chameleon", () => {
     });
 
     it("with the color prop, the excited color stays the locale's", () => {
-      const { frame } = setup({ morph: "sambava", color: "#123456" });
-      expect(tokenOf(frame, "glow")).toBe("#e6c530");
+      const props = { morph: "sambava", behavior: "excited-colour", color: "#123456" } as const;
+      expect(painter(setup(props).frame, EXCITED)(...BODY)).toBe("#e6c530");
     });
   });
 

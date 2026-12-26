@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CORN_SNAKE_INFO, CornSnakeSpinner } from "../../src/reptiles/corn-snake";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { channels, chroma, keyframes, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/005-corn-snake/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -21,7 +22,13 @@ function lines(css: string, name: string): { width: number; length: number }[] {
   ].map((m) => ({ width: Number(m[1]), length: Number(m[2]) }));
 }
 
-const TOKENS = ["body", "blotch", "edge", "eye", "tongue"] as const;
+const PARTS = {
+  body: [".rs-cs-body", ".rs-cs-ln:not(.rs-cs-mk)"],
+  blotch: [".rs-cs-blotch", ".rs-cs-s", ".rs-cs-s2"],
+  edge: [".rs-cs-e"],
+  eye: [".rs-cs-eye"],
+  tongue: [".rs-cs-tongue"],
+};
 
 describe("Corn snake", () => {
   describeSpinnerContract(CornSnakeSpinner, CORN_SNAKE_INFO, {
@@ -224,38 +231,39 @@ describe("Corn snake", () => {
 
   describe("Colors and morphs", () => {
     it("FR-009: Normal is an orange body with red-brown blotches edged in a dark color", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#e8872b");
-      expect(tokenOf(frame, "blotch")).toBe("#b3361c");
-      expect(tokenOf(frame, "edge")).toBe("#3a1c14");
+      const paint = painter(setup().frame);
+      expect(paint(...PARTS.body)).toBe("#e8872b");
+      expect(paint(...PARTS.blotch)).toBe("#b3361c");
+      expect(paint(...PARTS.edge)).toBe("#3a1c14");
     });
 
     it("each morph has a different blotch color", () => {
       const colors = CORN_SNAKE_INFO.morphs.map((m) =>
-        tokenOf(setup({ morph: m.id }).frame, "blotch"),
+        painter(setup({ morph: m.id }).frame)(...PARTS.blotch),
       );
       expect(new Set(colors).size).toBe(colors.length);
     });
 
     it("FR-016: Amelanistic uses no black pigment. The blotch edges are whitish and the eyes are red", () => {
-      const { frame } = setup({ morph: "amelanistic" });
-      for (const token of TOKENS) {
-        const hex = tokenOf(frame, token);
-        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
+      const paint = painter(setup({ morph: "amelanistic" }).frame);
+      for (const [name, parts] of Object.entries(PARTS)) {
+        const hex = paint(...parts);
+        expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeGreaterThan(0x90);
       }
-      const edge = channels(tokenOf(frame, "edge"));
+      const edge = channels(paint(...PARTS.edge));
       expect(Math.min(...edge)).toBeGreaterThan(0xd0);
-      const [red, green, blue] = channels(tokenOf(frame, "eye"));
+      expect(paint(...PARTS.eye)).not.toBe(paint(...PARTS.body));
+      const [red, green, blue] = channels(paint(...PARTS.eye));
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
     });
 
     it("FR-017: Anerythristic uses no red or orange (gray, black and gray-brown)", () => {
-      const { frame } = setup({ morph: "anerythristic" });
-      for (const token of TOKENS) {
-        const hex = tokenOf(frame, token);
+      const paint = painter(setup({ morph: "anerythristic" }).frame);
+      for (const [name, parts] of Object.entries(PARTS)) {
+        const hex = paint(...parts);
         // Low saturation (the difference between red and the other colors is small)
-        expect(chroma(hex), `${token} ${hex}`).toBeLessThanOrEqual(0x18);
+        expect(chroma(hex), `${name} ${hex}`).toBeLessThanOrEqual(0x18);
       }
     });
 

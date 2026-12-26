@@ -4,7 +4,8 @@ import {
   LoggerheadSeaTurtleSpinner,
 } from "../../src/reptiles/loggerhead-sea-turtle";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { channelSum, channels, keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/021-loggerhead-sea-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -503,26 +504,30 @@ describe("Loggerhead sea turtle", () => {
   describe("Colors and morphs", () => {
     it("FR-015: a reddish-brown shell with darker seams, and an orange-brown head and flippers with pale yellowish margins; no green", () => {
       const { frame } = setup();
-      expect(tokenOf(frame, "shell")).toBe("#a34a2a");
-      expect(tokenOf(frame, "seam")).toBe("#5e2413");
-      expect(tokenOf(frame, "skin")).toBe("#cc9448");
-      expect(tokenOf(frame, "scale")).toBe("#bf6f3a");
-      expect(tokenOf(frame, "water")).toBe("#4d9fd6");
-      const rgb = (token: string) => channels(tokenOf(frame, token));
+      const paint = painter(frame);
+      const shell = paint(".rs-ls-shell");
+      const seams = paint(".rs-ls-seam", ".rs-ls-rim");
+      const margins = paint(".rs-ls-skin");
+      const tops = paint(".rs-ls-scale");
+      expect(shell).toBe("#a34a2a");
+      expect(seams).toBe("#5e2413");
+      expect(margins).toBe("#cc9448");
+      expect(tops).toBe("#bf6f3a");
+      const breathing = painter(setup({ behavior: "breathe" }).frame, 2.4); // while the ripples spread
+      expect(breathing(".rs-ls-ripple")).toBe("#4d9fd6");
       // The animal: red is the strongest channel and blue the weakest everywhere
-      for (const token of ["shell", "seam", "skin", "scale", "eye"]) {
-        const [r = 0, g = 0, b = 0] = rgb(token);
-        expect(r, token).toBeGreaterThan(g);
-        expect(g, token).toBeGreaterThan(b);
+      for (const color of [shell, seams, margins, tops, paint(".rs-ls-eye")]) {
+        const [r, g, b] = channels(color);
+        expect(r, color).toBeGreaterThan(g);
+        expect(g, color).toBeGreaterThan(b);
       }
       // The shell is the reddest part: red is more than twice its green
-      const [r = 0, g = 0] = rgb("shell");
+      const [r, g] = channels(shell);
       expect(r).toBeGreaterThan(g * 2);
-      // The margins (skin) are paler than the tops (scale), and the seams darker than the shell
-      const light = (token: string) => rgb(token).reduce((a, b) => a + b, 0);
-      expect(light("skin")).toBeGreaterThan(light("scale"));
-      expect(light("seam")).toBeLessThan(light("shell"));
-      // The tail and the margins of the head and the flippers use the skin token
+      // The margins are paler than the tops, and the seams darker than the shell
+      expect(channelSum(margins)).toBeGreaterThan(channelSum(tops));
+      expect(channelSum(seams)).toBeLessThan(channelSum(shell));
+      // The tail and the margins of the head and the flippers are skin
       expect(frame.querySelector(".rs-ls-tail")?.classList.contains("rs-ls-skin")).toBe(true);
       expect(frame.querySelectorAll(".rs-ls-head .rs-ls-scale").length).toBe(1);
     });

@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { CRESTED_GECKO_INFO, CrestedGeckoSpinner } from "../../src/reptiles/crested-gecko";
 import { describeSpinnerContract } from "../contract";
-import { appliedMotion, luminance, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { appliedMotion, luminance, keyframes, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/008-crested-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(CrestedGeckoSpinner);
+/** The head and the torso, the tail and the limbs. */
+const BODY = [".rs-cg-body", ".rs-cg-tail", ".rs-cg-limb", ".rs-cg-toe"];
 
 /** The percentages of the first keyframe selector whose declaration is `declaration`. */
 function stops(body: string, declaration: string): number[] {
@@ -313,12 +316,12 @@ describe("Crested gecko", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a tan body with a dark eye, a pink tongue and a darker brown trunk", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#cf9552");
-      expect(tokenOf(frame, "eye")).toBe("#3b2516");
-      expect(tokenOf(frame, "tongue")).toBe("#e58a9b");
-      expect(tokenOf(frame, "trunk")).toBe("#7d5a3c");
-      expect(luminance(tokenOf(frame, "trunk"))).toBeLessThan(luminance(tokenOf(frame, "body")));
+      const paint = painter(setup().frame);
+      expect(paint(...BODY)).toBe("#cf9552");
+      expect(paint(".rs-cg-eye")).toBe("#3b2516");
+      expect(paint(".rs-cg-tongue")).toBe("#e58a9b");
+      expect(paint(".rs-cg-trunk")).toBe("#7d5a3c");
+      expect(luminance(paint(".rs-cg-trunk"))).toBeLessThan(luminance(paint(...BODY)));
     });
 
     it("every pattern element is hidden by default and shown only under a morph's class", () => {
@@ -345,7 +348,8 @@ describe("Crested gecko", () => {
 
     it("FR-016: Tiger has stripes, darker than the ground, running down from the back", () => {
       const { frame } = setup({ morph: "tiger" });
-      expect(luminance(tokenOf(frame, "spot"))).toBeLessThan(luminance(tokenOf(frame, "body")));
+      const paint = painter(frame);
+      expect(luminance(paint(".rs-cg-tig"))).toBeLessThan(luminance(paint(...BODY)));
       const stripes = frame.querySelector(".rs-cg-torso .rs-cg-tig")?.getAttribute("d") ?? "";
       const lines = [...stripes.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)];
       expect(lines.length).toBeGreaterThanOrEqual(4);
@@ -364,7 +368,12 @@ describe("Crested gecko", () => {
       // No limb carries the pale band of the back
       expect(frame.querySelector(".rs-cg-leg .rs-cg-dor")).toBeNull();
       expect(css).not.toContain(".rs-cg-m-flame .rs-cg-har");
-      expect(luminance(tokenOf(frame, "spot"))).toBeGreaterThan(luminance(tokenOf(frame, "body")));
+      const paint = painter(frame);
+      expect(luminance(paint(".rs-cg-dor", ".rs-cg-har"))).toBeGreaterThan(
+        luminance(paint(...BODY)),
+      );
+      const flame = painter(setup({ morph: "flame" }).frame);
+      expect(luminance(flame(".rs-cg-dor"))).toBeGreaterThan(luminance(flame(...BODY)));
     });
 
     it("FR-018: Pinstripe is a thin pale line from the head along the back, not a band", () => {
@@ -373,7 +382,8 @@ describe("Crested gecko", () => {
       expect(frame.querySelector(".rs-cg-head .rs-cg-pin")).not.toBeNull();
       expect(frame.querySelector(".rs-cg-torso .rs-cg-pin")).not.toBeNull();
       expect(css).not.toContain(".rs-cg-m-pinstripe .rs-cg-dor");
-      expect(luminance(tokenOf(frame, "spot"))).toBeGreaterThan(luminance(tokenOf(frame, "body")));
+      const paint = painter(frame);
+      expect(luminance(paint(".rs-cg-pin"))).toBeGreaterThan(luminance(paint(...BODY)));
     });
 
     it("FR-019: Dalmatian has dark spots on the head, the torso and the tail", () => {
@@ -381,7 +391,8 @@ describe("Crested gecko", () => {
       for (const part of [".rs-cg-head", ".rs-cg-torso", ".rs-cg-t1"]) {
         expect(frame.querySelector(`${part} .rs-cg-dot`), part).not.toBeNull();
       }
-      expect(luminance(tokenOf(frame, "spot"))).toBeLessThan(luminance(tokenOf(frame, "body")));
+      const paint = painter(frame);
+      expect(luminance(paint(".rs-cg-dot"))).toBeLessThan(luminance(paint(...BODY)));
     });
   });
 });
