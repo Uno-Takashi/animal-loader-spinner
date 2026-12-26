@@ -18,6 +18,9 @@ export function spinnerSetup<P extends AnimalSpinnerProps>(Spinner: (props: P) =
   };
 }
 
+/** Mono in colors a test can read: `color` is the ink, `secondaryColor` the paper. */
+export const MONO = { variant: "mono", color: "#123456", secondaryColor: "#654321" } as const;
+
 /** Extracts the species CSS (everything except the common CSS) from a rendered spinner. */
 export function speciesCss(frame: HTMLElement): string {
   const css = frame.querySelector("style")?.textContent ?? "";

@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 import { BEARDED_DRAGON_INFO, BeardedDragonSpinner } from "../../src/reptiles/bearded-dragon";
 import type { BeardedDragonMorph } from "../../src/reptiles/bearded-dragon";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, channelSum, spinnerSetup, tokenOf } from "../helpers";
+import { MONO, channelSum, channels, keyframes, spinnerSetup } from "../helpers";
+import { moments, painter } from "../pose";
 
 // The requirements in specs/003-bearded-dragon/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(BeardedDragonSpinner);
+/** The head, the torso and the tail, and the limbs. */
+const BODY = [".rs-bd-body", ".rs-bd-limb"];
 
 /** The points (x, y) in a path's d. This species' artwork uses only absolute M, L, C and Z. */
 function points(d: string | null | undefined): [number, number][] {
@@ -153,18 +156,21 @@ describe("Central bearded dragon", () => {
     });
 
     it('FR-010: while bobbing, the "beard" is inflated and black', () => {
-      const { css } = setup({ behavior: "head-bob" });
+      const { frame, css } = setup({ behavior: "head-bob" });
       expect(css).toContain(".rs-bd-b-head-bob .rs-bd-beard{animation:rs-bd-flare calc(2s / ");
       const stops = [...keyframes(css, "rs-bd-flare").matchAll(/\{([^}]*)\}/g)].map((m) => m[1]);
       expect(stops.length).toBeGreaterThan(0);
       for (const stop of stops) {
-        // Black, and larger than the original, at every point in time
-        expect(stop).toContain("fill:var(--rs-flare)");
+        // Larger than the original at every point in time
         const [x = 0, y = 0] = (/scale\(([\d.,]+)\)/.exec(stop ?? "")?.[1] ?? "")
           .split(",")
           .map(Number);
         expect(x).toBeGreaterThan(1);
         expect(y).toBeGreaterThan(1);
+      }
+      for (const t of moments(4, 0.25)) {
+        const beard = painter(frame, t)(".rs-bd-beard");
+        expect(Math.max(...channels(beard)), `${beard} at ${t}`).toBeLessThan(0x50);
       }
     });
 
@@ -199,43 +205,44 @@ describe("Central bearded dragon", () => {
 
   describe("Colors and morphs", () => {
     it("FR-007: Normal is a sand-colored body with a darker pattern and a pale throat", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#c9a063");
-      expect(tokenOf(frame, "spot")).toBe("#8f6a3e");
-      expect(tokenOf(frame, "beard")).toBe("#dfc38c");
+      const paint = painter(setup().frame);
+      expect(paint(...BODY)).toBe("#c9a063");
+      expect(paint(".rs-bd-pat")).toBe("#8f6a3e");
+      expect(paint(".rs-bd-beard")).toBe("#dfc38c");
     });
 
     it("FR-008: a rim in the color of the pattern sets the turning foreleg apart from the torso", () => {
-      const { frame, css } = setup({ variant: "mono" });
+      const { frame } = setup(MONO);
       expect(frame.querySelector(".rs-bd-arm .rs-bd-rim")).not.toBeNull();
-      expect(css).toMatch(/\.rs-bd-rim\{fill:none;stroke:var\(--rs-spot\)/);
+      expect(painter(frame)(".rs-bd-rim", ".rs-bd-pat")).toBe(MONO.secondaryColor);
+      expect(painter(setup().frame)(".rs-bd-rim", ".rs-bd-pat")).toBe("#8f6a3e");
     });
 
     it.each(BEARDED_DRAGON_INFO.morphs.map((m) => [m.id] as const))(
       'morph %s has a "beard" that is pale by default',
       (morph: BeardedDragonMorph) => {
-        const { frame } = setup({ morph });
-        expect(channelSum(tokenOf(frame, "beard"))).toBeGreaterThan(
-          channelSum(tokenOf(frame, "body")),
-        );
+        const paint = painter(setup({ morph }).frame);
+        expect(channelSum(paint(".rs-bd-beard"))).toBeGreaterThan(channelSum(paint(...BODY)));
       },
     );
 
     it("FR-014: Zero has no pattern on the back (the pattern is painted in the body color; it is not cut out even in mono)", () => {
       const { frame, css } = setup({ morph: "zero" });
       expect(frame.querySelectorAll(".rs-bd-pat").length).toBeGreaterThanOrEqual(4);
-      expect(css).toContain(".rs-bd-m-zero .rs-bd-pat{fill:var(--rs-body)}");
+      expect(painter(frame)(".rs-bd-pat", ...BODY)).toBe("#bdbbb8");
+      for (const variant of ["color", "mono"] as const) {
+        const recolored = setup({ morph: "zero", variant, color: "#123456" }).frame;
+        expect(painter(recolored)(".rs-bd-pat", ...BODY), variant).toBe("#123456");
+      }
       // The other morphs have no rule that removes the pattern
       expect([...css.matchAll(/\.rs-bd-m-([a-z-]+)/g)].map((m) => m[1])).toEqual(["zero"]);
     });
 
     it("FR-015: Hypo has a lighter body and pattern than Normal", () => {
-      const normal = setup().frame;
-      const body = tokenOf(normal, "body");
-      const spot = tokenOf(normal, "spot");
-      const hypo = setup({ morph: "hypo" }).frame;
-      expect(channelSum(tokenOf(hypo, "body"))).toBeGreaterThan(channelSum(body));
-      expect(channelSum(tokenOf(hypo, "spot"))).toBeGreaterThan(channelSum(spot));
+      const normal = painter(setup().frame);
+      const hypo = painter(setup({ morph: "hypo" }).frame);
+      expect(channelSum(hypo(...BODY))).toBeGreaterThan(channelSum(normal(...BODY)));
+      expect(channelSum(hypo(".rs-bd-pat"))).toBeGreaterThan(channelSum(normal(".rs-bd-pat")));
     });
   });
 });

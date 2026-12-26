@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../../src/reptiles/tokay-gecko";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { channelSum, channels, chroma, keyframes, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/031-tokay-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
 // attached to the PR.
 
 const setup = spinnerSetup(TokayGeckoSpinner);
+/** The head, the torso, the throat and the tail, and the limbs. */
+const BODY = [".rs-tg-body", ".rs-tg-limb", ".rs-tg-toe"];
+const SPOTS = ".rs-tg-dot";
 
 /** The times (in %) of the keyframe selector that holds the given declaration. */
 function timesOf(body: string, declaration: string): number[] {
@@ -232,37 +236,38 @@ describe("Tokay gecko", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a blue-gray body with orange spots", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#6c8cb0");
-      expect(tokenOf(frame, "spot")).toBe("#ec6a2c");
-      expect(tokenOf(frame, "eye")).toBe("#d9c46a");
-      expect(tokenOf(frame, "mouth")).toBe("#e0647a");
+      const paint = painter(setup().frame);
+      expect(paint(...BODY)).toBe("#6c8cb0");
+      expect(paint(SPOTS)).toBe("#ec6a2c");
+      expect(paint(".rs-tg-eye")).toBe("#d9c46a");
+      expect(paint(".rs-tg-maw", ".rs-tg-lip")).toBe("#e0647a");
     });
 
     it.each([["powder-blue"], ["leucistic"]] as const)(
       "FR-015: %s has no spots (they take the body color)",
       (morph) => {
-        const color = setup({ morph }).frame;
-        // The spots point at the body token, so they are the body's color whatever it is
-        expect(tokenOf(color, "spot")).toBe("var(--rs-body)");
+        const paint = painter(setup({ morph }).frame);
+        expect(paint(SPOTS)).toBe(paint(...BODY));
       },
     );
 
     it("FR-016: Granite has near-black spots on gray, with no orange", () => {
-      const { frame } = setup({ morph: "granite" });
-      expect(Math.max(...channels(tokenOf(frame, "spot")))).toBeLessThan(0x50);
+      const paint = painter(setup({ morph: "granite" }).frame);
+      expect(Math.max(...channels(paint(SPOTS)))).toBeLessThan(0x50);
       // Gray: the three channels of the body are close to each other
-      expect(chroma(tokenOf(frame, "body"))).toBeLessThan(0x18);
+      expect(chroma(paint(...BODY))).toBeLessThan(0x18);
     });
 
     it("FR-017: Leucistic has solid dark eyes and an off-white body", () => {
-      const { frame } = setup({ morph: "leucistic" });
-      expect(tokenOf(frame, "eye")).toBe(tokenOf(frame, "pupil"));
-      const body = tokenOf(frame, "body");
-      expect(body).not.toBe("#ffffff");
-      const rgb = channels(body);
-      expect(Math.min(...rgb)).toBeGreaterThan(0xc0);
-      expect(Math.max(...rgb)).toBeLessThan(0xe8);
+      const paint = painter(setup({ morph: "leucistic" }).frame);
+      const eye = paint(".rs-tg-eye", ".rs-tg-pupil");
+      expect(Math.max(...channels(eye))).toBeLessThan(0x40);
+      // Normal has a lighter iris
+      const normal = painter(setup().frame);
+      expect(channelSum(normal(".rs-tg-eye"))).toBeGreaterThan(channelSum(normal(".rs-tg-pupil")));
+      const body = channels(paint(...BODY));
+      expect(Math.min(...body)).toBeGreaterThan(0xc0);
+      expect(Math.max(...body)).toBeLessThan(0xe8);
     });
 
     it("FR-018: morphs change only the palette (no morph rules in the CSS)", () => {
@@ -270,13 +275,12 @@ describe("Tokay gecko", () => {
     });
 
     it("FR-015: with the color prop, Powder Blue and Leucistic still have no spots, unless secondaryColor asks for them", () => {
-      // FR-015: Powder Blue and Leucistic still have no spots. secondaryColor replaces them (the
-      // consumer asked for that color)
+      // secondaryColor replaces them (the consumer asked for that color)
       for (const morph of ["powder-blue", "leucistic"] as const) {
-        const plain = setup({ morph, color: "#123456" }).frame;
-        expect(tokenOf(plain, "spot"), morph).toBe("var(--rs-body)");
+        const plain = painter(setup({ morph, color: "#123456" }).frame);
+        expect(plain(SPOTS, ...BODY), morph).toBe("#123456");
         const asked = setup({ morph, color: "#123456", secondaryColor: "#654321" }).frame;
-        expect(tokenOf(asked, "spot"), morph).toBe("#654321");
+        expect(painter(asked)(SPOTS), morph).toBe("#654321");
       }
     });
   });

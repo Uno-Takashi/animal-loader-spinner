@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../../src/reptiles/water-monitor";
 import { describeSpinnerContract } from "../contract";
-import { channels, expectStrictlyDecreasing, keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { channels, expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/030-water-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion, staying inside the frame) is verified with
 // the videos and stills attached to the PR.
 
 const setup = spinnerSetup(WaterMonitorSpinner);
+/** The head and the trunk, the tail and the limbs. */
+const BODY = [".rs-wm-body", ".rs-wm-line", ".rs-wm-toe"];
+/** The ocelli, the bands of the tail and the marks on the head. */
+const MARKINGS = [".rs-wm-dot", ".rs-wm-band", ".rs-wm-mark"];
 
 /** The y extent of a vertical line path such as `M50 47V55.5`. */
 function span(path: Element): [number, number] {
@@ -208,8 +213,9 @@ describe("Asian water monitor", () => {
   describe("Colors and morphs", () => {
     it("FR-012: Normal is a dark olive-brown body with yellow ocelli and tail bands", () => {
       const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#62604a");
-      expect(tokenOf(frame, "spot")).toBe("#e8c95a");
+      const paint = painter(frame);
+      expect(paint(...BODY)).toBe("#62604a");
+      expect(paint(...MARKINGS)).toBe("#e8c95a");
       // Rows of ocelli on the neck and trunk, and bands on every tail segment
       expect(frame.querySelectorAll(".rs-wm-dot").length).toBe(1);
       expect(frame.querySelector(".rs-wm-dot")?.getAttribute("d")?.split("M").length).toBe(8);
@@ -217,13 +223,12 @@ describe("Asian water monitor", () => {
     });
 
     it("FR-014: Black Dragon has no yellow markings and is charcoal, not pure black", () => {
-      const color = setup({ morph: "black-dragon" }).frame;
-      // The markings point at the body token, so they are the body's color whatever it is
-      expect(tokenOf(color, "spot")).toBe("var(--rs-body)");
-      const rgb = channels(tokenOf(color, "body"));
+      const paint = painter(setup({ morph: "black-dragon" }).frame);
+      const body = paint(...BODY);
+      expect(paint(...MARKINGS)).toBe(body);
       // Dark, but far enough from black to show on a dark background
-      expect(Math.max(...rgb)).toBeLessThan(0x60);
-      expect(Math.min(...rgb)).toBeGreaterThan(0x30);
+      expect(Math.max(...channels(body))).toBeLessThan(0x60);
+      expect(Math.min(...channels(body))).toBeGreaterThan(0x30);
     });
 
     it("FR-016: a morph changes nothing but the palette (no morph rules in the CSS)", () => {
@@ -231,16 +236,11 @@ describe("Asian water monitor", () => {
     });
 
     it("FR-014: with the color prop, Black Dragon still has no markings, unless secondaryColor asks for them", () => {
-      // FR-014: Black Dragon still has no markings. secondaryColor replaces them (the consumer
-      // asked for that color)
-      const dragon = setup({ morph: "black-dragon", color: "#123456" }).frame;
-      expect(tokenOf(dragon, "spot")).toBe("var(--rs-body)");
-      const asked = setup({
-        morph: "black-dragon",
-        color: "#123456",
-        secondaryColor: "#654321",
-      }).frame;
-      expect(tokenOf(asked, "spot")).toBe("#654321");
+      // secondaryColor replaces them (the consumer asked for that color)
+      const dragon = painter(setup({ morph: "black-dragon", color: "#123456" }).frame);
+      expect(dragon(...MARKINGS, ...BODY)).toBe("#123456");
+      const props = { morph: "black-dragon", color: "#123456", secondaryColor: "#654321" } as const;
+      expect(painter(setup(props).frame)(...MARKINGS)).toBe("#654321");
     });
   });
 });

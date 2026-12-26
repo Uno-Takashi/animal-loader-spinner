@@ -5,6 +5,7 @@ import {
 } from "../../src/reptiles/alligator-snapping-turtle";
 import { describeSpinnerContract } from "../contract";
 import {
+  MONO,
   channels,
   chroma,
   contrast,
@@ -12,8 +13,8 @@ import {
   luminance,
   spinnerSetup,
   stops,
-  tokenOf,
 } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/029-alligator-snapping-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -493,53 +494,57 @@ describe("Alligator snapping turtle", () => {
 
   describe("Colors and morphs", () => {
     it("FR-015: a dark brown shell with lighter keels on its face, yellowish-brown skin, a gray mouth, a dark eye and a pink lure", () => {
-      const { frame } = setup();
-      const token = (name: string) => tokenOf(frame, name);
-      expect(token("shell")).toBe("#6f5a45");
-      expect(token("shade")).toBe("#57452f");
-      expect(token("keel")).toBe("#b39c74");
-      expect(token("skin")).toBe("#9b8560");
-      expect(token("mouth")).toBe("#6c6663");
-      expect(token("dark")).toBe("#3d302c");
-      expect(token("lure")).toBe("#ea6f8b");
-      expect(luminance(token("keel"))).toBeGreaterThan(luminance(token("shell")));
-      expect(luminance(token("skin"))).toBeGreaterThan(luminance(token("shell")));
-      expect(luminance(token("shade"))).toBeLessThan(luminance(token("shell")));
-      expect(luminance(token("dark"))).toBeLessThan(luminance(token("shade")));
+      const paint = painter(setup().frame);
+      const shell = paint(".rs-as-shell");
+      const shade = paint(".rs-as-shade");
+      const keel = paint("path.rs-as-keel");
+      // The head, both jaws, the tail and the limbs with their claws
+      const skin = paint(".rs-as-skin", ".rs-as-leg", ".rs-as-claw");
+      const eye = paint("circle.rs-as-dark");
+      const lure = paint(".rs-as-lure", ".rs-as-wisp");
+      expect(shell).toBe("#6f5a45");
+      expect(shade).toBe("#57452f");
+      expect(keel).toBe("#b39c74");
+      expect(skin).toBe("#9b8560");
+      expect(paint(".rs-as-gape")).toBe("#6c6663");
+      expect(eye).toBe("#3d302c");
+      expect(lure).toBe("#ea6f8b");
+      expect(luminance(keel)).toBeGreaterThan(luminance(shell));
+      expect(luminance(skin)).toBeGreaterThan(luminance(shell));
+      expect(luminance(shade)).toBeLessThan(luminance(shell));
+      expect(luminance(eye)).toBeLessThan(luminance(shade));
       // Pink: red is the largest channel, and blue is above green
-      const [r, g, b] = channels(token("lure"));
+      const [r, g, b] = channels(lure);
       expect(r).toBeGreaterThan(b);
       expect(b).toBeGreaterThan(g);
-      // The eye is the dark token, the darkest of all; the tail is skin
-      expect(frame.querySelector("circle.rs-as-dark")).not.toBeNull();
-      expect(frame.querySelector(".rs-as-tail")?.classList.contains("rs-as-skin")).toBe(true);
+      expect(paint(".rs-as-tail")).toBe(skin);
     });
 
     it("FR-020: the inside of the mouth is a mid gray of its own, not the black of the eye and not pink", () => {
-      const { frame, css } = setup();
-      const token = (name: string) => tokenOf(frame, name);
+      const { frame } = setup();
+      const paint = painter(frame);
+      const mouth = paint(".rs-as-gape");
+      const eye = paint("circle.rs-as-dark");
       // The wedge has its own token; the eye is the only thing drawn in the dark token
-      const gape = frame.querySelector(".rs-as-gape");
-      expect(gape?.classList.contains("rs-as-mouth")).toBe(true);
-      expect(gape?.classList.contains("rs-as-dark")).toBe(false);
       expect(frame.querySelectorAll(".rs-as-mouth").length).toBe(1);
       expect(frame.querySelectorAll(".rs-as-dark").length).toBe(1);
-      expect(css).toContain(".rs-as-mouth{fill:var(--rs-mouth)}");
-      expect(token("mouth")).not.toBe(token("dark"));
+      expect(mouth).not.toBe(eye);
       // Darker than the skin and than the lure, so it reads as the inside and the lure stands out
-      expect(luminance(token("mouth"))).toBeLessThan(luminance(token("skin")));
-      expect(luminance(token("mouth"))).toBeLessThan(luminance(token("lure")));
+      expect(luminance(mouth)).toBeLessThan(luminance(paint(".rs-as-skin")));
+      expect(luminance(mouth)).toBeLessThan(luminance(paint(".rs-as-lure", ".rs-as-wisp")));
       // Not black: no darker than the shell, and well clear of the eye and of a dark page
-      expect(luminance(token("mouth"))).toBeGreaterThanOrEqual(luminance(token("shell")));
-      expect(luminance(token("mouth"))).toBeGreaterThan(3 * luminance(token("dark")));
-      expect(contrast(token("mouth"), "#0d1117")).toBeGreaterThanOrEqual(3);
-      expect(contrast(token("mouth"), "#ffffff")).toBeGreaterThanOrEqual(3);
+      expect(luminance(mouth)).toBeGreaterThanOrEqual(luminance(paint(".rs-as-shell")));
+      expect(luminance(mouth)).toBeGreaterThan(3 * luminance(eye));
+      expect(contrast(mouth, "#0d1117")).toBeGreaterThanOrEqual(3);
+      expect(contrast(mouth, "#ffffff")).toBeGreaterThanOrEqual(3);
       // Gray: the three channels are within 16 of each other (the skin's are 59 apart)
-      expect(chroma(token("mouth"))).toBeLessThanOrEqual(16);
+      expect(chroma(mouth)).toBeLessThanOrEqual(16);
     });
 
     it("FR-016: the rim that separates the shell from the neck and the limbs has the color of the near keels", () => {
-      expect(setup().css).toMatch(/\.rs-as-rim\{[^}]*stroke:var\(--rs-keel\)/);
+      expect(painter(setup().frame)(".rs-as-rim", "path.rs-as-keel")).toBe("#b39c74");
+      const mono = painter(setup(MONO).frame);
+      expect(mono(".rs-as-rim", "path.rs-as-keel")).toBe(MONO.secondaryColor);
     });
 
     it("FR-018: there is only one morph, the wild type", () => {

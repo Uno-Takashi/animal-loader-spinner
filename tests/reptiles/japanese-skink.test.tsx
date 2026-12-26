@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { JAPANESE_SKINK_INFO, JapaneseSkinkSpinner } from "../../src/reptiles/japanese-skink";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup, tokenOf } from "../helpers";
-import { poseOf, range } from "../pose";
+import { channelSum, channels, keyframes, spinnerSetup } from "../helpers";
+import { painter, poseOf, range } from "../pose";
 
 // The requirements in specs/017-japanese-skink/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with stills captured at fixed
 // times and with the videos and stills attached to the PR.
 
 const setup = spinnerSetup(JapaneseSkinkSpinner);
+/** The head and the torso, and the limbs. */
+const BODY = [".rs-js-body", ".rs-js-limb", ".rs-js-toe"];
 
 /** The percentages of the keyframe whose declarations contain `needle`. */
 function stops(body: string, needle: string): number[] {
@@ -389,40 +391,39 @@ describe("Japanese five-lined skink", () => {
 
   describe("Colors and morphs", () => {
     it("FR-015: the juvenile is dark brown-black with golden lines and a blue tail", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#54433a");
-      expect(tokenOf(frame, "stripe")).toBe("#ecc65c");
-      expect(tokenOf(frame, "tail")).toBe("#2c8fe8");
+      const paint = painter(setup().frame);
+      expect(paint(...BODY)).toBe("#54433a");
+      expect(paint(".rs-js-stripe")).toBe("#ecc65c");
+      const tail = paint(".rs-js-tail");
+      expect(tail).toBe("#2c8fe8");
       // Blue: the blue channel is the strongest
-      const [r, g, b] = channels(tokenOf(frame, "tail"));
+      const [r, g, b] = channels(tail);
       expect(b).toBeGreaterThan(r);
       expect(b).toBeGreaterThan(g);
     });
 
     it("FR-018: the adult male has no lines and no blue tail", () => {
-      const color = setup({ morph: "adult-male" }).frame;
-      // The lines point at the body token, so they are the body's color whatever it is
-      expect(tokenOf(color, "stripe")).toBe("var(--rs-body)");
-      const [r, , b] = channels(tokenOf(color, "tail"));
+      const paint = painter(setup({ morph: "adult-male" }).frame);
+      expect(paint(".rs-js-stripe")).toBe(paint(...BODY));
+      const [r, , b] = channels(paint(".rs-js-tail"));
       expect(r).toBeGreaterThan(b);
     });
 
     it("FR-018: the adult female keeps the lines, and the blue of her tail has faded", () => {
-      const color = setup({ morph: "adult-female" }).frame;
-      expect(tokenOf(color, "stripe")).not.toBe(tokenOf(color, "body"));
-      const [r, , b] = channels(tokenOf(color, "tail"));
+      const paint = painter(setup({ morph: "adult-female" }).frame);
+      expect(paint(".rs-js-stripe")).not.toBe(paint(...BODY));
+      const [r, , b] = channels(paint(".rs-js-tail"));
       expect(r).toBeGreaterThan(b);
     });
 
     it("FR-019: the adults have a dark band along each flank; the juvenile's flanks are the body color", () => {
       const juvenile = setup().frame;
       expect(juvenile.querySelectorAll(".rs-js-torso .rs-js-side").length).toBe(1);
-      // The band points at the body token, so it is the body's color whatever it is
-      expect(tokenOf(juvenile, "side")).toBe("var(--rs-body)");
+      expect(painter(juvenile)(".rs-js-side", ...BODY)).toBe("#54433a");
       for (const morph of ["adult-female", "adult-male"] as const) {
-        const { frame } = setup({ morph });
-        expect(tokenOf(frame, "side")).toBe("#5f4230");
-        expect(tokenOf(frame, "side")).not.toBe(tokenOf(frame, "body"));
+        const paint = painter(setup({ morph }).frame);
+        expect(paint(".rs-js-side")).toBe("#5f4230");
+        expect(channelSum(paint(".rs-js-side"))).toBeLessThan(channelSum(paint(...BODY)));
       }
     });
 
@@ -431,18 +432,13 @@ describe("Japanese five-lined skink", () => {
     });
 
     it("FR-018, FR-019: with the color prop, the juvenile still has no flank band and the adult male no lines, unless secondaryColor asks for them", () => {
-      // FR-019: the juvenile still has no flank band. FR-018: the adult male still has no lines;
-      // secondaryColor replaces them (the consumer asked for that color)
-      const juvenile = setup({ color: "#123456" }).frame;
-      expect(tokenOf(juvenile, "side")).toBe("var(--rs-body)");
-      const male = setup({ morph: "adult-male", color: "#123456" }).frame;
-      expect(tokenOf(male, "stripe")).toBe("var(--rs-body)");
-      const asked = setup({
-        morph: "adult-male",
-        color: "#123456",
-        secondaryColor: "#654321",
-      }).frame;
-      expect(tokenOf(asked, "stripe")).toBe("#654321");
+      // secondaryColor replaces the lines (the consumer asked for that color)
+      const juvenile = painter(setup({ color: "#123456" }).frame);
+      expect(juvenile(".rs-js-side", ...BODY)).toBe("#123456");
+      const male = painter(setup({ morph: "adult-male", color: "#123456" }).frame);
+      expect(male(".rs-js-stripe", ...BODY)).toBe("#123456");
+      const props = { morph: "adult-male", color: "#123456", secondaryColor: "#654321" } as const;
+      expect(painter(setup(props).frame)(".rs-js-stripe")).toBe("#654321");
     });
   });
 });

@@ -4,7 +4,8 @@ import {
   JapanesePondTurtleSpinner,
 } from "../../src/reptiles/japanese-pond-turtle";
 import { describeSpinnerContract } from "../contract";
-import { channels, keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { MONO, channels, keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/019-japanese-pond-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -38,6 +39,13 @@ function outside(x: number, y: number): number {
   return ((x - SHELL.cx) / SHELL.rx) ** 2 + ((y - SHELL.cy) / SHELL.ry) ** 2;
 }
 
+const PARTS = {
+  shell: [".rs-jp-shell"],
+  seams: [".rs-jp-seam", ".rs-jp-rim"],
+  head: [".rs-jp-head"],
+  skin: [".rs-jp-skin", ".rs-jp-leg", ".rs-jp-claw"], // the tail and the limbs
+  eyes: [".rs-jp-eye"],
+};
 const LIMBS = ["fl", "fr", "hl", "hr"] as const;
 
 describe("Japanese pond turtle", () => {
@@ -356,14 +364,13 @@ describe("Japanese pond turtle", () => {
         "rs-jp-eye",
         "rs-jp-eye",
       ]);
-      // Five tokens only, and none of them is red or green (red or green is not the largest
-      // channel by a wide margin anywhere; the palette is browns)
-      const tokens = ["shell", "seam", "head", "skin", "eye"];
-      for (const token of tokens) {
-        const [r, g, b] = channels(tokenOf(frame, token));
-        expect(g, token).toBeLessThan(r);
-        expect(b, token).toBeLessThan(g);
-        expect(r - g, token).toBeLessThan(80);
+      // Nothing is red or green: every color is a brown
+      const paint = painter(frame);
+      for (const [name, parts] of Object.entries(PARTS)) {
+        const [r, g, b] = channels(paint(...parts));
+        expect(g, name).toBeLessThan(r);
+        expect(b, name).toBeLessThan(g);
+        expect(r - g, name).toBeLessThan(80);
       }
     });
 
@@ -412,17 +419,20 @@ describe("Japanese pond turtle", () => {
   describe("Colors and morphs", () => {
     it("FR-014: a yellowish-brown shell and head, and darker brown limbs and tail", () => {
       const { frame } = setup();
-      expect(tokenOf(frame, "shell")).toBe("#c8922e");
-      expect(tokenOf(frame, "head")).toBe("#b39b5c");
-      expect(tokenOf(frame, "skin")).toBe("#7b6646");
-      expect(tokenOf(frame, "seam")).toBe("#74501a");
-      // The tail and the feet are painted with the skin token, the head with the head token
+      const paint = painter(frame);
+      expect(paint(...PARTS.shell)).toBe("#c8922e");
+      expect(paint(...PARTS.head)).toBe("#b39b5c");
+      expect(paint(...PARTS.skin)).toBe("#7b6646");
+      expect(paint(...PARTS.seams)).toBe("#74501a");
+      // The tail and the feet are skin
       expect(frame.querySelector(".rs-jp-tail")?.classList.contains("rs-jp-skin")).toBe(true);
       expect(frame.querySelectorAll(".rs-jp-web .rs-jp-skin").length).toBe(4);
     });
 
     it("FR-015: the keel has the color of the seams", () => {
-      expect(setup().css).toMatch(/\.rs-jp-keel\{[^}]*stroke:var\(--rs-seam\)/);
+      expect(painter(setup().frame)(".rs-jp-keel", ...PARTS.seams)).toBe("#74501a");
+      const mono = painter(setup(MONO).frame);
+      expect(mono(".rs-jp-keel", ...PARTS.seams)).toBe(MONO.secondaryColor);
     });
 
     it("FR-017: there is only one morph, the wild type", () => {

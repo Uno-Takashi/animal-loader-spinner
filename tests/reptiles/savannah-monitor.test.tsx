@@ -7,8 +7,8 @@ import {
   expectStrictlyDecreasing,
   keyframes,
   spinnerSetup,
-  tokenOf,
 } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/024-savannah-monitor/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -306,11 +306,17 @@ describe("Savannah monitor", () => {
 
   describe("Colors and morphs", () => {
     it("FR-012: a grey-brown body, pale yellowish spots and a blue tongue", () => {
-      const { frame } = setup();
-      const colors = ["body", "spot", "eye", "tongue", "soil"].map((name) => tokenOf(frame, name));
-      expect(colors).toEqual(["#8f8068", "#e6d49a", "#1e1a14", "#4f7fd6", "#b98a58"]);
+      const paint = painter(setup().frame);
+      expect(paint(".rs-sm-body", ".rs-sm-limb", ".rs-sm-toe")).toBe("#8f8068");
+      // The spots of the back and the rings of the tail
+      expect(paint(".rs-sm-spot")).toBe("#e6d49a");
+      expect(paint(".rs-sm-eye")).toBe("#1e1a14");
+      // Thrown up while it digs
+      expect(painter(setup({ behavior: "dig" }).frame, 0.2)(".rs-sm-soil")).toBe("#b98a58");
+      const tongue = paint(".rs-sm-tongue");
+      expect(tongue).toBe("#4f7fd6");
       // Blue: the blue channel of the tongue is the strongest
-      const [r, g, b] = channels(tokenOf(frame, "tongue"));
+      const [r, g, b] = channels(tongue);
       expect(b).toBeGreaterThan(Math.max(r, g));
     });
 

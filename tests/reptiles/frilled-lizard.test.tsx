@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "../../src/reptiles/frilled-lizard";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, tokenOf } from "../helpers";
+import { MONO, keyframes, spinnerSetup } from "../helpers";
+import { paintOf, painter, poseOf } from "../pose";
 
 // The requirements in specs/012-frilled-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -250,18 +251,21 @@ describe("Frilled lizard", () => {
   describe("Colors and morph", () => {
     it("FR-012: a grey-brown body, an orange-red frill with darker ridges, a yellow mouth, a dark eye", () => {
       const { frame } = setup();
-      expect(tokenOf(frame, "body")).toBe("#8c7a64");
-      expect(tokenOf(frame, "frill")).toBe("#dd6a35");
-      expect(tokenOf(frame, "spot")).toBe("#4a3626");
-      expect(tokenOf(frame, "mouth")).toBe("#f1c93f");
-      expect(tokenOf(frame, "eye")).toBe("#21170f");
+      const paint = painter(frame);
+      expect(paint(".rs-fl-body", ".rs-fl-limb")).toBe("#8c7a64");
+      expect(paint(".rs-fl-ruff")).toBe("#dd6a35");
+      expect(paint(".rs-fl-line")).toBe("#4a3626");
+      expect(paint(".rs-fl-mouth")).toBe("#f1c93f");
+      expect(paint(".rs-fl-eye")).toBe("#21170f");
       // The separating edge is not visible in color
-      expect(tokenOf(frame, "rim")).toBe("transparent");
+      const pose = poseOf(frame);
+      for (const edge of pose.all(".rs-fl-rim"))
+        expect(pose.value(edge, "stroke", "rest")).toBe("transparent");
     });
 
     it("FR-013: an edge separates the spread frill from the body, and the head and the jaw from the frill", () => {
-      const { frame, css } = setup({ variant: "mono" });
-      expect(css).toMatch(/\.rs-fl-rim\{stroke:var\(--rs-rim\)/);
+      const { frame } = setup(MONO);
+      expect(paintOf(poseOf(frame), ".rs-fl-rim", "stroke")).toBe(MONO.secondaryColor);
       expect(frame.querySelector(".rs-fl-frill .rs-fl-ruff.rs-fl-rim")).not.toBeNull();
       expect(frame.querySelector(".rs-fl-jaw .rs-fl-body.rs-fl-rim")).not.toBeNull();
       expect(frame.querySelector(".rs-fl-front > .rs-fl-body.rs-fl-rim")).not.toBeNull();

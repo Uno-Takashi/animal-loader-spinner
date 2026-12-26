@@ -4,21 +4,14 @@ import {
   JapaneseRatSnakeSpinner,
 } from "../../src/reptiles/japanese-rat-snake";
 import { describeSpinnerContract } from "../contract";
-import { channels, chroma, keyframes, spinnerSetup, tokenOf } from "../helpers";
-import { type Point, distance, moments, poseOf, quantity, strokesOf } from "../pose";
+import { channels, chroma, keyframes, spinnerSetup } from "../helpers";
+import { type Point, distance, moments, painter, poseOf, quantity, strokesOf } from "../pose";
 
 // The requirements in specs/018-japanese-rat-snake/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
 // stills attached to the PR.
 
 const setup = spinnerSetup(JapaneseRatSnakeSpinner);
-
-/** The value of a token, following a reference to another token (`var(--rs-body)`). */
-function resolved(frame: HTMLElement, token: string): string {
-  const value = tokenOf(frame, token);
-  const target = /^var\(--rs-([a-z]+)\)$/.exec(value)?.[1];
-  return target ? tokenOf(frame, target) : value;
-}
 
 /**
  * For the body lines on the track, the width and the length from the head backward
@@ -36,9 +29,20 @@ function period(css: string, name: string): number {
   return list.split(" ").reduce((sum, n) => sum + Number(n), 0);
 }
 
-/** The tokens that color the snake itself (the trunk has its own). */
-const SNAKE_TOKENS = ["body", "stripe", "eye", "tongue"] as const;
-const TREE_TOKENS = ["bark", "rim"] as const;
+const PARTS = {
+  body: [".rs-jr-body", ".rs-jr-ln:not(.rs-jr-pt)"],
+  stripes: [".rs-jr-s1", ".rs-jr-s3", ".rs-jr-streak"], // and the streak behind the eye
+  split: [".rs-jr-s2", ".rs-jr-s4"], // what lies along the middle of each dark line
+  eye: [".rs-jr-eye"],
+  tongue: [".rs-jr-tongue"],
+};
+/** How opaque each part a selector finds is. */
+function opacities(frame: HTMLElement, selector: string): number[] {
+  const pose = poseOf(frame);
+  return pose.all(selector).map((part) => pose.opacity(part, "rest"));
+}
+/** The trunk has colors of its own. */
+const TREE = { bark: [".rs-jr-bark"], edges: [".rs-jr-rim", ".rs-jr-mk"] };
 
 describe("Japanese rat snake", () => {
   describeSpinnerContract(JapaneseRatSnakeSpinner, JAPANESE_RAT_SNAKE_INFO, {
@@ -331,9 +335,11 @@ describe("Japanese rat snake", () => {
   describe("Colors and morphs", () => {
     it("FR-009: Normal is an olive green body with four dark stripes along it", () => {
       const { frame, css } = setup();
-      expect(tokenOf(frame, "body")).toBe("#98a550");
-      expect(tokenOf(frame, "stripe")).toBe("#4f5c2a");
-      const [red, green, blue] = channels(tokenOf(frame, "body"));
+      const paint = painter(frame);
+      const body = paint(...PARTS.body);
+      expect(body).toBe("#98a550");
+      expect(paint(...PARTS.stripes)).toBe("#4f5c2a");
+      const [red, green, blue] = channels(body);
       // Green leads, red follows closely, blue is low: olive
       expect(green).toBeGreaterThan(red);
       expect(red).toBeGreaterThan(blue + 0x30);
@@ -347,44 +353,44 @@ describe("Japanese rat snake", () => {
       );
       expect(widths).toEqual([...widths].sort((a, b) => b - a));
       expect(widths[0]).toBeLessThan(8);
-      expect(css).toMatch(/\.rs-jr-s1\{stroke:var\(--rs-stripe\)/);
-      expect(css).toMatch(/\.rs-jr-s3\{stroke:var\(--rs-stripe\)/);
-      expect(css).not.toMatch(/\.rs-jr-s[24]\{stroke:/);
+      expect(paint(...PARTS.split)).toBe(body);
       // The adult does not show the juvenile's crossbars
-      expect(css).toMatch(/\.rs-jr-bar\{[^}]*opacity:0\}/);
+      expect(opacities(frame, ".rs-jr-bar")).toEqual([0, 0, 0]);
     });
 
     it("the trunk is brown, with darker edges and bark marks", () => {
-      const { frame } = setup();
-      const bark = channels(tokenOf(frame, "bark"));
-      const rim = channels(tokenOf(frame, "rim"));
+      const paint = painter(setup().frame);
+      const bark = channels(paint(...TREE.bark));
+      const edges = channels(paint(...TREE.edges));
       expect(bark[0]).toBeGreaterThan(bark[1]);
       expect(bark[1]).toBeGreaterThan(bark[2]);
-      bark.forEach((value, i) => expect(rim[i]).toBeLessThan(value));
+      bark.forEach((value, i) => expect(edges[i]).toBeLessThan(value));
     });
 
     it("the trunk is the same in every morph", () => {
-      for (const token of TREE_TOKENS) {
+      for (const [name, parts] of Object.entries(TREE)) {
         const colors = JAPANESE_RAT_SNAKE_INFO.morphs.map((m) =>
-          tokenOf(setup({ morph: m.id }).frame, token),
+          painter(setup({ morph: m.id }).frame)(...parts),
         );
-        expect(new Set(colors).size, token).toBe(1);
+        expect(new Set(colors).size, name).toBe(1);
       }
     });
 
     it("FR-014: Albino uses no dark pigment on the snake, has no pattern, and has red eyes", () => {
       const { frame } = setup({ morph: "albino" });
-      for (const token of SNAKE_TOKENS) {
-        const hex = resolved(frame, token);
-        expect(Math.max(...channels(hex)), `${token} ${hex}`).toBeGreaterThan(0x90);
+      const paint = painter(frame);
+      for (const [name, parts] of Object.entries(PARTS)) {
+        const hex = paint(...parts);
+        expect(Math.max(...channels(hex)), `${name} ${hex}`).toBeGreaterThan(0x90);
       }
       // White, but not pure white (the outline must remain on a white page)
-      const body = channels(tokenOf(frame, "body"));
-      expect(Math.min(...body)).toBeGreaterThan(0xb0);
-      expect(Math.min(...body)).toBeLessThan(0xf0);
-      // The stripes point at the body token: they disappear, whatever the body's color is
-      expect(tokenOf(frame, "stripe")).toBe("var(--rs-body)");
-      const [red, green, blue] = channels(tokenOf(frame, "eye"));
+      const body = paint(...PARTS.body);
+      expect(Math.min(...channels(body))).toBeGreaterThan(0xb0);
+      expect(Math.min(...channels(body))).toBeLessThan(0xf0);
+      // The stripes are the body's color, and the crossbars are hidden
+      expect(paint(...PARTS.stripes, ...PARTS.split)).toBe(body);
+      expect(opacities(frame, ".rs-jr-bar")).toEqual([0, 0, 0]);
+      const [red, green, blue] = channels(paint(...PARTS.eye));
       expect(red).toBeGreaterThan(green + 0x40);
       expect(red).toBeGreaterThan(blue + 0x40);
     });
@@ -392,15 +398,17 @@ describe("Japanese rat snake", () => {
     it("FR-015: Juvenile is gray with brown crossbars in place of the stripes", () => {
       const { frame, css } = setup({ morph: "juvenile" });
       // Low saturation: gray
-      expect(chroma(tokenOf(frame, "body"))).toBeLessThanOrEqual(0x18);
-      const [red, green, blue] = channels(tokenOf(frame, "stripe"));
-      // Brown
+      const paint = painter(frame);
+      expect(chroma(paint(...PARTS.body))).toBeLessThanOrEqual(0x18);
+      const crossbars = paint(".rs-jr-bar");
+      const [red, green, blue] = channels(crossbars);
+      // Brown, not the gray of the body
+      expect(chroma(crossbars)).toBeGreaterThan(0x18);
       expect(red).toBeGreaterThan(green);
       expect(green).toBeGreaterThan(blue);
       // The crossbars are dashes on the same track; they replace the stripes
-      expect(frame.querySelectorAll(".rs-jr-ln.rs-jr-bar").length).toBe(3);
-      expect(css).toContain(".rs-jr-m-juvenile .rs-jr-st{opacity:0}");
-      expect(css).toContain(".rs-jr-m-juvenile .rs-jr-bar{opacity:1}");
+      expect(opacities(frame, ".rs-jr-ln.rs-jr-bar")).toEqual([1, 1, 1]);
+      expect(opacities(frame, ".rs-jr-st")).toEqual([0, 0, 0, 0]);
       // Many short bars (a ladder), each shorter than the gap that follows it
       const dashes = (/\.rs-jr-b1\{[^}]*stroke-dasharray:([\d. ]+);/.exec(css)?.[1] ?? "")
         .split(" ")
@@ -419,12 +427,11 @@ describe("Japanese rat snake", () => {
     });
 
     it("FR-014: with the color prop, Albino still has no stripes, unless secondaryColor asks for them", () => {
-      // FR-014: Albino still has no stripes. secondaryColor replaces them (the consumer asked for
-      // that color)
-      const albino = setup({ morph: "albino", color: "#123456" }).frame;
-      expect(tokenOf(albino, "stripe")).toBe("var(--rs-body)");
-      const asked = setup({ morph: "albino", color: "#123456", secondaryColor: "#654321" }).frame;
-      expect(tokenOf(asked, "stripe")).toBe("#654321");
+      // secondaryColor replaces them (the consumer asked for that color)
+      const albino = painter(setup({ morph: "albino", color: "#123456" }).frame);
+      expect(albino(...PARTS.stripes, ...PARTS.body)).toBe("#123456");
+      const props = { morph: "albino", color: "#123456", secondaryColor: "#654321" } as const;
+      expect(painter(setup(props).frame)(...PARTS.stripes)).toBe("#654321");
     });
   });
 });

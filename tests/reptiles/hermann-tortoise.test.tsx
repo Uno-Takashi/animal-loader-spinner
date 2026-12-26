@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { HERMANN_TORTOISE_INFO, HermannTortoiseSpinner } from "../../src/reptiles/hermann-tortoise";
 import { describeSpinnerContract } from "../contract";
-import { keyframes, spinnerSetup, stops, tokenOf } from "../helpers";
+import { keyframes, spinnerSetup, stops } from "../helpers";
+import { painter } from "../pose";
 
 // The requirements in specs/006-hermann-tortoise/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -230,10 +231,11 @@ describe("Hermann's tortoise", () => {
 
   describe("Colors and morphs", () => {
     it("FR-009: a yellow shell with black markings, and a grayish yellow-brown head and limbs", () => {
-      const { frame } = setup();
-      expect(tokenOf(frame, "shell")).toBe("#e2b23a");
-      expect(tokenOf(frame, "mark")).toBe("#33271b");
-      expect(tokenOf(frame, "skin")).toBe("#a8975c");
+      const paint = painter(setup().frame);
+      expect(paint(".rs-ht-shell")).toBe("#e2b23a");
+      expect(paint(".rs-ht-mark")).toBe("#33271b");
+      // The head and the tail, and the limbs
+      expect(paint(".rs-ht-skin", ".rs-ht-leg", ".rs-ht-claw")).toBe("#a8975c");
     });
 
     it("FR-015: there is only one morph, the wild type", () => {
