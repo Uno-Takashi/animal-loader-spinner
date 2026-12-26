@@ -23,3 +23,4 @@ export * from "./insects/seven-spot-ladybird.js";
 export * from "./insects/praying-mantis.js";
 export * from "./insects/leafcutter-ant.js";
 export * from "./insects/emperor-dragonfly.js";
+export * from "./insects/orange-oakleaf.js";

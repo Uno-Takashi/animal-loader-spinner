@@ -16,6 +16,7 @@ import {
 import { PRAYING_MANTIS_INFO, PrayingMantisSpinner } from "../insects/praying-mantis.js";
 import { LEAFCUTTER_ANT_INFO, LeafcutterAntSpinner } from "../insects/leafcutter-ant.js";
 import { EMPEROR_DRAGONFLY_INFO, EmperorDragonflySpinner } from "../insects/emperor-dragonfly.js";
+import { ORANGE_OAKLEAF_INFO, OrangeOakleafSpinner } from "../insects/orange-oakleaf.js";
 
 /** The metadata of the insects, ordered by spec number. */
 export const INSECTS = [
@@ -29,6 +30,7 @@ export const INSECTS = [
   PRAYING_MANTIS_INFO,
   LEAFCUTTER_ANT_INFO,
   EMPEROR_DRAGONFLY_INFO,
+  ORANGE_OAKLEAF_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the insects. */
@@ -48,6 +50,7 @@ const SPINNERS: Record<InsectId, AnySpinner> = {
   "praying-mantis": PrayingMantisSpinner as AnySpinner,
   "leafcutter-ant": LeafcutterAntSpinner as AnySpinner,
   "emperor-dragonfly": EmperorDragonflySpinner as AnySpinner,
+  "orange-oakleaf": OrangeOakleafSpinner as AnySpinner,
 };
 
 /**
