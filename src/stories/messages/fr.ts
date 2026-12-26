@@ -11,6 +11,7 @@ export const fr: Messages = {
     arachnids: "Arachnides",
     mollusks: "Mollusques",
     jellyfishes: "Méduses",
+    crustaceans: "Crustacés",
   },
   names: {
     Gallery: "Galerie",

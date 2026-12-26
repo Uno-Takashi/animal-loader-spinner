@@ -11,6 +11,7 @@ export const ko: Messages = {
     arachnids: "거미류",
     mollusks: "연체동물",
     jellyfishes: "해파리류",
+    crustaceans: "갑각류",
   },
   names: {
     Gallery: "갤러리",

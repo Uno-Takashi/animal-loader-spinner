@@ -14,6 +14,7 @@ export const GROUPS = [
   "arachnids",
   "mollusks",
   "jellyfishes",
+  "crustaceans",
 ] as const;
 
 /** The group of a species. */
@@ -33,4 +34,5 @@ export const SINGULAR: Record<AnimalGroup, string> = {
   arachnids: "Arachnid",
   mollusks: "Mollusk",
   jellyfishes: "Jellyfish",
+  crustaceans: "Crustacean",
 };
