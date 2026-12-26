@@ -196,6 +196,11 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [077-reef-manta-ray](../077-reef-manta-ray/spec.md)                       | Reef manta ray (ナンヨウマンタ)                                        | _Mobula alfredi_            | Somersault feeding, Cruise                                            | 2      |
 | [078-sulphur-crested-cockatoo](../078-sulphur-crested-cockatoo/spec.md)   | Sulphur-crested cockatoo (キバタン)                                    | _Cacatua galerita_          | Dance, Crest raise                                                    | 1      |
 | [079-leafcutter-ant](../079-leafcutter-ant/spec.md)                       | Leafcutter ant (ハキリアリ)                                            | _Atta cephalotes_           | Carrying a leaf, Rider on the leaf                                    | 1      |
+| [080-red-eyed-tree-frog](../080-red-eyed-tree-frog/spec.md)               | Red-eyed tree frog (アカメアマガエル)                                  | _Agalychnis callidryas_     | Waking up, Shaking the branch                                         | 3      |
+| [081-polar-bear](../081-polar-bear/spec.md)                               | Polar bear (ホッキョクグマ)                                            | _Ursus maritimus_           | Swimming, Waiting at a breathing hole                                 | 2      |
+| [082-whale-shark](../082-whale-shark/spec.md)                             | Whale shark (ジンベエザメ)                                             | _Rhincodon typus_           | Vertical feeding, Swim                                                | 1      |
+| [083-toco-toucan](../083-toco-toucan/spec.md)                             | Toco toucan (オニオオハシ)                                             | _Ramphastos toco_           | Berry toss, Sleep with the bill on the back                           | 1      |
+| [084-garden-snail](../084-garden-snail/spec.md)                           | Garden snail (ヒメリンゴマイマイ)                                      | _Cornu aspersum_            | Glide on its foot, Hide in its shell                                  | 5      |
 
 ---
 

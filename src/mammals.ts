@@ -34,3 +34,4 @@ export * from "./mammals/koala.js";
 export * from "./mammals/orca.js";
 export * from "./mammals/three-toed-sloth.js";
 export * from "./mammals/horse.js";
+export * from "./mammals/polar-bear.js";

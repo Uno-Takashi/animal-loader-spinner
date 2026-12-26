@@ -14,3 +14,4 @@ export type { AmphibianId, AmphibianSpinnerByNameProps } from "./registry/amphib
 
 // The species, in spec number order.
 export * from "./amphibians/axolotl.js";
+export * from "./amphibians/red-eyed-tree-frog.js";

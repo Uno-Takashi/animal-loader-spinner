@@ -30,6 +30,7 @@ import { KOALA_INFO, KoalaSpinner } from "../mammals/koala.js";
 import { ORCA_INFO, OrcaSpinner } from "../mammals/orca.js";
 import { THREE_TOED_SLOTH_INFO, ThreeToedSlothSpinner } from "../mammals/three-toed-sloth.js";
 import { HORSE_INFO, HorseSpinner } from "../mammals/horse.js";
+import { POLAR_BEAR_INFO, PolarBearSpinner } from "../mammals/polar-bear.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -54,6 +55,7 @@ export const MAMMALS = [
   ORCA_INFO,
   THREE_TOED_SLOTH_INFO,
   HORSE_INFO,
+  POLAR_BEAR_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -84,6 +86,7 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   orca: OrcaSpinner as AnySpinner,
   "three-toed-sloth": ThreeToedSlothSpinner as AnySpinner,
   horse: HorseSpinner as AnySpinner,
+  "polar-bear": PolarBearSpinner as AnySpinner,
 };
 
 /**
