@@ -206,6 +206,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [089-porcupinefish](../089-porcupinefish/spec.md)                         | Long-spine porcupinefish (ハリセンボン)                                | _Diodon holocanthus_        | Inflate, Swim                                                         | 1      |
 | [088-chicken](../088-chicken/spec.md)                                     | Chicken (ニワトリ)                                                     | _Gallus domesticus_         | Scratch and peck, Crow                                                | 3      |
 | [086-gray-wolf](../086-gray-wolf/spec.md)                                 | Gray wolf (タイリクオオカミ)                                           | _Canis lupus_               | Howl, Trot                                                            | 3      |
+| [087-hippopotamus](../087-hippopotamus/spec.md)                           | Hippopotamus (カバ)                                                    | _Hippopotamus amphibius_    | Wide gape, Coming up for air                                          | 2      |
 
 ---
 

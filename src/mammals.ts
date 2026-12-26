@@ -36,3 +36,4 @@ export * from "./mammals/three-toed-sloth.js";
 export * from "./mammals/horse.js";
 export * from "./mammals/polar-bear.js";
 export * from "./mammals/gray-wolf.js";
+export * from "./mammals/hippopotamus.js";
