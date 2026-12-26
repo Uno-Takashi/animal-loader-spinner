@@ -191,6 +191,11 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [072-orca](../072-orca/spec.md)                                           | Orca (シャチ)                                                          | _Orcinus orca_              | Spy-hop, Surfacing                                                    | 2      |
 | [073-indian-peafowl](../073-indian-peafowl/spec.md)                       | Indian peafowl (インドクジャク)                                        | _Pavo cristatus_            | Train display, Turn with the fan open                                 | 4      |
 | [074-three-toed-sloth](../074-three-toed-sloth/spec.md)                   | Brown-throated sloth (ノドチャミユビナマケモノ)                        | _Bradypus variegatus_       | Travel under a branch, Look around                                    | 3      |
+| [075-praying-mantis](../075-praying-mantis/spec.md)                       | European mantis (ウスバカマキリ)                                       | _Mantis religiosa_          | Peer from side to side, Threat display                                | 3      |
+| [076-horse](../076-horse/spec.md)                                         | Horse (ウマ)                                                           | _Equus caballus_            | Gallop, Graze                                                         | 6      |
+| [077-reef-manta-ray](../077-reef-manta-ray/spec.md)                       | Reef manta ray (ナンヨウマンタ)                                        | _Mobula alfredi_            | Somersault feeding, Cruise                                            | 2      |
+| [078-sulphur-crested-cockatoo](../078-sulphur-crested-cockatoo/spec.md)   | Sulphur-crested cockatoo (キバタン)                                    | _Cacatua galerita_          | Dance, Crest raise                                                    | 1      |
+| [079-leafcutter-ant](../079-leafcutter-ant/spec.md)                       | Leafcutter ant (ハキリアリ)                                            | _Atta cephalotes_           | Carrying a leaf, Rider on the leaf                                    | 1      |
 
 ---
 

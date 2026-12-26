@@ -13,6 +13,8 @@ import {
   SEVEN_SPOT_LADYBIRD_INFO,
   SevenSpotLadybirdSpinner,
 } from "../insects/seven-spot-ladybird.js";
+import { PRAYING_MANTIS_INFO, PrayingMantisSpinner } from "../insects/praying-mantis.js";
+import { LEAFCUTTER_ANT_INFO, LeafcutterAntSpinner } from "../insects/leafcutter-ant.js";
 
 /** The metadata of the insects, ordered by spec number. */
 export const INSECTS = [
@@ -23,6 +25,8 @@ export const INSECTS = [
   RED_RUNNER_ROACH_INFO,
   HONEY_BEE_INFO,
   SEVEN_SPOT_LADYBIRD_INFO,
+  PRAYING_MANTIS_INFO,
+  LEAFCUTTER_ANT_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the insects. */
@@ -39,6 +43,8 @@ const SPINNERS: Record<InsectId, AnySpinner> = {
   "red-runner-roach": RedRunnerRoachSpinner as AnySpinner,
   "honey-bee": HoneyBeeSpinner as AnySpinner,
   "seven-spot-ladybird": SevenSpotLadybirdSpinner as AnySpinner,
+  "praying-mantis": PrayingMantisSpinner as AnySpinner,
+  "leafcutter-ant": LeafcutterAntSpinner as AnySpinner,
 };
 
 /**

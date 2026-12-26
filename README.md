@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 73. For behaviors and morphs, the first one is the default.
+Species available: 78. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -219,6 +219,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Koala](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/069-koala/spec.md)<br>コアラ                                             | _Phascolarctos cinereus_    | `KoalaSpinner`<br>`"koala"`                           | `sleep` (Sleeping)<br>`eat` (Eating eucalyptus)                                         | `northern` (Northern (gray))<br>`southern` (Southern (brown))<br>`albino` (Albino)                                                                      |
 | [Orca](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/072-orca/spec.md)<br>シャチ                                               | _Orcinus orca_              | `OrcaSpinner`<br>`"orca"`                             | `spy-hop` (Spy-hop)<br>`surface` (Surfacing)                                            | `normal` (Normal)<br>`white` (White)                                                                                                                    |
 | [Brown-throated sloth](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/074-three-toed-sloth/spec.md)<br>ノドチャミユビナマケモノ | _Bradypus variegatus_       | `ThreeToedSlothSpinner`<br>`"three-toed-sloth"`       | `travel` (Travel under a branch)<br>`look-around` (Look around)                         | `normal` (Normal)<br>`algae` (Green with algae)<br>`male` (Male (back patch))                                                                           |
+| [Horse](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/076-horse/spec.md)<br>ウマ                                               | _Equus caballus_            | `HorseSpinner`<br>`"horse"`                           | `gallop` (Gallop)<br>`graze` (Graze)                                                    | `bay` (Bay)<br>`chestnut` (Chestnut)<br>`black` (Black)<br>`grey` (Grey)<br>`palomino` (Palomino)<br>`pinto` (Pinto)                                    |
 
 ### Insects
 
@@ -233,6 +234,8 @@ Import path: `animal-loader-spinner/insects`, or `animal-loader-spinner/insects/
 | [Red runner cockroach](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/052-red-runner-roach/spec.md)<br>レッドローチ       | _Periplaneta lateralis_     | `RedRunnerRoachSpinner`<br>`"red-runner-roach"`       | `walk` (Walking around)<br>`antenna-search` (Antenna search)                         | `male` (Male)<br>`female` (Female)<br>`nymph` (Nymph)                        |
 | [Western honey bee](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/060-honey-bee/spec.md)<br>セイヨウミツバチ             | _Apis mellifera_            | `HoneyBeeSpinner`<br>`"honey-bee"`                    | `waggle-dance` (Waggle dance)<br>`flower-visit` (Flower visit)                       | `italian` (Italian)<br>`carniolan` (Carniolan)<br>`dark` (European dark bee) |
 | [Seven-spot ladybird](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/064-seven-spot-ladybird/spec.md)<br>ナナホシテントウ | _Coccinella septempunctata_ | `SevenSpotLadybirdSpinner`<br>`"seven-spot-ladybird"` | `take-off` (Take off)<br>`walk` (Walk)                                               | `normal` (Normal)                                                            |
+| [European mantis](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/075-praying-mantis/spec.md)<br>ウスバカマキリ            | _Mantis religiosa_          | `PrayingMantisSpinner`<br>`"praying-mantis"`          | `peer` (Peer from side to side)<br>`threat` (Threat display)                         | `green` (Green)<br>`brown` (Brown)<br>`yellow` (Yellow)                      |
+| [Leafcutter ant](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/079-leafcutter-ant/spec.md)<br>ハキリアリ                 | _Atta cephalotes_           | `LeafcutterAntSpinner`<br>`"leafcutter-ant"`          | `leaf-carry` (Carrying a leaf)<br>`leaf-rider` (Rider on the leaf)                   | `normal` (Normal)                                                            |
 
 ### Birds
 
@@ -247,6 +250,7 @@ Import path: `animal-loader-spinner/birds`, or `animal-loader-spinner/birds/<id>
 | [American flamingo](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/063-american-flamingo/spec.md)<br>ベニイロフラミンゴ               | _Phoenicopterus ruber_ | `AmericanFlamingoSpinner`<br>`"american-flamingo"`                | `filter-feed` (Filter feeding)<br>`head-flag` (Head flagging)<br>`one-leg` (One-leg stand) | `adult` (Adult)<br>`juvenile` (Juvenile)                                                                   |
 | [Ruby-throated hummingbird](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/068-ruby-throated-hummingbird/spec.md)<br>ノドアカハチドリ | _Archilochus colubris_ | `RubyThroatedHummingbirdSpinner`<br>`"ruby-throated-hummingbird"` | `hover` (Hovering at a flower)<br>`perch` (Keeping watch)                                  | `male` (Male)<br>`female` (Female)                                                                         |
 | [Indian peafowl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/073-indian-peafowl/spec.md)<br>インドクジャク                         | _Pavo cristatus_       | `IndianPeafowlSpinner`<br>`"indian-peafowl"`                      | `display` (Train display)<br>`turn` (Turn with the fan open)                               | `normal` (Normal (wild type))<br>`white` (White)<br>`pied` (Pied)<br>`black-shouldered` (Black-shouldered) |
+| [Sulphur-crested cockatoo](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/078-sulphur-crested-cockatoo/spec.md)<br>キバタン           | _Cacatua galerita_     | `SulphurCrestedCockatooSpinner`<br>`"sulphur-crested-cockatoo"`   | `dance` (Dance)<br>`crest` (Crest raise)                                                   | `normal` (Normal (wild type))                                                                              |
 
 ### Fishes
 
@@ -258,6 +262,7 @@ Import path: `animal-loader-spinner/fishes`, or `animal-loader-spinner/fishes/<i
 | [Ocellaris clownfish](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/059-clownfish/spec.md)<br>カクレクマノミ     | _Amphiprion ocellaris_   | `ClownfishSpinner`<br>`"clownfish"`               | `nestle` (Nestle in the anemone)<br>`fan` (Fan the eggs)                                           | `normal` (Normal)<br>`black` (Black (Darwin))<br>`snowflake` (Snowflake)<br>`naked` (Naked) |
 | [Common seahorse](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/065-seahorse/spec.md)<br>クロウミウマ            | _Hippocampus kuda_       | `SeahorseSpinner`<br>`"seahorse"`                 | `hold` (Hold on by the tail)<br>`snick` (Flick and suck in prey)                                   | `yellow` (Yellow)<br>`dark` (Dark)<br>`spotted` (Spotted)                                   |
 | [Great white shark](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/070-great-white-shark/spec.md)<br>ホホジロザメ | _Carcharodon carcharias_ | `GreatWhiteSharkSpinner`<br>`"great-white-shark"` | `swim-glide` (Swim up, glide down)<br>`spy-hop` (Spy-hop)                                          | `normal` (Normal)                                                                           |
+| [Reef manta ray](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/077-reef-manta-ray/spec.md)<br>ナンヨウマンタ     | _Mobula alfredi_         | `ReefMantaRaySpinner`<br>`"reef-manta-ray"`       | `somersault` (Somersault feeding)<br>`cruise` (Cruise)                                             | `normal` (Normal)<br>`black` (Black (melanistic))                                           |
 
 ### Arachnids
 

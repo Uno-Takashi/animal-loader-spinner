@@ -90,6 +90,7 @@ import { TIGER_INFO, TigerSpinner } from "../mammals/tiger.js";
 import { KOALA_INFO, KoalaSpinner } from "../mammals/koala.js";
 import { ORCA_INFO, OrcaSpinner } from "../mammals/orca.js";
 import { THREE_TOED_SLOTH_INFO, ThreeToedSlothSpinner } from "../mammals/three-toed-sloth.js";
+import { HORSE_INFO, HorseSpinner } from "../mammals/horse.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
@@ -100,6 +101,8 @@ import {
   SEVEN_SPOT_LADYBIRD_INFO,
   SevenSpotLadybirdSpinner,
 } from "../insects/seven-spot-ladybird.js";
+import { PRAYING_MANTIS_INFO, PrayingMantisSpinner } from "../insects/praying-mantis.js";
+import { LEAFCUTTER_ANT_INFO, LeafcutterAntSpinner } from "../insects/leafcutter-ant.js";
 import { HUMBOLDT_PENGUIN_INFO, HumboldtPenguinSpinner } from "../birds/humboldt-penguin.js";
 import { GRIFFON_VULTURE_INFO, GriffonVultureSpinner } from "../birds/griffon-vulture.js";
 import { GOSHAWK_INFO, GoshawkSpinner } from "../birds/goshawk.js";
@@ -110,10 +113,15 @@ import {
   RubyThroatedHummingbirdSpinner,
 } from "../birds/ruby-throated-hummingbird.js";
 import { INDIAN_PEAFOWL_INFO, IndianPeafowlSpinner } from "../birds/indian-peafowl.js";
+import {
+  SULPHUR_CRESTED_COCKATOO_INFO,
+  SulphurCrestedCockatooSpinner,
+} from "../birds/sulphur-crested-cockatoo.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
 import { GREAT_WHITE_SHARK_INFO, GreatWhiteSharkSpinner } from "../fishes/great-white-shark.js";
+import { REEF_MANTA_RAY_INFO, ReefMantaRaySpinner } from "../fishes/reef-manta-ray.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 import { MOON_JELLYFISH_INFO, MoonJellyfishSpinner } from "../jellyfishes/moon-jellyfish.js";
@@ -172,6 +180,7 @@ export const SPECIES = [
   KOALA_INFO,
   ORCA_INFO,
   THREE_TOED_SLOTH_INFO,
+  HORSE_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
   ASIAN_SWALLOWTAIL_INFO,
@@ -179,6 +188,8 @@ export const SPECIES = [
   RED_RUNNER_ROACH_INFO,
   HONEY_BEE_INFO,
   SEVEN_SPOT_LADYBIRD_INFO,
+  PRAYING_MANTIS_INFO,
+  LEAFCUTTER_ANT_INFO,
   HUMBOLDT_PENGUIN_INFO,
   GRIFFON_VULTURE_INFO,
   GOSHAWK_INFO,
@@ -186,10 +197,12 @@ export const SPECIES = [
   AMERICAN_FLAMINGO_INFO,
   RUBY_THROATED_HUMMINGBIRD_INFO,
   INDIAN_PEAFOWL_INFO,
+  SULPHUR_CRESTED_COCKATOO_INFO,
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   SEAHORSE_INFO,
   GREAT_WHITE_SHARK_INFO,
+  REEF_MANTA_RAY_INFO,
   EARTH_TIGER_INFO,
   COMMON_OCTOPUS_INFO,
   MOON_JELLYFISH_INFO,
@@ -254,6 +267,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   koala: KoalaSpinner as AnySpinner,
   orca: OrcaSpinner as AnySpinner,
   "three-toed-sloth": ThreeToedSlothSpinner as AnySpinner,
+  horse: HorseSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,
@@ -261,6 +275,8 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "red-runner-roach": RedRunnerRoachSpinner as AnySpinner,
   "honey-bee": HoneyBeeSpinner as AnySpinner,
   "seven-spot-ladybird": SevenSpotLadybirdSpinner as AnySpinner,
+  "praying-mantis": PrayingMantisSpinner as AnySpinner,
+  "leafcutter-ant": LeafcutterAntSpinner as AnySpinner,
   "humboldt-penguin": HumboldtPenguinSpinner as AnySpinner,
   "griffon-vulture": GriffonVultureSpinner as AnySpinner,
   goshawk: GoshawkSpinner as AnySpinner,
@@ -268,10 +284,12 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "american-flamingo": AmericanFlamingoSpinner as AnySpinner,
   "ruby-throated-hummingbird": RubyThroatedHummingbirdSpinner as AnySpinner,
   "indian-peafowl": IndianPeafowlSpinner as AnySpinner,
+  "sulphur-crested-cockatoo": SulphurCrestedCockatooSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   seahorse: SeahorseSpinner as AnySpinner,
   "great-white-shark": GreatWhiteSharkSpinner as AnySpinner,
+  "reef-manta-ray": ReefMantaRaySpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
   "common-octopus": CommonOctopusSpinner as AnySpinner,
   "moon-jellyfish": MoonJellyfishSpinner as AnySpinner,
