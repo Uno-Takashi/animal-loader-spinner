@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROUPS } from "../src/core/groups";
 import { SPECIES } from "../src/registry/all";
+import { speciesDocsId } from "../src/stories/speciesDocs";
 
 // The catalog pages of the species (specs/001-spinner-core, FR-021 and SC-010).
 //
@@ -28,6 +29,9 @@ describe("Species stories", () => {
       const source = readFileSync(file, "utf8");
 
       expect(source).toContain(`title: "${pascal(group)}/${name}"`);
+      // The page the Gallery links to
+      expect(source).toContain('tags: ["autodocs"]');
+      expect(speciesDocsId(species)).toBe(`${group}-${name.toLowerCase()}--docs`);
       for (const story of ["Playground", "Mono", "Showcase", "Behaviors"]) {
         expect(source, story).toMatch(new RegExp(`^export const ${story}\\b`, "m"));
       }

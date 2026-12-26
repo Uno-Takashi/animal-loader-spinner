@@ -7,6 +7,10 @@ import { speciesTexts } from "./speciesTexts.js";
 
 const SPEC_URL = "https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs";
 
+/** The id of a species' Docs page, which Storybook makes from the title in its story file. */
+export const speciesDocsId = ({ group, id }: SpeciesInfo) =>
+  `${group}-${id.replaceAll("-", "")}--docs`;
+
 /**
  * The description of a species at the top of its Docs page, in one language. Built from the species
  * metadata. The scientific name and the identifiers are the same in every language.
