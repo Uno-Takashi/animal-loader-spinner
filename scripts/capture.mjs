@@ -327,7 +327,8 @@ try {
         }
         if (values.sheet) frames.push(await frame(spinner, `${t}s`));
       }
-      if (values.sheet && !values["reduced-motion"]) {
+      if (!values.sheet) continue;
+      if (!values["reduced-motion"]) {
         await stillPage.emulateMedia({ reducedMotion: "reduce" });
         await seek(stillPage, 0);
         frames.push(await frame(spinner, "reduced motion"));
