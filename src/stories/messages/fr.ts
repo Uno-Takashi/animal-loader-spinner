@@ -55,6 +55,8 @@ export const fr: Messages = {
     behavior: "Comportement (le type d’animation). Les noms disponibles varient selon l’espèce.",
     morph:
       "Morph (une variété de couleur et de motif). Les noms disponibles varient selon l’espèce.",
+    page: "Page de la liste. La première est la page 1.",
+    perPage: "Nombre d’espèces par page.",
   },
   core: [
     "Tous les spinners acceptent les mêmes props. Vous pouvez les essayer ici sur un dessin d’exemple qui ne dépend d’aucune espèce (un œuf, qui n’est pas publié).",
@@ -74,5 +76,8 @@ export const fr: Messages = {
   mono: "mono",
   light: "clair",
   dark: "sombre",
+  pages: "Pages",
+  previousPage: "Précédent",
+  nextPage: "Suivant",
   colon: " : ",
 };

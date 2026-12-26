@@ -52,6 +52,8 @@ export const ja: Messages = {
     label: "支援技術が読み上げるラベルです。",
     behavior: "動きの種類です。選べる名前は種ごとに異なります。",
     morph: "モルフ（色と模様の品種）です。選べる名前は種ごとに異なります。",
+    page: "一覧のページです。最初のページは 1 です。",
+    perPage: "1 ページに表示する種の数です。",
   },
   core: [
     "どのスピナーも同じ props を受け取ります。ここでは、特定の種によらない見本の絵（卵。パッケージには含まれません）で試せます。",
@@ -71,5 +73,8 @@ export const ja: Messages = {
   mono: "モノクロ",
   light: "明るい背景",
   dark: "暗い背景",
+  pages: "ページ",
+  previousPage: "前へ",
+  nextPage: "次へ",
   colon: "：",
 };

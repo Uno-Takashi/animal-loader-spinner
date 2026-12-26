@@ -54,6 +54,8 @@ export const ptBR: Messages = {
     label: "Rótulo lido por tecnologias assistivas.",
     behavior: "Comportamento (o tipo de animação). Cada espécie tem seus próprios nomes.",
     morph: "Morfo (uma variedade de cor e padrão). Cada espécie tem seus próprios nomes.",
+    page: "Página da lista. A primeira é a 1.",
+    perPage: "Número de espécies por página.",
   },
   core: [
     "Todos os spinners aceitam as mesmas props. Aqui você pode experimentá-las com um desenho de exemplo que não depende de nenhuma espécie (um ovo, que não faz parte do pacote publicado).",
@@ -73,5 +75,8 @@ export const ptBR: Messages = {
   mono: "monocromático",
   light: "claro",
   dark: "escuro",
+  pages: "Páginas",
+  previousPage: "Anterior",
+  nextPage: "Próxima",
   colon: ": ",
 };

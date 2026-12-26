@@ -146,7 +146,7 @@ again when `maintenance` already asked for this very version.
    # container
    GATES_LOG_DIR=.captures/release-pr/gates .claude/skills/open-pull-request/scripts/gates.sh
    pnpm run check:pack                        # read the file list: only what is meant to ship
-   pnpm run capture --story gallery--all-species --out .captures/release-pr --name gallery --no-video --viewport 1280x800
+   pnpm run capture --story gallery--all-species --args perPage:999 --out .captures/release-pr --name gallery --no-video --viewport 1280x800
    ```
 
    No `FAIL`; only gitleaks and CodeQL may be `SKIP`.

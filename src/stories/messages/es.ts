@@ -54,6 +54,8 @@ export const es: Messages = {
     label: "Etiqueta que leen las tecnologías de asistencia.",
     behavior: "Comportamiento (el tipo de animación). Cada especie tiene sus propios nombres.",
     morph: "Morfo (una variedad de color y patrón). Cada especie tiene sus propios nombres.",
+    page: "Página de la lista. La primera es la 1.",
+    perPage: "Número de especies por página.",
   },
   core: [
     "Todos los spinners aceptan las mismas props. Aquí puedes probarlas con un dibujo de ejemplo que no depende de ninguna especie (un huevo, que no se publica en el paquete).",
@@ -73,5 +75,8 @@ export const es: Messages = {
   mono: "monocromo",
   light: "claro",
   dark: "oscuro",
+  pages: "Páginas",
+  previousPage: "Anterior",
+  nextPage: "Siguiente",
   colon: ": ",
 };

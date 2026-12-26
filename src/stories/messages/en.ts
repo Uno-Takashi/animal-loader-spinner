@@ -56,6 +56,8 @@ export const en = {
     label: "Label read by assistive technology.",
     behavior: "Behavior (the kind of animation). Each species has its own names.",
     morph: "Morph (a color and pattern variety). Each species has its own names.",
+    page: "The page of the list. The first is 1.",
+    perPage: "How many species a page has.",
   },
   core: [
     "Every spinner accepts the same props. Here you can try them with sample artwork that does not depend on any species (an egg, which is not published).",
@@ -75,6 +77,9 @@ export const en = {
   mono: "mono",
   light: "light",
   dark: "dark",
+  pages: "Pages",
+  previousPage: "Previous",
+  nextPage: "Next",
   /** Between a name and what it says. */
   colon: ": ",
 };

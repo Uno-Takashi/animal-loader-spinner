@@ -287,7 +287,7 @@ prints while it is loaded, when the outer element is not a status, when the READ
 floor, when a pinned version is younger than the release-age rule allows, and when the rule is missing.
 
 **The README's picture**: `docs/images/gallery.png`, captured from the built catalog
-(`pnpm run capture --story gallery--all-species --out docs/images --name gallery --no-video --viewport 1280x800`)
+(`pnpm run capture --story gallery--all-species --args perPage:999 --out docs/images --name gallery --no-video --viewport 1280x800`)
 and referenced as `https://raw.githubusercontent.com/Uno-Takashi/animal-loader-spinner/main/docs/images/gallery.png`.
 The registry's page shows the README of the published version and does not hold the repository's files, so
 the picture needs a URL that stays valid; a file on `main` does as long as it is not moved. It is one PNG of

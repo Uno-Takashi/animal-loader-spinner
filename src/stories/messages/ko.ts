@@ -52,6 +52,8 @@ export const ko: Messages = {
     label: "보조 기술이 읽어 주는 레이블입니다.",
     behavior: "동작(애니메이션의 종류)입니다. 선택할 수 있는 이름은 종마다 다릅니다.",
     morph: "모프(색과 무늬의 변이)입니다. 선택할 수 있는 이름은 종마다 다릅니다.",
+    page: "목록의 페이지입니다. 첫 페이지는 1입니다.",
+    perPage: "한 페이지에 표시할 종의 수입니다.",
   },
   core: [
     "모든 스피너는 같은 props를 받습니다. 여기서는 특정 종과 관계없는 견본 그림(알. 패키지에는 포함되지 않습니다)으로 props를 시험해 볼 수 있습니다.",
@@ -71,5 +73,8 @@ export const ko: Messages = {
   mono: "단색",
   light: "밝은 배경",
   dark: "어두운 배경",
+  pages: "페이지",
+  previousPage: "이전",
+  nextPage: "다음",
   colon: ": ",
 };

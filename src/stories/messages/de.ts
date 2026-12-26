@@ -54,6 +54,8 @@ export const de: Messages = {
     label: "Beschriftung, die assistive Technologien vorlesen.",
     behavior: "Verhaltensweise (die Art der Animation). Jede Tierart hat eigene Namen.",
     morph: "Morphe (eine Farb- und Zeichnungsvariante). Jede Tierart hat eigene Namen.",
+    page: "Seite der Liste. Die erste ist 1.",
+    perPage: "Anzahl der Arten pro Seite.",
   },
   core: [
     "Alle Spinner nehmen dieselben Props entgegen. Hier lassen sie sich an einer Beispielgrafik ausprobieren, die von keiner Tierart abhängt (ein Ei, das nicht veröffentlicht wird).",
@@ -73,5 +75,8 @@ export const de: Messages = {
   mono: "einfarbig",
   light: "hell",
   dark: "dunkel",
+  pages: "Seiten",
+  previousPage: "Zurück",
+  nextPage: "Weiter",
   colon: ": ",
 };

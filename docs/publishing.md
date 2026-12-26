@@ -387,5 +387,5 @@ with every species, which `homepage` in `package.json` and the README's first li
 
   ```bash
   pnpm run build-storybook
-  pnpm run capture --story gallery--all-species --out docs/images --name gallery --no-video --viewport 1280x800
+  pnpm run capture --story gallery--all-species --args perPage:999 --out docs/images --name gallery --no-video --viewport 1280x800
   ```

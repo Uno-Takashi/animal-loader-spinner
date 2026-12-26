@@ -247,7 +247,7 @@ mono, and that the species descriptions are there.
 **Acceptance Scenarios**:
 
 1. **Given** the published catalog, **When** it is opened, **Then** the spinners of every species are listed
-   in motion.
+   in motion, 30 to a page, and the buttons above and below the list lead to the other pages.
 2. **Given** one species' page in the catalog, **When** the display variant, size, speed or color is changed,
    **Then** the spinner reflects it on the spot.
 3. **Given** one species' page in the catalog, **When** the description is read, **Then** it gives the
@@ -468,7 +468,8 @@ compare them with what is meant to ship.
 - **FR-020**: The library MUST NOT have any runtime dependency other than React.
 - **FR-021**: A catalog where the spinners of every species can be compared in color and mono, tried with
   different options, and read about in the species descriptions MUST be published at a URL anyone can open.
-  When `main` is updated, the catalog MUST also be updated automatically.
+  When `main` is updated, the catalog MUST also be updated automatically. The list of every species MUST show at
+  most 30 at a time (all of them moving at once slow the browser down), and a link MUST open the page its sender saw.
 - **FR-022**: Type information (the options that can be specified and their values) MUST be bundled.
 - **FR-030**: The bundled type information MUST resolve for a TypeScript consumer under each of the module
   resolution modes `bundler`, `node16` and `nodenext`, with the checking of library types turned on: the
