@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
+import { useArgs } from "storybook/preview-api";
 import { AnimalSpinner, SPECIES } from "../registry/all.js";
 import { useCatalog } from "./catalog.js";
 import { speciesTexts } from "./speciesTexts.js";
 import { DARK, LIGHT, paint } from "./theme.js";
 
-// Lays out every available species in color and mono. It is built from the species metadata
-// (SPECIES), so it grows automatically when a species is added.
+// Lays out every available species in color and mono, a page at a time: all of them moving at once are too
+// much for a browser. It is built from the species metadata (SPECIES), so it grows automatically when a
+// species is added.
 
 const GRID: CSSProperties = {
   display: "grid",
@@ -25,13 +27,76 @@ const PAIR: CSSProperties = { display: "grid", gridTemplateColumns: "1fr 1fr" };
 
 const CELL: CSSProperties = { display: "grid", placeItems: "center", padding: 16 };
 
-function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: number }) {
-  const { locale, page, t } = useCatalog();
-  const line = `1px solid ${page.line}`;
+const PAGES: CSSProperties = {
+  gridColumn: "1 / -1",
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  fontSize: 14,
+};
+
+interface GalleryProps {
+  size: number;
+  speedMultiplier: number;
+  /** The first is 1. One past the end shows the last. */
+  page: number;
+  perPage: number;
+  onPage?: (page: number) => void;
+}
+
+function Gallery({ size, speedMultiplier, page: asked, perPage, onPage }: GalleryProps) {
+  const { locale, page: colors, t } = useCatalog();
+  const line = `1px solid ${colors.line}`;
+  const length = Math.max(1, Math.floor(perPage) || 1);
+  const last = Math.ceil(SPECIES.length / length);
+  const page = Math.min(last, Math.max(1, Math.floor(asked) || 1));
+  const from = (page - 1) * length;
+  const shown = SPECIES.slice(from, from + length);
+
+  const button = (to: number, text: string | number) => (
+    <button
+      key={text}
+      type="button"
+      disabled={to < 1 || to > last}
+      aria-current={to === page ? "page" : undefined}
+      onClick={() => onPage?.(to)}
+      style={{
+        ...paint(colors),
+        ...(to === page && { background: colors.color, color: colors.background }),
+        border: line,
+        borderRadius: 6,
+        padding: "6px 12px",
+        font: "inherit",
+        cursor: "pointer",
+        opacity: to < 1 || to > last ? 0.4 : 1,
+      }}
+    >
+      {text}
+    </button>
+  );
+  const pages = last > 1 && (
+    <>
+      {button(page - 1, t.previousPage)}
+      {Array.from({ length: last }, (_, i) => button(i + 1, i + 1))}
+      {button(page + 1, t.nextPage)}
+      <span>
+        {from + 1}–{from + shown.length} / {SPECIES.length}
+      </span>
+    </>
+  );
+
   return (
-    <div style={{ ...GRID, ...paint(page), minHeight: "100vh", boxSizing: "border-box" }}>
-      {SPECIES.map((species) => ({ species, texts: speciesTexts(locale, species) })).map(
-        ({ species, texts }) => (
+    <div style={{ ...GRID, ...paint(colors), minHeight: "100vh", boxSizing: "border-box" }}>
+      {pages && (
+        <nav aria-label={t.pages} style={PAGES}>
+          {pages}
+        </nav>
+      )}
+      {shown
+        .map((species) => ({ species, texts: speciesTexts(locale, species) }))
+        .map(({ species, texts }) => (
           <section key={species.id} style={{ ...CARD, border: line }}>
             <div style={PAIR}>
               <div style={{ ...CELL, ...paint(LIGHT) }}>
@@ -66,8 +131,9 @@ function Gallery({ size, speedMultiplier }: { size: number; speedMultiplier: num
               </p>
             </div>
           </section>
-        ),
-      )}
+        ))}
+      {/* Not a second landmark of the same name */}
+      {pages && <div style={PAGES}>{pages}</div>}
     </div>
   );
 }
@@ -79,8 +145,20 @@ const meta = {
   argTypes: {
     size: { control: { type: "range", min: 16, max: 200, step: 4 } },
     speedMultiplier: { control: { type: "range", min: 0.25, max: 3, step: 0.25 } },
+    page: { control: { type: "number", min: 1 } },
+    perPage: { control: { type: "number", min: 1 } },
+    onPage: { table: { disable: true } },
   },
-  args: { size: 120, speedMultiplier: 1 },
+  args: { size: 120, speedMultiplier: 1, page: 1, perPage: 30 },
+  // The page is an arg, so that it is in the URL and in the controls.
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<GalleryProps>();
+    const onPage = (page: number) => {
+      updateArgs({ page });
+      window.scrollTo(0, 0);
+    };
+    return <Gallery {...args} onPage={onPage} />;
+  },
 } satisfies Meta<typeof Gallery>;
 
 export default meta;

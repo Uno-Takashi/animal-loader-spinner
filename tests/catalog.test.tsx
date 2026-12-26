@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GROUPS } from "../src/core/groups";
@@ -222,7 +222,7 @@ describe("The languages of the catalog", () => {
     const Gallery = gallery.component;
     const { container } = render(
       <CatalogProvider globals={{ locale }}>
-        <Gallery {...gallery.args} {...AllSpecies.args} />
+        <Gallery {...gallery.args} {...AllSpecies.args} perPage={species.length} />
       </CatalogProvider>,
     );
     const names = [...container.querySelectorAll("h2")].map((heading) => heading.textContent);
@@ -230,6 +230,55 @@ describe("The languages of the catalog", () => {
     const captions = [...container.querySelectorAll("p")].map((p) => p.textContent).join("\n");
     expect(captions).not.toMatch(SCRIPT[locale].not);
     for (const { scientificName } of species) expect(captions).toContain(scientificName);
+  });
+
+  describe("The pages of the Gallery", () => {
+    const Gallery = gallery.component;
+    const open = (page: number, onPage = vi.fn(), perPage = gallery.args.perPage) => {
+      system(false);
+      cleanup();
+      const { container } = render(<Gallery {...gallery.args} {...{ page, perPage, onPage }} />);
+      return [...container.querySelectorAll("h2")].map((heading) => heading.textContent);
+    };
+    const last = Math.ceil(species.length / gallery.args.perPage);
+
+    it("have at most 30 species each, and together every species once, in order", () => {
+      const pages = Array.from({ length: last }, (_, i) => open(i + 1));
+      for (const page of pages) {
+        expect(page.length).toBeGreaterThan(0);
+        expect(page.length).toBeLessThanOrEqual(30);
+      }
+      expect(pages.flat()).toEqual(species.map((s) => s.nameEn));
+    });
+
+    it("are changed with the buttons, above and below the list", () => {
+      const onPage = vi.fn();
+      open(2, onPage);
+      expect(screen.getAllByRole("navigation", { name: "Pages" })).toHaveLength(1);
+      expect(screen.getAllByRole("button", { current: "page" })).toHaveLength(2);
+      for (const current of screen.getAllByRole("button", { current: "page" }))
+        expect(current.textContent).toBe("2");
+      for (const name of ["Previous", "Next", String(last)])
+        for (const button of screen.getAllByRole("button", { name })) fireEvent.click(button);
+      expect(onPage.mock.calls.flat()).toEqual([1, 1, 3, 3, last, last]);
+    });
+
+    it("end at the first and the last, whatever is asked for", () => {
+      const [first, end] = [open(1), open(last)];
+      const disabled = () =>
+        screen
+          .getAllByRole<HTMLButtonElement>("button")
+          .flatMap((b) => (b.disabled ? [b.textContent] : []));
+      expect(disabled()).toEqual(["Next", "Next"]);
+      expect(open(last + 1)).toEqual(end);
+      for (const page of [0, -1, Number.NaN]) expect(open(page)).toEqual(first);
+      expect(disabled()).toEqual(["Previous", "Previous"]);
+    });
+
+    it("have no buttons when one page is enough", () => {
+      expect(open(1, vi.fn(), species.length)).toHaveLength(species.length);
+      expect(screen.queryAllByRole("button")).toEqual([]);
+    });
   });
 });
 

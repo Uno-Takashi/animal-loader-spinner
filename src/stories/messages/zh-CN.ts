@@ -49,6 +49,8 @@ export const zhCN: Messages = {
     label: "供辅助技术朗读的标签。",
     behavior: "动作（动画的种类）。可选名称因物种而异。",
     morph: "品系（颜色和花纹的类型）。可选名称因物种而异。",
+    page: "列表的页码，第一页为 1。",
+    perPage: "每页显示的物种数量。",
   },
   core: [
     "所有加载动画都接受相同的 props。这里用一个不属于任何物种的示例图形（一枚蛋，不随包发布）供你试用。",
@@ -68,5 +70,8 @@ export const zhCN: Messages = {
   mono: "单色",
   light: "浅色背景",
   dark: "深色背景",
+  pages: "分页",
+  previousPage: "上一页",
+  nextPage: "下一页",
   colon: "：",
 };

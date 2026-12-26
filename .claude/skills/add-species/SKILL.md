@@ -471,7 +471,7 @@ pnpm run registry        # regenerates src/index.ts, src/<group>.ts, src/registr
 pnpm run test            # the species list, generic component and story file tests must pass with the new species
 ```
 
-Look at the new species in the Gallery at a small size too: `gallery--small`.
+Look at the new species in the Gallery at a small size too: `gallery--small` (`--args perPage:999` for every species on one page).
 
 The file of a species is in the package from the PR that adds it; its name is in the lists when it is registered.
 A release refuses to run in between (`pnpm run registry:check --all`). In the PR that registers
