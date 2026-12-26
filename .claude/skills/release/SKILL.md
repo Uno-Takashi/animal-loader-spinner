@@ -168,7 +168,7 @@ again when `maintenance` already asked for this very version.
    ```bash
    # host
    gh run list --commit "$(git rev-parse HEAD)" --json workflowName,status,conclusion --jq '.[] | [.workflowName, .status, .conclusion] | @tsv'
-   curl -s -o /dev/null -m 20 -w '%{http_code}\n' https://uno-takashi.github.io/animal-loader-spinner/      # 200
+   curl -s -o /dev/null -m 20 -w '%{http_code}\n' https://animal-loader-spinner.u-not.app/      # 200
    ```
 
 Merge nothing else until the tag is pushed.

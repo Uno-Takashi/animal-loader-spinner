@@ -71,7 +71,7 @@ What the first release, 0.1.0, will contain.
   `nodenext`, and with `@types/react` 18.2.6 or later.
 - **ES modules**. `import` works everywhere, and `require` works on runtimes that can require
   an ES module.
-- **The catalog** at <https://uno-takashi.github.io/animal-loader-spinner/>: every species in motion, in color
+- **The catalog** at <https://animal-loader-spinner.u-not.app/>: every species in motion, in color
   and mono, with its behaviors and morphs side by side and controls for each prop.
 
 [Unreleased]: https://github.com/Uno-Takashi/animal-loader-spinner/commits/main

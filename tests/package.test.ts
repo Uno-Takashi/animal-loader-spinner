@@ -63,7 +63,7 @@ describe("package.json as the registry reads it (FR-033)", () => {
   const REPOSITORY = "https://github.com/Uno-Takashi/animal-loader-spinner";
 
   it("says where the catalog, the issues and the source are", () => {
-    expect(pkg.homepage).toBe("https://uno-takashi.github.io/animal-loader-spinner/");
+    expect(pkg.homepage).toBe("https://animal-loader-spinner.u-not.app/");
     expect(pkg.bugs).toEqual({ url: `${REPOSITORY}/issues` });
     // npm compares this with the GitHub repository, case-sensitively, when a version is published
     // from the workflow (trusted publishing and provenance). `git+` and `.git` are the form publint

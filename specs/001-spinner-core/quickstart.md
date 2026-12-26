@@ -50,7 +50,7 @@ Expected: in "Gallery", every species is moving in color and in mono. On each sp
 `variant`, `size`, `speedMultiplier`, `color`, `secondaryColor`, `label`, `behavior` and `morph` can be operated, and the species description
 (Japanese name, scientific name, behavior) can be read.
 
-Published at: <https://uno-takashi.github.io/animal-loader-spinner/> (`Storybook / Deploy` updates it on a push to
+Published at: <https://animal-loader-spinner.u-not.app/> (`Storybook / Deploy` updates it on a push to
 `main`).
 
 ## 4. Checking the appearance, and the images and videos attached to PRs
