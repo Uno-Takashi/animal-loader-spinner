@@ -65,6 +65,7 @@ import { sevenSpotLadybird } from "./seven-spot-ladybird.js";
 import { prayingMantis } from "./praying-mantis.js";
 import { leafcutterAnt } from "./leafcutter-ant.js";
 import { emperorDragonfly } from "./emperor-dragonfly.js";
+import { orangeOakleaf } from "./orange-oakleaf.js";
 import { humboldtPenguin } from "./humboldt-penguin.js";
 import { griffonVulture } from "./griffon-vulture.js";
 import { goshawk } from "./goshawk.js";
@@ -155,6 +156,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["praying-mantis", prayingMantis],
   ["leafcutter-ant", leafcutterAnt],
   ["emperor-dragonfly", emperorDragonfly],
+  ["orange-oakleaf", orangeOakleaf],
   ["humboldt-penguin", humboldtPenguin],
   ["griffon-vulture", griffonVulture],
   ["goshawk", goshawk],
