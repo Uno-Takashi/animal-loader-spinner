@@ -17,5 +17,6 @@
   // `.storybook` needs the pattern: a name with a dot in it is read as a file. `scripts` is left out: it
   // is JavaScript, which is not type-checked, and scripts/consumer/ is copied into throwaway projects
   // and type-checked there, against the packed package (scripts/check-consumer.mjs).
+  // scripts/looks.ts is checked through its test.
   "include": ["src", "tests", "*.config.ts", ".storybook/**/*"]
 }

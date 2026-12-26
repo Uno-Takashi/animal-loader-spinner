@@ -170,6 +170,8 @@ W=<scratchpad>/pr                       # keep captures outside the repository (
 pnpm run build-storybook
 pnpm run capture --story reptiles-leopardgecko--showcase --out "$W"          # webm and png
 pnpm run capture --story reptiles-leopardgecko--showcase --out "$W" --no-video --at 0,1,2,3   # the pose at fixed times
+pnpm run capture --story reptiles-leopardgecko--playground --out "$W" --no-video --at 0,1,2 --sheet \
+  --args "" --args "variant:mono" --size 120,16   # looks compared in one picture, a row each (--help)
 pnpm run capture --story reptiles-leopardgecko--showcase --out "$W" --name reduced --reduced-motion
 pnpm run capture --story gallery--all-species --out "$W" --globals "locale:ja;scheme:dark"   # the toolbar of the catalog
 ```

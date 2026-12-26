@@ -1,6 +1,6 @@
 // Records and screenshots a Storybook story (images and videos attached to PRs; a visual check).
 // The options are in USAGE below, which --help prints.
-/* global document, requestAnimationFrame -- functions passed to page.evaluate run in the browser */
+/* global document, requestAnimationFrame, window -- functions passed to page.evaluate run in the browser */
 import {
   createReadStream,
   existsSync,
@@ -13,6 +13,8 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
+import { DARK, LIGHT } from "../src/stories/theme.ts";
+import { ignored, pairs, sheetLooks } from "./looks.ts";
 import { staleReason } from "./stale.mjs";
 
 const USAGE = `Usage:
@@ -26,10 +28,14 @@ const USAGE = `Usage:
   --seconds <s>        Length of the recording (default 6)
   --viewport <WxH>     Viewport (default 640x640, the size of the Showcase)
   --at <s,s,...>       Also take stills with the animation paused at each time (<name>-t<s>.png)
-  --sheet              With --at: also put the first spinner at every one of those times in one
-                       picture, the time under each (<name>-sheet.png)
+  --sheet              With --at: also put the first spinner at every one of those times, and its
+                       reduced-motion pose, in one picture (<name>-sheet.png). Repeat --args or
+                       --globals to compare: each combination is a row. A spinner of 48 px or less is
+                       also shown enlarged, and one with variant:mono in --args gets the color of the
+                       page as secondaryColor. The other files show the first combination
+  --size <px,px,...>   With --sheet: every row at each of these sizes (a --playground story)
   --args <k:v;k:v>     Story args (the args of the Storybook URL, e.g.
-                       behavior:tongue-flick;morph:albino)
+                       behavior:tongue-flick;morph:albino). "" for the args of the story
   --globals <k:v;k:v>  The toolbar of the catalog (the globals of the Storybook URL, e.g.
                        locale:ja;scheme:dark)
   --reduced-motion     Capture with reduced motion (prefers-reduced-motion) enabled
@@ -60,8 +66,9 @@ function readOptions() {
         viewport: { type: "string", default: "640x640" },
         at: { type: "string", default: "" },
         sheet: { type: "boolean", default: false },
-        args: { type: "string" },
-        globals: { type: "string" },
+        size: { type: "string" },
+        args: { type: "string", multiple: true, default: [""] },
+        globals: { type: "string", multiple: true, default: [""] },
         "reduced-motion": { type: "boolean", default: false },
         "no-video": { type: "boolean", default: false },
         static: { type: "string" },
@@ -97,6 +104,35 @@ if (times.some((t) => !Number.isFinite(t) || t < 0)) {
 }
 
 if (values.sheet && times.length === 0) usageError("--sheet needs the times in --at");
+if (
+  !values.sheet &&
+  (values.args.length > 1 || values.globals.length > 1 || values.size !== undefined)
+) {
+  usageError("--size, and more than one --args or --globals, need --sheet");
+}
+
+for (const option of ["args", "globals"]) {
+  for (const text of values[option]) {
+    if (text.split(";").some((pair) => pair.trim() !== "" && !/^[^:]+:./.test(pair))) {
+      usageError(`--${option} ${text}: expected <name>:<value> pairs separated by semicolons`);
+    }
+  }
+}
+const sizes = values.size?.split(",") ?? [""];
+if (values.size !== undefined && sizes.some((size) => !/^[1-9]\d*$/.test(size))) {
+  usageError(`--size ${values.size}: expected pixels separated by commas, such as 160,32,16`);
+}
+if (values.size && values.args.some((args) => pairs(args).some(([key]) => key === "size"))) {
+  usageError("Give the size in --size or in --args, not in both");
+}
+
+// What is captured: one combination, or with --sheet a row for each.
+const looks = values.sheet
+  ? sheetLooks(
+      { args: values.args, globals: values.globals, sizes },
+      { light: LIGHT.background, dark: DARK.background },
+    )
+  : [{ args: values.args[0], globals: values.globals[0] }];
 
 const built = values.static ?? "storybook-static";
 const stale = staleReason({
@@ -163,9 +199,63 @@ const server = createServer((req, res) => {
   createReadStream(file).pipe(res);
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const url = `http://127.0.0.1:${server.address().port}/iframe.html?id=${values.story}&viewMode=story${
-  values.args ? `&args=${encodeURIComponent(values.args)}` : ""
-}${values.globals ? `&globals=${encodeURIComponent(values.globals)}` : ""}`;
+const url = ({ args, globals }) =>
+  `http://127.0.0.1:${server.address().port}/iframe.html?id=${values.story}&viewMode=story${
+    args ? `&args=${encodeURIComponent(args)}` : ""
+  }${globals ? `&globals=${encodeURIComponent(globals)}` : ""}`;
+
+/** Input that only the page can tell is wrong. */
+class InputError extends Error {}
+
+/** Opens the story and waits for its first spinner, which it returns. */
+async function open(page, look) {
+  await page.goto(url(look));
+  const spinner = page.locator(".animal-loader-spinner").first();
+  await spinner.waitFor({ state: "visible", timeout: 30_000 });
+  const known = await page.evaluate(() => {
+    const { currentRender, storyStoreValue: store } = window.__STORYBOOK_PREVIEW__;
+    const { id, argTypes } = currentRender.story;
+    const { globalTypes } = store.projectAnnotations;
+    const describe = (names, current, optionsOf) =>
+      Object.fromEntries(
+        names.map((name) => [
+          name,
+          { value: String(current[name]), options: optionsOf(name)?.map(String) },
+        ]),
+      );
+    const globals = store.userGlobals.get();
+    return {
+      args: describe(Object.keys(argTypes), store.args.get(id), (name) => argTypes[name].options),
+      globals: describe(Object.keys(globals), globals, (name) =>
+        globalTypes[name]?.toolbar?.items.map((item) => item.value),
+      ),
+    };
+  });
+  const problem =
+    ignored("args", look.args, known.args) ?? ignored("globals", look.globals, known.globals);
+  if (problem) throw new InputError(problem);
+  return spinner;
+}
+
+/** Stops every animation of the page at a time, and waits until that pose is painted. */
+const seek = (page, ms) =>
+  page.evaluate(async (time) => {
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      if (time !== null) animation.currentTime = time;
+    }
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  }, ms);
+
+/** A frame of the sheet. A small spinner is also shown enlarged, by a whole factor and unsmoothed. */
+async function frame(spinner, caption) {
+  const picture = (await spinner.screenshot()).toString("base64");
+  const { width: side } = await spinner.boundingBox();
+  const factor = Math.floor(96 / side);
+  const img = (scale) =>
+    `<img style="width:${side * scale}px" src="data:image/png;base64,${picture}">`;
+  return `<figure>${img(1)}${factor > 1 ? img(factor) : ""}<figcaption>${caption}</figcaption></figure>`;
+}
 
 const browser = await chromium.launch();
 try {
@@ -179,12 +269,7 @@ try {
   const video = page.video();
   let recorded = false;
   try {
-    await page.goto(url);
-    await page
-      .locator(".animal-loader-spinner")
-      .first()
-      .waitFor({ state: "visible", timeout: 30_000 });
-
+    await open(page, looks[0]);
     await page.waitForTimeout(1000);
     await page.screenshot({ path: join(out, `${name}.png`) });
     if (video) await page.waitForTimeout(Math.max(0, seconds - 1) * 1000);
@@ -205,55 +290,75 @@ try {
       reducedMotion: values["reduced-motion"] ? "reduce" : "no-preference",
     });
     const stillPage = await still.newPage();
-    await stillPage.goto(url);
-    await stillPage
-      .locator(".animal-loader-spinner")
-      .first()
-      .waitFor({ state: "visible", timeout: 30_000 });
-    // Let every animation start before the first still. Without this the first time in the list can be
-    // captured before the pause is painted when the motion is fast (the later times are unaffected).
-    await stillPage.waitForTimeout(400);
-    await stillPage.evaluate(async () => {
-      for (const animation of document.getAnimations()) animation.pause();
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    });
-    const sheet = [];
-    for (const t of times) {
-      await stillPage.evaluate(async (ms) => {
-        for (const animation of document.getAnimations()) {
-          animation.pause();
-          animation.currentTime = ms;
-        }
-        // Wait for the paused pose to be painted (otherwise the first shot can show the pose from
-        // before the pause).
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      }, t * 1000);
-      await stillPage.screenshot({ path: join(out, `${name}-t${t}.png`) });
+    const rows = [];
+    for (const look of looks) {
+      const spinner = await open(stillPage, look);
+      // Let every animation start before the first still. Without this the first time in the list can be
+      // captured before the pause is painted when the motion is fast (the later times are unaffected).
+      await stillPage.waitForTimeout(400);
+      await seek(stillPage, null);
       if (values.sheet) {
-        const picture = await stillPage.locator(".animal-loader-spinner").first().screenshot();
-        sheet.push(
-          `<figure><img src="data:image/png;base64,${picture.toString("base64")}"><figcaption>${t}s</figcaption></figure>`,
-        );
+        // A story such as the Showcase sets some props itself, and the label of the row would be wrong.
+        const drawn = {
+          ...(await spinner.evaluate((element) => ({ ...element.dataset }))),
+          size: String((await spinner.boundingBox()).width),
+        };
+        const other = pairs(look.args).find(([key, value]) => key in drawn && drawn[key] !== value);
+        if (other) {
+          throw new InputError(
+            `${values.story} draws its first spinner with ${other[0]} ${drawn[other[0]]}, not ${other[1]}. Use the --playground story`,
+          );
+        }
+        // Centered between two pixels, a small spinner would be blurred and a pixel too large.
+        await spinner.evaluate((element) => {
+          const { x, y } = element.getBoundingClientRect();
+          Object.assign(element.style, {
+            position: "relative",
+            left: `${Math.round(x) - x}px`,
+            top: `${Math.round(y) - y}px`,
+          });
+        });
       }
+      const frames = [];
+      for (const t of times) {
+        await seek(stillPage, t * 1000);
+        if (look === looks[0]) {
+          await stillPage.screenshot({ path: join(out, `${name}-t${t}.png`) });
+        }
+        if (values.sheet) frames.push(await frame(spinner, `${t}s`));
+      }
+      if (values.sheet && !values["reduced-motion"]) {
+        await stillPage.emulateMedia({ reducedMotion: "reduce" });
+        await seek(stillPage, 0);
+        frames.push(await frame(spinner, "reduced motion"));
+        await stillPage.emulateMedia({ reducedMotion: "no-preference" });
+      }
+      const label = look.label.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+      rows.push(`<h2>${label}</h2><div>${frames.join("")}</div>`);
     }
     if (values.sheet) {
-      await stillPage.setViewportSize({ width: 1000, height: 200 });
+      // Eight frames of 120 px side by side.
+      await stillPage.setViewportSize({ width: 1024, height: 200 });
       await stillPage.setContent(
-        `<style>body{margin:0;display:flex;flex-wrap:wrap;font:12px sans-serif}figure{margin:2px;border:1px solid #bbb}</style>${sheet.join("")}`,
+        `<style>body{margin:4px;font:12px sans-serif}h2{margin:8px 2px 2px;font-size:13px}div{display:flex;flex-wrap:wrap}figure{margin:2px;border:1px solid #bbb}img{image-rendering:pixelated;vertical-align:top}img+img{margin-left:4px}</style>${rows.join("")}`,
       );
       await stillPage.screenshot({ path: join(out, `${name}-sheet.png`), fullPage: true });
     }
     await still.close();
   }
+
+  const written = [
+    `${name}.png`,
+    ...(values["no-video"] ? [] : [`${name}.webm`]),
+    ...times.map((t) => `${name}-t${t}.png`),
+    ...(values.sheet ? [`${name}-sheet.png`] : []),
+  ];
+  console.log(`${out}/${written.join(" · ")}`);
+} catch (error) {
+  if (!(error instanceof InputError)) throw error;
+  console.error(error.message);
+  process.exitCode = 2;
 } finally {
   await browser.close();
   server.close();
 }
-
-const written = [
-  `${name}.png`,
-  ...(values["no-video"] ? [] : [`${name}.webm`]),
-  ...times.map((t) => `${name}-t${t}.png`),
-  ...(values.sheet ? [`${name}-sheet.png`] : []),
-];
-console.log(`${out}/${written.join(" · ")}`);
