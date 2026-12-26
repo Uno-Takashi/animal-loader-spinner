@@ -374,7 +374,7 @@ GATES_LOG_DIR=.maintenance/final .claude/skills/open-pull-request/scripts/gates.
 git rev-parse origin/main > .maintenance/verified-sha
 gh run list -R Uno-Takashi/animal-loader-spinner --branch main --limit 30 --json workflowName,status,conclusion,headSha \
   -q 'group_by(.workflowName)[] | .[0] | [.workflowName, .status, .conclusion, .headSha[0:7]] | @tsv'   # the latest run of each workflow
-curl -s -o /dev/null -m 20 -w '%{http_code}\n' https://uno-takashi.github.io/animal-loader-spinner/
+curl -s -o /dev/null -m 20 -w '%{http_code}\n' https://animal-loader-spinner.u-not.app/
 ```
 
 When `git rev-parse 'origin/main^{tree}'` equals `.maintenance/combined-tree` and nothing was merged after

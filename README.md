@@ -8,9 +8,9 @@ Animal-themed spinners (loading indicators) for React: reptiles, amphibians, mam
 and mono, and for each species you can pick a morph (a color and pattern variety) and a behavior (the kind of
 motion).
 
-[![Six of the species as the catalog shows them: each in color on a light background and in mono on a dark background, with its name and the behavior it performs](https://raw.githubusercontent.com/Uno-Takashi/animal-loader-spinner/main/docs/images/gallery.png)](https://uno-takashi.github.io/animal-loader-spinner/)
+[![Six of the species as the catalog shows them: each in color on a light background and in mono on a dark background, with its name and the behavior it performs](https://raw.githubusercontent.com/Uno-Takashi/animal-loader-spinner/main/docs/images/gallery.png)](https://animal-loader-spinner.u-not.app/)
 
-- Catalog (Storybook), with every species in motion: <https://uno-takashi.github.io/animal-loader-spinner/>
+- Catalog (Storybook), with every species in motion: <https://animal-loader-spinner.u-not.app/>
 - Changes per version: [CHANGELOG.md](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/CHANGELOG.md)
 - Status: `0.x`. The API can still change in a minor version; the changelog says when it does.
 
