@@ -136,6 +136,7 @@ import { REEF_MANTA_RAY_INFO, ReefMantaRaySpinner } from "../fishes/reef-manta-r
 import { WHALE_SHARK_INFO, WhaleSharkSpinner } from "../fishes/whale-shark.js";
 import { PORCUPINEFISH_INFO, PorcupinefishSpinner } from "../fishes/porcupinefish.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
+import { PEACOCK_SPIDER_INFO, PeacockSpiderSpinner } from "../arachnids/peacock-spider.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 import { GARDEN_SNAIL_INFO, GardenSnailSpinner } from "../mollusks/garden-snail.js";
 import { MOON_JELLYFISH_INFO, MoonJellyfishSpinner } from "../jellyfishes/moon-jellyfish.js";
@@ -228,6 +229,7 @@ export const SPECIES = [
   WHALE_SHARK_INFO,
   PORCUPINEFISH_INFO,
   EARTH_TIGER_INFO,
+  PEACOCK_SPIDER_INFO,
   COMMON_OCTOPUS_INFO,
   GARDEN_SNAIL_INFO,
   MOON_JELLYFISH_INFO,
@@ -326,6 +328,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "whale-shark": WhaleSharkSpinner as AnySpinner,
   porcupinefish: PorcupinefishSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
+  "peacock-spider": PeacockSpiderSpinner as AnySpinner,
   "common-octopus": CommonOctopusSpinner as AnySpinner,
   "garden-snail": GardenSnailSpinner as AnySpinner,
   "moon-jellyfish": MoonJellyfishSpinner as AnySpinner,

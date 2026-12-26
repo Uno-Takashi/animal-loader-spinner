@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 89. For behaviors and morphs, the first one is the default.
+Species available: 90. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -278,9 +278,10 @@ Import path: `animal-loader-spinner/fishes`, or `animal-loader-spinner/fishes/<i
 
 Import path: `animal-loader-spinner/arachnids`, or `animal-loader-spinner/arachnids/<id>` for one species.
 
-| Species                                                                                                                                                                 | Scientific name     | Component and id                       | Behaviors (`behavior`)                            | Morphs (`morph`)                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
-| [Earth tiger tarantula (cobalt blue)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/037-earth-tiger/spec.md)<br>アースタイガー（コバルトブルー） | _Melopoeus lividus_ | `EarthTigerSpinner`<br>`"earth-tiger"` | `emerge` (Emerge)<br>`dig` (Dig)<br>`walk` (Walk) | `normal` (Normal (female))<br>`mature-male` (Mature male) |
+| Species                                                                                                                                                                 | Scientific name     | Component and id                             | Behaviors (`behavior`)                                              | Morphs (`morph`)                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Earth tiger tarantula (cobalt blue)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/037-earth-tiger/spec.md)<br>アースタイガー（コバルトブルー） | _Melopoeus lividus_ | `EarthTigerSpinner`<br>`"earth-tiger"`       | `emerge` (Emerge)<br>`dig` (Dig)<br>`walk` (Walk)                   | `normal` (Normal (female))<br>`mature-male` (Mature male) |
+| [Peacock spider](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/090-peacock-spider/spec.md)<br>ピーコックスパイダー                               | _Maratus volans_    | `PeacockSpiderSpinner`<br>`"peacock-spider"` | `fan-dance` (Fan dance)<br>`fan-raise` (Fan raise)<br>`jump` (Jump) | `normal` (Normal (male))                                  |
 
 ### Mollusks
 
