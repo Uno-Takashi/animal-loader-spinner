@@ -186,6 +186,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [065-seahorse](../065-seahorse/spec.md)                                   | Common seahorse (クロウミウマ)                                         | _Hippocampus kuda_          | Hold on by the tail, Flick and suck in prey                           | 3      |
 | [068-ruby-throated-hummingbird](../068-ruby-throated-hummingbird/spec.md) | Ruby-throated hummingbird (ノドアカハチドリ)                           | _Archilochus colubris_      | Hovering at a flower, Keeping watch                                   | 2      |
 | [067-tiger](../067-tiger/spec.md)                                         | Tiger (トラ)                                                           | _Panthera tigris_           | Stalk, Swim                                                           | 3      |
+| [071-hermit-crab](../071-hermit-crab/spec.md)                             | Caribbean hermit crab (カリブオカヤドカリ)                             | _Coenobita clypeatus_       | Hide in its shell, Walk                                               | 2      |
 
 ---
 

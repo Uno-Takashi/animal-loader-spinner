@@ -113,6 +113,7 @@ import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 import { MOON_JELLYFISH_INFO, MoonJellyfishSpinner } from "../jellyfishes/moon-jellyfish.js";
+import { HERMIT_CRAB_INFO, HermitCrabSpinner } from "../crustaceans/hermit-crab.js";
 
 /** The metadata of every species, ordered by group, then by spec number. */
 export const SPECIES = [
@@ -184,6 +185,7 @@ export const SPECIES = [
   EARTH_TIGER_INFO,
   COMMON_OCTOPUS_INFO,
   MOON_JELLYFISH_INFO,
+  HERMIT_CRAB_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of every species. */
@@ -261,6 +263,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "earth-tiger": EarthTigerSpinner as AnySpinner,
   "common-octopus": CommonOctopusSpinner as AnySpinner,
   "moon-jellyfish": MoonJellyfishSpinner as AnySpinner,
+  "hermit-crab": HermitCrabSpinner as AnySpinner,
 };
 
 /**

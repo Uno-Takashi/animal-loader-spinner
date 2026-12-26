@@ -9,6 +9,7 @@
     "animation",
     "arachnid",
     "bird",
+    "crustacean",
     "css-animation",
     "fish",
     "gecko",
@@ -127,6 +128,14 @@
     "./jellyfishes/*": {
       "types": "./dist/jellyfishes/*.d.ts",
       "default": "./dist/jellyfishes/*.js"
+    },
+    "./crustaceans": {
+      "types": "./dist/crustaceans.d.ts",
+      "default": "./dist/crustaceans.js"
+    },
+    "./crustaceans/*": {
+      "types": "./dist/crustaceans/*.d.ts",
+      "default": "./dist/crustaceans/*.js"
     },
     "./package.json": "./package.json"
   },

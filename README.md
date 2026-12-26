@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 68. For behaviors and morphs, the first one is the default.
+Species available: 69. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -278,6 +278,14 @@ Import path: `animal-loader-spinner/jellyfishes`, or `animal-loader-spinner/jell
 | Species                                                                                                                         | Scientific name  | Component and id                             | Behaviors (`behavior`)           | Morphs (`morph`)                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------- |
 | [Moon jellyfish](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/066-moon-jellyfish/spec.md)<br>ミズクラゲ | _Aurelia aurita_ | `MoonJellyfishSpinner`<br>`"moon-jellyfish"` | `pulse` (Pulse)<br>`turn` (Turn) | `normal` (Normal)<br>`colorless` (Colorless)<br>`red` (Red)<br>`blue` (Blue) |
+
+### Crustaceans
+
+Import path: `animal-loader-spinner/crustaceans`, or `animal-loader-spinner/crustaceans/<id>` for one species.
+
+| Species                                                                                                                                     | Scientific name       | Component and id                       | Behaviors (`behavior`)                      | Morphs (`morph`)                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------- | ------------------------------------------- | ---------------------------------------- |
+| [Caribbean hermit crab](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/071-hermit-crab/spec.md)<br>カリブオカヤドカリ | _Coenobita clypeatus_ | `HermitCrabSpinner`<br>`"hermit-crab"` | `hide` (Hide in its shell)<br>`walk` (Walk) | `adult` (Adult)<br>`juvenile` (Juvenile) |
 
 <!-- species:end -->
 

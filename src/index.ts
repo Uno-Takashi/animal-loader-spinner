@@ -20,3 +20,4 @@ export * from "./fishes.js";
 export * from "./arachnids.js";
 export * from "./mollusks.js";
 export * from "./jellyfishes.js";
+export * from "./crustaceans.js";

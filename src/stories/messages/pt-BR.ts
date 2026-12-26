@@ -11,6 +11,7 @@ export const ptBR: Messages = {
     arachnids: "Aracnídeos",
     mollusks: "Moluscos",
     jellyfishes: "Águas-vivas",
+    crustaceans: "Crustáceos",
   },
   names: {
     Gallery: "Galeria",

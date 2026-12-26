@@ -36,6 +36,7 @@ What the first release, 0.1.0, will contain.
     ruby-throated hummingbird.
   - Fishes: spotted garden eel, ocellaris clownfish, common seahorse.
   - Arachnids: earth tiger tarantula (cobalt blue).
+  - Crustaceans: caribbean hermit crab.
   - Jellyfishes: moon jellyfish.
   - Mollusks: common octopus.
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the

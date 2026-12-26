@@ -11,6 +11,7 @@ export const ja: Messages = {
     arachnids: "クモ類",
     mollusks: "軟体動物",
     jellyfishes: "クラゲ類",
+    crustaceans: "甲殻類",
   },
   names: {
     Gallery: "ギャラリー",
