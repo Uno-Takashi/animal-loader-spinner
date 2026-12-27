@@ -20,6 +20,11 @@ describe("CSS shared by all species", () => {
     expect(BASE_CSS).toContain("@keyframes rs-pulse{0%,100%{opacity:1}50%{opacity:.55}}");
   });
 
+  it("cuts off what leaves the frame or an inner svg, whatever the page says about svg elements", () => {
+    // As strong as a class, and stronger than a type selector of the page
+    expect(BASE_CSS).toContain(".rs-svg,.rs-svg svg{overflow:hidden}");
+  });
+
   it("contains no angle brackets or ampersands, because it is placed where it is parsed as HTML", () => {
     expect(BASE_CSS).not.toMatch(/[<>&]/);
   });
