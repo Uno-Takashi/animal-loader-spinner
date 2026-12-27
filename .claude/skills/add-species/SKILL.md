@@ -298,7 +298,8 @@ judged by eye.
 - **In and out (a turtle's head, a tongue)**: animate `translate` or `scale` with keyframes that spend a
   long time at rest.
 - **Rotating (a forelimb, an eye)**: put the pivot in `transform-origin` and `rotate`. If there are two
-  joints, nest `<g>` elements.
+  joints, nest `<g>` elements. A far leg drawn as a shifted copy inside the trunk turns with
+  the trunk: check that its foot still stands on the ground when the trunk tilts.
 - **Views or patterns that replace each other**: never both visible, not even half faded, and never both gone. Swap
   them in one instant (`62%{opacity:1}62.01%{opacity:0}`, the other the reverse), or while they are out of sight.
 - **Happening in sequence**: within keyframes one cycle long, allot the time in % (`0%,40%{…}50%{…}`).
@@ -385,15 +386,17 @@ After that come the tests of this species alone. `setup(props)` renders the spin
 `{ frame, svg, css }`; it can be called several times in one test. `poseOf(frame)` in `tests/pose.ts` says where any
 part of the drawing is at any second (`matrix`, `point`, `strokes`, `box`, `value`, `opacity`), through all the groups it is in
 and with the motion the cascade really applies; `outline`, `strokeWidth` and `spread` read the outline of a part, the width
-of a line at a time it is seen, and how far some values are apart; `expectPlanted` (with `dashesOf` for a dashed ground) checks feet, and
-`expectInFrame` with a negative `overshoot` a distance from the edge, if a requirement asks for one. `tests/helpers.ts`
-reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
+of a line at a time it is seen, and how far some values are apart; `maxBy`, `minBy` and `farthest` find the top of a line, the
+moment of the widest gape or the tip of a limb, and `slopeOf` the direction from one point to another; `expectPlanted`
+(with `dashesOf` for a dashed ground) checks feet, and `expectInFrame` with a negative `overshoot` a distance from the
+edge, if a requirement asks for one. `tests/helpers.ts` reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
 write it as a comment.
 
 **A test has to be able to fail, and says something the others do not.** No case that contradicts another, repeats the
-contract, or restates a number of the source. A species test is about 300 lines at most, and has no evaluator of
-transforms or keyframes of its own.
+contract, or restates a number of the source. A species test has no evaluator of transforms or keyframes of its
+own. Most have 250 to 450 lines: in a longer one, look for a check made twice and for a helper that belongs in
+`tests/pose.ts`.
 
 - **Every trait in a MUST sentence that can be checked gets one assertion**: a sentence with three traits needs three.
 - Per behavior: which parts move, in which order and how often, read from the pose, and that other behaviors' motions
@@ -409,7 +412,8 @@ transforms or keyframes of its own.
   or ask `pose.seen(part, paint, time)`. One part that is seen is enough for a selector, so give two parts that both
   have to be there (near and far) a selector each. Ask for a **hue or a contrast**
   ("orange", "darker than the body"; `channels`, `chroma`, `luminance` (0 to 1), `channelSum` (0 to 765) and `contrast` in
-  `tests/helpers.ts`), not the hex that the source has. The mono `ink` / `paper` assignment is `paper` in the contract.
+  `tests/helpers.ts`), not the hex that the source has. `contrast` is the same both ways round: for "darker" or "lighter"
+  compare the `channelSum` of the two as well. The mono `ink` / `paper` assignment is `paper` in the contract.
 
 Appearance (the outline, the impression of the colors, how natural the motion is) cannot be checked
 automatically. Look at it with your own eyes in §6.
