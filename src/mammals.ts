@@ -43,3 +43,4 @@ export * from "./mammals/red-fox.js";
 export * from "./mammals/platypus.js";
 export * from "./mammals/indian-flying-fox.js";
 export * from "./mammals/brown-bear.js";
+export * from "./mammals/sheep.js";
