@@ -24,3 +24,4 @@ export * from "./birds/sulphur-crested-cockatoo.js";
 export * from "./birds/toco-toucan.js";
 export * from "./birds/chicken.js";
 export * from "./birds/blue-footed-booby.js";
+export * from "./birds/mallard.js";
