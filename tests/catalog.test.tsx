@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GROUPS } from "../src/core/groups";
@@ -255,18 +255,21 @@ describe("The languages of the catalog", () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  describe("The pages of the Gallery", () => {
+  describe("The pages and the groups of the Gallery", () => {
     const Gallery = gallery.component;
-    const open = (page: number, onPage = vi.fn(), perPage = gallery.args.perPage) => {
+    /** Renders the Gallery and returns the names on it. */
+    const open = (args: Partial<Parameters<typeof Gallery>[0]> = {}) => {
       system(false);
       cleanup();
-      const { container } = render(<Gallery {...gallery.args} {...{ page, perPage, onPage }} />);
+      const { container } = render(<Gallery {...gallery.args} {...args} />);
       return [...container.querySelectorAll("h2")].map((heading) => heading.textContent);
     };
+    const namesOf = (group: string) =>
+      species.filter((s) => s.group === group).map((s) => s.nameEn);
     const last = Math.ceil(species.length / gallery.args.perPage);
 
-    it("have at most 30 species each, and together every species once, in order", () => {
-      const pages = Array.from({ length: last }, (_, i) => open(i + 1));
+    it("a page has at most 30 species, and the pages together have every species once, in order", () => {
+      const pages = Array.from({ length: last }, (_, i) => open({ page: i + 1 }));
       for (const page of pages) {
         expect(page.length).toBeGreaterThan(0);
         expect(page.length).toBeLessThanOrEqual(30);
@@ -274,33 +277,68 @@ describe("The languages of the catalog", () => {
       expect(pages.flat()).toEqual(species.map((s) => s.nameEn));
     });
 
-    it("are changed with the buttons, above and below the list", () => {
-      const onPage = vi.fn();
-      open(2, onPage);
+    it("the buttons above and below the list change the page", () => {
+      const onShow = vi.fn();
+      open({ page: 2, onShow });
       expect(screen.getAllByRole("navigation", { name: "Pages" })).toHaveLength(1);
       expect(screen.getAllByRole("button", { current: "page" })).toHaveLength(2);
       for (const current of screen.getAllByRole("button", { current: "page" }))
         expect(current.textContent).toBe("2");
       for (const name of ["Previous", "Next", String(last)])
         for (const button of screen.getAllByRole("button", { name })) fireEvent.click(button);
-      expect(onPage.mock.calls.flat()).toEqual([1, 1, 3, 3, last, last]);
+      expect(onShow.mock.calls.flat()).toEqual([1, 1, 3, 3, last, last].map((page) => ({ page })));
     });
 
-    it("end at the first and the last, whatever is asked for", () => {
-      const [first, end] = [open(1), open(last)];
+    it("the pages end at the first and the last, whatever is asked for", () => {
+      const [first, end] = [open(), open({ page: last })];
       const disabled = () =>
         screen
           .getAllByRole<HTMLButtonElement>("button")
           .flatMap((b) => (b.disabled ? [b.textContent] : []));
       expect(disabled()).toEqual(["Next", "Next"]);
-      expect(open(last + 1)).toEqual(end);
-      for (const page of [0, -1, Number.NaN]) expect(open(page)).toEqual(first);
+      expect(open({ page: last + 1 })).toEqual(end);
+      for (const page of [0, -1, Number.NaN]) expect(open({ page })).toEqual(first);
       expect(disabled()).toEqual(["Previous", "Previous"]);
     });
 
-    it("have no buttons when one page is enough", () => {
-      expect(open(1, vi.fn(), species.length)).toHaveLength(species.length);
-      expect(screen.queryAllByRole("button")).toEqual([]);
+    it("there are no buttons for pages when one page is enough", () => {
+      expect(open({ perPage: species.length })).toHaveLength(species.length);
+      expect(screen.queryByRole("navigation")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    });
+
+    it("a group shows its species alone, in order, over as many pages as they need", () => {
+      for (const group of GROUPS) {
+        const names = namesOf(group);
+        expect(open({ group, perPage: species.length }), group).toEqual(names);
+        expect(open({ group, perPage: 1, page: 999 }), group).toEqual(names.slice(-1));
+        if (names.length > 1)
+          expect(screen.getByRole("navigation").textContent).toContain(
+            `${names.length}–${names.length} / ${names.length}`,
+          );
+      }
+    });
+
+    it("the buttons of the groups say how many species they have, and start at the first page", () => {
+      const onShow = vi.fn();
+      open({ group: "birds", page: 2, perPage: 1, onShow });
+      const buttons = within(screen.getByRole("group", { name: "Filter by group" })).getAllByRole(
+        "button",
+      );
+      expect(buttons.map((b) => b.textContent)).toEqual([
+        `All ${species.length}`,
+        ...GROUPS.map((group) => `${MESSAGES.en.groups[group]} ${namesOf(group).length}`),
+      ]);
+      expect(screen.getByRole("button", { pressed: true }).textContent).toMatch(/^Birds /);
+      for (const button of buttons) fireEvent.click(button);
+      expect(onShow.mock.calls.flat()).toEqual(
+        ["all", ...GROUPS].map((group) => ({ group, page: 1 })),
+      );
+    });
+
+    it("a group that does not exist, from an old or mistyped link, shows every species", () => {
+      expect(open({ group: "dragons" as "all" })).toEqual(open());
+      expect(screen.getByRole("button", { pressed: true }).textContent).toMatch(/^All /);
     });
   });
 });
