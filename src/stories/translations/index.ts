@@ -64,6 +64,7 @@ import { platypus } from "./platypus.js";
 import { indianFlyingFox } from "./indian-flying-fox.js";
 import { brownBear } from "./brown-bear.js";
 import { sheep } from "./sheep.js";
+import { pig } from "./pig.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
@@ -174,6 +175,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["indian-flying-fox", indianFlyingFox],
   ["brown-bear", brownBear],
   ["sheep", sheep],
+  ["pig", pig],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],

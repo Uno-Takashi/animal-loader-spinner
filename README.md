@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 104. For behaviors and morphs, the first one is the default.
+Species available: 105. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -231,6 +231,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Indian flying fox](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/099-indian-flying-fox/spec.md)<br>インドオオコウモリ         | _Pteropus medius_           | `IndianFlyingFoxSpinner`<br>`"indian-flying-fox"`     | `wing-spread` (Spread the wings)<br>`fan` (Fan with one wing)<br>`rest` (Rest wrapped in the wings) | `normal` (Normal)                                                                                                                                           |
 | [Brown bear](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/102-brown-bear/spec.md)<br>ヒグマ                                   | _Ursus arctos_              | `BrownBearSpinner`<br>`"brown-bear"`                  | `rub` (Tree rubbing)<br>`fish` (Waiting for salmon)                                                 | `brown` (Brown)<br>`blond` (Blond)<br>`dark` (Dark brown)                                                                                                   |
 | [Sheep (Suffolk)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/104-sheep/spec.md)<br>ヒツジ（サフォーク）                     | _Ovis aries_                | `SheepSpinner`<br>`"sheep"`                           | `spring` (Springing)<br>`graze` (Graze)                                                             | `black-faced` (Black-faced)<br>`white` (White)<br>`black` (Black)                                                                                           |
+| [Pig (Large White)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/105-pig/spec.md)<br>ブタ（大ヨークシャー）                   | _Sus domesticus_            | `PigSpinner`<br>`"pig"`                               | `wallow` (Wallowing)<br>`root` (Rooting)                                                            | `normal` (Normal)                                                                                                                                           |
 
 ### Insects
 

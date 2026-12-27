@@ -222,6 +222,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [103-rock-pigeon](../103-rock-pigeon/spec.md)                             | Rock pigeon (feral pigeon) (カワラバト（ドバト）)                      | _Columba livia_             | Walk, Bow and coo                                                     | 5      |
 | [104-sheep](../104-sheep/spec.md)                                         | Sheep (Suffolk) (ヒツジ（サフォーク）)                                 | _Ovis aries_                | Springing, Graze                                                      | 3      |
 | [106-emperor-penguin](../106-emperor-penguin/spec.md)                     | Emperor penguin (コウテイペンギン)                                     | _Aptenodytes forsteri_      | Feeding the chick on its feet, Tobogganing                            | 1      |
+| [105-pig](../105-pig/spec.md)                                             | Pig (Large White) (ブタ（大ヨークシャー）)                             | _Sus domesticus_            | Wallowing, Rooting                                                    | 1      |
 
 ---
 
