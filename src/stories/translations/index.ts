@@ -59,6 +59,7 @@ import { grayWolf } from "./gray-wolf.js";
 import { hippopotamus } from "./hippopotamus.js";
 import { humpbackWhale } from "./humpback-whale.js";
 import { cow } from "./cow.js";
+import { redFox } from "./red-fox.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
@@ -160,6 +161,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["hippopotamus", hippopotamus],
   ["humpback-whale", humpbackWhale],
   ["cow", cow],
+  ["red-fox", redFox],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],
