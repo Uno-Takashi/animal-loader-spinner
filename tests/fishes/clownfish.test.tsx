@@ -17,6 +17,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  spread,
   turnOf,
 } from "../pose";
 
@@ -42,7 +43,6 @@ const bars = (pose: Pose) =>
     .sort((a, b) => pose.box(b, "rest").x - pose.box(a, "rest").x);
 /** The front end of the mouth. */
 const mouth = (pose: Pose, time: Time) => pose.strokes(".rs-cl-lip", time)[0]?.[0] ?? [NaN, NaN];
-const across = (values: number[]) => Math.max(...values) - Math.min(...values);
 
 describe("Ocellaris clownfish", () => {
   describeSpinnerContract(ClownfishSpinner, CLOWNFISH_INFO, {
@@ -117,12 +117,12 @@ describe("Ocellaris clownfish", () => {
       const pose = scene(behavior);
       expect(pose.motion(".rs-cl-pec")?.seconds).toBe(0.5);
       const turns = moments(0.5, 0.05).map((time) => turnOf(pose.own(".rs-cl-pec", time)));
-      expect(across(turns)).toBeGreaterThan(50);
+      expect(spread(turns)).toBeGreaterThan(50);
       for (const part of [".rs-cl-tail", ".rs-cl-hind"]) {
         expect(pose.motion(part)?.seconds).toBe(1);
         const all = TIMES.map((time) => pose.own(part, time));
         expect(Math.min(...all.map(([a]) => a))).toBeGreaterThan(0.5);
-        expect(across(all.map(([a]) => a))).toBeGreaterThan(0.1);
+        expect(spread(all.map(([a]) => a))).toBeGreaterThan(0.1);
         for (const matrix of all) expect(turnOf(matrix)).toBeCloseTo(0, 6);
       }
       // The two halves of the body overlap, however far the rear turns.
@@ -135,8 +135,8 @@ describe("Ocellaris clownfish", () => {
     const pose = scene("nestle");
     const height = (time: number) => pose.point(TRUNK, [54, 42], time)[1];
     const heights = TIMES.map(height);
-    expect(across(heights)).toBeGreaterThan(12);
-    const isDeep = (time: number) => height(time) > Math.max(...heights) - across(heights) / 2;
+    expect(spread(heights)).toBeGreaterThan(12);
+    const isDeep = (time: number) => height(time) > Math.max(...heights) - spread(heights) / 2;
     expect(runs(TIMES, isDeep).map(({ is }) => is)).toEqual([false, true, false]);
     // The nose goes up and down at least twice while it is deep.
     const inside = TIMES.filter(isDeep);
@@ -167,7 +167,7 @@ describe("Ocellaris clownfish", () => {
       const pose = scene(behavior);
       const paths = pose.all(`${group} .rs-cl-tip`).map((tip) => {
         const xs = TIMES.map((time) => pose.box(tip, time).x);
-        expect(across(xs)).toBeGreaterThan(5);
+        expect(spread(xs)).toBeGreaterThan(5);
         return xs.indexOf(Math.max(...xs));
       });
       paths.slice(1).forEach((at, i) => expect(at, behavior).not.toBe(paths[i]));
@@ -223,7 +223,7 @@ describe("Ocellaris clownfish", () => {
     for (const row of pose.all(".rs-cl-row")) {
       expect(pose.motion(row)?.seconds).toBe(pose.motion(".rs-cl-pec")?.seconds);
       const bend = moments(0.5, 0.05).map((time) => pose.own(row, time)[2]);
-      expect(across(bend)).toBeGreaterThan(0.6);
+      expect(spread(bend)).toBeGreaterThan(0.6);
     }
   });
 

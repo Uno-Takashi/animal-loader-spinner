@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/saltwater-crocodile";
 import { describeSpinnerContract } from "../contract";
 import { MONO, keyframes, spinnerSetup } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/026-saltwater-crocodile/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -55,7 +55,7 @@ function toothHeights(path: Element | null): number[] {
     .filter(Boolean)
     .map((tooth) => {
       const ys = [...tooth.matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g)].map((m) => Number(m[1]));
-      return Math.max(...ys) - Math.min(...ys);
+      return spread(ys);
     });
 }
 
@@ -287,7 +287,7 @@ describe("Saltwater crocodile", () => {
       ]);
       const deepest = Math.min(...sink.map(([, angle]) => angle));
       const held = sink.filter(([, angle]) => angle === deepest).map(([p]) => p);
-      expect(Math.max(...held) - Math.min(...held)).toBeGreaterThanOrEqual(50);
+      expect(spread(held)).toBeGreaterThanOrEqual(50);
       // It starts and ends higher in the water
       expect(sink[0]?.[1]).toBeGreaterThan(deepest);
       expect(sink[sink.length - 1]?.[1]).toBe(sink[0]?.[1]);

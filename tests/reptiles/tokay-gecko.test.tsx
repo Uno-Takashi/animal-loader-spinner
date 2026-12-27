@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../../src/reptiles/tokay-gecko";
 import { describeSpinnerContract } from "../contract";
 import { channelSum, channels, chroma, keyframes, spinnerSetup } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/031-tokay-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -67,7 +67,7 @@ describe("Tokay gecko", () => {
       const bite = keyframes(setup().css, "rs-tg-bite");
       expect(timesOf(bite, "transform:rotate(0deg)")).toEqual([0, 8, 92, 100]);
       const open = timesOf(bite, "transform:rotate(var(--rs-tg-a))");
-      expect(Math.max(...open) - Math.min(...open)).toBeGreaterThan(50);
+      expect(spread(open)).toBeGreaterThan(50);
     });
 
     it("FR-005: the inside of the mouth is flat until the jaws open, and opens with them", () => {

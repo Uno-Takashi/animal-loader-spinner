@@ -12,10 +12,12 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   poseOf,
   range,
   runs,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -51,15 +53,13 @@ const SURFACE = ".rs-hi-rp:not(.rs-hi-rg)";
 
 const poseIn = (behavior: keyof typeof SECONDS, props = {}) =>
   poseOf(setup({ behavior, ...props }).frame);
-const outline = (pose: Pose, part: string, time: Time) => pose.strokes(part, time)[0] ?? [];
 const waterOf = (pose: Pose) => pose.box(SURFACE, "rest").top;
 /** How much redder than green and blue a color is. */
 const redness = (color: string) => {
   const [red, green, blue] = channels(color);
   return red - Math.max(green, blue);
 };
-const widthOf = (pose: Pose, line: string) =>
-  Number.parseFloat(pose.value(line, "stroke-width", "rest") ?? "");
+const widthOf = (pose: Pose, line: string, t: Time = "rest") => strokeWidth(pose, line, t);
 /** How far a part has turned clockwise, in degrees. */
 const turn = (pose: Pose, part: string, time: Time) => turnOf(pose.matrix(part, time));
 /** How far the mouth is open, in degrees. */
@@ -215,7 +215,7 @@ describe("Hippopotamus", () => {
     expect(under).toHaveLength(1);
     const seen = times.filter((t) => pose.painted(BREATH, t) && pose.opacity(BREATH, t) > 0.05);
     expect(seen.length).toBeGreaterThan(10);
-    expect(widthOf(pose, BREATH)).toBeGreaterThan(1);
+    expect(widthOf(pose, BREATH, 5.1)).toBeGreaterThan(1);
     expect(seen[0]).toBeGreaterThan(under[0]!.to);
     expect(pose.box(NOSTRIL, seen[0]!).bottom).toBeLessThan(water);
     const [first, full] = [pose.box(BREATH, seen[0]!), pose.box(BREATH, 5.1)];
@@ -259,7 +259,7 @@ describe("Hippopotamus", () => {
         paintOf(pose, line, "stroke", shut[0]!.from),
       ];
       expect(contrast(lid, crease)).toBeGreaterThan(2);
-      expect(widthOf(pose, line)).toBeGreaterThan(1);
+      expect(widthOf(pose, line, shut[0]!.from)).toBeGreaterThan(1);
     }
   });
 
@@ -333,7 +333,7 @@ describe("Hippopotamus", () => {
       const skin = strokesOf(pink.all(line.closest(".rs-hi-u") ? HEAD : BACK)[0])[0]!;
       const spots = strokesOf(line).map(([spot]) => spot!);
       for (const spot of spots) expect(isInside(spot, skin, 1.2), `${spot}`).toBe(true);
-      const width = Number.parseFloat(pink.value(line, "stroke-width", "rest")!);
+      const width = strokeWidth(pink, line, "rest");
       expect(Math.abs(width - 1.8), "small, and there").toBeLessThan(0.7);
       expect(pink.opacity(line, "rest")).toBe(1);
       return spots;

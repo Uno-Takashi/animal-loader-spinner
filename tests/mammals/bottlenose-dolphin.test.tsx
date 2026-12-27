@@ -15,6 +15,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  spread,
   turnOf,
 } from "../pose";
 
@@ -203,7 +204,7 @@ describe("Bottlenose dolphin", () => {
     const { pose, times, fluke, beak } = dolphin("swim");
     const travel = (p: (t: Time) => Point) => {
       const y = times.map((t) => height(p(t)));
-      return Math.max(...y) - Math.min(...y);
+      return spread(y);
     };
     expect(travel(fluke)).toBeGreaterThan(3 * travel(beak));
     expect(travel(fluke)).toBeGreaterThan(12);

@@ -12,6 +12,7 @@ import {
   paintOf,
   poseOf,
   range,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -290,7 +291,7 @@ describe("Earth tiger", () => {
       expect(on.length / times.length, `${name} on the ground`).toBeGreaterThan(0.45);
       expect(on.length / times.length, `${name} on the ground`).toBeLessThan(0.75);
       const drift = on.map((t) => foot(name, t)[0]);
-      expect(Math.max(...drift) - Math.min(...drift), `${name} sideways`).toBeLessThan(1.6);
+      expect(spread(drift), `${name} sideways`).toBeLessThan(1.6);
     }
     for (const t of times) {
       const carrying = FEET.filter((name) => down.get(name)?.includes(t));

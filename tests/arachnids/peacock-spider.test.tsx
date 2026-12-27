@@ -20,6 +20,7 @@ import {
   poseOf,
   range,
   runs,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -338,7 +339,7 @@ describe("Peacock spider", () => {
     const { frame } = setup(MONO);
     const mono = painter(frame);
     const p = poseOf(frame);
-    const thick = (part: Element) => Number.parseFloat(p.value(part, "stroke-width", "rest") ?? "");
+    const thick = (part: Element) => strokeWidth(p, part, "rest");
     const light = [".rs-ps-eye", ".rs-ps-ring", ".rs-ps-arc", ".rs-ps-f .rs-ps-bar", ".rs-ps-tip"];
     expect(mono(...light, ".rs-ps-edge")).toBe(MONO.secondaryColor);
     expect(mono(HEAD, ".rs-ps-pupil", FLAP, PLATE, ".rs-ps-mid", ".rs-ps-palp")).toBe(MONO.color);

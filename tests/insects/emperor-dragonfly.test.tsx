@@ -20,6 +20,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -72,8 +74,7 @@ const middle = (p: Pose, part: Element, t: Time): Point => {
 /** The foot of a foreleg: the free end of its shin. */
 const foot = (p: Pose, shin: Element, t: Time) => p.point(shin, [1.2, -26.5], t);
 const shins = (p: Pose) => pair(p, ".rs-df-shin path");
-const widthOf = (p: Pose, part: Element) =>
-  Number.parseFloat(p.value(part, "stroke-width", "rest") ?? "");
+const widthOf = (p: Pose, part: Element) => strokeWidth(p, part, "rest");
 const width = (p: Pose, part: string) => widthOf(p, p.all(part)[0] as Element);
 /** Both of a pair, or all four of the wings, are painted: a line of some width, or a fill. */
 const expectLines = (p: Pose, selector: string, count: number, t: Time) => {
@@ -157,7 +158,7 @@ describe("Emperor dragonfly", () => {
       const outline = strokesOf(eye)[0] as Point[];
       expect(Math.min(...outline.map(([x]) => x))).toBeCloseTo(0, 1);
       const seam = outline.filter(([x]) => x < 0.05).map(([, y]) => y);
-      expect(Math.max(...seam) - Math.min(...seam)).toBeGreaterThan(5);
+      expect(spread(seam)).toBeGreaterThan(5);
     }
     expect((right?.right ?? 0) - (left?.left ?? 0)).toBeGreaterThan(p.box(HEAD, "rest").width);
   });

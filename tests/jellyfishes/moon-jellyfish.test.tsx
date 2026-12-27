@@ -17,6 +17,7 @@ import {
   moments,
   poseOf,
   range,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -183,7 +184,7 @@ describe("Moon jellyfish", () => {
     // The pause: the last quarter of the cycle, in which the bell keeps its shape
     for (const part of [crown, margin]) {
       const widths = range(2.25, 3, 0.05).map(part);
-      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(part(0) * 0.02);
+      expect(spread(widths)).toBeLessThan(part(0) * 0.02);
     }
 
     const height = (t: number) => p.matrix(BODY, t)[5];
@@ -243,8 +244,7 @@ describe("Moon jellyfish", () => {
     const blue = paint("blue");
     for (const [r, g, b] of [blue.body, blue.ring]) expect(b).toBeGreaterThan(Math.max(r, g) + 40);
     const colorless = paint("colorless");
-    for (const color of [colorless.body, colorless.ring])
-      expect(Math.max(...color) - Math.min(...color)).toBeLessThan(25);
+    for (const color of [colorless.body, colorless.ring]) expect(spread(color)).toBeLessThan(25);
     expect(Math.min(...colorless.body)).toBeGreaterThan(160);
     expect(Math.min(...colorless.ring)).toBeGreaterThan(230);
   });

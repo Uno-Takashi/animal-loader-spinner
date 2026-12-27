@@ -16,6 +16,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -87,8 +89,7 @@ describe("Indian peafowl", () => {
     for (const part of ["copper", "ring", "heart"])
       for (const spots of pose.all(`${FRONT} .rs-pf-${part}`))
         expect(pose.strokes(spots, "rest")).toHaveLength(2);
-    const width = (part: string) =>
-      Number(pose.value(pick(pose, `${FRONT} .rs-pf-${part}`), "stroke-width", 0));
+    const width = (part: string) => strokeWidth(pose, pick(pose, `${FRONT} .rs-pf-${part}`), 0);
     expect(width("copper")).toBeGreaterThan(width("ring") + 1);
     expect(width("ring")).toBeGreaterThan(width("heart") + 1);
     const c = color();
@@ -154,7 +155,7 @@ describe("Indian peafowl", () => {
       (n, i) => i > 0 && i < tip.length - 1 && (n - tip[i - 1]!) * (tip[i + 1]! - n) < 0,
     );
     expect(turns.length).toBeGreaterThan(2 * 4 * 1.3 - 2);
-    expect(Math.max(...tip) - Math.min(...tip)).toBeGreaterThan(2);
+    expect(spread(tip)).toBeGreaterThan(2);
     for (const t of range(0, 1.6, 0.05)) expect(pose.box(spots, t).x).toBeCloseTo(50, 1);
   });
 
@@ -284,7 +285,7 @@ describe("Indian peafowl", () => {
     const white = color("white");
     for (const token of ["body", "train", "copper", "ring", "heart", "wing", "quill", "back"]) {
       const rgb = channels(white(token));
-      expect(Math.max(...rgb) - Math.min(...rgb), token).toBeLessThan(15);
+      expect(spread(rgb), token).toBeLessThan(15);
       expect(Math.min(...rgb), token).toBeGreaterThan(215);
     }
     // The eyespots are barely seen, the outline is
@@ -313,7 +314,7 @@ describe("Indian peafowl", () => {
     const pose = poseOf(frame);
     const paper = pose.value(pick(pose, `${FRONT} .rs-pf-copper`), "stroke", 0);
     for (const part of [".rs-pf-on .rs-pf-halo", `${FRONT} .rs-pf-vane`]) {
-      expect(Number(pose.value(pick(pose, part), "stroke-width", 0))).toBeGreaterThan(0.8);
+      expect(strokeWidth(pose, pick(pose, part), 0)).toBeGreaterThan(0.8);
       expect(pose.value(pick(pose, part), "stroke", 0)).toBe(paper);
       expect(pose.value(pick(pose, part), "fill", 0)).not.toBe(paper);
     }

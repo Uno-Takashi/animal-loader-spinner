@@ -19,6 +19,7 @@ import {
   poseOf,
   range,
   runs,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -40,7 +41,6 @@ const SKULL = ".rs-hu-head .rs-hu-body";
 const TORSO = ".rs-hu-trunk .rs-hu-body:not(.rs-hu-flank)";
 const FORK = ".rs-hu-fork";
 const FULL = ".rs-hu-flap:not(.rs-hu-w2):not(.rs-hu-w3)";
-const across = (values: number[]) => Math.max(...values) - Math.min(...values);
 
 /** The point of a part furthest to the right. */
 const front = (pose: Pose, part: string, time: Time): Point =>
@@ -114,7 +114,7 @@ describe("Ruby-throated hummingbird", () => {
       expect(pose.motion(wing)?.seconds).toBe(0.25);
       const beat = moments(0.25, 0.01);
       const tips = beat.map((time) => pose.point(wing, [-3, -34], time));
-      expect(across(tips.map(([x]) => x))).toBeGreaterThan(30);
+      expect(spread(tips.map(([x]) => x))).toBeGreaterThan(30);
       // Raised over the back, clear of the body and of the eye
       for (const [i, tip] of tips.entries())
         expect(tip[1]).toBeLessThan(pose.box(SKULL, beat[i] as number).top + 6);
@@ -198,7 +198,7 @@ describe("Ruby-throated hummingbird", () => {
   it("FR-005: the head stays level; the body lies flatter at the flower and swings below it on the way back", () => {
     const pose = scene("hover");
     const slope = (time: number) => -turnOf(pose.own(TRUNK, time));
-    expect(across(moments(4).map((time) => turnOf(pose.matrix(".rs-hu-head", time))))).toBeLessThan(
+    expect(spread(moments(4).map((time) => turnOf(pose.matrix(".rs-hu-head", time))))).toBeLessThan(
       1,
     );
     const [waiting, sipping, leaving] = [0, 1.6, 2.7].map(slope) as [number, number, number];
@@ -208,7 +208,7 @@ describe("Ruby-throated hummingbird", () => {
     expect(pose.box(SKULL, 2.7).x).toBeLessThan(pose.box(SKULL, 2.45).x - 10);
     // The tail takes part
     expect(
-      across(moments(4).map((time) => turnOf(pose.own(".rs-hu-rudder", time)))),
+      spread(moments(4).map((time) => turnOf(pose.own(".rs-hu-rudder", time)))),
     ).toBeGreaterThan(20);
   });
 
@@ -262,7 +262,7 @@ describe("Ruby-throated hummingbird", () => {
     for (const part of [".rs-hu-tip", ".rs-hu-gorget"])
       expect(channelSum(female.value(part, "fill", 1) ?? "")).toBeGreaterThan(680);
     expect(female.value(".rs-hu-mask", "fill", 1)).toBe(female.value(TORSO, "fill", 1));
-    const vivid = (pose: Pose) => across(channels(pose.value(TORSO, "fill", 1) ?? ""));
+    const vivid = (pose: Pose) => spread(channels(pose.value(TORSO, "fill", 1) ?? ""));
     expect(vivid(female)).toBeLessThan(vivid(male) * 0.9);
     // His flanks are green
     expect([male, female].map((pose) => pose.opacity(".rs-hu-flank", 1))).toEqual([1, 0]);

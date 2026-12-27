@@ -14,10 +14,12 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   poseOf,
   range,
   runs,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -42,10 +44,9 @@ const [LID, LASH] = [".rs-cw-lid > .rs-cw-body", ".rs-cw-lid > .rs-cw-lash"] as 
 const [MUZZLE, NOSTRILS] = [".rs-cw-nose > .rs-cw-pink", ".rs-cw-nose > .rs-cw-dark"] as const;
 const [TONGUE, GROOVE, LIP] = [".rs-cw-tongue", ".rs-cw-groove", ".rs-cw-lip"] as const;
 
-const outline = (p: Pose, part: Target, t: Time = 0) => p.strokes(part, t)[0] as Point[];
 const boxes = <T extends string[]>(p: Pose, t: Time, ...parts: T) =>
   parts.map((part) => p.box(part, t)) as { [K in keyof T]: Box };
-const width = (p: Pose, part: Target) => Number.parseFloat(p.value(part, "stroke-width", 0) ?? "0");
+const width = (p: Pose, part: Target) => strokeWidth(p, part, 0);
 const light = (p: Pose, part: string) => luminance(paintOf(p, part));
 const nearest = (line: Point[], point: Point) => Math.min(...line.map((at) => distance(at, point)));
 /** Whether every shape of `parts` is painted after every one of `others`. */
@@ -126,8 +127,8 @@ describe("Cow", () => {
       const patch = eye.previousElementSibling as Element;
       const { x, y, top } = p.box(eye, 0);
       expect(p.value(patch, "fill", 0)).toBe(ink);
-      expect(isInside([x, y], outline(p, patch), 3)).toBe(true);
-      expect(isInside([skull.x, y], outline(p, patch))).toBe(false);
+      expect(isInside([x, y], outline(p, patch, 0), 3)).toBe(true);
+      expect(isInside([skull.x, y], outline(p, patch, 0))).toBe(false);
       expect(forelock.bottom).toBeLessThan(top);
     }
     expect(allOver(p, IRIS, SKULL)).toBe(true);
@@ -145,7 +146,7 @@ describe("Cow", () => {
 
     const nostrils = p.strokes(NOSTRILS, 0).map(boxOf);
     expect(nostrils.map(({ x }) => x < skull.x)).toEqual([true, false]);
-    for (const { x, y } of nostrils) expect(isInside([x, y], outline(p, MUZZLE))).toBe(true);
+    for (const { x, y } of nostrils) expect(isInside([x, y], outline(p, MUZZLE, 0))).toBe(true);
     for (const [i, ear] of pair(p, EAR).entries()) {
       const [outer, inner] = p.strokes(ear, 0).map(boxOf) as [Box, Box];
       expect(i ? skull.left - outer.left : outer.right - skull.right).toBeGreaterThan(15);
@@ -186,8 +187,8 @@ describe("Cow", () => {
         expect(width(p, rim as Element) - own).toBeGreaterThan(2);
       }
     // Neither the root of the tail nor the hoof covers the rim
-    for (const at of outline(p, ".rs-cw-swish ~ circle"))
-      expect(isInside(at, outline(p, TRUNK))).toBe(true);
+    for (const at of outline(p, ".rs-cw-swish ~ circle", 0))
+      expect(isInside(at, outline(p, TRUNK, 0))).toBe(true);
     expect(hoof.bottom).toBeLessThan(trunk.bottom + 0.1);
   });
 
@@ -243,7 +244,7 @@ describe("Cow", () => {
     const [closed, patch] = [blink[1]?.from ?? 0, paintOf(p, PATCHES)];
     expect(paintOf(p, LID, "fill", closed)).toBe(patch);
     expect(contrast(paintOf(p, LASH, "stroke", closed), patch)).toBeGreaterThan(1.8);
-    for (const lash of p.all(LASH)) expect(width(p, lash)).toBeGreaterThan(1);
+    for (const lash of p.all(LASH)) expect(strokeWidth(p, lash, closed)).toBeGreaterThan(1);
     for (const ear of pair(p, EAR)) {
       const turns = range(4, 5.96, 0.02).map((t) => turnOf(p.own(ear, t)));
       expect(Math.min(...turns)).toBeLessThan(-10);
@@ -334,7 +335,7 @@ describe("Cow", () => {
         Point,
         Point,
       ];
-      expect(root).toEqual(outline(p, TAIL)[0]);
+      expect(root).toEqual(outline(p, TAIL, 0)[0]);
       expect(distance(a, b) + distance(c, d)).toBeLessThan(0.01);
       expect(isInside(end, outline(p, SWITCH, t))).toBe(true);
       for (const ear of pair(p, EAR))

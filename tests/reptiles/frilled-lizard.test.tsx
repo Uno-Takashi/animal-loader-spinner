@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "../../src/reptiles/frilled-lizard";
 import { describeSpinnerContract } from "../contract";
 import { MONO, keyframes, spinnerSetup } from "../helpers";
-import { paintOf, painter, poseOf } from "../pose";
+import { paintOf, painter, poseOf, spread } from "../pose";
 
 // The requirements in specs/012-frilled-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -110,8 +110,8 @@ describe("Frilled lizard", () => {
       const ys = ruff.map((p) => p[1]);
       const head = points(frame.querySelector(".rs-fl-front > path.rs-fl-rim")?.getAttribute("d"));
       const xs = head.map((p) => p[0]);
-      const frillHeight = Math.max(...ys) - Math.min(...ys);
-      const headLength = Math.max(...xs) - Math.min(...xs);
+      const frillHeight = spread(ys);
+      const headLength = spread(xs);
       expect(headLength).toBeGreaterThan(10);
       expect(frillHeight / headLength).toBeGreaterThanOrEqual(2);
       // It stays inside the frame

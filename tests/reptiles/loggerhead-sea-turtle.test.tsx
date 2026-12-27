@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/loggerhead-sea-turtle";
 import { describeSpinnerContract } from "../contract";
 import { channelSum, channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/021-loggerhead-sea-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -90,7 +90,7 @@ function widthAt(d: string, y: number): number {
   const xs = trace(d)
     .filter((p) => Math.abs(p.y - y) < 0.4)
     .map((p) => p.x);
-  return Math.max(...xs) - Math.min(...xs);
+  return spread(xs);
 }
 
 const d = (frame: HTMLElement, selector: string) =>

@@ -10,8 +10,11 @@ import {
   expectPlanted,
   isInside,
   moments,
+  outline,
   poseOf,
   runs,
+  spread,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -42,7 +45,6 @@ const trunk = stalk.all(".rs-ti-k path.rs-ti-f")[0] as Element;
 const face = stalk.box(".rs-ti-hd path.rs-ti-f", "rest");
 const boxes = (selector: string) =>
   stalk.all(selector).flatMap((e) => stalk.strokes(e, "rest").map((stroke) => boxOf(stroke)));
-const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 
 describe("Tiger", () => {
   describeSpinnerContract(TigerSpinner, TIGER_INFO, {
@@ -170,9 +172,7 @@ describe("Tiger", () => {
         const { x, y } = stalk.box(`.rs-ti-near .rs-ti-${end}h path.rs-ti-f`, t);
         const side = (x - a[0]) * (b[1] - a[1]) - (y - a[1]) * (b[0] - a[0]);
         expect(Math.sign(side), `${end} at ${t}`).toBe(end === "f" ? -1 : 1);
-        expect(isInside([x, y], stalk.strokes(trunk, t)[0] as Point[]), `${end} at ${t}`).toBe(
-          true,
-        );
+        expect(isInside([x, y], outline(stalk, trunk, t)), `${end} at ${t}`).toBe(true);
       }
     }
   });
@@ -261,7 +261,7 @@ describe("Tiger", () => {
   it("FR-012: no stripe or ring cuts trunk or tail in two, and the near shoulder has an edge", () => {
     for (const { height } of boxes(".rs-ti-k path.rs-ti-st"))
       expect(height).toBeLessThan(0.75 * stalk.box(trunk, "rest").height);
-    const tail = parseFloat(stalk.value(".rs-ti-t0 > .rs-ti-ta", "stroke-width", 0) as string);
+    const tail = strokeWidth(stalk, ".rs-ti-t0 > .rs-ti-ta", 0);
     for (const { width, height } of boxes(".rs-ti-ri"))
       expect(Math.hypot(width, height)).toBeLessThan(0.75 * tail);
     const edges = stalk.all(".rs-ti-bl .rs-ti-ln").map((edge) => stalk.opacity(edge, "rest"));

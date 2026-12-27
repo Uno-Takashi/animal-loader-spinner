@@ -12,6 +12,7 @@ import {
   moments,
   poseOf,
   runs,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -289,7 +290,7 @@ describe("European mantis", () => {
     const paper = s.pose.value(s.pair(".rs-mn-sp")[0], "fill", "rest");
     const [under, between, elbow] = s.pose.all(".rs-mn-gap") as [Element, Element, Element];
     const leg = s.pose.all(".rs-mn-l")[1] as Element;
-    const width = (e: Element) => Number(s.pose.value(e, "stroke-width", "rest"));
+    const width = (e: Element) => strokeWidth(s.pose, e, "rest");
     for (const gap of [under, between, elbow])
       expect(s.pose.value(gap, "stroke", "rest")).toBe(paper);
     expect(isOver(leg, under) && isOver(s.coxae[0], between)).toBe(true);
@@ -311,7 +312,7 @@ describe("European mantis", () => {
     expect(lines.flatMap((line) => pose.strokes(line, 1.5)).length).toBeGreaterThan(3);
     for (const line of lines) {
       expect(pose.value(line, "stroke", 1.5)).not.toBe(fan);
-      expect(Number(pose.value(line, "stroke-width", 1.5))).toBeGreaterThanOrEqual(0.8);
+      expect(strokeWidth(pose, line, 1.5)).toBeGreaterThanOrEqual(0.8);
     }
   });
 });

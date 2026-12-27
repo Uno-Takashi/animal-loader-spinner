@@ -3,7 +3,17 @@ import { GARDEN_EEL_INFO, GardenEelSpinner } from "../../src/fishes/garden-eel";
 import type { GardenEelBehavior } from "../../src/fishes/garden-eel";
 import { describeSpinnerContract } from "../contract";
 import { channelSum, spinnerSetup, tokenOf } from "../helpers";
-import { type Point, type Pose, type Time, apply, moments, paintOf, poseOf, turnOf } from "../pose";
+import {
+  type Point,
+  type Pose,
+  type Time,
+  apply,
+  moments,
+  paintOf,
+  poseOf,
+  spread,
+  turnOf,
+} from "../pose";
 
 // The requirements in specs/036-garden-eel/spec.md that can be verified from the structure and from
 // where the parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -184,7 +194,7 @@ describe("Spotted garden eel", () => {
     for (const eel of EELS) {
       const { eye, jaw } = eelOf(pose, eel);
       const x = TIMES.map((t) => eye(t).x);
-      expect(Math.max(...x) - Math.min(...x)).toBeGreaterThan(5);
+      expect(spread(x)).toBeGreaterThan(5);
       if (eel !== "e1") for (const t of TIMES) expect(jaw(t)).toBe(0);
     }
     const { mouth } = eelOf(pose, "e1");

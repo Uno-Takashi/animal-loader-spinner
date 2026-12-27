@@ -19,6 +19,7 @@ import {
   poseOf,
   range,
   runs,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -263,7 +264,7 @@ describe("Whale shark", () => {
       times.map((t) => p.matrix(nth(p, part, 0), t, SHARK)).map(([, , c, , e]) => c * y + e);
     const [trunk, rear] = [off(".rs-wk-j1 .rs-wk-body", 60), off(".rs-wk-j3 .rs-wk-body", 74)];
     const wave = [off(HEAD, 20), trunk, rear, off(TAIL, 83), off(TAIL, 95)];
-    const size = wave.map((path) => Math.max(...path) - Math.min(...path));
+    const size = wave.map(spread);
     size.slice(1).forEach((s, i) => expect(s).toBeGreaterThan(size[i] as number));
     expect(size.at(-1)).toBeGreaterThan(12);
     for (const path of wave) expect(Math.min(...path) * Math.max(...path)).toBeLessThan(0);

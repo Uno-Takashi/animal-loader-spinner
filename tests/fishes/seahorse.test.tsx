@@ -15,8 +15,10 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   poseOf,
   range,
+  spread,
   turnOf,
 } from "../pose";
 
@@ -38,7 +40,6 @@ const crossing = (pose: Pose) =>
   pose.all(`${COIL},.rs-sh-plant`) as [behind: Element, blade: Element, front: Element];
 const PREY = ".rs-sh-prey";
 
-const across = (values: number[]) => Math.max(...values) - Math.min(...values);
 /** The front end of the line of the mouth. */
 const mouth = (pose: Pose, time: Time) =>
   pose.strokes(".rs-sh-h > .rs-sh-ring", time)[1]?.[0] as Point;
@@ -46,8 +47,6 @@ const headTurn = (pose: Pose, time: Time) => turnOf(pose.matrix(HEAD, time));
 const lines = (pose: Pose, part: string) =>
   pose.all(part).flatMap((path) => pose.strokes(path, "rest")) as [Point, Point][];
 const lengths = (pose: Pose, part: string) => lines(pose, part).map(([a, b]) => distance(a, b));
-const outline = (pose: Pose, part: Element | string, time: Time) =>
-  pose.strokes(part, time)[0] as Point[];
 
 describe("Common seahorse", () => {
   describeSpinnerContract(SeahorseSpinner, SEAHORSE_INFO, {
@@ -83,7 +82,7 @@ describe("Common seahorse", () => {
     const middle = outline(pose, HEAD, "rest").filter(
       ([x]) => x > eye.right + snout * 0.4 && x < head.right - snout * 0.2,
     );
-    expect(across(middle.map(([, y]) => y))).toBeGreaterThan(5);
+    expect(spread(middle.map(([, y]) => y))).toBeGreaterThan(5);
     // The coronet: at the back, lower than a quarter of the head
     const top = outline(pose, HEAD, "rest").find(([, y]) => y < head.top + 0.1);
     expect(top?.[0]).toBeLessThan(eye.left - 6);
@@ -102,7 +101,7 @@ describe("Common seahorse", () => {
     expect(fin.top).toBeLessThan(pose.box(".rs-sh-k > .rs-sh-groove", "rest").bottom - 5);
     expect(fin.bottom).toBeGreaterThan(pose.box(TAIL[0] as string, "rest").top + 3);
     const pectoral = pose.box(".rs-sh-ear", "rest");
-    const gill = pose.strokes(".rs-sh-h > .rs-sh-ring", "rest")[0] as Point[];
+    const gill = outline(pose, ".rs-sh-h > .rs-sh-ring", "rest");
     expect(pectoral.x).toBeLessThan(Math.min(...gill.map(([x]) => x)));
     expect(pectoral.width).toBeLessThan(trunk.width / 2);
   });
@@ -137,8 +136,8 @@ describe("Common seahorse", () => {
   it("FR-006: the body rises and sinks once in a cycle, and no joint opens", () => {
     const pose = scene("hold");
     const heights = TIMES.map((t) => pose.box(TRUNK, t).top);
-    expect(across(heights)).toBeGreaterThan(3);
-    expect(across(heights)).toBeLessThan(12);
+    expect(spread(heights)).toBeGreaterThan(3);
+    expect(spread(heights)).toBeLessThan(12);
     const steps = heights.map((y, i) => y > (heights.at(i - 1) as number));
     expect(steps.filter((down, i) => down !== steps.at(i - 1))).toHaveLength(2);
     // Each piece begins with a round end inside the piece before it
@@ -162,7 +161,7 @@ describe("Common seahorse", () => {
       const times = range(0, 0.49, 0.01);
       const peaks = rays.map((ray) => {
         const turns = times.map((t) => turnOf(pose.own(ray, t)));
-        expect(across(turns)).toBeGreaterThan(8);
+        expect(spread(turns)).toBeGreaterThan(8);
         return times[turns.indexOf(Math.max(...turns))] as number;
       });
       // From the first ray to the last each one follows the one above it
@@ -171,7 +170,7 @@ describe("Common seahorse", () => {
         expect(late).toBeGreaterThan(0.02);
         expect(late).toBeLessThan(0.25);
       });
-      expect(across(times.map((t) => turnOf(pose.own(".rs-sh-paddle", t))))).toBeGreaterThan(8);
+      expect(spread(times.map((t) => turnOf(pose.own(".rs-sh-paddle", t))))).toBeGreaterThan(8);
       for (const part of [...rays, ".rs-sh-paddle"])
         expect(pose.motion(part)?.seconds).toBeLessThanOrEqual(0.5);
     }
@@ -232,7 +231,7 @@ describe("Common seahorse", () => {
       Math.min(...outline(pose, part, "rest").map((q) => distance(p, q)));
     const root = pose.strokes(".rs-sh-k > .rs-sh-seam", "rest").flat();
     for (const p of root) expect(gap(p, TRUNK)).toBeLessThan(2);
-    expect(across(root.map(([, y]) => y))).toBeGreaterThan(12);
+    expect(spread(root.map(([, y]) => y))).toBeGreaterThan(12);
     const middle = ([[ax, ay], [bx, by]]: [Point, Point]): Point => [(ax + bx) / 2, (ay + by) / 2];
     const middles = lines(pose, ".rs-sh-sway > .rs-sh-seam").map(middle);
     const [behind, blade, front] = crossing(pose);

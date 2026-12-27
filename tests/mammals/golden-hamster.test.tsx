@@ -15,6 +15,8 @@ import {
   pathStrokes,
   poseOf,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -76,7 +78,7 @@ function runner() {
     legs,
     leg: (name: string) => legs.find((leg) => leg.name === name) as (typeof legs)[number],
     /** The radius of the running surface: the inner edge of the ring. */
-    rim: Number(disc.getAttribute("r")) - Number(pose.value(disc, "stroke-width", 0)) / 2,
+    rim: Number(disc.getAttribute("r")) - strokeWidth(pose, disc, 0) / 2,
     wheel: (time: number) => turnOf(pose.matrix(".rs-gh-spin", time)),
   };
 }
@@ -282,8 +284,8 @@ describe("Golden hamster", () => {
     const [rim, ...others] = pose.all(".rs-gh-trunk") as [Element, ...Element[]];
     expect(others).toHaveLength(2);
     const heights = STEPS.map((time) => pose.matrix(rim, time)[5]);
-    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(0.5);
-    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(2);
+    expect(spread(heights)).toBeGreaterThan(0.5);
+    expect(spread(heights)).toBeLessThan(2);
     for (const other of others)
       for (const time of STEPS) expect(pose.matrix(other, time)).toEqual(pose.matrix(rim, time));
   });

@@ -14,9 +14,12 @@ import {
   dashesOf,
   distance,
   isOver,
+  outline,
   paintOf,
   poseOf,
   range,
+  spread,
+  strokeWidth,
 } from "../pose";
 
 // The requirements in specs/084-garden-snail/spec.md that can be verified from the structure and from where
@@ -74,7 +77,7 @@ describe("Garden snail", () => {
   it("FR-002: the shell coils to the right: clockwise from the tip to the opening", () => {
     const p = pose("glide");
     // The line is written from the opening to the tip, so it has to wind the other way.
-    const line = p.strokes(".rs-gs-suture", "rest")[0] as Point[];
+    const line = outline(p, ".rs-gs-suture", "rest");
     const [x, y] = p.point(SHELL, [0, 0], "rest");
     let turned = 0;
     const angles = line.slice(0, -2).map(([a, b]) => Math.atan2(b - y, a - x));
@@ -85,7 +88,7 @@ describe("Garden snail", () => {
       expect(step).toBeLessThan(0);
       turned -= step;
     }
-    const outer = p.strokes(SHELL, "rest")[0] as Point[];
+    const outer = outline(p, SHELL, "rest");
     expect(turned / (2 * Math.PI)).toBeGreaterThan(1.5);
     // Its last turn, the outline, is widest at the opening, low in front.
     const far = outer.reduce((a, b) => (distance(b, [x, y]) > distance(a, [x, y]) ? b : a));
@@ -194,7 +197,7 @@ describe("Garden snail", () => {
     const p = pose("glide");
     const sole = p.box(FRONT, 0).bottom;
     const heads = CYCLE.map((t) => p.point(".rs-gs-front", [83, 60.5], t)[0]);
-    expect(Math.max(...heads) - Math.min(...heads)).toBeGreaterThan(1);
+    expect(spread(heads)).toBeGreaterThan(1);
     for (const t of CYCLE) {
       expect(p.box(FRONT, t).bottom).toBeCloseTo(sole);
       expect(p.box(TAIL, t).bottom).toBeCloseTo(sole);
@@ -232,7 +235,7 @@ describe("Garden snail", () => {
     for (const t of CYCLE) {
       const [x, y] = p.point(".rs-gs-lip", [6, 17.8], t);
       const top = Math.min(
-        ...[...(p.strokes(FRONT, t)[0] ?? []), ...(p.strokes(TAIL, t)[0] ?? [])]
+        ...[...outline(p, FRONT, t), ...outline(p, TAIL, t)]
           .filter(([a]) => Math.abs(a - x) < 14)
           .map(([, b]) => b),
       );
@@ -322,7 +325,7 @@ describe("Garden snail", () => {
         const p = pose(behavior, morph, "mono");
         const [seam, rim] = [".rs-gs-seam", ".rs-gs-lip"].map((part) => p.box(part, "rest"));
         expect(seam?.width).toBeGreaterThan(0.95 * ((rim?.width ?? 0) - 2));
-        expect(Number(p.value(".rs-gs-seam", "stroke-width", "rest"))).toBeGreaterThan(1);
+        expect(strokeWidth(p, ".rs-gs-seam", "rest")).toBeGreaterThan(1);
         const shell = p.value(SHELL, "fill", "rest");
         expect(p.value(".rs-gs-seam", "stroke", "rest")).not.toBe(shell);
         expect(p.value(".rs-gs-lip", "stroke", "rest")).toBe(shell);

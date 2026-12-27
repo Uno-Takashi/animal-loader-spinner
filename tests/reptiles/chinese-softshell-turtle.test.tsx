@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/chinese-softshell-turtle";
 import { describeSpinnerContract } from "../contract";
 import { channels, keyframes, channelSum, spinnerSetup, stops } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/020-chinese-softshell-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -311,7 +311,7 @@ describe("Chinese softshell turtle", () => {
       const xs = [...d.matchAll(/C[\d.]+ [\d.]+ [\d.]+ [\d.]+ ([\d.]+) [\d.]+/g)].map((m) =>
         Number(m[1]),
       );
-      const headWidth = Math.max(...xs) - Math.min(...xs);
+      const headWidth = spread(xs);
       expect(headWidth).toBeGreaterThan(tubeWidth * 3);
       const neck = /V([\d.]+)H([\d.]+)V/.exec(d);
       const neckWidth = (50 - Number(neck?.[2])) * 2;
@@ -345,7 +345,7 @@ describe("Chinese softshell turtle", () => {
         expect(paddle).toMatch(/^M[^M]+Z$/);
         const xs = [...paddle.matchAll(/[MLQ ](-?[\d.]+) -?[\d.]+/g)].map((m) => Number(m[1]));
         const ankle = Math.abs(Number(/^M(-?[\d.]+)/.exec(paddle)?.[1])) * 2;
-        expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(ankle * 2);
+        expect(spread(xs)).toBeGreaterThan(ankle * 2);
         // Three claws, each short
         const claws = web?.querySelector(".rs-st-claw")?.getAttribute("d") ?? "";
         const segments = [

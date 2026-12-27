@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CAPYBARA_INFO, type CapybaraBehavior, CapybaraSpinner } from "../../src/mammals/capybara";
 import { describeSpinnerContract } from "../contract";
 import { spinnerSetup } from "../helpers";
-import { type Time, isOver, moments, poseOf, turnOf } from "../pose";
+import { type Time, isOver, moments, poseOf, spread, turnOf } from "../pose";
 
 // The requirements in specs/048-capybara/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -218,7 +218,7 @@ describe("Capybara", () => {
     for (const part of ["fore", "arm", "paw", "hind", "shin", "heel"]) {
       const [near, far] = [limb("near", part), limb("far", part)];
       const turns = times.map(near);
-      expect(Math.max(...turns) - Math.min(...turns), part).toBeGreaterThan(40);
+      expect(spread(turns), part).toBeGreaterThan(40);
       for (const t of times) {
         expect(near(t + STROKE), part).toBeCloseTo(near(t));
         expect(far(t + STROKE / 2), part).toBeCloseTo(near(t));

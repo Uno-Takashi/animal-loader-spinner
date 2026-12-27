@@ -13,6 +13,8 @@ import {
   isOver,
   poseOf,
   range,
+  spread,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -90,7 +92,7 @@ describe("Leafcutter ant", () => {
     const feet = legs.map((leg) => leg.toe("rest")[0]).sort((a, b) => a - b);
     for (const [i, x] of feet.entries()) if (i) expect(x - (feet[i - 1] ?? 0)).toBeGreaterThan(4);
     const heights = legs.map((leg) => leg.toe("rest")[1]);
-    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1.1);
+    expect(spread(heights)).toBeLessThan(1.1);
     for (const { far, hip } of legs) {
       expect(hip(0)[0]).toBeGreaterThan(gaster + 5);
       if (!far) expect(isInside(hip("rest"), middle)).toBe(true);
@@ -134,7 +136,7 @@ describe("Leafcutter ant", () => {
     const veins = pose.strokes(".rs-la-ve", "rest");
     expect(veins.length).toBeGreaterThan(3);
     for (const point of veins.flat()) expect(isInside(point, leaf)).toBe(true);
-    expect(Number(pose.value(".rs-la-ve", "stroke-width", 0))).toBeGreaterThanOrEqual(1);
+    expect(strokeWidth(pose, ".rs-la-ve", 0)).toBeGreaterThanOrEqual(1);
     // The bite: between the two corners at the back the edge runs further in
     const back = leaf.filter((p) => p[1] > 14 && p[1] < 36 && p[0] < 45);
     expect(Math.max(...back.map((p) => p[0]))).toBeGreaterThan(box.left + 8);
@@ -197,7 +199,7 @@ describe("Leafcutter ant", () => {
     const { pose, outline } = scene();
     for (const part of [".rs-la-he", ".rs-la-lf"]) {
       const turns = range(0, 1.95, 0.05).map((t) => turnOf(pose.matrix(part, t)));
-      expect(Math.max(...turns) - Math.min(...turns), part).toBeGreaterThan(2);
+      expect(spread(turns), part).toBeGreaterThan(2);
     }
     for (const t of range(0, 1.9, 0.1)) {
       const leaf = outline(".rs-la-lf", t);
@@ -306,7 +308,7 @@ describe("Leafcutter ant", () => {
     expect(edges).toHaveLength(2);
     for (const edge of edges) {
       expect(isOver(edge, leaf as Element) && isOver(head as Element, edge)).toBe(true);
-      expect(Number(pose.value(edge, "stroke-width", 0))).toBeGreaterThan(3);
+      expect(strokeWidth(pose, edge, 0)).toBeGreaterThan(3);
     }
     const [from, to] = pose.strokes(".rs-la-ed.rs-la-a", 0.3)[0] as [Point, Point];
     const [base, elbow] = pose.strokes(pose.all(".rs-la-an").at(-1) as Element, 0.3)[0] as Point[];

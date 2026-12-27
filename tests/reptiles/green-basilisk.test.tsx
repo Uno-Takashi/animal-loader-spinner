@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GREEN_BASILISK_INFO, GreenBasiliskSpinner } from "../../src/reptiles/green-basilisk";
 import { describeSpinnerContract } from "../contract";
 import { expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/022-green-basilisk/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -227,7 +227,7 @@ describe("Plumed basilisk", () => {
       // In the run the head is only held level: one slow pitch per cycle that never changes sign
       const level = [...rotations(css, "rs-gb-level").values()];
       expect(level.every((angle) => angle > 0)).toBe(true);
-      expect(Math.max(...level) - Math.min(...level)).toBeLessThanOrEqual(4);
+      expect(spread(level)).toBeLessThanOrEqual(4);
       expect(css).not.toMatch(/bob/);
     });
 

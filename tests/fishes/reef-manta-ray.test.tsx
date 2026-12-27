@@ -19,6 +19,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
 } from "../pose";
 
 // The requirements in specs/077-reef-manta-ray/spec.md that can be verified from the structure and from
@@ -103,7 +105,7 @@ describe("Reef manta ray", () => {
         0,
       );
     expect(length).toBeLessThan(disc.width);
-    expect(Number(pose.value(TAIL, "stroke-width", "rest"))).toBeLessThan(2);
+    expect(strokeWidth(pose, TAIL, "rest")).toBeLessThan(2);
   });
 
   it("FR-003: two head fins, two eyes, five gill slits on each side and a mark for the dorsal fin", () => {
@@ -182,7 +184,7 @@ describe("Reef manta ray", () => {
   it("FR-005: the loop is narrower than the disc", () => {
     const pose = scene("somersault");
     const heights = moments(4).map((time) => pose.point(".rs-mr-near", [50, 50], time)[1]);
-    const path = Math.max(...heights) - Math.min(...heights);
+    const path = spread(heights);
     expect(path).toBeGreaterThan(15);
     expect(path).toBeLessThan(around(pose, DISC, "rest").width / 2);
     // Highest with the mouth to the viewer, lowest with the tail end
@@ -248,7 +250,7 @@ describe("Reef manta ray", () => {
       expect(Math.max(...pauses.map((p) => (p.is ? p.to - p.from : 0)))).toBeGreaterThan(0.3);
     }
     const heights = moments(3).map((time) => pose.point(tips[0] as Element, TIP, time)[1]);
-    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(12);
+    expect(spread(heights)).toBeGreaterThan(12);
   });
 
   it("FR-008: in cruise the head fins are rolled up, and neither mouth nor belly is seen", () => {
@@ -274,7 +276,7 @@ describe("Reef manta ray", () => {
     for (const part of [DISC, BELLY, ".rs-mr-mark", ".rs-mr-spot"]) {
       const color = channels(fillOf(black, part));
       expect(channelSum(fillOf(black, part))).toBeLessThan(300);
-      expect(Math.max(...color) - Math.min(...color)).toBeLessThan(25);
+      expect(spread(color)).toBeLessThan(25);
     }
     for (const pose of [normal, black]) {
       const slit = pose.value(pose.all(".rs-mr-gill")[0] as Element, "stroke", "rest") as string;

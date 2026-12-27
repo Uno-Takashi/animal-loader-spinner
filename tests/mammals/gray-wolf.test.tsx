@@ -19,6 +19,8 @@ import {
   moments,
   poseOf,
   range,
+  spread,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -53,7 +55,7 @@ const colorOf = (p: Pose, part: string | Element, property = "fill", t: Time = "
   const [name, { width, height }] = [e.getAttribute("class"), p.box(e, t)];
   expect(p.opacity(e, t), `opacity of ${name}`).toBe(1);
   expect(Math.max(width, height), `size of ${name}`).toBeGreaterThan(1.5);
-  if (property === "stroke") expect(Number(p.value(e, "stroke-width", t))).toBeGreaterThan(0.9);
+  if (property === "stroke") expect(strokeWidth(p, e, t)).toBeGreaterThan(0.9);
   return p.value(e, property, t) as string;
 };
 const HEAD = ".rs-wo-head";
@@ -207,7 +209,7 @@ describe("Gray wolf", () => {
     const p = pose("howl");
     expect(aim(p, 1)).toBeGreaterThan(aim(p, 0) + 3);
     const gapes = range(0, 1.8, 0.1).map((t) => gape(p, t));
-    expect(Math.max(...gapes) - Math.min(...gapes)).toBeGreaterThan(1);
+    expect(spread(gapes)).toBeGreaterThan(1);
     const depth = (t: Time) => p.box(one(p, TRUNK), t).height;
     expect(depth(4)).toBeGreaterThan(depth(2.1) + 1.5);
   });
@@ -289,7 +291,7 @@ describe("Gray wolf", () => {
 
   it("FR-011: in mono paper lines part the lips and the near legs from what lies behind them", () => {
     const p = pose("trot", "normal", "mono");
-    const width = (part: Element) => Number(p.value(part, "stroke-width", 0));
+    const width = (part: Element) => strokeWidth(p, part, 0);
     const rim = width(p.all(".rs-wo-edge .rs-wo-o")[0] as Element);
     // As wide as the rim that runs along the upper lip, or the rim would show beside it
     expect(colorOf(p, ".rs-wo-lp", "stroke", 0)).toBe("#fefefe");

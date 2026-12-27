@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/japanese-pond-turtle";
 import { describeSpinnerContract } from "../contract";
 import { MONO, channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/019-japanese-pond-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -313,7 +313,7 @@ describe("Japanese pond turtle", () => {
         const webbing = points(web?.querySelector(".rs-jp-skin")?.getAttribute("d") ?? "");
         // A fan: wider at the toes than at the ankle (not a club, not a pointed flipper)
         const xs = webbing.map(([x]) => x);
-        expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(10);
+        expect(spread(xs)).toBeGreaterThan(10);
         expect(Math.abs(webbing[0]?.[0] ?? 0) * 2).toBeLessThan(6);
         // Every claw starts at a vertex of the webbing (= the webbing reaches the toe tip) and is
         // short

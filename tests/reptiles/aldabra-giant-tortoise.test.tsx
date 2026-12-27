@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/aldabra-giant-tortoise";
 import { describeSpinnerContract } from "../contract";
 import { keyframes, spinnerSetup, stops } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/027-aldabra-giant-tortoise/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the stills
@@ -278,7 +278,7 @@ describe("Aldabra giant tortoise", () => {
       const head = numbers(
         frame.querySelector(".rs-ag-head path.rs-ag-skin")?.getAttribute("d"),
       ).filter((_, i) => i % 2 === 0);
-      const headLength = Math.max(...head) - Math.min(...head);
+      const headLength = spread(head);
       // Along the neck (30° above the horizontal) from the front opening at x 72.5, then the head
       const reach = 72.5 + 16 * Math.cos(Math.PI / 6) + Math.max(...head) - 74.5;
       expect(reach).toBeGreaterThan(shellLength / 4);

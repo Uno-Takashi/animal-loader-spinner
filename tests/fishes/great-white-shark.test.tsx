@@ -19,6 +19,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -146,7 +148,7 @@ describe("Great white shark", () => {
     const p = pose("swim-glide");
     const body = p.value(HEAD, "fill", 0) ?? "";
     const belly = p.value(only(p, ".rs-ws-belly"), "fill", 0) ?? "";
-    expect(Math.max(...channels(body)) - Math.min(...channels(body))).toBeLessThan(40);
+    expect(spread(channels(body))).toBeLessThan(40);
     expect(channelSum(belly)).toBeGreaterThan(650);
     expect(contrast(body, belly)).toBeGreaterThan(3);
     for (const page of ["#ffffff", "#0d1117"]) expect(contrast(body, page)).toBeGreaterThan(3);
@@ -261,7 +263,7 @@ describe("Great white shark", () => {
       const p = pose(behavior, "mono");
       const edge = only(p, ".rs-ws-edge");
       expect(p.value(edge, "stroke", 0)).not.toBe(p.value(PECTORAL, "fill", 0));
-      expect(Number.parseFloat(p.value(edge, "stroke-width", 0) ?? "")).toBeGreaterThan(2);
+      expect(strokeWidth(p, edge, 0)).toBeGreaterThan(2);
       expect(edge.getAttribute("d")).toBe(only(p, PECTORAL).getAttribute("d"));
       expect(edge.nextElementSibling).toBe(only(p, PECTORAL));
       expect(p.opacity(".rs-ws-specks", 0)).toBe(0);

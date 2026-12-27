@@ -381,7 +381,8 @@ mistake in the artwork, never an exception.
 After that come the tests of this species alone. `setup(props)` renders the spinner and returns
 `{ frame, svg, css }`; it can be called several times in one test. `poseOf(frame)` in `tests/pose.ts` says where any
 part of the drawing is at any second (`matrix`, `point`, `strokes`, `box`, `value`, `opacity`), through all the groups it is in
-and with the motion the cascade really applies; `expectPlanted` (with `dashesOf` for a dashed ground) checks feet, and
+and with the motion the cascade really applies; `outline`, `strokeWidth` and `spread` read the outline of a part, the width
+of a line at a time it is seen, and how far some values are apart; `expectPlanted` (with `dashesOf` for a dashed ground) checks feet, and
 `expectInFrame` with a negative `overshoot` a distance from the edge, if a requirement asks for one. `tests/helpers.ts`
 reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or

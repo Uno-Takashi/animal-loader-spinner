@@ -13,9 +13,11 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   poseOf,
   runs,
+  strokeWidth,
   strokesOf,
 } from "../pose";
 
@@ -38,7 +40,6 @@ const OPEN = 2.1;
 
 /** How wide a wing is seen: 1 as it is drawn, negative when it lies on the other side of the body. */
 const spread = (pose: Pose, wing: string, t: Time) => pose.own(wing, t)[0];
-const outline = (pose: Pose, part: string, t: Time) => pose.strokes(part, t)[0] as Point[];
 const isBlue = ([r, g, b]: number[]) => (b as number) > 1.3 * Math.max(r as number, g as number);
 const isOrange = ([r, g, b]: number[]) =>
   (r as number) > 1.3 * (g as number) && (g as number) > 1.5 * (b as number);
@@ -46,8 +47,7 @@ const isBrown = (color: string) => {
   const [r, g, b] = channels(color);
   return r > 1.1 * g && g > 1.1 * b && luminance(color) < 0.4;
 };
-const width = (pose: Pose, part: Target, t: Time = "rest") =>
-  Number.parseFloat(pose.value(part, "stroke-width", t) as string);
+const width = (pose: Pose, part: Target, t: Time = "rest") => strokeWidth(pose, part, t);
 const gap = (point: Point, line: Point[]) => Math.min(...line.map((p) => distance(p, point)));
 
 /** The gap between a point and the edge of the twig, less than 0 on the twig. */
@@ -321,7 +321,6 @@ describe("Orange oakleaf", () => {
     for (const part of [
       ".rs-kl-near .rs-kl-edge:not(.rs-kl-inner)",
       ".rs-kl-inner",
-      ".rs-kl-back .rs-kl-edge",
       ".rs-kl-torso",
       ".rs-kl-head",
       ".rs-kl-sap",
@@ -329,6 +328,10 @@ describe("Orange oakleaf", () => {
       expect(pose.value(part, "stroke", 0)).toBe(pose.value(".rs-kl-rib", "stroke", 0));
       expect(width(pose, part), part).toBeGreaterThanOrEqual(0.7);
     }
+    const open = poseOf(setup({ variant: "mono", behavior: "wing-open" }).frame);
+    const upper = ".rs-kl-back .rs-kl-edge";
+    expect(open.value(upper, "stroke", 2.5)).toBe(open.value(".rs-kl-rib", "stroke", 2.5));
+    expect(width(open, upper, 2.5)).toBeGreaterThanOrEqual(0.7);
   });
 
   it("FR-010: the line runs all along the near wing, also where it lies over the body", () => {

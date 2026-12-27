@@ -18,6 +18,7 @@ import {
   poseOf,
   range,
   runs,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -119,7 +120,7 @@ describe("Toco toucan", () => {
       const [rim, white] = [p.all(`${patch}rim`)[0], p.all(`${patch}bib`)[0]] as [Element, Element];
       expect(isOver(white, rim)).toBe(true);
       expect(p.strokes(rim, "rest")).toEqual(p.strokes(white, "rest"));
-      expect(Number.parseFloat(p.value(rim, "stroke-width", "rest") ?? "")).toBeGreaterThan(1);
+      expect(strokeWidth(p, rim, "rest")).toBeGreaterThan(1);
     }
     const [r, g, b] = channels(paintOf(p, ".rs-tu-vent"));
     expect(r).toBeGreaterThan(2 * Math.max(g, b));
@@ -310,7 +311,7 @@ describe("Toco toucan", () => {
     expect(paintOf(p, TRUNK)).not.toBe(paper);
     for (const line of [".rs-tu-down .rs-tu-hem", ".rs-tu-ridge"]) {
       expect(paintOf(p, line, "stroke")).toBe(paper);
-      expect(Number.parseFloat(p.value(line, "stroke-width", 3) ?? "")).toBeGreaterThan(0.8);
+      expect(strokeWidth(p, line, 3)).toBeGreaterThan(0.8);
       expect(p.box(line, 3).width).toBeGreaterThan(20);
       for (const t of ["rest" as const, 2, 3, 4]) expect(p.opacity(line, t)).toBe(1);
       expect(p.opacity(line, 0)).toBe(0);

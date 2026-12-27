@@ -14,12 +14,15 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   painter,
   pathStrokes,
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   times,
   turnOf,
@@ -406,6 +409,26 @@ describe("outlines", () => {
     expect([isOver(path, dot), isOver(dot, path)]).toEqual([true, false]);
   });
 
+  it("outline: the first line of a part, moved as it is in the frame", () => {
+    const pose = posed(
+      ".a{transform:translate(10px,20px)}",
+      `<path class="a" d="M0 0L5 0M1 1L2 2"/>`,
+    );
+    expect(outline(pose, ".a", 0).map(([x, y]) => [x, y])).toEqual([
+      [10, 20],
+      [15, 20],
+    ]);
+    expect(() => outline(posed("", `<g class="a"/>`), ".a", 0)).toThrow("nothing");
+  });
+
+  it("strokeWidth: of a line that is seen at that time", () => {
+    const line = `<path class="a" d="M0 0L5 0"/>`;
+    const css = `.a{stroke:#123456;stroke-width:2px;${RUN("k")}}@keyframes k{0%,100%{opacity:0}50%{opacity:1}}`;
+    expect(strokeWidth(posed(css, line), ".a", 2)).toBe(2);
+    expect(() => strokeWidth(posed(css, line), ".a", 0)).toThrow("seen at 0");
+    expect(() => strokeWidth(posed(".a{stroke-width:2px}", line), ".a", 0)).toThrow("seen at 0");
+  });
+
   it("finds no box around nothing", () => {
     expect(() => boxOf([])).toThrow();
   });
@@ -629,6 +652,12 @@ describe("checks over a cycle", () => {
   it("range: both ends included", () => {
     expect(range(2, 4)).toEqual([2, 3, 4]);
     expect(range(0, 0.6, 0.2)).toHaveLength(4);
+  });
+
+  it("spread: from the smallest to the largest, and never of nothing", () => {
+    expect(spread([3, -1, 2])).toBe(4);
+    expect(spread([7])).toBe(0);
+    expect(() => spread([])).toThrow("nothing");
   });
 
   it("runs: the stretches of times with the same label", () => {

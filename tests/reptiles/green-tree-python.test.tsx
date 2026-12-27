@@ -9,7 +9,7 @@ import type {
 } from "../../src/reptiles/green-tree-python";
 import { describeSpinnerContract } from "../contract";
 import { channelSum, channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/025-green-tree-python/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -146,7 +146,7 @@ describe("Green tree python", () => {
       // Below the branch and above the bottom of the outer loop: inside the loops
       expect(Math.min(...ys)).toBeGreaterThan(28.5);
       expect(Math.max(...ys)).toBeLessThan(53 + 27);
-      const headWidth = Math.max(...xs) - Math.min(...xs);
+      const headWidth = spread(xs);
       const neck = Number(
         /\.rs-gt-nk\{stroke:var\(--rs-body\);stroke-width:([\d.]+)\}/.exec(css)?.[1],
       );

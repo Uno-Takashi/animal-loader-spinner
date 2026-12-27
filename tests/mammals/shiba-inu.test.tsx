@@ -13,6 +13,8 @@ import {
   paintOf,
   poseOf,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -451,7 +453,7 @@ describe("Shiba Inu", () => {
     ].map(([, y]) => y);
     expect(Math.min(...heights)).toBeGreaterThan(GROUND - 8);
     expect(Math.max(...heights)).toBeLessThan(GROUND - 1);
-    const bob = Math.max(...heights) - Math.min(...heights);
+    const bob = spread(heights);
     expect(bob).toBeGreaterThan(0.5);
     expect(bob).toBeLessThan(2.5);
   });
@@ -473,7 +475,7 @@ describe("Shiba Inu", () => {
     for (const rim of rims) {
       expect(pose.opacity(rim, 0)).toBe(1);
       expect(pose.value(rim, "stroke", 0)).toBe(tokenOf(frame, "ink"));
-      expect(Number(pose.value(rim, "stroke-width", 0))).toBeGreaterThan(2);
+      expect(strokeWidth(pose, rim, 0)).toBeGreaterThan(2);
     }
   });
 

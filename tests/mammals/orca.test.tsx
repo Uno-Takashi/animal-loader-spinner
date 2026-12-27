@@ -12,6 +12,7 @@ import {
   moments,
   poseOf,
   runs,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -259,7 +260,7 @@ describe("Orca", () => {
     const pose = poseOf(setup({ variant: "mono" }).frame);
     for (const [side, t] of Object.entries({ l: 0.5, r: 2.3 })) {
       const [seam, flipper] = pose.all(`.rs-or-n${side} path`) as [Element, Element];
-      const width = (part: Element) => Number(pose.value(part, "stroke-width", t));
+      const width = (part: Element) => strokeWidth(pose, part, t);
       expect(pose.value(seam, "stroke", t)).toBe("Canvas");
       expect(width(seam)).toBeGreaterThan(width(flipper) + 1);
     }

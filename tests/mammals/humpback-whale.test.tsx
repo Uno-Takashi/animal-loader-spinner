@@ -16,6 +16,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -28,8 +30,7 @@ const WATER = poseOf(setup().frame).painted(".rs-hw-line", "rest") as Box;
 const first = (times: number[]) => times[0] as number;
 const last = (times: number[]) => times.at(-1) as number;
 const y = (p: Point) => p[1];
-const span = (points: Point[]) =>
-  Math.max(...points.map(([x]) => x)) - Math.min(...points.map(([x]) => x));
+const span = (points: Point[]) => spread(points.map(([x]) => x));
 const nth = (pose: Pose, selector: string, i = 0) => pose.all(selector)[i] as Element;
 /** The point of a drawn outline that is farthest to the right. */
 const rightmost = (outline: Point[]) => outline.reduce((a, b) => (b[0] > a[0] ? b : a));
@@ -379,7 +380,12 @@ describe("Humpback whale", () => {
       const lines = pose.all(".rs-hw-ring, .rs-hw-line");
       expect(painter(frame, 1.6)(".rs-hw-ring", ".rs-hw-line")).toBe(MONO.color);
       expect(lines.every((line) => pose.value(line, "fill", 0) === "none")).toBe(true);
-      expect(lines.every((line) => Number(pose.value(line, "stroke-width", 0)) < 2)).toBe(true);
+      const widths = moments(DIVE, 0.2).flatMap((t) =>
+        lines
+          .filter((line) => pose.seen(line, "stroke", t))
+          .map((line) => strokeWidth(pose, line, t)),
+      );
+      expect(Math.max(...widths)).toBeLessThan(2);
       for (const t of ["rest", ...moments(DIVE, 0.2)] as const) {
         for (const sea of pose.all(".rs-hw-sea")) expect(pose.opacity(sea, t)).toBe(0);
         expect(painter(frame, t)(".rs-hw-line")).toBe(MONO.color);

@@ -1115,6 +1115,25 @@ export function moments(cycleSeconds: number, step = 0.05): number[] {
 export const range = (from: number, to: number, step = 1): number[] =>
   Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
 
+/** How far some values are apart, from the smallest to the largest. Throws when there are none. */
+export function spread(values: number[]): number {
+  if (values.length === 0) throw new Error("the spread of nothing");
+  return Math.max(...values) - Math.min(...values);
+}
+
+/** The first line or outline of a part in the frame: the only one of a path that is drawn in one go. */
+export function outline(pose: Pose, part: Target, time: Time): Point[] {
+  const [first] = pose.strokes(part, time);
+  if (first === undefined) throw new Error("the outline of nothing");
+  return first;
+}
+
+/** How wide a line is, in the coordinates it is drawn in. Fails if it is not seen. */
+export function strokeWidth(pose: Pose, line: Target, time: Time): number {
+  expect(pose.seen(line, "stroke", time), `a line is seen at ${time}`).toBe(true);
+  return Number.parseFloat(pose.value(line, "stroke-width", time) ?? "");
+}
+
 /** The stretches of times with the same label, in order: "open" from 0 to 1.2, "closed" from 1.25 to 2. */
 export function runs<T>(times: number[], label: (time: number) => T) {
   const found: { is: T; from: number; to: number }[] = [];

@@ -13,6 +13,7 @@ import {
   poseOf,
   range,
   runs,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -282,7 +283,7 @@ describe("Giraffe", () => {
       const color = paintOf(pose, ".rs-gc-p");
       expect(contrast(paintOf(pose, ".rs-gc-f:not(.rs-gc-fa *)"), color), morph).toBeGreaterThan(2);
       return {
-        width: Number.parseFloat(pose.value(patch, "stroke-width", "rest") ?? ""),
+        width: strokeWidth(pose, patch, "rest"),
         jagged: /\d/.test(pose.value(patch, "stroke-dasharray", "rest") ?? ""),
         light: channelSum(color),
       };

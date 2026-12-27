@@ -13,6 +13,7 @@ import {
   paintOf,
   poseOf,
   range,
+  spread,
   strokesOf,
 } from "../pose";
 
@@ -132,7 +133,7 @@ describe("Red panda", () => {
     expect(ratio).toBeGreaterThan(0.5);
     expect(ratio).toBeLessThan(0.75);
     const across = outline(all(".rs-rp-pale")[2] as Element).map(([, y]) => y);
-    expect(Math.max(...across) - Math.min(...across)).toBeGreaterThanOrEqual(12);
+    expect(spread(across)).toBeGreaterThanOrEqual(12);
   });
 
   it("FR-003: four legs in the dark color, the belly in the same, the back in the body color", () => {
@@ -180,7 +181,7 @@ describe("Red panda", () => {
       /** The width of the ear down to a share of its height. A round ear is wide right below its top. */
       const width = (share: number) => {
         const above = points.filter(([, y]) => y <= top + (bottom - top) * share);
-        return Math.max(...above.map(([x]) => x)) - Math.min(...above.map(([x]) => x));
+        return spread(above.map(([x]) => x));
       };
       expect(width(0.15) / width(1)).toBeLessThan(0.55);
     }

@@ -20,6 +20,7 @@ import {
   poseOf,
   range,
   runs,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -57,8 +58,7 @@ const expectSeen = (p: Pose, parts: string[], t: Time = "rest", size = 1) => {
     expect(p.opacity(part, t), name).toBe(1);
   }
 };
-const widthOf = (p: Pose, line: Target) =>
-  Number.parseFloat(p.value(line, "stroke-width", 0) ?? "0");
+const widthOf = (p: Pose, line: Target) => strokeWidth(p, line, 0);
 /** A strong red, orange or yellow, by its share of green. */
 const expectHue = (color: string, hue: "red" | "orange" | "yellow") => {
   const [r, g, b] = channels(color);
