@@ -85,6 +85,7 @@ import { sulphurCrestedCockatoo } from "./sulphur-crested-cockatoo.js";
 import { tocoToucan } from "./toco-toucan.js";
 import { chicken } from "./chicken.js";
 import { blueFootedBooby } from "./blue-footed-booby.js";
+import { mallard } from "./mallard.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
 import { seahorse } from "./seahorse.js";
@@ -189,6 +190,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["toco-toucan", tocoToucan],
   ["chicken", chicken],
   ["blue-footed-booby", blueFootedBooby],
+  ["mallard", mallard],
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
   ["seahorse", seahorse],

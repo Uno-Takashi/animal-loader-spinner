@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 98. For behaviors and morphs, the first one is the default.
+Species available: 99. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -266,6 +266,7 @@ Import path: `animal-loader-spinner/birds`, or `animal-loader-spinner/birds/<id>
 | [Toco toucan](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/083-toco-toucan/spec.md)<br>オニオオハシ                                 | _Ramphastos toco_      | `TocoToucanSpinner`<br>`"toco-toucan"`                            | `berry-toss` (Berry toss)<br>`sleep` (Sleep with the bill on the back)                     | `normal` (Normal (wild type))                                                                              |
 | [Chicken](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/088-chicken/spec.md)<br>ニワトリ                                             | _Gallus domesticus_    | `ChickenSpinner`<br>`"chicken"`                                   | `scratch` (Scratch and peck)<br>`crow` (Crow)                                              | `white` (White)<br>`brown` (Brown)<br>`black` (Black)                                                      |
 | [Blue-footed booby](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/093-blue-footed-booby/spec.md)<br>アオアシカツオドリ               | _Sula nebouxii_        | `BlueFootedBoobySpinner`<br>`"blue-footed-booby"`                 | `dance` (Courtship dance)<br>`sky-point` (Sky-pointing)                                    | `normal` (Normal)                                                                                          |
+| [Mallard](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/098-mallard/spec.md)<br>マガモ                                               | _Anas platyrhynchos_   | `MallardSpinner`<br>`"mallard"`                                   | `dabble` (Dabbling)<br>`swim` (Swimming)                                                   | `drake` (Male)<br>`female` (Female)<br>`white` (White (domestic))                                          |
 
 ### Fishes
 
