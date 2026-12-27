@@ -543,7 +543,7 @@ describe("painted", () => {
     for (const clip of ["url(#d)", "circle(4px)"]) expect(() => cut(clip)).toThrow("clip-path");
     const inner = `<svg class="b" y="15" width="25" height="15" viewBox="0 15 25 15"><path class="a" d="M10 20H30V40Z"/></svg>`;
     expect(sides("", inner)).toEqual([10, 20, 25, 30]);
-    expect(sides(".b{overflow:visible}", inner)).toEqual([10, 20, 30, 40]);
+    expect(sides(".rs-svg .b{overflow:visible}", inner)).toEqual([10, 20, 30, 40]);
   });
 });
 
