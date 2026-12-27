@@ -4,7 +4,6 @@ import { describeSpinnerContract } from "../contract";
 import { channels, contrast, channelSum, spinnerSetup } from "../helpers";
 import {
   type Box,
-  type Point,
   boxOf,
   dashesOf,
   distance,
@@ -12,8 +11,11 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   poseOf,
   runs,
+  spread,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -164,7 +166,7 @@ describe("Brown-throated sloth", () => {
   it.each(BEHAVIORS)("FR-006: in %s every limb ends inside the trunk", (behavior) => {
     const pose = poseIn(behavior);
     for (const time of TIMES) {
-      const trunk = pose.strokes(".rs-sl-tr", time)[0] as Point[];
+      const trunk = outline(pose, ".rs-sl-tr", time);
       for (const limb of limbsOf(pose))
         expect(isInside(limb.root(time), trunk), `${limb.name} at ${time}`).toBe(true);
     }
@@ -177,7 +179,7 @@ describe("Brown-throated sloth", () => {
     expect(sway.width).toBeGreaterThan(1.5);
     expect(sway.height).toBeGreaterThan(1);
     const turns = TIMES.map((time) => turnOf(pose.matrix(trunk, time)));
-    expect(Math.max(...turns) - Math.min(...turns)).toBeGreaterThan(2);
+    expect(spread(turns)).toBeGreaterThan(2);
   });
 
   it("FR-007: in look-around the paws hold still and the face turns to the back and returns", () => {
@@ -254,7 +256,7 @@ describe("Brown-throated sloth", () => {
     const pose = poseOf(setup({ variant: "mono" }).frame);
     const [ink, paper] = [pose.value(".rs-sl-tr", "fill", 0), pose.value(".rs-sl-fc", "fill", 0)];
     expect(ink).not.toBe(paper);
-    const width = (part: Element) => Number.parseFloat(pose.value(part, "stroke-width", 0) ?? "");
+    const width = (part: Element) => strokeWidth(pose, part, 0);
     const edges = pose.all(".rs-sl-ou .rs-sl-f");
     // Paw, forearm and upper arm of two limbs, over the far limbs and under the limb, which hides half the line
     expect(edges).toHaveLength(6);

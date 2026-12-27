@@ -11,6 +11,7 @@ import {
   moments,
   paintOf,
   poseOf,
+  spread,
   turnOf,
 } from "../pose";
 
@@ -158,7 +159,7 @@ describe("Sea otter", () => {
         const crosses = (ax <= x && bx > x) || (bx <= x && ax > x);
         return crosses ? [ay + ((by - ay) * (x - ax)) / (bx - ax)] : [];
       });
-      return Math.max(...ys) - Math.min(...ys);
+      return spread(ys);
     };
     const near = width(root + (tip - root) * 0.05);
     expect(near).toBeGreaterThan(5);

@@ -17,6 +17,7 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   poseOf,
   strokesOf,
@@ -329,8 +330,8 @@ describe("Japanese rhinoceros beetle", () => {
 
   it("SC-002: a wing appears and goes only under the closed case", () => {
     const pose = posed("wing-spread");
-    const cover = [own(".rs-rb-e1 path:first-child"), `${TRUNK} > .rs-rb-body`].map(
-      (part) => pose.strokes(part, 0)[0] as Point[],
+    const cover = [own(".rs-rb-e1 path:first-child"), `${TRUNK} > .rs-rb-body`].map((part) =>
+      outline(pose, part, 0),
     );
     for (const wing of [".rs-rb-w1", ".rs-rb-w2"]) {
       expect(pose.opacity(wing, "rest")).toBe(0);
@@ -415,7 +416,7 @@ describe("Japanese rhinoceros beetle", () => {
       own(".rs-rb-e1 path:first-child"),
       `${TRUNK} > .rs-rb-body`,
       own(".rs-rb-abd > .rs-rb-dark"),
-    ].map((part) => pose.strokes(part, "rest")[0] as Point[]);
+    ].map((part) => outline(pose, part, "rest"));
     for (const point of pose.strokes(seam, "rest").flat()) {
       expect(
         shapes.some((shape) => isInside(point, shape)),

@@ -19,6 +19,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
 } from "../pose";
 
 // The requirements in specs/080-red-eyed-tree-frog/spec.md that can be verified from the structure and from
@@ -72,8 +74,7 @@ function along(s: Scene, limb: string, t: Time): Point[] {
   return range(0, 1, 0.025).map((i) => [a[0] + (b[0] - a[0]) * i, a[1] + (b[1] - a[1]) * i]);
 }
 
-const width = (s: Scene, line: string) =>
-  Number.parseFloat(s.value(line, "stroke-width", "rest") ?? "");
+const width = (s: Scene, line: string) => strokeWidth(s, line, "rest");
 
 /** The share of points that neither the head, a near limb with its edge nor one of the other parts covers. */
 function shown(s: Scene, points: Point[], t: Time, ...others: string[]): number {
@@ -230,8 +231,7 @@ describe("Red-eyed tree frog", () => {
     expect(Math.min(...heights)).toBeLessThan(hip("rest") - 5);
     // While it shakes it never sits down, and the head moves less than the rump.
     const burst = moments(4, 0.02).filter((t) => t > 0.8 && t < 2.5);
-    const swing = (y: (t: number) => number) =>
-      Math.max(...burst.map(y)) - Math.min(...burst.map(y));
+    const swing = (y: (t: number) => number) => spread(burst.map(y));
     for (const t of burst) expect(joint(s, [48, 50], t)[1]).toBeLessThan(47);
     expect(swing(hip)).toBeGreaterThan(3 * swing((t) => s.box(SKULL, t).top));
     // The hind legs do it: they stretch from the toes to the hip and bend again, with the feet in place.

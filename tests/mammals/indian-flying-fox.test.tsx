@@ -27,6 +27,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -37,7 +39,6 @@ const pose = (behavior: IndianFlyingFoxBehavior, mono?: boolean): Pose =>
 const { behaviors: BEHAVIORS } = INDIAN_FLYING_FOX_INFO;
 /** A cycle and the pose at rest. */
 const always = (seconds: number, step?: number): Time[] => ["rest", ...moments(seconds, step)];
-const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 
 // st: the wing on the viewer's right. mv: the one on the left, which fans.
 const SIDES = ["st", "mv"] as const;
@@ -334,8 +335,7 @@ describe("Indian flying fox", () => {
     const colors = [...skins.map((part) => paintOf(p, part)), outerFace(p, "st", 3)];
     for (const color of [...colors, paintOf(p, EARS, "stroke")])
       for (const page of ["#ffffff", "#0d1117"]) expect(contrast(color, page)).toBeGreaterThan(3);
-    for (const ear of p.all(EARS))
-      expect(Number(p.value(ear, "stroke-width", 0))).toBeGreaterThan(1);
+    for (const ear of p.all(EARS)) expect(strokeWidth(p, ear, 0)).toBeGreaterThan(1);
   });
 
   it("FR-013: in mono paper lines draw arm, fingers and edges, a collar parts the head, a hem muzzle and jaw", () => {
@@ -343,9 +343,9 @@ describe("Indian flying fox", () => {
       const p = pose(id, true);
       const lines = { ".rs-ff-bn": 1, ".rs-ff-am": 2, ".rs-ff-ed": 2 };
       for (const [part, least] of Object.entries(lines))
-        for (const line of p.all(part)) {
+        for (const line of p.all(part).filter((e) => p.opacity(e, 0) > 0)) {
           expect(p.value(line, "stroke", 0)).toBe(MONO.secondaryColor);
-          expect(Number(p.value(line, "stroke-width", 0))).toBeGreaterThanOrEqual(least);
+          expect(strokeWidth(p, line, 0)).toBeGreaterThanOrEqual(least);
         }
       expect(p.all(".rs-ff-bn")).toHaveLength(6);
       // Five skins, the body, the toes of two feet

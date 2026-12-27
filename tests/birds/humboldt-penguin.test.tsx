@@ -15,6 +15,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -60,7 +61,6 @@ function expectBetween(value: number | undefined, low: number, high: number, whe
   expect(value, where).toBeGreaterThan(low);
   expect(value, where).toBeLessThan(high);
 }
-const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 const token = (props: Parameters<typeof setup>[0], name: string) =>
   tokenOf(setup(props).frame, name);
 

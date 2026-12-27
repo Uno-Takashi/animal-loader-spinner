@@ -12,8 +12,11 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   poseOf,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -50,7 +53,7 @@ function reach(points: Point[], hinge: Point) {
   return {
     angle: heading(hinge, tip),
     length,
-    width: Math.max(...across) - Math.min(...across),
+    width: spread(across),
   };
 }
 
@@ -170,7 +173,7 @@ describe("Genji firefly", () => {
       expect(lamps).toHaveLength(id === "perch" ? 1 : 2);
       const abdomen = own(pose, ".rs-gf-abd > .rs-gf-body");
       expect(abdomen).toHaveLength(2);
-      const shapes = abdomen.map((part) => pose.strokes(part, "rest")[0] as Point[]);
+      const shapes = abdomen.map((part) => outline(pose, part, "rest"));
       const [end] = own(pose, ".rs-gf-body.rs-gf-end") as [Element];
       const [light] = own(pose, ".rs-gf-light") as [Element];
       for (const lamp of lamps) {
@@ -218,7 +221,7 @@ describe("Genji firefly", () => {
     const pose = poseOf(frame);
     const [dark, lit] = [1, 2.6];
     const patch = `${MAIN} .rs-gf-lit`;
-    const leaf = pose.strokes(".rs-gf-leaf", lit)[0] as Point[];
+    const leaf = outline(pose, ".rs-gf-leaf", lit);
     for (const point of pose.strokes(patch, lit).flat()) expect(isInside(point, leaf)).toBe(true);
     expect(pose.box(patch, dark).width).toBeLessThan(pose.box(patch, lit).width / 2);
     expect(pose.value(patch, "fill", lit)).toBe(tokenOf(frame, "lit"));
@@ -280,7 +283,7 @@ describe("Genji firefly", () => {
       const light = bug.querySelector(".rs-gf-light") as Element;
       return moments(4, 0.01).find((t) => pose.opacity(light, t) > 1 - 1e-6) ?? NaN;
     });
-    expect(Math.max(...peaks) - Math.min(...peaks)).toBeLessThanOrEqual(0.15);
+    expect(spread(peaks)).toBeLessThanOrEqual(0.15);
     // When each beat begins: no two within a tenth of a beat
     const beats = bugs
       .map((bug) => pose.motion(bug.querySelector(".rs-gf-w1") as Element))
@@ -374,7 +377,7 @@ describe("Genji firefly", () => {
       const pose = posed(id);
       const eye = pose.box(`${MAIN} .rs-gf-eye`, "rest");
       const head = own(pose, ".rs-gf-body")
-        .map((part) => pose.strokes(part, "rest")[0] as Point[])
+        .map((part) => outline(pose, part, "rest"))
         .find((shape) => isInside([eye.x, eye.y], shape)) as Point[];
       const across = Math.max(...head.flatMap((a) => head.map((b) => distance(a, b))));
       const antennae = own(pose, ".rs-gf-ant");
@@ -406,8 +409,8 @@ describe("Genji firefly", () => {
     const edge = paintOf(pose, ".rs-gf-edge .rs-gf-body", "stroke");
     expect(edge).toBe(tokenOf(frame, "edge"));
     expect(channelSum(edge)).toBeGreaterThan(channelSum(body) * 1.7);
-    for (const part of pose.all(".rs-gf-edge .rs-gf-body")) {
-      expect(Number.parseFloat(pose.value(part, "stroke-width", "rest") ?? "")).toBeGreaterThan(1);
+    for (const part of seen(pose, ".rs-gf-edge .rs-gf-body")) {
+      expect(strokeWidth(pose, part, "rest")).toBeGreaterThan(1);
     }
   });
 

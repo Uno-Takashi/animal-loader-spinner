@@ -11,6 +11,7 @@ import {
   isInside,
   moments,
   range,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -33,8 +34,7 @@ const HEAD = ".rs-sb-nod .rs-sb-body";
 const TURNED = [".rs-sb-tc .rs-sb-body", ".rs-sb-tp .rs-sb-body", ".rs-sb-te .rs-sb-body"] as const;
 
 const middleOf = (points: Point[]): Point => [pose.boxOf(points).x, pose.boxOf(points).y];
-const widthOf = (p: pose.Pose, line: Element | string) =>
-  Number.parseFloat(p.value(line, "stroke-width", 0)!);
+const widthOf = (p: pose.Pose, line: Element | string) => strokeWidth(p, line, 0);
 /** The ball with its ring. */
 const ball = (p = roll, t: Time = 0) => ({
   middle: middleOf(p.strokes(BALL, t).flat()),
@@ -341,10 +341,15 @@ describe("Sacred scarab", () => {
       expect(widthOf(mono, hem) - widthOf(mono, limb)).toBeGreaterThanOrEqual(1.6);
       expect(pose.isOver(limb, hem) && pose.isOver(hem, mono.all(BALL)[0]!)).toBe(true);
     }
-    for (const part of mono.all(".rs-sb-trunk > .rs-sb-body, .rs-sb-top .rs-sb-body")) {
-      expect(mono.value(part, "stroke", 0)).toBe(paper);
-      expect(widthOf(mono, part)).toBeGreaterThanOrEqual(1);
-      expect(pose.isOver(part, mono.all(BALL)[0]!)).toBe(true);
-    }
+    const above = pose.poseOf(setup({ ...MONO, behavior: "turn" }).frame);
+    for (const [p, parts] of [
+      [mono, ".rs-sb-trunk > .rs-sb-body"],
+      [above, ".rs-sb-top .rs-sb-body"],
+    ] as const)
+      for (const part of p.all(parts)) {
+        expect(p.value(part, "stroke", 0)).toBe(paper);
+        expect(widthOf(p, part)).toBeGreaterThanOrEqual(1);
+        expect(pose.isOver(part, p.all(BALL)[0]!)).toBe(true);
+      }
   });
 });

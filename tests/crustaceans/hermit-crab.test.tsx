@@ -18,8 +18,10 @@ import {
   expectPlanted,
   isInside,
   moments,
+  outline,
   poseOf,
   range,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -42,7 +44,6 @@ const GROUND = 92.5;
 /** While the shell is shut. */
 const SHUT = range(1.6, 2.4, 0.1);
 
-const outline = (p: Pose, part: Target, t: Time): Point[] => p.strokes(part, t)[0] as Point[];
 /** The lowest point of a limb as it is drawn. */
 const footOf = (p: Pose, limb: string): ((t: number) => Point) => {
   const points = p
@@ -286,7 +287,7 @@ describe("Caribbean hermit crab", () => {
   it("FR-010: in mono paper lines part the limbs, and the antennae from what is behind them", () => {
     const p = poseOf(setup({ variant: "mono" }).frame);
     const paper = p.value(HOLE, "fill", 0);
-    const width = (part: string) => Number(p.value(part, "stroke-width", 0));
+    const width = (part: string) => strokeWidth(p, part, 0);
     for (const part of [PALM, ".rs-hc-l2 .rs-hc-leg", ".rs-hc-r2 .rs-hc-far"]) {
       expect(p.value(part, "stroke", 0)).toBe(paper);
       expect(width(part)).toBeGreaterThanOrEqual(1);

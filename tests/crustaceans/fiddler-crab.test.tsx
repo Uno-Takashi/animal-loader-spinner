@@ -15,11 +15,14 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   painter,
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
 } from "../pose";
 
 const setup = spinnerSetup(FiddlerCrabSpinner);
@@ -38,7 +41,6 @@ const FOOD = ".rs-fc-food";
 const GROUND = ".rs-fc-ground";
 
 /** The outline of a part, in the frame. */
-const outline = (p: Pose, part: Element | string, t: Time) => p.strokes(part, t)[0] ?? [];
 /** The point of an outline that is farthest from another point. */
 const farthest = (points: Point[], from: Point) =>
   points.reduce((a, b) => (distance(b, from) > distance(a, from) ? b : a));
@@ -105,7 +107,7 @@ describe("Ring-legged fiddler crab", () => {
       const angles = shell
         .filter((at) => distance(at, corner) > 5 && distance(at, corner) < 8)
         .map((at) => Math.atan2(at[1] - corner[1], Math.abs(at[0] - corner[0])));
-      expect(Math.max(...angles) - Math.min(...angles)).toBeLessThan(Math.PI / 2.2);
+      expect(spread(angles)).toBeLessThan(Math.PI / 2.2);
     }
   });
 
@@ -314,8 +316,7 @@ describe("Ring-legged fiddler crab", () => {
       const p = poseOf(setup({ ...MONO, behavior }).frame);
       for (const part of ["cap", "face", "arm", "palm", "finger"]) {
         expect(paintOf(p, `.rs-fc-${part}`, "stroke", 0), part).toBe(MONO.secondaryColor);
-        for (const at of p.all(`.rs-fc-${part}`))
-          expect(Number.parseFloat(p.value(at, "stroke-width", 0) ?? "0")).toBeGreaterThan(1);
+        for (const at of p.all(`.rs-fc-${part}`)) expect(strokeWidth(p, at, 0)).toBeGreaterThan(1);
       }
       for (const part of [FACE, SHELL])
         expect(isOver(p.all(GIANT)[0]!, p.all(part)[0]!)).toBe(true);

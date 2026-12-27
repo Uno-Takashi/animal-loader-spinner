@@ -17,6 +17,8 @@ import {
   paintOf,
   poseOf,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -91,7 +93,7 @@ describe("Sulphur-crested cockatoo", () => {
       expect(contrast(gray, "#ffffff")).toBeGreaterThan(2.5);
       expect(chroma(gray)).toBeLessThan(30);
       // Half of the stroke lies under the white shape
-      expect(Number(pose.value(rim, "stroke-width", "rest"))).toBeGreaterThanOrEqual(1.5);
+      expect(strokeWidth(pose, rim, "rest")).toBeGreaterThanOrEqual(1.5);
     }
     expect(pose.all(".rs-ck-rim")).toHaveLength(2);
   });
@@ -109,7 +111,7 @@ describe("Sulphur-crested cockatoo", () => {
     const outline = strokesOf(high)[0] as Point[];
     const tip = outline.reduce((a, b) => (b[1] > a[1] ? b : a));
     const near = outline.filter(([, y]) => y > tip[1] - 2).map(([x]) => x);
-    expect(Math.max(...near) - Math.min(...near)).toBeLessThan(2.5);
+    expect(spread(near)).toBeLessThan(2.5);
   });
 
   it("FR-002, FR-009: a dark eye in a pale ring without a hue", () => {
@@ -135,7 +137,7 @@ describe("Sulphur-crested cockatoo", () => {
       const [points = []] = strokesOf(feather);
       const base = points.filter(([, y]) => y > 31).map(([x]) => x);
       expect(tip[0]).toBeLessThan(Math.min(...base));
-      expect(Math.max(...base) - Math.min(...base)).toBeLessThan((32 - tip[1]) / 2);
+      expect(spread(base)).toBeLessThan((32 - tip[1]) / 2);
     }
     const front = feathers[0]?.feather as Element;
     expect(pose.value(".rs-ck-brow", "fill", "rest")).toBe(pose.value(HEAD, "fill", "rest"));
@@ -265,7 +267,7 @@ describe("Sulphur-crested cockatoo", () => {
       expect(Math.min(...edges.map((edge) => distance(edge, point)))).toBeLessThan(1);
     const high = pose.box(bills[1] as Element, "rest");
     const ys = lines.flat().map(([, y]) => y);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.75 * (high.bottom - high.top));
+    expect(spread(ys)).toBeGreaterThan(0.75 * (high.bottom - high.top));
   });
 
   it("FR-008: in mono, paper lines part wing, bill and the lifted thigh from the body", () => {
@@ -275,7 +277,7 @@ describe("Sulphur-crested cockatoo", () => {
     const thigh = ".rs-ck-feather";
     for (const part of [".rs-ck-wing", thigh, ...pose.all(".rs-ck-line")]) {
       expect(pose.value(part, "stroke", 0)).toBe(paper);
-      expect(Number.parseFloat(pose.value(part, "stroke-width", 0) as string)).toBeGreaterThan(1);
+      expect(strokeWidth(pose, part, 0)).toBeGreaterThan(1);
     }
     // Planted, the thigh is part of the outline
     expect(pose.value(thigh, "stroke", BEAT / 2)).not.toBe(paper);

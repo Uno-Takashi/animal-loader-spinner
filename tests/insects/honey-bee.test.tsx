@@ -17,6 +17,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -50,7 +51,7 @@ const heading = (pose: Pose, t: Time) => turnOf(pose.matrix(".rs-hy-go", t));
 /** How far the trunk swings to the side of that. */
 const swing = (pose: Pose, t: Time) => turnOf(pose.own(".rs-hy-trunk", t));
 /** How far the wings of the left side stand off the body, in degrees. */
-const spread = (pose: Pose, t: Time) => turnOf(pose.own(pose.all(".rs-hy-wings")[0] as Element, t));
+const splay = (pose: Pose, t: Time) => turnOf(pose.own(pose.all(".rs-hy-wings")[0] as Element, t));
 
 describe("Western honey bee", () => {
   describeSpinnerContract(HoneyBeeSpinner, HONEY_BEE_INFO, {
@@ -153,7 +154,7 @@ describe("Western honey bee", () => {
       // The end of the abdomen goes far to both sides, the head hardly
       const reach = (part: string) => {
         const xs = moments(1.2, 0.03).map((t) => pose.box(part, start + t).x);
-        return Math.max(...xs) - Math.min(...xs);
+        return spread(xs);
       };
       expect(reach(".rs-hy-tail")).toBeGreaterThan(8);
       expect(reach(".rs-hy-head")).toBeLessThan(4);
@@ -196,12 +197,12 @@ describe("Western honey bee", () => {
     const pose = posed("waggle-dance");
     const moves = (from: number, to: number) => {
       const times = moments(to - from, 0.03).map((t) => from + t);
-      return times.filter((t) => Math.abs(spread(pose, t + 0.03) - spread(pose, t)) > 1).length;
+      return times.filter((t) => Math.abs(splay(pose, t + 0.03) - splay(pose, t)) > 1).length;
     };
     expect(moves(0, 1.2)).toBeGreaterThan(3 * moves(1.4, 3));
     for (const t of moments(6)) {
-      expect(spread(pose, t)).toBeGreaterThan(20);
-      expect(spread(pose, t)).toBeLessThan(40);
+      expect(splay(pose, t)).toBeGreaterThan(20);
+      expect(splay(pose, t)).toBeLessThan(40);
     }
   });
 
@@ -210,7 +211,7 @@ describe("Western honey bee", () => {
     const size = (t: Time) => pose.box(THORAX, t).width / pose.box(THORAX, "rest").width;
     const beats = (from: number, to: number) => {
       const times = moments(to - from, 0.02).map((t) => from + t);
-      return runs(times, (t) => Math.sign(spread(pose, t) - 78)).length;
+      return runs(times, (t) => Math.sign(splay(pose, t) - 78)).length;
     };
     expect(size(0)).toBeGreaterThan(1.05);
     expect(beats(0, 1)).toBeGreaterThanOrEqual(9);
@@ -220,11 +221,11 @@ describe("Western honey bee", () => {
     const standing = legsOf(pose).filter((_, i) => i % 3 !== 0);
     for (const t of seated) {
       expect(size(t)).toBeCloseTo(1);
-      expect(spread(pose, t)).toBeLessThan(30);
+      expect(splay(pose, t)).toBeLessThan(30);
       for (const { foot } of standing) expect(distance(foot(t), foot("rest"))).toBeLessThan(0.01);
     }
     const worked = seated.map((t) => swing(pose, t));
-    expect(Math.max(...worked) - Math.min(...worked)).toBeGreaterThan(8);
+    expect(spread(worked)).toBeGreaterThan(8);
     const down = (leg: string) => {
       const [part] = pose.all(leg);
       return moments(1.5, 0.01).find(

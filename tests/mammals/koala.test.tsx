@@ -7,7 +7,7 @@ import {
 } from "../../src/mammals/koala";
 import { describeSpinnerContract } from "../contract";
 import { channels, contrast, spinnerSetup } from "../helpers";
-import { type Point, type Time, distance, isOver, moments, poseOf, runs } from "../pose";
+import { type Point, type Time, distance, isOver, moments, poseOf, runs, spread } from "../pose";
 
 // The requirements in specs/069-koala/spec.md that can be verified from the structure and from where the parts
 // are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -29,7 +29,6 @@ const scene = (behavior: KoalaBehavior) => poseOf(setup({ behavior }).frame);
 const times = (behavior: KoalaBehavior) => moments(CYCLE[behavior]);
 
 /** How far the values of a cycle spread. */
-const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 const first = (pose: ReturnType<typeof scene>, part: string) => pose.all(part)[0] as Element;
 
 describe("Koala", () => {

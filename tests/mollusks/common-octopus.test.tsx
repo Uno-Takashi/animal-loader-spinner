@@ -12,9 +12,11 @@ import {
   type Pose,
   type Time,
   distance,
+  outline,
   paintOf,
   poseOf,
   range,
+  spread,
   turnOf,
 } from "../pose";
 
@@ -49,10 +51,10 @@ const heading = (p: Pose, t: Time): Point => {
   return [x / Math.hypot(x, y), y / Math.hypot(x, y)];
 };
 /** How far the arm tips stand apart across the heading. */
-const spread = (p: Pose, t: Time): number => {
+const splay = (p: Pose, t: Time): number => {
   const [x, y] = heading(p, t);
   const across = ARMS.map((arm) => tip(p, arm, t)).map(([a, b]) => b * x - a * y);
-  return Math.max(...across) - Math.min(...across);
+  return spread(across);
 };
 /** The thickness of the mantle across the body. */
 const girth = (p: Pose, t: Time): number => Math.abs(p.own(".rs-oc-m", t)[3]);
@@ -148,12 +150,12 @@ describe("Common octopus", () => {
     const thin = Math.min(...times.map((t) => girth(p, t)));
     expect(girth(p, 0)).toBe(Math.max(...times.map((t) => girth(p, t))));
     expect(girth(p, 0) / thin).toBeGreaterThan(1.25);
-    expect(spread(p, 0)).toBeGreaterThan(55);
-    for (const t of range(0.7, 1.2, 0.05)) expect(spread(p, t)).toBeLessThan(0.6 * spread(p, 0));
+    expect(splay(p, 0)).toBeGreaterThan(55);
+    for (const t of range(0.7, 1.2, 0.05)) expect(splay(p, t)).toBeLessThan(0.6 * splay(p, 0));
     // It closes at least twice as fast as it opens.
-    const half = (spread(p, 0) + spread(p, 1)) / 2;
-    const closes = times.find((t) => spread(p, t) < half) ?? Number.NaN;
-    const opens = times.find((t) => t > 1 && spread(p, t) > half) ?? Number.NaN;
+    const half = (splay(p, 0) + splay(p, 1)) / 2;
+    const closes = times.find((t) => splay(p, t) < half) ?? Number.NaN;
+    const opens = times.find((t) => t > 1 && splay(p, t) > half) ?? Number.NaN;
     expect(3 - opens).toBeGreaterThan(2 * closes);
   });
 
@@ -170,7 +172,7 @@ describe("Common octopus", () => {
     // The dash is on the line while the offset is between its own length and the length of the line.
     const offset = (t: number) =>
       Number.parseFloat(p.value(".rs-oc-je", "stroke-dashoffset", t) ?? "");
-    const line = p.strokes(".rs-oc-je", 0)[0] as Point[];
+    const line = outline(p, ".rs-oc-je", 0);
     const funnel = p.box(".rs-oc-fu", 0);
     expect(line[0]?.[0]).toBeGreaterThan(funnel.left);
     expect(line[0]?.[1]).toBeLessThan(funnel.bottom);

@@ -14,6 +14,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -436,7 +437,7 @@ describe("Four-toed hedgehog", () => {
     const lows = all.map((time) => pose.box(nose, time).bottom);
     expect(Math.max(...lows)).toBeLessThan(GROUND - 1);
     expect(Math.min(...lows)).toBeGreaterThan(GROUND - 14);
-    expect(Math.max(...lows) - Math.min(...lows)).toBeGreaterThan(3);
+    expect(spread(lows)).toBeGreaterThan(3);
     // The head and the spines on its crown go together
     const [head, crown] = pose.all(".rs-hh-in") as [Element, Element];
     for (const time of all) expect(pose.matrix(crown, time)).toEqual(pose.matrix(head, time));

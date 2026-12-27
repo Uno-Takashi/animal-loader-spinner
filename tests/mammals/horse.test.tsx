@@ -15,6 +15,7 @@ import {
   poseOf,
   range,
   runs,
+  spread,
   turnOf,
 } from "../pose";
 
@@ -77,7 +78,6 @@ const MANE = "path.rs-hr-ma";
 const LEG = ".rs-hr-a4 path.rs-hr-l";
 const FAR_LEG = ".rs-hr-far path.rs-hr-l";
 /** From the smallest to the largest. */
-const swing = (values: number[]) => Math.max(...values) - Math.min(...values);
 
 describe("Horse", () => {
   describeSpinnerContract(HorseSpinner, HORSE_INFO, {
@@ -172,8 +172,8 @@ describe("Horse", () => {
       (part) => gallop.all(part)[0],
     ) as [Element, Element, Element];
     const turns = TIMES.map((t) => turnOf(gallop.matrix(rocking, t)));
-    expect(swing(turns)).toBeGreaterThan(4);
-    expect(swing(TIMES.map((t) => turnOf(gallop.own(neck, t))))).toBeGreaterThan(5);
+    expect(spread(turns)).toBeGreaterThan(4);
+    expect(spread(TIMES.map((t) => turnOf(gallop.own(neck, t))))).toBeGreaterThan(5);
     // The forehand is up when a hind foot lands, down over the forefeet
     expect(turns[10]).toBeLessThan(0);
     expect(turns[45]).toBeGreaterThan(0);
@@ -199,7 +199,7 @@ describe("Horse", () => {
     for (const chain of [tail, locks] as Element[][]) {
       const peaks = chain.map((part) => {
         const turns = TIMES.map((t) => turnOf(gallop.own(part, t)));
-        expect(swing(turns), `${part.getAttribute("class")}`).toBeGreaterThan(8);
+        expect(spread(turns), `${part.getAttribute("class")}`).toBeGreaterThan(8);
         return TIMES[turns.indexOf(Math.max(...turns))] as number;
       });
       for (const [i, peak] of peaks.slice(1).entries()) {
@@ -253,7 +253,7 @@ describe("Horse", () => {
   it("FR-008: in 'graze' the feet stand still and the tail swishes", () => {
     for (const leg of LEGS)
       for (const i of [0, 1, 2, 3]) expect(graze.motion(leg.part(graze, i))).toBeUndefined();
-    expect(swing(moments(3).map((t) => graze.box(".rs-hr-t", t).left))).toBeGreaterThan(8);
+    expect(spread(moments(3).map((t) => graze.box(".rs-hr-t", t).left))).toBeGreaterThan(8);
     expect(gallop.opacity(".rs-hr-cr", 0)).toBe(0);
   });
 
@@ -276,7 +276,7 @@ describe("Horse", () => {
     for (const color of [black, grey])
       for (const part of [BODY, MANE]) {
         const c = channels(color(part));
-        expect(Math.max(...c) - Math.min(...c)).toBeLessThan(20);
+        expect(spread(c)).toBeLessThan(20);
       }
     for (const part of [BODY, MANE]) expect(channelSum(black(part))).toBeLessThan(300);
     expect(channelSum(black(LEG, "stroke"))).toBeLessThan(300);

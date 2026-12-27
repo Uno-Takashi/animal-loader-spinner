@@ -16,6 +16,8 @@ import {
   moments,
   paintOf,
   poseOf,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -153,7 +155,7 @@ describe("Asian swallowtail", () => {
       expect(distance(from, to)).toBeGreaterThan(12);
       expect(Math.min(...(clubs[i] ?? []).map((p) => distance(to, p)))).toBeLessThan(1.5);
     });
-    const width = (part: string) => Number(pose.value(part, "stroke-width", "rest"));
+    const width = (part: string) => strokeWidth(pose, part, "rest");
     expect(width(CLUBS)).toBeGreaterThan(1.4 * width(ANTENNAE));
     // Neither dark nor light: at least 3:1 on white and on the dark page
     const thin = paintOf(pose, [LEGS, CLUBS, ANTENNAE, ".rs-aw-lip"].join(), "stroke");
@@ -177,7 +179,7 @@ describe("Asian swallowtail", () => {
     }
     // The florets are the round dots of a dashed line
     const top = pose.all(".rs-aw-top")[0] as Element;
-    const radius = Number(pose.value(top, "stroke-width", "rest")) / 2;
+    const radius = strokeWidth(pose, top, "rest") / 2;
     const gap = Number(pose.value(top, "stroke-dasharray", "rest")?.split(" ")[1]);
     const line = strokesOf(top, 200)[0] as Point[];
     const florets: Point[] = [];
@@ -340,14 +342,14 @@ describe("Asian swallowtail", () => {
     // It stays in the flower as long as it is unrolled, although the head dips
     const top = pose.all(".rs-aw-top")[0] as Element;
     const florets = pose.strokes(top, 0).flat();
-    const radius = (Number(pose.value(top, "stroke-width", 0)) / 2) * 0.9; // the scale of the scene
+    const radius = (strokeWidth(pose, top, 0) / 2) * 0.9; // the scale of the scene
     const sipping = moments(5).filter((t) => t >= 1.3 && t <= 3.5);
     for (const t of sipping) {
       const nearest = Math.min(...florets.map((p) => distance(tip(t), p)));
       expect(nearest, `tip at ${t}`).toBeLessThan(radius);
     }
     const dips = sipping.map((t) => mouth(t)[1]);
-    expect(Math.max(...dips) - Math.min(...dips)).toBeGreaterThan(1);
+    expect(spread(dips)).toBeGreaterThan(1);
 
     for (const { id, cycleSeconds } of BEHAVIORS) {
       const other = posed(id);
@@ -440,7 +442,7 @@ describe("Asian swallowtail", () => {
         const open = moments(5).map(openness(pose, side));
         expect(Math.min(...open)).toBeGreaterThan(0.5);
         expect(Math.max(...open)).toBeLessThan(1.06);
-        expect(Math.max(...open) - Math.min(...open)).toBeGreaterThan(0.09);
+        expect(spread(open)).toBeGreaterThan(0.09);
       }
     }
   });
@@ -448,8 +450,7 @@ describe("Asian swallowtail", () => {
   it("FR-012: spring has wider pale panels, a wider and lighter blue band and the same ground", () => {
     const look = (morph: "summer" | "spring") => {
       const pose = poseOf(setup({ morph }).frame);
-      const width = (part: string) =>
-        Number(pose.value(pose.all(part)[0] as Element, "stroke-width", "rest"));
+      const width = (part: string) => strokeWidth(pose, pose.all(part)[0] as Element, "rest");
       return {
         ground: paintOf(pose, ".rs-aw-near .rs-aw-pale"),
         blue: paintOf(pose, ".rs-aw-blue", "stroke"),

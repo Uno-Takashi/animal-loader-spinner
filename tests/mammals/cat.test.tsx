@@ -14,6 +14,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -415,7 +416,7 @@ describe("Cat", () => {
 
   it("FR-010: the rings of the tail end inside it, so that they do not cut it in mono", () => {
     const { pose, tail } = cat("tail-up");
-    const width = (part: Element) => Number(pose.value(part, "stroke-width", "rest"));
+    const width = (part: Element) => strokeWidth(pose, part, "rest");
     const rings = drawn(pose, ".rs-ct-t0 .rs-ct-st");
     expect(rings.length).toBeGreaterThanOrEqual(4);
     for (const ring of rings) {
@@ -433,7 +434,7 @@ describe("Cat", () => {
   it("FR-010: the whiskers do not show on the stripes and lines that are cut out in mono", () => {
     const { pose } = cat("tail-up");
     const whiskers = first(pose, ".rs-ct-hr");
-    const half = Number(pose.value(whiskers, "stroke-width", 0)) / 2;
+    const half = strokeWidth(pose, whiskers, 0) / 2;
     // They end before the first stripe of the flank, and the jaw is drawn over them
     expect(pose.box(whiskers, 0).right + half).toBeLessThan(
       pose.box(first(pose, ".rs-ct-bar"), 0).left,

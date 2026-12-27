@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../../src/mammals/red-kangaroo";
 import { describeSpinnerContract } from "../contract";
 import { channelSum, spinnerSetup, tokenOf } from "../helpers";
-import { type Point, apply, dashesOf, expectPlanted, paintOf, poseOf } from "../pose";
+import { type Point, apply, dashesOf, expectPlanted, paintOf, poseOf, spread } from "../pose";
 
 // The requirements in specs/047-red-kangaroo/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -181,7 +181,7 @@ describe("Red kangaroo", () => {
     const heights = SHARES.map((t) => y(hip(t)));
     expect(SHARES[heights.indexOf(Math.max(...heights))]).toBeCloseTo(0.15, 1);
     expect(SHARES[heights.indexOf(Math.min(...heights))]).toBeCloseTo(0.65, 1);
-    const travel = Math.max(...heights) - Math.min(...heights);
+    const travel = spread(heights);
     expect(travel).toBeGreaterThan(12);
     expect(travel).toBeLessThan(20);
   });

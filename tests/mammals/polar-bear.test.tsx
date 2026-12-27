@@ -14,6 +14,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -43,7 +44,7 @@ const y = (p: Point) => p[1];
 /** The width a line is painted with, in the units of the frame. */
 function widthOf(pose: Pose, line: Element) {
   const [a, b] = pose.matrix(line, "rest");
-  return Number.parseFloat(pose.value(line, "stroke-width", "rest") ?? "") * Math.hypot(a, b);
+  return strokeWidth(pose, line, "rest") * Math.hypot(a, b);
 }
 
 /** Where a point of a part is, on the near or the far side. The copy that is the outline is left out. */
@@ -320,8 +321,9 @@ describe("Polar bear", () => {
       }
       for (const water of pose.all(".rs-pb-water")) expect(pose.opacity(water, 0)).toBe(0);
       expect(pose.value(".rs-pb-slab", "fill", 0)).toBe("none");
-      for (const line of [".rs-pb-slab", ".rs-pb-ice"])
-        expect(Number.parseFloat(pose.value(line, "stroke-width", 0) ?? "")).toBeLessThan(2.5);
+      const scenery = pose.all(".rs-pb-slab,.rs-pb-ice").filter((e) => pose.seen(e, "stroke", 0));
+      expect(scenery.length).toBeGreaterThan(0);
+      for (const line of scenery) expect(strokeWidth(pose, line, 0)).toBeLessThan(2.5);
     }
   });
 });

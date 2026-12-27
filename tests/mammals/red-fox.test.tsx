@@ -19,6 +19,8 @@ import {
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -46,7 +48,6 @@ const colorOf = (p: Pose, part: string | Element, paint: Paint = "fill", t: Time
   expect(p.painted(e, t), `${e.getAttribute("class")} is in sight`).toBeDefined();
   return p.value(e, paint, t) as string;
 };
-const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 /** Orange or yellow: more red than green, and more green than blue, by these steps at least. */
 const expectWarm = (color: string, steps: [number, number]) => {
   const [red, green, blue] = channels(color);
@@ -286,7 +287,7 @@ describe("Red fox", () => {
     const p = pose("sleep");
     const top = (t: Time) => p.box(".rs-fx-br1 > .rs-fx-f", t).top;
     const breath = moments(3, 0.1).map(top);
-    expect(Math.max(...breath) - Math.min(...breath)).toBeGreaterThan(1.5);
+    expect(spread(breath)).toBeGreaterThan(1.5);
     for (const t of moments(3, 0.3)) expect(top(t + 3)).toBeCloseTo(top(t), 3);
     const [a, b] = p.all(".rs-fx-hd .rs-fx-e");
     const turned = (ear: Element | undefined) =>
@@ -327,13 +328,13 @@ describe("Red fox", () => {
     for (const part of [CHEEK, TIP]) expect(colorOf(p, part)).toBe(MONO.secondaryColor);
     for (const part of p.all(".rs-fx-edge path")) {
       expect(p.value(part, "stroke", 0)).toBe(MONO.color);
-      expect(Number(p.value(part, "stroke-width", 0))).toBeGreaterThan(1.2);
+      expect(strokeWidth(p, part, 0)).toBeGreaterThan(1.2);
     }
     const nap = pose("sleep", "red", true);
     expect(colorOf(nap, ".rs-fx-nap > .rs-fx-tp")).toBe(MONO.secondaryColor);
     expect(colorOf(nap, ".rs-fx-nap > .rs-fx-tp", "stroke")).toBe(MONO.color);
     expect(colorOf(nap, ".rs-fx-nap > .rs-fx-br", "stroke")).toBe(MONO.secondaryColor);
-    expect(Number(nap.value(".rs-fx-nap > .rs-fx-br", "stroke-width", 0))).toBeGreaterThan(1);
+    expect(strokeWidth(nap, ".rs-fx-nap > .rs-fx-br", 0)).toBeGreaterThan(1);
   });
 
   it("FR-014: cross has a dark back, shoulders and face over tawny flanks", () => {

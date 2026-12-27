@@ -16,6 +16,7 @@ import {
   paintOf,
   poseOf,
   range,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -312,7 +313,7 @@ describe("Long-spine porcupinefish", () => {
     const fin = ".rs-pp-pec .rs-pp-fin";
     expect(pose.value(fin, "fill", 0)).toBe(pose.value(SKIN, "fill", 0));
     expect(pose.value(fin, "stroke", 0)).not.toBe(pose.value(fin, "fill", 0));
-    expect(Number.parseFloat(pose.value(fin, "stroke-width", 0) as string)).toBeGreaterThan(1);
+    expect(strokeWidth(pose, fin, 0)).toBeGreaterThan(1);
     const drawn = (selector: string, t: number) =>
       pose.all(selector).flatMap((part) => pose.strokes(part, t).map(alongEdges));
     for (const t of range(0.6, 3.6, 0.2)) {

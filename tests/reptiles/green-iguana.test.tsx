@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GREEN_IGUANA_INFO, GreenIguanaSpinner } from "../../src/reptiles/green-iguana";
 import { describeSpinnerContract } from "../contract";
 import { MONO, channels, expectStrictlyDecreasing, keyframes, spinnerSetup } from "../helpers";
-import { paintOf, painter, poseOf } from "../pose";
+import { paintOf, painter, poseOf, spread } from "../pose";
 
 // The requirements in specs/013-green-iguana/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -118,7 +118,7 @@ describe("Green iguana", () => {
         at,
         value(d, "scale"),
       ]);
-      const spread = fan.filter(([, scale]) => scale === 1).map(([at]) => at);
+      const full = fan.filter(([, scale]) => scale === 1).map(([at]) => at);
       const bob = stops(css, "rs-gi-bob").map(([at, d]): [number, number] => [
         at,
         value(d, "rotate"),
@@ -134,16 +134,16 @@ describe("Green iguana", () => {
       const first = raised[0] ?? [Number.NaN, Number.NaN];
       const small = raised.slice(1);
       // The dewlap is fully spread before the head first goes up, and stays spread until the last bob
-      expect(Math.min(...spread)).toBeLessThan(first[0]);
-      expect(Math.max(...spread)).toBeGreaterThanOrEqual(
+      expect(Math.min(...full)).toBeLessThan(first[0]);
+      expect(Math.max(...full)).toBeGreaterThanOrEqual(
         raised[raised.length - 1]?.[0] ?? Number.NaN,
       );
       // One large bob first, then at least three smaller ones
       expect(small.length).toBeGreaterThanOrEqual(3);
       for (const [, angle] of small) expect(Math.abs(angle)).toBeLessThan(Math.abs(first[1]));
-      const swing = Math.max(...bob.map(([, a]) => a)) - Math.min(...bob.map(([, a]) => a));
+      const swing = spread(bob.map(([, a]) => a));
       const smallAngles = bob.filter(([at]) => at > 26 && at <= 76).map(([, a]) => a);
-      expect(Math.max(...smallAngles) - Math.min(...smallAngles)).toBeLessThan(swing);
+      expect(spread(smallAngles)).toBeLessThan(swing);
     });
 
     it("FR-007: does not lash the tail, and the torso is not raised", () => {

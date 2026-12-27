@@ -16,6 +16,8 @@ import {
   isOver,
   paintOf,
   poseOf,
+  spread,
+  strokeWidth,
   turnOf,
 } from "../pose";
 
@@ -129,9 +131,7 @@ describe("American flamingo", () => {
       const { hip, ankle, sole } = legs[1];
       expect(y(sole("rest")) - trunk.bottom, behavior).toBeGreaterThan(0.95 * trunk.width);
       const length = distance(hip("rest"), ankle("rest")) + distance(ankle("rest"), sole("rest"));
-      const width =
-        size *
-        Number(pose.value(pose.all(".rs-fg-far .rs-fg-leg")[0] as Element, "stroke-width", 0));
+      const width = size * strokeWidth(pose, pose.all(".rs-fg-far .rs-fg-leg")[0] as Element, 0);
       expect(length / width).toBeGreaterThan(14);
       expect(pose.box(".rs-fg-far .rs-fg-foot", "rest").width).toBeGreaterThan(2.5 * width);
     }
@@ -195,7 +195,7 @@ describe("American flamingo", () => {
     const seen = outline(".rs-fg-trunk path.rs-fg-tip:not(.rs-fg-root *)").filter(
       (p) => !isInside(p, wing) && !isInside(p, body),
     );
-    expect(Math.max(...seen.map(x)) - Math.min(...seen.map(x))).toBeGreaterThan(8);
+    expect(spread(seen.map(x))).toBeGreaterThan(8);
   });
 
   it("FR-006: feeding, the head is upside down, the bill in the water and pointing back to the feet", () => {
@@ -219,7 +219,7 @@ describe("American flamingo", () => {
     const path = [0, 0.16, 0.34, 0.52, 0.64].map((t) => x(bill(t)));
     const moves = path.slice(1).map((p, i) => p - (path[i] as number));
     expect(moves.map(Math.sign)).toEqual([1, -1, 1, -1]);
-    expect(Math.max(...path) - Math.min(...path)).toBeGreaterThan(5);
+    expect(spread(path)).toBeGreaterThan(5);
     // Then out of the water, and back in
     for (const t of between(0.76, 0.82))
       expect(pose.box(".rs-fg-head .rs-fg-bill", at(t)).bottom).toBeLessThan(water - 2);

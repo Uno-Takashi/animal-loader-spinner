@@ -17,11 +17,14 @@ import {
   isInside,
   isOver,
   moments,
+  outline,
   paintOf,
   painter,
   poseOf,
   range,
   runs,
+  spread,
+  strokeWidth,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -48,7 +51,6 @@ const ANKLE: Point = [58.5, 87];
 const WRIST: Point = [60, 71.5];
 
 /** The outline of a part, in the frame. */
-const outline = (p: Pose, part: Target, t: Time) => p.strokes(part, t)[0] ?? [];
 const ankle = (p: Pose, foot: string, t: Time) => p.point(foot, ANKLE, t);
 const pointed = (p: Pose, t: Time) => turnOf(p.matrix(BILL, t));
 const lean = (p: Pose, t: Time) => turnOf(p.matrix(BELLY, t));
@@ -109,7 +111,7 @@ describe("Blue-footed booby", () => {
     const [bill, skull] = [strokesOf(p.all(BILL)[0])[0] ?? [], p.box(SKULL, 0)];
     const tip = farthest(bill, [50, 27]);
     const base = bill.filter(([x]) => x < 58).map(([, y]) => y);
-    const depth = Math.max(...base) - Math.min(...base);
+    const depth = spread(base);
     expect(tip[0] - 56).toBeGreaterThan(1.2 * skull.width);
     expect(tip[0] - 56).toBeGreaterThan(2 * depth);
     // Its middle runs straight from the base to the tip
@@ -211,7 +213,7 @@ describe("Blue-footed booby", () => {
   it("FR-009: what forms the outline is seen on white and on dark pages", () => {
     const paint = painter(setup().frame, 0);
     const p = pose("dance");
-    expect(Number.parseFloat(p.value(BELLY, "stroke-width", 0) ?? "0")).toBeGreaterThan(1);
+    expect(strokeWidth(p, BELLY, 0)).toBeGreaterThan(1);
     const rim = p.value(BELLY, "stroke", 0) as string;
     const parts = ["wing", "hand", "neck", "bill", "web"].map((part) => paint(`.rs-bf-${part}`));
     for (const color of [rim, ...parts])
@@ -354,8 +356,7 @@ describe("Blue-footed booby", () => {
       expect(paint(".rs-bf-head .rs-bf-line")).toBe(MONO.secondaryColor);
       for (const arm of ARMS) expect(paintOf(p, arm, "stroke", 0)).toBe(MONO.secondaryColor);
       for (const line of [...ARMS, ".rs-bf-toe", ".rs-bf-line"])
-        for (const part of p.all(line))
-          expect(Number.parseFloat(p.value(part, "stroke-width", 0) ?? "0")).toBeGreaterThan(0.7);
+        for (const part of p.all(line)) expect(strokeWidth(p, part, 0)).toBeGreaterThan(0.7);
       // The line of the face runs along the bare skin, on the head
       const edge = outline(p, ".rs-bf-head .rs-bf-line", 0);
       expect(distance(edge[0]!, edge.at(-1)!)).toBeGreaterThan(8);

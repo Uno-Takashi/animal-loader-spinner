@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/japanese-grass-lizard";
 import { describeSpinnerContract } from "../contract";
 import { channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { painter } from "../pose";
+import { painter, spread } from "../pose";
 
 // The requirements in specs/016-japanese-grass-lizard/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -117,7 +117,7 @@ describe("Japanese grass lizard", () => {
       const { frame } = setup();
       const width = (selector: string) => {
         const radii = points(frame.querySelector(selector)).map(radius);
-        return Math.max(...radii) - Math.min(...radii);
+        return spread(radii);
       };
       const widths = TAIL.map((name) => width(`.${name} > .rs-gl-body`));
       for (let i = 1; i < widths.length; i += 1) {

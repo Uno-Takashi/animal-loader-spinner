@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { GOSHAWK_INFO, type GoshawkBehavior, GoshawkSpinner } from "../../src/birds/goshawk";
 import { describeSpinnerContract } from "../contract";
 import { channels, channelSum, spinnerSetup, tokenOf } from "../helpers";
-import { type Point, type Time, moments, paintOf, poseOf, turnOf } from "../pose";
+import {
+  type Point,
+  type Time,
+  moments,
+  paintOf,
+  poseOf,
+  spread,
+  strokeWidth,
+  turnOf,
+} from "../pose";
 
 // The requirements in specs/054-goshawk/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -66,8 +75,6 @@ function peaks(times: number[], value: (t: number) => number, limit: number): nu
   }
   return found;
 }
-
-const range = (values: number[]) => Math.max(...values) - Math.min(...values);
 
 describe("Goshawk", () => {
   describeSpinnerContract(GoshawkSpinner, GOSHAWK_INFO, {
@@ -215,9 +222,9 @@ describe("Goshawk", () => {
       expect(right.hand(t), `wrists at ${t}`).toBeGreaterThan(left.hand(t));
     }
     for (const turn of [left.arm, right.arm, left.hand, right.hand])
-      expect(range(times.map(turn))).toBeLessThan(10);
+      expect(spread(times.map(turn))).toBeLessThan(10);
     // The fingers of the outer wing bend up under the load, each a little more than the one before
-    expect(8 * range(times.map(left.fan))).toBeGreaterThan(10);
+    expect(8 * spread(times.map(left.fan))).toBeGreaterThan(10);
     // The tail twists to both sides, and is fanned wider than in the other behaviors
     const twist = times.map(tail.turn);
     expect(Math.min(...twist)).toBeLessThan(-5);
@@ -252,7 +259,7 @@ describe("Goshawk", () => {
       const [first = 0, second = 0] = peaks(times, right.span, 1.01);
       return {
         period: second - first,
-        depth: range(times.map(right.arm)),
+        depth: spread(times.map(right.arm)),
         fold: Math.max(...times.map(right.hand)),
       };
     };
@@ -329,7 +336,7 @@ describe("Goshawk", () => {
     expect(channelSum(paintOf(white, ".rs-gk-q"))).toBeLessThan(body - 150);
     const width = (morph: (typeof MORPHS)[number]) => {
       const pose = poseOf(setup({ morph }).frame);
-      return Number(pose.value(pose.all(".rs-gk-q")[0] as Element, "stroke-width", 0));
+      return strokeWidth(pose, pose.all(".rs-gk-q")[0] as Element, 0);
     };
     expect(width("white")).toBeCloseTo(2 * width("normal"));
   });
