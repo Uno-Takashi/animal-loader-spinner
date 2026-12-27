@@ -214,6 +214,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [094-fiddler-crab](../094-fiddler-crab/spec.md)                           | Ring-legged fiddler crab (インドシオマネキ)                            | _Austruca annulipes_        | Claw wave, Feed                                                       | 3      |
 | [095-sacred-scarab](../095-sacred-scarab/spec.md)                         | Sacred scarab (ヒジリタマオシコガネ)                                   | _Scarabaeus sacer_          | Ball rolling, Turning on the ball                                     | 1      |
 | [096-red-fox](../096-red-fox/spec.md)                                     | Red fox (アカギツネ)                                                   | _Vulpes vulpes_             | Mousing, Sleeping                                                     | 3      |
+| [099-indian-flying-fox](../099-indian-flying-fox/spec.md)                 | Indian flying fox (インドオオコウモリ)                                 | _Pteropus medius_           | Spread the wings, Fan with one wing, Rest wrapped in the wings        | 1      |
 
 ---
 
