@@ -2,12 +2,12 @@
 // read build output without building it, so without this they would report on the previous sources.
 // Used by pack.mjs and check-size.mjs (on dist/) and by capture.mjs (on storybook-static/).
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 /**
  * Why the build output cannot be used as it is, or null when it is fresh.
  * @param {object} build
- * @param {string} build.root The directory every other path is relative to.
+ * @param {string} build.root The directory relative paths start from.
  * @param {string} build.name How a message names the output, such as `dist/`.
  * @param {string[]} build.outputs Files the build writes. The oldest one counts.
  * @param {string[]} build.inputs Files and directories the build reads. Missing ones are left out.
@@ -15,20 +15,20 @@ import { join } from "node:path";
  * @returns {string | null}
  */
 export function staleReason({ root, name, outputs, inputs, command }) {
-  const missing = outputs.filter((file) => !existsSync(join(root, file)));
+  const missing = outputs.filter((file) => !existsSync(resolve(root, file)));
   if (missing.length > 0) return `${missing.join(" and ")} missing. Run ${command} first.`;
 
-  const mtime = (file) => statSync(join(root, file)).mtimeMs;
+  const mtime = (file) => statSync(resolve(root, file)).mtimeMs;
   const built = outputs
     .map((file) => ({ file, at: mtime(file) }))
     .reduce((oldest, output) => (output.at < oldest.at ? output : oldest));
   const newest = inputs
-    .filter((path) => existsSync(join(root, path)))
+    .filter((path) => existsSync(resolve(root, path)))
     .flatMap((path) =>
-      statSync(join(root, path)).isDirectory()
-        ? readdirSync(join(root, path), { recursive: true, encoding: "utf8" })
+      statSync(resolve(root, path)).isDirectory()
+        ? readdirSync(resolve(root, path), { recursive: true, encoding: "utf8" })
             .map((file) => join(path, file))
-            .filter((file) => statSync(join(root, file)).isFile())
+            .filter((file) => statSync(resolve(root, file)).isFile())
         : [path],
     )
     .map((file) => ({ file, at: mtime(file) }))
