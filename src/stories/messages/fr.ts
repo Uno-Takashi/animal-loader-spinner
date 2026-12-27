@@ -55,6 +55,7 @@ export const fr: Messages = {
     behavior: "Comportement (le type d’animation). Les noms disponibles varient selon l’espèce.",
     morph:
       "Morph (une variété de couleur et de motif). Les noms disponibles varient selon l’espèce.",
+    group: "Groupe d’animaux affiché.",
     page: "Page de la liste. La première est la page 1.",
     perPage: "Nombre d’espèces par page.",
   },
@@ -76,6 +77,8 @@ export const fr: Messages = {
   mono: "mono",
   light: "clair",
   dark: "sombre",
+  groupFilter: "Filtrer par groupe",
+  allGroups: "Tous",
   pages: "Pages",
   previousPage: "Précédent",
   nextPage: "Suivant",

@@ -1,16 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { CSSProperties, MouseEvent } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, MouseEvent } from "react";
 import { SELECT_STORY } from "storybook/internal/core-events";
 import { addons, useArgs } from "storybook/preview-api";
+import { GROUPS } from "../core/groups.js";
+import type { AnimalGroup } from "../core/groups.js";
 import { AnimalSpinner, SPECIES } from "../registry/all.js";
 import { useCatalog } from "./catalog.js";
 import { speciesDocsId } from "./speciesDocs.js";
 import { speciesTexts } from "./speciesTexts.js";
 import { DARK, LIGHT, paint } from "./theme.js";
 
-// Lays out every available species in color and mono, a page at a time: all of them moving at once are too
-// much for a browser. It is built from the species metadata (SPECIES), so it grows automatically when a
-// species is added.
+// Lays out every available species, or those of one group, in color and mono, a page at a time: all of
+// them moving at once are too much for a browser. It is built from the species metadata (SPECIES), so it
+// grows automatically when a species is added.
 
 const GRID: CSSProperties = {
   display: "grid",
@@ -29,7 +31,7 @@ const PAIR: CSSProperties = { display: "grid", gridTemplateColumns: "1fr 1fr" };
 
 const CELL: CSSProperties = { display: "grid", placeItems: "center", padding: 16 };
 
-const PAGES: CSSProperties = {
+const BUTTONS: CSSProperties = {
   gridColumn: "1 / -1",
   display: "flex",
   flexWrap: "wrap",
@@ -42,22 +44,36 @@ const PAGES: CSSProperties = {
 interface GalleryProps {
   size: number;
   speedMultiplier: number;
+  /** Anything but a group shows every species. */
+  group: AnimalGroup | "all";
   /** The first is 1. One past the end shows the last. */
   page: number;
   perPage: number;
-  onPage?: (page: number) => void;
+  /** Shows another group, from its first page, or another page. */
+  onShow?: (args: Partial<Pick<GalleryProps, "group" | "page">>) => void;
   /** Opens the page of a species without loading the catalog again, which following the link does. */
   onOpen?: (docsId: string) => void;
 }
 
-function Gallery({ size, speedMultiplier, page: asked, perPage, onPage, onOpen }: GalleryProps) {
+function Gallery({
+  size,
+  speedMultiplier,
+  group,
+  page: asked,
+  perPage,
+  onShow,
+  onOpen,
+}: GalleryProps) {
   const { locale, page: colors, t } = useCatalog();
   const line = `1px solid ${colors.line}`;
+  const groups = GROUPS.map((id) => ({ id, species: SPECIES.filter((s) => s.group === id) }));
+  const chosen = groups.find(({ id }) => id === group);
+  const listed = chosen?.species ?? SPECIES;
   const length = Math.max(1, Math.floor(perPage) || 1);
-  const last = Math.ceil(SPECIES.length / length);
+  const last = Math.ceil(listed.length / length);
   const page = Math.min(last, Math.max(1, Math.floor(asked) || 1));
   const from = (page - 1) * length;
-  const shown = SPECIES.slice(from, from + length);
+  const shown = listed.slice(from, from + length);
 
   const open = (event: MouseEvent, docsId: string) => {
     // With a modifier the browser opens the link in a new tab or window
@@ -65,42 +81,57 @@ function Gallery({ size, speedMultiplier, page: asked, perPage, onPage, onOpen }
     event.preventDefault();
     onOpen(docsId);
   };
-  const button = (to: number, text: string | number) => (
+  const button = (text: string, on: boolean, props: ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button
       key={text}
       type="button"
-      disabled={to < 1 || to > last}
-      aria-current={to === page ? "page" : undefined}
-      onClick={() => onPage?.(to)}
+      {...props}
       style={{
         ...paint(colors),
-        ...(to === page && { background: colors.color, color: colors.background }),
+        ...(on && { background: colors.color, color: colors.background }),
         border: line,
         borderRadius: 6,
         padding: "6px 12px",
         font: "inherit",
         cursor: "pointer",
-        opacity: to < 1 || to > last ? 0.4 : 1,
+        opacity: props.disabled ? 0.4 : 1,
       }}
     >
       {text}
     </button>
   );
+  const groupButton = (id: AnimalGroup | "all", name: string, count: number) => {
+    const on = id === (chosen?.id ?? "all");
+    return button(`${name} ${count}`, on, {
+      "aria-pressed": on,
+      onClick: () => onShow?.({ group: id, page: 1 }),
+    });
+  };
+  const pageButton = (to: number, text = String(to)) =>
+    button(text, to === page, {
+      "aria-current": to === page ? "page" : undefined,
+      disabled: to < 1 || to > last,
+      onClick: () => onShow?.({ page: to }),
+    });
   const pages = last > 1 && (
     <>
-      {button(page - 1, t.previousPage)}
-      {Array.from({ length: last }, (_, i) => button(i + 1, i + 1))}
-      {button(page + 1, t.nextPage)}
+      {pageButton(page - 1, t.previousPage)}
+      {Array.from({ length: last }, (_, i) => pageButton(i + 1))}
+      {pageButton(page + 1, t.nextPage)}
       <span>
-        {from + 1}–{from + shown.length} / {SPECIES.length}
+        {from + 1}–{from + shown.length} / {listed.length}
       </span>
     </>
   );
 
   return (
     <div style={{ ...GRID, ...paint(colors), minHeight: "100vh", boxSizing: "border-box" }}>
+      <div role="group" aria-label={t.groupFilter} style={BUTTONS}>
+        {groupButton("all", t.allGroups, SPECIES.length)}
+        {groups.map(({ id, species }) => groupButton(id, t.groups[id], species.length))}
+      </div>
       {pages && (
-        <nav aria-label={t.pages} style={PAGES}>
+        <nav aria-label={t.pages} style={BUTTONS}>
           {pages}
         </nav>
       )}
@@ -152,7 +183,7 @@ function Gallery({ size, speedMultiplier, page: asked, perPage, onPage, onOpen }
           </section>
         ))}
       {/* Not a second landmark of the same name */}
-      {pages && <div style={PAGES}>{pages}</div>}
+      {pages && <div style={BUTTONS}>{pages}</div>}
     </div>
   );
 }
@@ -164,22 +195,23 @@ const meta = {
   argTypes: {
     size: { control: { type: "range", min: 16, max: 200, step: 4 } },
     speedMultiplier: { control: { type: "range", min: 0.25, max: 3, step: 0.25 } },
+    group: { control: "select", options: ["all", ...GROUPS] },
     page: { control: { type: "number", min: 1 } },
     perPage: { control: { type: "number", min: 1 } },
-    onPage: { table: { disable: true } },
+    onShow: { table: { disable: true } },
     onOpen: { table: { disable: true } },
   },
-  args: { size: 120, speedMultiplier: 1, page: 1, perPage: 30 },
-  // The page is an arg, so that it is in the URL and in the controls.
+  args: { size: 120, speedMultiplier: 1, group: "all", page: 1, perPage: 30 },
+  // The group and the page are args, so that they are in the URL and in the controls.
   render: function Render(args) {
     const [, updateArgs] = useArgs<GalleryProps>();
-    const onPage = (page: number) => {
-      updateArgs({ page });
+    const onShow: GalleryProps["onShow"] = (shown) => {
+      updateArgs(shown);
       window.scrollTo(0, 0);
     };
     const onOpen = (storyId: string) =>
       addons.getChannel().emit(SELECT_STORY, { storyId, viewMode: "docs" });
-    return <Gallery {...args} onPage={onPage} onOpen={onOpen} />;
+    return <Gallery {...args} onShow={onShow} onOpen={onOpen} />;
   },
 } satisfies Meta<typeof Gallery>;
 
