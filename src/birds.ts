@@ -27,3 +27,4 @@ export * from "./birds/blue-footed-booby.js";
 export * from "./birds/mallard.js";
 export * from "./birds/ostrich.js";
 export * from "./birds/rock-pigeon.js";
+export * from "./birds/emperor-penguin.js";
