@@ -22,6 +22,8 @@ import {
   spread,
   strokesOf,
   turnOf,
+  maxBy,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/068-ruby-throated-hummingbird/spec.md that can be verified from the structure and
@@ -44,10 +46,7 @@ const FULL = ".rs-hu-flap:not(.rs-hu-w2):not(.rs-hu-w3)";
 
 /** The point of a part furthest to the right. */
 const front = (pose: Pose, part: string, time: Time): Point =>
-  pose
-    .strokes(part, time)
-    .flat()
-    .reduce((a, b) => (b[0] > a[0] ? b : a));
+  maxBy(pose.strokes(part, time).flat(), ([x]) => x);
 /** Past the whole of the opening, so that the tube hides the tip. */
 const inFlower = (pose: Pose, time: Time) =>
   front(pose, ".rs-hu-bill", time)[0] > pose.box(".rs-hu-inside", time).right + 1;
@@ -220,9 +219,7 @@ describe("Ruby-throated hummingbird", () => {
     const feet = ".rs-hu-foot.rs-hu-twig";
     const wood = pose.strokes(".rs-hu-wood", 0).flat();
     for (const [ankle, toe] of pose.strokes(feet, 0) as [Point, Point][]) {
-      const [, y] = wood.reduce((a, b) =>
-        Math.abs(b[0] - ankle[0]) < Math.abs(a[0] - ankle[0]) ? b : a,
-      );
+      const [, y] = minBy(wood, ([x]) => Math.abs(x - ankle[0]));
       expect(ankle[1]).toBeLessThan(y);
       expect(toe[1]).toBeGreaterThan(y);
     }
@@ -270,9 +267,10 @@ describe("Ruby-throated hummingbird", () => {
     // How far the middle of the tail's rear edge lies in front of its corners
     const notch = (tail: Element) => {
       const outline = strokesOf(tail).flat();
-      const middle = outline
-        .filter(([x]) => x < -10)
-        .reduce((a, b) => (Math.abs(b[1]) < Math.abs(a[1]) ? b : a));
+      const middle = minBy(
+        outline.filter(([x]) => x < -10),
+        ([, y]) => Math.abs(y),
+      );
       const corners = [-1, 1].map((side) =>
         Math.min(...outline.filter(([, y]) => y * side > 3).map(([x]) => x)),
       );

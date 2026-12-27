@@ -18,6 +18,7 @@ import {
   range,
   spread,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/061-common-octopus/spec.md that can be verified from the structure and from where
@@ -123,9 +124,7 @@ describe("Common octopus", () => {
       const suckers = p.all(`${arm} .rs-oc-su`);
       expect(suckers.length).toBeGreaterThanOrEqual(12);
       for (const e of suckers) expect(p.opacity(e, 0)).toBe(1);
-      const lowest = pieces(p, arm).reduce((a, b) =>
-        p.box(b, 0).bottom > p.box(a, 0).bottom ? b : a,
-      );
+      const lowest = maxBy(pieces(p, arm), (it) => p.box(it, 0).bottom);
       const sucker = lowest.parentElement?.querySelector(".rs-oc-su") as Element;
       expect(p.box(sucker, 0).y).toBeGreaterThan(p.point(lowest, [2.1, 0], 0)[1]);
     }

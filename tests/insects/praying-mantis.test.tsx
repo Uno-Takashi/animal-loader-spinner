@@ -14,6 +14,7 @@ import {
   runs,
   strokeWidth,
   turnOf,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/075-praying-mantis/spec.md that can be verified from the structure and from where
@@ -49,10 +50,7 @@ function scene(behavior: "peer" | "threat", more: Parameters<typeof setup>[0] = 
     },
     /** The far end of a femur, where the claw is hinged: the highest point of the foreleg. */
     wrist: (i: 0 | 1, time: Time): Point =>
-      pose
-        .strokes(femora[i], time)
-        .flat()
-        .reduce((top, p) => (p[1] < top[1] ? p : top)),
+      minBy(pose.strokes(femora[i], time).flat(), ([, y]) => y),
   };
 }
 
@@ -188,10 +186,7 @@ describe("European mantis", () => {
     expect(sides.map(({ is }) => is)).toEqual(["left", "right", "left", "right"]);
     for (const t of moments(1, 0.1)) expect(face(3 + t)[0]).toBeCloseTo(middle, 2);
     // Only the upper body moves, and it never bares the root of the wing
-    const root = pose
-      .strokes(".rs-mn-g1 .rs-mn-wi", "rest")
-      .flat()
-      .reduce((left, p) => (p[0] < left[0] ? p : left));
+    const root = minBy(pose.strokes(".rs-mn-g1 .rs-mn-wi", "rest").flat(), ([x]) => x);
     expect(isInside(root, pose.strokes(".rs-mn-j", "rest").flat())).toBe(true);
     for (const part of [".rs-mn-ab", ".rs-mn-g1"])
       for (const t of [0.7, 1.24]) expect(pose.box(part, t)).toEqual(pose.box(part, 0));

@@ -19,6 +19,8 @@ import {
   runs,
   spread,
   turnOf,
+  maxBy,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/059-clownfish/spec.md that can be verified from the structure and from where the
@@ -75,7 +77,7 @@ describe("Ocellaris clownfish", () => {
     for (const bar of [head, middle] as Element[])
       expect(at(bar).height).toBeGreaterThan(at(TRUNK).height * 0.75);
     const points = pose.strokes(middle as Element, "rest").flat();
-    const front = points.reduce((a, b) => (b[0] > a[0] ? b : a));
+    const front = maxBy(points, ([x]) => x);
     const { y, height } = at(middle as Element);
     expect(Math.abs(front[1] - y)).toBeLessThan(height / 4);
     // White, with a thin dark line: a thick one is the mark of A. percula (FR-011).
@@ -101,10 +103,7 @@ describe("Ocellaris clownfish", () => {
     expect(pelvic.bottom).toBeGreaterThan(at(TRUNK).bottom + 3);
     expect(pelvic.x).toBeGreaterThan(anal.x);
     // Convex at its end, not forked: the point furthest back is at the middle of its height.
-    const end = pose
-      .strokes(TAIL, "rest")
-      .flat()
-      .reduce((a, b) => (b[0] < a[0] ? b : a));
+    const end = minBy(pose.strokes(TAIL, "rest").flat(), ([x]) => x);
     expect(Math.abs(end[1] - at(TAIL).y)).toBeLessThan(at(TAIL).height / 6);
     for (const fin of pose.all(".rs-cl-fin"))
       expect(channelSum(pose.value(fin, "stroke", "rest") ?? "")).toBeLessThan(130);

@@ -24,6 +24,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  maxBy,
 } from "../pose";
 
 const setup = spinnerSetup(EmperorDragonflySpinner);
@@ -250,9 +251,7 @@ describe("Emperor dragonfly", () => {
     expect(second).toBeCloseTo(-first, 0);
     // The end of the abdomen last
     const peaks = pieces.map((piece) =>
-      range(1.4, 2.1, 0.01).reduce((a, t) =>
-        turnOf(p.own(piece, t)) > turnOf(p.own(piece, a)) ? t : a,
-      ),
+      maxBy(range(1.4, 2.1, 0.01), (t) => turnOf(p.own(piece, t))),
     );
     peaks.slice(1).forEach((t, i) => expect(t).toBeGreaterThan(peaks[i] as number));
     expect(bend(0.6)).toBeCloseTo(0, 1);

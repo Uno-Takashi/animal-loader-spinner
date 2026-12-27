@@ -7,7 +7,19 @@ import {
 } from "../../src/birds/eagle-owl";
 import { describeSpinnerContract } from "../contract";
 import { channels, channelSum, spinnerSetup } from "../helpers";
-import { type Box, type Point, type Time, boxOf, paintOf, poseOf, range, turnOf } from "../pose";
+import {
+  type Box,
+  type Point,
+  type Time,
+  boxOf,
+  paintOf,
+  poseOf,
+  range,
+  turnOf,
+  minBy,
+  maxBy,
+  slopeOf,
+} from "../pose";
 
 // The requirements in specs/055-eagle-owl/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -66,7 +78,7 @@ function tailAngle(s: ReturnType<typeof scene>, percent: Time): number {
   const lines = s.lines(".rs-eo-tail .rs-eo-streak", percent);
   const middle = ([[a, b], [c, d]]: [Point, Point]): Point => [(a + c) / 2, (b + d) / 2];
   const [end, root] = [middle(lines[0] as [Point, Point]), middle(lines.at(-1) as [Point, Point])];
-  return (Math.atan2(root[1] - end[1], root[0] - end[0]) * 180) / Math.PI;
+  return slopeOf(end, root);
 }
 
 describe("Eurasian eagle-owl", () => {
@@ -121,8 +133,8 @@ describe("Eurasian eagle-owl", () => {
       ];
       for (const [i, points] of tufts.entries()) {
         const side = i === 0 ? -1 : 1;
-        const tip = points.reduce((a, b) => (b[1] < a[1] ? b : a));
-        const foot = points.reduce((a, b) => (b[1] > a[1] ? b : a));
+        const tip = minBy(points, ([, y]) => y);
+        const foot = maxBy(points, ([, y]) => y);
         // It leans outwards, stands clear of the head, and has its foot on the outer half of its side.
         expect((tip[0] - foot[0]) * side).toBeGreaterThan(3);
         expect(tip[1]).toBeLessThan(skull.top - 8);
@@ -303,10 +315,7 @@ describe("Eurasian eagle-owl", () => {
       const [u, v] = calling[i] as Point;
       return { x, by: Math.hypot(u - x, v - y), rise: y - v };
     });
-    const [end, root] = [
-      shift.reduce((a, b) => (b.x < a.x ? b : a)),
-      shift.reduce((a, b) => (b.by < a.by ? b : a)),
-    ];
+    const [end, root] = [minBy(shift, (p) => p.x), minBy(shift, (p) => p.by)];
     expect(end.rise).toBeGreaterThan(3);
     expect(root.by).toBeLessThan(2);
     expect(root.x).toBeGreaterThan(s.box(TRUNK, 0).left);

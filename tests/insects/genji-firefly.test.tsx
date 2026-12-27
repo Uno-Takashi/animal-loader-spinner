@@ -19,6 +19,8 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  farthest,
+  slopeOf,
 } from "../pose";
 
 // The requirements in specs/051-genji-firefly/spec.md that can be verified from the structure and from
@@ -39,12 +41,11 @@ const own = (pose: Pose, selector: string) =>
   seen(pose, selector).filter((part) => part.matches(`${MAIN} *`) && !part.closest(".rs-gf-edge"));
 
 /** Counterclockwise from "right", as in the measured photographs. */
-const heading = (from: Point, to: Point) =>
-  (Math.atan2(from[1] - to[1], to[0] - from[0]) * 180) / Math.PI;
+const heading = (from: Point, to: Point) => -slopeOf(from, to);
 
 /** The direction, the length and the width of a part that hangs on a hinge. */
 function reach(points: Point[], hinge: Point) {
-  const tip = points.reduce((a, b) => (distance(b, hinge) > distance(a, hinge) ? b : a));
+  const tip = farthest(points, hinge);
   const length = distance(tip, hinge);
   const across = points.map(
     ([x, y]) =>

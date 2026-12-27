@@ -28,6 +28,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  minBy,
 } from "../pose";
 
 const setup = spinnerSetup(OstrichSpinner);
@@ -206,7 +207,7 @@ describe("Common ostrich", () => {
     const p = pose("run");
     const near = (t: Time) => jointsOf(p, "near", t);
     const swing = range(STANCE.near[1] + 0.02, STANCE.near[0] + STRIDE - 0.02, 0.01);
-    const folded = swing.reduce((a, b) => (near(b).ball[1] < near(a).ball[1] ? b : a));
+    const folded = minBy(swing, (t) => near(t).ball[1]);
     expect(folded - swing[0]!).toBeLessThan(0.6 * (swing.at(-1)! - swing[0]!));
     const { knee, ankle, ball } = near(folded);
     expect(ground(p, folded) - ball[1]).toBeGreaterThan(17);

@@ -13,6 +13,7 @@ import {
   poseOf,
   spread,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/043-sea-otter/spec.md that can be verified from the structure and from where the
@@ -323,7 +324,7 @@ describe("Sea otter", () => {
       expect(Math.round(((wet.at(-1)?.at ?? 0) - (wet[0]?.at ?? 0)) * 100)).toBe(wet.length - 1);
       expect(Math.max(...wet.map(({ tips }) => tips.filter(([, y]) => y > WATER).length))).toBe(4);
       for (const { tips, outer } of wet) expect(outer[1]).toBe(Math.max(...tips.map(([, y]) => y)));
-      const deepest = wet.reduce((a, b) => (b.outer[1] > a.outer[1] ? b : a));
+      const deepest = maxBy(wet, (p) => p.outer[1]);
       expect(deepest.outer[1]).toBeGreaterThan(WATER + 6);
       const push = wet.filter(({ at, wide }) => at >= deepest.at && wide > 0.999);
       expect(push.length).toBeGreaterThan(25);

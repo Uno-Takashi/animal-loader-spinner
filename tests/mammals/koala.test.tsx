@@ -7,7 +7,17 @@ import {
 } from "../../src/mammals/koala";
 import { describeSpinnerContract } from "../contract";
 import { channels, contrast, spinnerSetup } from "../helpers";
-import { type Point, type Time, distance, isOver, moments, poseOf, runs, spread } from "../pose";
+import {
+  type Point,
+  type Time,
+  distance,
+  isOver,
+  moments,
+  poseOf,
+  runs,
+  spread,
+  slopeOf,
+} from "../pose";
 
 // The requirements in specs/069-koala/spec.md that can be verified from the structure and from where the parts
 // are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -123,7 +133,7 @@ describe("Koala", () => {
     const heading = digits.map((line, i) => {
       const [root, tip] = [line[0] as Point, line.at(-1) as Point];
       expect(distance(tip, claws[i]?.[0] as Point)).toBeLessThan(1);
-      return (Math.atan2(tip[1] - root[1], root[0] - tip[0]) * 180) / Math.PI;
+      return -slopeOf(tip, root);
     });
     const gaps = heading.slice(1).map((angle, i) => angle - (heading[i] as number));
     expect(Math.max(...gaps)).toBe(gaps[2]);

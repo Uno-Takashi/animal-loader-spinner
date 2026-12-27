@@ -13,6 +13,8 @@ import {
   range,
   strokeWidth,
   turnOf,
+  farthest,
+  slopeOf,
 } from "../pose";
 
 const setup = spinnerSetup(SacredScarabSpinner);
@@ -40,8 +42,6 @@ const ball = (p = roll, t: Time = 0) => ({
   middle: middleOf(p.strokes(BALL, t).flat()),
   radius: (p.box(BALL, t).width + widthOf(p, BALL)) / 2,
 });
-const farthest = (points: Point[], from: Point) =>
-  points.reduce((a, b) => (distance(b, from) > distance(a, from) ? b : a));
 /** The corners of an outline that stick out beside a notch, whichever way it is turned or foreshortened. */
 function teeth(outline: Point[]): Point[] {
   const corners = outline.filter((at, i) => i === 0 || distance(at, outline[i - 1]!) > 1e-6);
@@ -106,7 +106,7 @@ describe("Sacred scarab", () => {
       const cases = roll.strokes(TRUNK[0], t).flat();
       const head = middleOf(crown);
       const rear = farthest(cases, head);
-      const tilt = (Math.atan2(head[1] - rear[1], rear[0] - head[0]) * 180) / Math.PI;
+      const tilt = -slopeOf(head, rear);
       expect(tilt, `tilt at ${t}`).toBeGreaterThan(35);
       expect(tilt, `tilt at ${t}`).toBeLessThan(70);
       const { middle, radius } = ball();

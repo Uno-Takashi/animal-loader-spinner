@@ -16,6 +16,7 @@ import {
   spread,
   strokeWidth,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/079-leafcutter-ant/spec.md that can be verified from the structure and from where the
@@ -123,7 +124,7 @@ describe("Leafcutter ant", () => {
     const { pose, outline } = scene();
     const [leaf, jaws] = [outline(".rs-la-lf", "rest"), pose.box(".rs-la-jw", "rest")];
     const box = boxOf(leaf);
-    const lowest = leaf.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const lowest = maxBy(leaf, ([, y]) => y);
     expect(lowest[0]).toBeGreaterThan(jaws.left);
     expect(lowest[0]).toBeLessThan(jaws.right);
     expect(lowest[1]).toBeGreaterThan(jaws.top);
@@ -245,7 +246,7 @@ describe("Leafcutter ant", () => {
     expect(fore(first).bottom).toBeLessThan(fore(1.1).bottom - 3);
     for (const group of pose.all(".rs-la-pt")) expect(group.closest(".rs-la-re")).toBeNull();
     const height = (t: number) => pose.box(".rs-la-fl", t).y;
-    const lowest = range(0, 3.95, 0.05).reduce((a, b) => (height(b) > height(a) ? b : a));
+    const lowest = maxBy(range(0, 3.95, 0.05), height);
     expect(first - lowest).toBeGreaterThan(-0.05);
     expect(first - lowest).toBeLessThan(0.3);
     // The fly has left before the rider comes down

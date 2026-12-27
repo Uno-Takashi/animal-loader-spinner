@@ -18,6 +18,7 @@ import {
   spread,
   strokesOf,
   turnOf,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/035-humboldt-penguin/spec.md that can be verified from the structure and from where
@@ -82,7 +83,7 @@ describe("Humboldt penguin", () => {
   it("FR-001, FR-002, FR-004: trunk and tail in one piece, one band down the flank, spots, stiff flippers", () => {
     const { pose } = scene("hurdle");
     const outline = pose.strokes(".rs-hp-k > .rs-hp-f", "rest").flat();
-    const tail = outline.reduce((a, b) => (b[0] < a[0] ? b : a));
+    const tail = minBy(outline, ([x]) => x);
     expect(tail[0]).toBeLessThan(pose.box(".rs-hp-p", "rest").left - 10);
     expect(tail[1]).toBeGreaterThan(pose.point(".rs-hp-k", [40, 76], "rest")[1]);
     // One band, not the two of the Magellanic penguin, from the front of the breast to the thigh

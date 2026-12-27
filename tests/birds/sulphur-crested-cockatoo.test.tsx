@@ -21,6 +21,8 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  minBy,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/078-sulphur-crested-cockatoo/spec.md that can be verified from the structure and from
@@ -46,7 +48,7 @@ function plumes(pose: Pose) {
     .all(".rs-ck-plume")
     .map((feather) => {
       const points = strokesOf(feather)[0] as Point[];
-      return { feather, tip: points.reduce((a, b) => (b[1] < a[1] ? b : a)) };
+      return { feather, tip: minBy(points, ([, y]) => y) };
     })
     .reverse();
 }
@@ -109,7 +111,7 @@ describe("Sulphur-crested cockatoo", () => {
     expect(pose.box(high, "rest").bottom).toBeGreaterThan(pose.box(low, "rest").bottom);
     // The hook: the lowest point is thin and lies in front
     const outline = strokesOf(high)[0] as Point[];
-    const tip = outline.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const tip = maxBy(outline, ([, y]) => y);
     const near = outline.filter(([, y]) => y > tip[1] - 2).map(([x]) => x);
     expect(spread(near)).toBeLessThan(2.5);
   });
@@ -235,7 +237,7 @@ describe("Sulphur-crested cockatoo", () => {
     const times = moments(CREST, 0.02);
     const steps = times.slice(1).map((t, i) => front(t) - front(times[i] as number));
     expect(-Math.min(...steps)).toBeGreaterThan(1.5 * Math.max(...steps));
-    const open = times.reduce((a, b) => (front(b) < front(a) ? b : a));
+    const open = minBy(times, front);
     expect(spreadOf(pose, open)).toBeGreaterThan(spreadOf(pose, 0) + 50);
     expect(front(open)).toBeLessThan(-20);
     // It fans out on the way up, not while it still lies on the head

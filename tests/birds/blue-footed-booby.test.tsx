@@ -27,6 +27,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  farthest,
 } from "../pose";
 
 const setup = spinnerSetup(BlueFootedBoobySpinner);
@@ -54,9 +55,6 @@ const WRIST: Point = [60, 71.5];
 const ankle = (p: Pose, foot: string, t: Time) => p.point(foot, ANKLE, t);
 const pointed = (p: Pose, t: Time) => turnOf(p.matrix(BILL, t));
 const lean = (p: Pose, t: Time) => turnOf(p.matrix(BELLY, t));
-/** The point of an outline that is farthest from another point. */
-const farthest = (outline: Point[], from: Point) =>
-  outline.reduce((a, b) => (distance(b, from) > distance(a, from) ? b : a));
 const billTip = (p: Pose, t: Time) => farthest(outline(p, BILL, t), p.point(BILL, [50, 27], t));
 /** Wrist and tip of a wing, the left one first. */
 const wings = (p: Pose, t: Time) =>

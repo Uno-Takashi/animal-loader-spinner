@@ -22,6 +22,7 @@ import {
   spread,
   strokesOf,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/082-whale-shark/spec.md that can be verified from where the parts are.
@@ -237,7 +238,7 @@ describe("Whale shark", () => {
     const closing = times.filter((t) => gape(p, t) > widestGape * 0.99).at(-1) ?? 0;
     expect(flare(p, 0, closing) - flare(p, 0, 1.2)).toBeLessThan(0.5);
     expect(gape(p, Math.min(...letting))).toBeLessThan(widestGape * 0.9);
-    const widest = times.reduce((a, b) => (flare(p, 0, b) > flare(p, 0, a) ? b : a));
+    const widest = maxBy(times, (t) => flare(p, 0, t));
     expect(letting).toContain(widest);
     expect(gape(p, widest)).toBeLessThan(gape(p, 1.2) / 3);
     for (const side of [0, 1]) {

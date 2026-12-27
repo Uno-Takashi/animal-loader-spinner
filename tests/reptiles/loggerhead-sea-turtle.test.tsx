@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/loggerhead-sea-turtle";
 import { describeSpinnerContract } from "../contract";
 import { channelSum, channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { painter, spread } from "../pose";
+import { painter, spread, maxBy, minBy } from "../pose";
 
 // The requirements in specs/021-loggerhead-sea-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -335,7 +335,7 @@ describe("Loggerhead sea turtle", () => {
       // The visible head runs from the snout to the front edge of the shell
       const snout = box(head).top;
       const middle = (snout + shell.top) / 2;
-      const widest = trace(head).reduce((a, b) => (b.x > a.x ? b : a));
+      const widest = maxBy(trace(head), (p) => p.x);
       expect(widest.y).toBeGreaterThan(middle);
       expect(widest.y).toBeLessThan(shell.top);
     });
@@ -344,7 +344,7 @@ describe("Loggerhead sea turtle", () => {
       const shell = d(setup().frame, ".rs-ls-shell");
       const { top, bottom, width, height, left } = box(shell);
       expect(height).toBeGreaterThan(width);
-      const widest = trace(shell).reduce((a, b) => (b.x < a.x ? b : a));
+      const widest = minBy(trace(shell), (p) => p.x);
       expect(widest.x).toBe(left);
       expect(widest.y).toBeLessThan((top + bottom) / 2);
       // Tapering: narrower and narrower toward the rear tip

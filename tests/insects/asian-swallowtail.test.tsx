@@ -20,6 +20,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/050-asian-swallowtail/spec.md that can be verified from the structure and from
@@ -38,7 +39,7 @@ const FORELEGS = [".rs-aw-fore1", ".rs-aw-fore2"];
 const ANTENNAE = ".rs-aw-trunk > .rs-aw-limb:not(.rs-aw-tuck,.rs-aw-club)";
 const CLUBS = ".rs-aw-trunk > .rs-aw-club";
 
-const topOf = (line: Point[]) => line.reduce((a, b) => (b[1] < a[1] ? b : a));
+const topOf = (line: Point[]) => minBy(line, ([, y]) => y);
 
 /** The forewing and the hindwing of a side: the forewing reaches higher. */
 const wingsOf = (pose: Pose, side: "near" | "far") =>
@@ -373,7 +374,7 @@ describe("Asian swallowtail", () => {
     const [near, far] = [height("near"), height("far")];
     for (const beat of [0, 1.2]) {
       const seconds = moments(1.2, 0.01).map((t) => beat + t);
-      const lowest = (side: typeof near) => seconds.reduce((a, b) => (side(b) < side(a) ? b : a));
+      const lowest = (side: typeof near) => minBy(seconds, side);
       const down = lowest(near);
       expect(near(beat)).toBeGreaterThan(40);
       expect(far(beat)).toBeGreaterThan(40);

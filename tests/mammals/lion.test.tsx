@@ -14,6 +14,7 @@ import {
   poseOf,
   runs,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/056-lion/spec.md that can be verified from the structure and from where the parts are at
@@ -61,7 +62,7 @@ function calls({ gape, seconds }: ReturnType<typeof body>) {
   const open = runs(times, (t) => gape(t) > 8).filter(({ is }) => is);
   return open.map(({ from, to }) => {
     const during = times.filter((t) => t >= from && t <= to);
-    const at = during.reduce((widest, t) => (gape(t) > gape(widest) ? t : widest));
+    const at = maxBy(during, gape);
     return { from, to, at, peak: gape(at) };
   });
 }

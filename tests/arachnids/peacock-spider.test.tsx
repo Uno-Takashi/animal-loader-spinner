@@ -22,6 +22,8 @@ import {
   runs,
   strokeWidth,
   turnOf,
+  maxBy,
+  farthest,
 } from "../pose";
 
 type Rgb = ReturnType<typeof channels>;
@@ -60,7 +62,7 @@ const feet = (p: Pose, leg: string, t: Time) =>
 const tips = (p: Pose, t: Time) =>
   lines(p, ".rs-ps-tip", t).map((outline, i) => {
     const knee = starts(p, LOWER, t)[i] as Point;
-    return outline.reduce((a, b) => (distance(b, knee) > distance(a, knee) ? b : a));
+    return farthest(outline, knee);
   });
 /** How far a third leg leans to its own side, from the hip to the tip, in degrees from upright. */
 const lean = (p: Pose, side: 0 | 1, t: Time) => {
@@ -71,8 +73,7 @@ const bend = (p: Pose, side: 0 | 1, t: Time) => turnOf(p.own(pair(p, ".rs-ps-l")
 const swing = (p: Pose, t: Time) => turnOf(p.own(FAN, t));
 const wide = (p: Pose, t: Time) => boxOf(lines(p, FLAP, t).flat());
 /** The time when something is largest. */
-const peak = (times: number[], of: (t: number) => number) =>
-  times.reduce((a, t) => (of(t) > of(a) ? t : a));
+const peak = (times: number[], of: (t: number) => number) => maxBy(times, of);
 
 describe("Peacock spider", () => {
   describeSpinnerContract(PeacockSpiderSpinner, PEACOCK_SPIDER_INFO, {
@@ -289,7 +290,7 @@ describe("Peacock spider", () => {
     const p = pose("jump");
     const times = moments(2.8, 0.02);
     const sunk = (t: Time) => p.box(HEAD, t).y - p.box(HEAD, "rest").y;
-    const deepest = times.slice(0, times.length / 2).reduce((a, t) => (sunk(t) > sunk(a) ? t : a));
+    const deepest = maxBy(times.slice(0, times.length / 2), sunk);
     expect(sunk(deepest)).toBeGreaterThan(4);
     /** When both feet of a pair are away from their places: once, and in the air. */
     const flight = (at: (t: Time) => Point[]) => {

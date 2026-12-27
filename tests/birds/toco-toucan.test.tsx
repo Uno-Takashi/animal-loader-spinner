@@ -21,6 +21,8 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  minBy,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/083-toco-toucan/spec.md that can be verified from the structure and from where the
@@ -171,8 +173,8 @@ describe("Toco toucan", () => {
     const times = moments(4);
     /** How far the bill points up. */
     const lift = (t: Time) => at(p, MOUTH, t)[1] - at(p, TIP, t)[1];
-    const low = times.reduce((a, b) => (lift(b) < lift(a) ? b : a));
-    const high = times.reduce((a, b) => (lift(b) > lift(a) ? b : a));
+    const low = minBy(times, lift);
+    const high = maxBy(times, lift);
     expect(low).toBeLessThan(high);
     expect(distance(at(p, TIP, low), center(p, RIPE, 0))).toBeLessThan(5);
     // Hips, neck and head all take part, and turn the other way for the throw

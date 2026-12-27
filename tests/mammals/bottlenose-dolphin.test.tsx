@@ -17,6 +17,8 @@ import {
   runs,
   spread,
   turnOf,
+  minBy,
+  slopeOf,
 } from "../pose";
 
 // The requirements in specs/058-bottlenose-dolphin/spec.md that can be verified from the structure and from where
@@ -92,9 +94,9 @@ describe("Bottlenose dolphin", () => {
     const root = pose.point(".rs-dl-j7", [-43, 0], "rest");
     const [far, near] = pose.all(".rs-dl-j7 path").map((lobe) => {
       const outline = pose.strokes(lobe, "rest").flat();
-      const tip = outline.reduce((a, b) => (b[0] < a[0] ? b : a));
+      const tip = minBy(outline, ([x]) => x);
       expect(tip[0]).toBeLessThan(pose.point(NEAR_FLUKE, FLUKE, "rest")[0] - 1);
-      return (Math.atan2(tip[1] - root[1], root[0] - tip[0]) * 180) / Math.PI;
+      return -slopeOf(tip, root);
     }) as [number, number];
     expect(near - far).toBeGreaterThan(15);
     expect(near - far).toBeLessThan(40);
@@ -103,7 +105,7 @@ describe("Bottlenose dolphin", () => {
     );
 
     const fin = pose.strokes(".rs-dl-dorsal", "rest").flat();
-    const tip = fin.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const tip = minBy(fin, ([, y]) => y);
     const base = fin.filter(([, y]) => y > tip[1] + 11).map(([x]) => x);
     const body = pose.box(".rs-dl-r", "rest");
     const middle = (Math.min(...base) + Math.max(...base)) / 2;

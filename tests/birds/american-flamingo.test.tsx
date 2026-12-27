@@ -19,6 +19,7 @@ import {
   spread,
   strokeWidth,
   turnOf,
+  slopeOf,
 } from "../pose";
 
 // The requirements in specs/063-american-flamingo/spec.md that can be verified from the structure and from where
@@ -245,8 +246,8 @@ describe("American flamingo", () => {
       const [root, end] = [neck[0], neck.at(-1)].map((part) =>
         apply(pose.matrix(part as Element, at(t)), [0, 0]),
       ) as [Point, Point];
-      const lean = (Math.atan2(x(end) - x(root), y(root) - y(end)) * 180) / Math.PI;
-      expect(Math.abs(lean), `neck at ${t}`).toBeLessThan(20);
+      const upright = -90;
+      expect(Math.abs(slopeOf(root, end) - upright), `neck at ${t}`).toBeLessThan(20);
       for (const { sole } of legs) expect(sole(t)).toEqual(sole(0));
     }
     const side = (t: number) => {

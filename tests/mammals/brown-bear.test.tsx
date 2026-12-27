@@ -26,6 +26,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  minBy,
 } from "../pose";
 
 const MORPHS = ["brown", "blond", "dark"] as const;
@@ -69,7 +70,7 @@ const colorOf = (p: Pose, part: string | Element, paint: Paint = "fill") => {
 };
 const drawn = (e: Element): Point[] => strokesOf(e).flat();
 const ends = (line: Point[]) => [line[0], line.at(-1)] as [Point, Point];
-const highest = (line: Point[]) => line.reduce((a, b) => (b[1] < a[1] ? b : a));
+const highest = (line: Point[]) => minBy(line, ([, y]) => y);
 const box = (p: Pose, part: string, t: Time, side?: Side) => p.box(one(p, part, side), t);
 /** The ears are round: circles. */
 const ears = (p: Pose, t: Time) => parts(p, ".rs-bb-h > circle.rs-bb-f").map((e) => p.box(e, t));
@@ -309,7 +310,7 @@ describe("Brown bear", () => {
     const nose = (t: number) => box(p, NOSE, t).y;
     const waiting = nose(out);
     expect(Math.abs(waiting - nose(out - 0.2))).toBeLessThan(1.5);
-    const highestAt = (y: (t: number) => number) => air.reduce((a, b) => (y(b) < y(a) ? b : a));
+    const highestAt = (y: (t: number) => number) => minBy(air, y);
     const top = highestAt(nose);
     expect(Math.abs(top - highestAt((t) => p.box(SALMON, t).y))).toBeLessThan(0.11);
     expect(waiting - nose(top)).toBeGreaterThan(25);

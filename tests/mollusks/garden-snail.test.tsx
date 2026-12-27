@@ -20,6 +20,7 @@ import {
   range,
   spread,
   strokeWidth,
+  farthest,
 } from "../pose";
 
 // The requirements in specs/084-garden-snail/spec.md that can be verified from the structure and from where
@@ -91,7 +92,7 @@ describe("Garden snail", () => {
     const outer = outline(p, SHELL, "rest");
     expect(turned / (2 * Math.PI)).toBeGreaterThan(1.5);
     // Its last turn, the outline, is widest at the opening, low in front.
-    const far = outer.reduce((a, b) => (distance(b, [x, y]) > distance(a, [x, y]) ? b : a));
+    const far = farthest(outer, [x, y]);
     expect(far[0]).toBeGreaterThan(x + 20);
     expect(far[1]).toBeGreaterThan(y);
     expect(distance(line[0] as Point, [x, y])).toBeLessThan(0.6 * distance(far, [x, y]));
