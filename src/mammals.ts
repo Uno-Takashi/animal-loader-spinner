@@ -40,4 +40,5 @@ export * from "./mammals/hippopotamus.js";
 export * from "./mammals/humpback-whale.js";
 export * from "./mammals/cow.js";
 export * from "./mammals/red-fox.js";
+export * from "./mammals/platypus.js";
 export * from "./mammals/indian-flying-fox.js";
