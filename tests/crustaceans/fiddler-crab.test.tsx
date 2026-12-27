@@ -23,6 +23,8 @@ import {
   runs,
   spread,
   strokeWidth,
+  minBy,
+  farthest,
 } from "../pose";
 
 const setup = spinnerSetup(FiddlerCrabSpinner);
@@ -41,9 +43,6 @@ const FOOD = ".rs-fc-food";
 const GROUND = ".rs-fc-ground";
 
 /** The outline of a part, in the frame. */
-/** The point of an outline that is farthest from another point. */
-const farthest = (points: Point[], from: Point) =>
-  points.reduce((a, b) => (distance(b, from) > distance(a, from) ? b : a));
 /** Wrist, tips (of the fixed and the movable finger) and box of the giant claw. */
 const giant = (p: Pose, t: Time) => {
   const wrist = p.point(GIANT, [0, 0], t);
@@ -70,7 +69,7 @@ function gap(p: Pose, t: Time) {
   const half: Point = [part(0), part(1)];
   const [[x, y], [u, v]] = p.all(FINGERS).map((finger) => {
     const inner = outline(p, finger, t);
-    return inner.reduce((a, b) => (distance(b, half) < distance(a, half) ? b : a));
+    return minBy(inner, (p) => distance(p, half));
   }) as [Point, Point];
   return { middle: [(x + u) / 2, (y + v) / 2] as Point, width: Math.hypot(x - u, y - v) };
 }

@@ -23,6 +23,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  slopeOf,
 } from "../pose";
 
 const setup = spinnerSetup(ChickenSpinner);
@@ -272,8 +273,8 @@ describe("Chicken", () => {
       for (const t of moments(CYCLES[behavior])) {
         const at = `${behavior} at ${t}`;
         const [root, tip] = [31.5, 43.6].map((y) => p.point(WATTLE, [71.6, y], t));
-        const angle = (Math.atan2(tip![0] - root![0], tip![1] - root![1]) * 180) / Math.PI;
-        expect(Math.abs(angle), at).toBeLessThan(30);
+        const down = 90;
+        expect(Math.abs(slopeOf(root!, tip!) - down), at).toBeLessThan(30);
         const [trunk = []] = p.strokes(TRUNK, t);
         for (const point of p.strokes(FRINGE, t)[0] ?? [])
           expect(isInside(point, trunk), at).toBe(true);

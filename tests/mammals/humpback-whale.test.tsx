@@ -20,6 +20,8 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  maxBy,
+  minBy,
 } from "../pose";
 
 const setup = spinnerSetup(HumpbackWhaleSpinner);
@@ -33,7 +35,7 @@ const y = (p: Point) => p[1];
 const span = (points: Point[]) => spread(points.map(([x]) => x));
 const nth = (pose: Pose, selector: string, i = 0) => pose.all(selector)[i] as Element;
 /** The point of a drawn outline that is farthest to the right. */
-const rightmost = (outline: Point[]) => outline.reduce((a, b) => (b[0] > a[0] ? b : a));
+const rightmost = (outline: Point[]) => maxBy(outline, ([x]) => x);
 
 const BACK = ".rs-hw-back > path:last-child";
 // From the moment the flukes are under water, before the back comes up
@@ -285,7 +287,7 @@ describe("Humpback whale", () => {
     for (const arm of [far, near]) {
       const flipper = arm.firstElementChild as Element;
       const outline = strokesOf(flipper)[0] as Point[];
-      const end = outline.reduce((a, b) => (y(b) < y(a) ? b : a));
+      const end = minBy(outline, y);
       expect(-y(end)).toBeGreaterThan(length / 3);
       // The knobs are on the edge toward the snout
       expect(pose.matrix(arm, "rest", ".rs-hw-whale")[0]).toBeGreaterThan(0.8);

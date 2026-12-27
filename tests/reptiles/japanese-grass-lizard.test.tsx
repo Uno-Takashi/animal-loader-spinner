@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/japanese-grass-lizard";
 import { describeSpinnerContract } from "../contract";
 import { channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { painter, spread } from "../pose";
+import { painter, spread, maxBy } from "../pose";
 
 // The requirements in specs/016-japanese-grass-lizard/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -100,8 +100,8 @@ describe("Japanese grass lizard", () => {
       const base = joints[0] ?? [0, 0];
       const last = joints[4] ?? [0, 0];
       // The tip: the point of the last segment that is farthest round the circle from its joint
-      const tip = points(frame.querySelector(".rs-gl-t5 > .rs-gl-body")).reduce((far, point) =>
-        arc(last, point) > arc(last, far) ? point : far,
+      const tip = maxBy(points(frame.querySelector(".rs-gl-t5 > .rs-gl-body")), (p) =>
+        arc(last, p),
       );
       const body = arc(snout, base);
       let tail = arc(last, tip);

@@ -20,6 +20,7 @@ import {
   spread,
   strokesOf,
   turnOf,
+  slopeOf,
 } from "../pose";
 
 // The requirements in specs/060-honey-bee/spec.md that can be verified from the structure and from where the
@@ -76,8 +77,7 @@ describe("Western honey bee", () => {
     expect(feelers).toHaveLength(2);
     for (const feeler of feelers) {
       const [root, elbow, tip] = strokesOf(feeler)[0] as [Point, Point, Point];
-      const way = (a: Point, b: Point) => Math.atan2(b[1] - a[1], b[0] - a[0]) * (180 / Math.PI);
-      expect(Math.abs(way(root, elbow) - way(elbow, tip))).toBeGreaterThan(20);
+      expect(Math.abs(slopeOf(root, elbow) - slopeOf(elbow, tip))).toBeGreaterThan(20);
     }
     const eyes = pose.all(".rs-hy-eye");
     const head = pose.box(".rs-hy-head", "rest");

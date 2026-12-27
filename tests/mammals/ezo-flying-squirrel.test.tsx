@@ -18,6 +18,8 @@ import {
   runs,
   strokesOf,
   turnOf,
+  maxBy,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/042-ezo-flying-squirrel/spec.md that can be verified from the structure and from
@@ -222,8 +224,7 @@ describe("Ezo flying squirrel", () => {
       expect(Math.sign(turnOf(own(tail, time)))).toBe(-Math.sign(lean(time)));
     }
     // A little later: when the body leans most to the left, and when the tail is most to the right
-    const most = (value: (time: number) => number) =>
-      all.reduce((a, b) => (value(b) > value(a) ? b : a));
+    const most = (value: (time: number) => number) => maxBy(all, value);
     const later = most((time) => turnOf(own(tail, time))) - most((time) => -lean(time));
     expect(later).toBeGreaterThan(0.1);
     expect(later).toBeLessThan(0.6);
@@ -312,7 +313,7 @@ describe("Ezo flying squirrel", () => {
     for (const time of all)
       expect(pose.box(catkin, time).top, `at ${time}`).toBeGreaterThan(pose.box(nose, time).bottom);
     for (const bite of bites) {
-      const widest = during(bite).reduce((a, b) => (open(b) > open(a) ? b : a));
+      const widest = maxBy(during(bite), open);
       expect(pose.box(catkin, widest).top).toBeLessThan(pose.box(jaw, widest).bottom);
     }
     expect(pose.value(jaw, "fill", 0)).not.toBe(
@@ -446,7 +447,7 @@ describe("Ezo flying squirrel", () => {
       expect(blinks).toHaveLength(1);
       const [{ from, to }] = blinks as [(typeof blinks)[number]];
       expect(to - from).toBeLessThanOrEqual(0.4);
-      const closed = all.reduce((a, b) => (open(b) < open(a) ? b : a));
+      const closed = minBy(all, open);
       expect(open(closed)).toBeLessThan(0.3);
       for (const glint of lids.querySelectorAll(".rs-ef-gl")) {
         expect(pose.opacity(glint, closed)).toBe(0);

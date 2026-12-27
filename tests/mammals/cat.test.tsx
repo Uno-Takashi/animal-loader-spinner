@@ -17,6 +17,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/033-cat/spec.md that can be verified from the structure and from where the parts are
@@ -356,7 +357,7 @@ describe("Cat", () => {
       );
       for (const [end, start] of near.joints(time)) expect(distance(end, start)).toBeLessThan(1e-6);
     }
-    const lifted = all.reduce((a, b) => (near.wrist(b)[1] < near.wrist(a)[1] ? b : a));
+    const lifted = minBy(all, (t) => near.wrist(t)[1]);
     expect(near.bend(lifted) - near.bend(0)).toBeGreaterThan(45);
     expect(near.elbow(lifted)[0]).toBeGreaterThan(near.elbow(0)[0]); // backward
     expect(near.wrist(lifted)[0]).toBeLessThan(near.elbow(lifted)[0]); // the forearm points forward
@@ -392,7 +393,7 @@ describe("Cat", () => {
       for (const time of all)
         if (wrist(time)[1] > down - 0.01) expect(height(time)).toBeCloseTo(Math.min(...heights), 5);
       // Highest when the paw above it is highest
-      const top = all.reduce((a, b) => (wrist(b)[1] < wrist(a)[1] ? b : a));
+      const top = minBy(all, (t) => wrist(t)[1]);
       expect(height(top)).toBeCloseTo(Math.max(...heights), 5);
       expect(height(top)).toBeGreaterThan(1.5 * Math.min(...heights));
     }

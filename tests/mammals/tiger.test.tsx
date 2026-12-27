@@ -16,6 +16,8 @@ import {
   spread,
   strokeWidth,
   turnOf,
+  maxBy,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/067-tiger/spec.md that can be verified from the structure and from where the parts are at
@@ -143,7 +145,7 @@ describe("Tiger", () => {
     for (const { side, swings } of LEGS.filter(({ end }) => end === "f")) {
       const blade = stalk.all(`.rs-ti-${side} .rs-ti-bl`)[0] as Element;
       const over = (t: number) => stalk.box(trunk, t).top - stalk.box(blade, t).top;
-      const highest = TIMES.reduce((best, t) => (over(t) > over(best) ? t : best));
+      const highest = maxBy(TIMES, over);
       expect(swings(highest)).toBe(false);
       expect(over(highest)).toBeGreaterThan(2);
       expect(stalk.box(blade, highest).top).toBeLessThan(face.top - 4);
@@ -202,7 +204,7 @@ describe("Tiger", () => {
         const [far, near] = shoulders.map((shoulder) => {
           const way = times.map((t) => {
             const points = swim.strokes(shoulder, t).flat();
-            return points.reduce((high, p) => (p[1] < high[1] ? p : high))[axis];
+            return minBy(points, ([, y]) => y)[axis];
           });
           return way.map((at) => at - Math.min(...way) - spread(way) / 2);
         }) as [number[], number[]];

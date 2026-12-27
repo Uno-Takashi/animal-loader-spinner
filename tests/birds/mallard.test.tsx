@@ -8,7 +8,7 @@ import {
 import { describeSpinnerContract } from "../contract";
 import { MONO, channels, contrast, spinnerSetup } from "../helpers";
 import * as P from "../pose";
-import { type Point, type Pose, type Time, distance, moments, paintOf, range } from "../pose";
+import { type Pose, type Time, distance, moments, paintOf, range, farthest, minBy } from "../pose";
 
 const setup = spinnerSetup(MallardSpinner);
 const pose = (behavior: MallardBehavior, morph: MallardMorph = "drake", mono?: boolean): Pose =>
@@ -52,13 +52,11 @@ const expectBetween = (value: number, least: number, greatest: number, what?: st
   expect(value, what).toBeGreaterThan(least);
   expect(value, what).toBeLessThan(greatest);
 };
-const most = (all: Point[], score: (q: Point) => number) =>
-  all.reduce((a, b) => (score(b) > score(a) ? b : a));
-const topOf = (p: Pose, part: Part, t: Time) => most(points(p, part, t), (q) => -q[1]);
+const topOf = (p: Pose, part: Part, t: Time) => minBy(points(p, part, t), ([, y]) => y);
 /** The point of the bill furthest from the eye. */
 const billTip = (p: Pose, t: Time) => {
   const { x, y } = box(p, "eye", t);
-  return most(points(p, "bill", t), (q) => distance(q, [x, y]));
+  return farthest(points(p, "bill", t), [x, y]);
 };
 /** How far a part is turned; the trunk tips forward. */
 const turn = (p: Pose, part: Part, t: Time) => P.turnOf(p.matrix(up(part), t));

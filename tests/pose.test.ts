@@ -11,8 +11,11 @@ import {
   expectPlanted,
   expectSeamless,
   expectSeen,
+  farthest,
   isInside,
   isOver,
+  maxBy,
+  minBy,
   moments,
   outline,
   paintOf,
@@ -21,6 +24,7 @@ import {
   poseOf,
   range,
   runs,
+  slopeOf,
   spread,
   strokeWidth,
   strokesOf,
@@ -652,6 +656,33 @@ describe("checks over a cycle", () => {
   it("range: both ends included", () => {
     expect(range(2, 4)).toEqual([2, 3, 4]);
     expect(range(0, 0.6, 0.2)).toHaveLength(4);
+  });
+
+  it("slopeOf: from one point to another, turned as turnOf", () => {
+    const at: Point = [3, 4];
+    const around: [Point, number][] = [
+      [[5, 4], 0],
+      [[3, 9], 90],
+      [[3, 1], -90],
+      [[1, 6], 135],
+      [[2, 3], -135],
+    ];
+    for (const [to, angle] of around) expect(slopeOf(at, to)).toBeCloseTo(angle, 10);
+    expect(turnOf([0, 1, -1, 0, 0, 0])).toBe(slopeOf([0, 0], [0, 1]));
+  });
+
+  it("maxBy, minBy, farthest: the first of the best, and never of nothing", () => {
+    const line: Point[] = [
+      [0, 5],
+      [4, 1],
+      [9, 1],
+      [9, 8],
+    ];
+    expect(maxBy(line, ([x]) => x)).toBe(line[2]);
+    expect(minBy(line, ([, y]) => y)).toBe(line[1]);
+    expect(farthest(line, [9, 6])).toBe(line[0]);
+    expect(maxBy([0.5], () => Number.NEGATIVE_INFINITY)).toBe(0.5);
+    for (const of of [maxBy, minBy]) expect(() => of([], () => 0)).toThrow("nothing");
   });
 
   it("spread: from the smallest to the largest, and never of nothing", () => {

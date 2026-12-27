@@ -19,6 +19,8 @@ import {
   runs,
   strokeWidth,
   strokesOf,
+  minBy,
+  maxBy,
 } from "../pose";
 
 const setup = spinnerSetup(OrangeOakleafSpinner);
@@ -80,8 +82,8 @@ describe("Orange oakleaf", () => {
   it("FR-002: the closed wings are one leaf: stalk at the twig, tip away from it, a midrib from end to end", () => {
     const pose = posed("wing-open");
     const leaf = outline(pose, LEAF, 0);
-    const stalk = leaf.reduce((a, b) => (b[1] < a[1] ? b : a));
-    const tip = leaf.reduce((a, b) => (b[0] > a[0] ? b : a));
+    const stalk = minBy(leaf, ([, y]) => y);
+    const tip = maxBy(leaf, ([x]) => x);
     expect(gapToTwig(pose, stalk, 0)).toBeLessThan(3.5);
     expect(tip[1]).toBeGreaterThan(75);
     const rib = outline(pose, ".rs-kl-rib", 0);
@@ -274,11 +276,10 @@ describe("Orange oakleaf", () => {
       expect(pose.matrix(".rs-kl-torso", t)).toEqual(pose.matrix(".rs-kl-torso", 0));
     }
     for (const beat of [seen[1], seen[3]]) {
-      const peak = times
-        .filter((t) => t >= (beat?.from as number) && t <= (beat?.to as number))
-        .reduce((a, b) =>
-          spread(pose, ".rs-kl-near", b) < spread(pose, ".rs-kl-near", a) ? b : a,
-        );
+      const peak = minBy(
+        times.filter((t) => t >= (beat?.from as number) && t <= (beat?.to as number)),
+        (t) => spread(pose, ".rs-kl-near", t),
+      );
       expect(spread(pose, ".rs-kl-near", peak)).toBeLessThan(0.5);
       expect(pose.box(FAR, peak).right).toBeGreaterThan(pose.box(LEAF, peak).right + 15);
     }

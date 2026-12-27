@@ -14,7 +14,7 @@ import {
   spinnerSetup,
   stops,
 } from "../helpers";
-import { painter } from "../pose";
+import { painter, minBy } from "../pose";
 
 // The requirements in specs/029-alligator-snapping-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -298,7 +298,7 @@ describe("Alligator snapping turtle", () => {
       expect(farKeels.length).toBe(4);
       farKeels.forEach((keel, i) => {
         expect(keel.length).toBe(3);
-        const apex = keel.reduce((top, p) => (p[1] < top[1] ? p : top));
+        const apex = minBy(keel, ([, y]) => y);
         const valley = valleys[i + 1] ?? [Number.NaN, Number.NaN];
         expect(Math.abs(apex[0] - valley[0])).toBeLessThan(2);
         expect(apex[1]).toBeLessThan(valley[1] - 2);

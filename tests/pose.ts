@@ -47,6 +47,10 @@ export const turnOf = (m: Matrix): number => (Math.atan2(m[1], m[0]) * 180) / Ma
 
 export const distance = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
+/** The direction from one point to another in degrees, as `turnOf`: 0 to the right, 90 down, -90 up. */
+export const slopeOf = (from: Point, to: Point): number =>
+  (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
+
 const move = (x: number, y: number): Matrix => [1, 0, 0, 1, x, y];
 
 const NUMBER = String.raw`[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?`;
@@ -1114,6 +1118,20 @@ export function moments(cycleSeconds: number, step = 0.05): number[] {
 /** The numbers from `from` to `to`, both included, `step` apart. */
 export const range = (from: number, to: number, step = 1): number[] =>
   Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
+
+/** The point or the time that scores highest, the first of several. Throws when there is none. */
+export function maxBy<T>(all: T[], score: (one: T) => number): T {
+  if (all.length === 0) throw new Error("the first of nothing");
+  return all.reduce((best, one) => (score(one) > score(best) ? one : best));
+}
+
+/** The point or the time that scores lowest: `minBy(line, ([, y]) => y)` is the top of a line. */
+export const minBy = <T>(all: T[], score: (one: T) => number): T =>
+  maxBy(all, (one) => -score(one));
+
+/** The point of a line that is farthest from another point: the tip of a limb, seen from its root. */
+export const farthest = (line: Point[], from: Point): Point =>
+  maxBy(line, (p) => distance(p, from));
 
 /** How far some values are apart, from the smallest to the largest. Throws when there are none. */
 export function spread(values: number[]): number {

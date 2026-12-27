@@ -3,7 +3,16 @@ import * as species from "../../src/birds/rock-pigeon";
 import { describeSpinnerContract } from "../contract";
 import { MONO, channels, channelSum, contrast, spinnerSetup } from "../helpers";
 import * as poses from "../pose";
-import { type Point, type Time, distance, expectPlanted, isInside, moments, spread } from "../pose";
+import {
+  type Point,
+  type Time,
+  distance,
+  expectPlanted,
+  isInside,
+  moments,
+  spread,
+  maxBy,
+} from "../pose";
 
 // Spec: specs/103-rock-pigeon/spec.md. The look is verified with the videos and stills attached to the PR.
 
@@ -41,8 +50,7 @@ function scene(behavior: Behavior) {
   const pose = poses.poseOf(frame);
   const points = (name: string, time: Time) => poses.outline(pose, part(name), time);
   const box = (name: string, time: Time) => pose.box(part(name), time);
-  const billTip = (time: Time) =>
-    points("bill", time).reduce((a, b) => (b[0] + b[1] > a[0] + a[1] ? b : a));
+  const billTip = (time: Time) => maxBy(points("bill", time), ([x, y]) => x + y);
   /** The joints of a leg, read from its lines, its four toes, and the feathered part above them. */
   const leg = (side: Side, time: Time) => {
     const paths = pose.all(`${LEGS[side]} path`).map((path) => pose.strokes(path, time));
@@ -239,7 +247,7 @@ describe("Rock pigeon", () => {
     /** How far the back rises from the rump to the shoulder, in degrees: the first curve of the body. */
     const back = (time: Time) => {
       const [shoulder, rump] = [0, 16].map((i) => points("body", time)[i]) as [Point, Point];
-      return (Math.atan2(rump[1] - shoulder[1], shoulder[0] - rump[0]) * 180) / Math.PI;
+      return -poses.slopeOf(rump, shoulder);
     };
     const phase = (t: Time) => {
       const [head, body] = [box("head", t), box("body", t)];

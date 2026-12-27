@@ -24,6 +24,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/071-hermit-crab/spec.md that can be verified from the structure and from where the
@@ -50,7 +51,7 @@ const footOf = (p: Pose, limb: string): ((t: number) => Point) => {
     .all(`${limb} path`)
     .flatMap((shape) => strokesOf(shape).flatMap((s) => s.map((at) => [shape, at] as const)));
   const low = ([shape, at]: readonly [Element, Point]) => p.point(shape, at, "rest")[1];
-  const [shape, at] = points.reduce((a, b) => (low(b) > low(a) ? b : a));
+  const [shape, at] = maxBy(points, low);
   return (t) => p.point(shape, at, t);
 };
 /** The shield, which covers the roots of the limbs together with the opening. */

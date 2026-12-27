@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { RED_KANGAROO_INFO, RedKangarooSpinner } from "../../src/mammals/red-kangaroo";
 import { describeSpinnerContract } from "../contract";
 import { channelSum, spinnerSetup, tokenOf } from "../helpers";
-import { type Point, apply, dashesOf, expectPlanted, paintOf, poseOf, spread } from "../pose";
+import {
+  type Point,
+  apply,
+  dashesOf,
+  expectPlanted,
+  paintOf,
+  poseOf,
+  spread,
+  slopeOf,
+} from "../pose";
 
 // The requirements in specs/047-red-kangaroo/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -199,10 +208,8 @@ describe("Red kangaroo", () => {
 
   it("FR-005: while the legs trail, shank and foot stay two parts with a bend at the ankle", () => {
     const { knee, ankle, ball, hip } = body("hop");
-    const direction = (p: Point, q: Point) =>
-      (Math.atan2(y(q) - y(p), x(q) - x(p)) * 180) / Math.PI;
     for (const t of between(0.44, 0.58)) {
-      const bend = direction(knee(t), ankle(t)) - direction(ankle(t), ball(t));
+      const bend = slopeOf(knee(t), ankle(t)) - slopeOf(ankle(t), ball(t));
       const turned = ((bend % 360) + 360) % 360;
       expect(turned, `ankle at ${t}`).toBeGreaterThan(20);
       expect(turned, `ankle at ${t}`).toBeLessThan(75);
@@ -211,7 +218,7 @@ describe("Red kangaroo", () => {
     }
     // The foot turns over in more than a blink: at no moment faster than 12 degrees in a hundredth of the hop
     for (const t of between(0.26, 0.6)) {
-      const [a, b] = [direction(ankle(t), ball(t)), direction(ankle(t + 0.01), ball(t + 0.01))];
+      const [a, b] = [slopeOf(ankle(t), ball(t)), slopeOf(ankle(t + 0.01), ball(t + 0.01))];
       expect(Math.abs(a - b), `foot at ${t}`).toBeLessThan(12);
     }
   });
@@ -234,7 +241,7 @@ describe("Red kangaroo", () => {
     const [back, front] = [at(".rs-rk-k", HIP), at(".rs-rk-k", [57.8, 38.3])];
     for (const t of SHARES) {
       const [a, b] = [back(t), front(t)];
-      const lean = (Math.atan2(y(a) - y(b), x(b) - x(a)) * 180) / Math.PI;
+      const lean = -slopeOf(a, b);
       expect(lean, `lean at ${t}`).toBeGreaterThan(18);
       expect(lean, `lean at ${t}`).toBeLessThan(35);
     }
@@ -319,8 +326,7 @@ describe("Red kangaroo", () => {
     expect(down.length).toBeGreaterThanOrEqual(3);
     // Level before the chest
     const [elbow, wrist] = [at(".rs-rk-e", [57.5, 52])(0.5), at(".rs-rk-e", [65, 60])(0.5)];
-    const slope = (Math.atan2(y(wrist) - y(elbow), x(wrist) - x(elbow)) * 180) / Math.PI;
-    expect(Math.abs(slope)).toBeLessThan(20);
+    expect(Math.abs(slopeOf(elbow, wrist))).toBeLessThan(20);
   });
 
   it("FR-008: the muzzle goes along the forearm three times, close to it, and the tongue shows only then", () => {

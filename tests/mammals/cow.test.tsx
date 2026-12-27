@@ -22,6 +22,7 @@ import {
   strokeWidth,
   strokesOf,
   turnOf,
+  maxBy,
 } from "../pose";
 
 const setup = spinnerSetup(CowSpinner);
@@ -312,7 +313,7 @@ describe("Cow", () => {
       if (Math.abs(shakes[i] ?? 0) > 1.5) expect(shut(p, t)).toBeGreaterThan(0.9);
     const turn = (t: Time) => turnOf(p.own(TAIL, t));
     const lag = (t: Time) => turnOf(p.matrix(SWITCH, t, TAIL));
-    const peak = times.reduce((a, b) => (turn(b) > turn(a) ? b : a));
+    const peak = maxBy(times, turn);
     expect(turn(peak)).toBeGreaterThan(60);
     expect(lag(peak - 0.25)).toBeLessThan(-20);
     expect(lag(peak + 0.2)).toBeGreaterThan(20);

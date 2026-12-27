@@ -22,6 +22,7 @@ import {
   poseOf,
   strokesOf,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/034-rhinoceros-beetle/spec.md that can be verified from the structure and from
@@ -173,7 +174,7 @@ describe("Japanese rhinoceros beetle", () => {
     expect(rest - sinks).toBeGreaterThan(1.5 * (top - off));
     // While it is down, its lowest tip lies on the bark (not in it, not above it) and slides forward
     const [tip] = pose.all(`${HEAD} .rs-rb-tip`) as [Element];
-    const lowest = (t: Time) => level(pose, tip, t).reduce((a, b) => (b[1] > a[1] ? b : a));
+    const lowest = (t: Time) => maxBy(level(pose, tip, t), ([, y]) => y);
     const bark = barkOf(pose).top;
     for (const t of dip) {
       expect(Math.abs(lowest(t)[1] + 1.6 - bark), `the tip at ${t}`).toBeLessThan(1);

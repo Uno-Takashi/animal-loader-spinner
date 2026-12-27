@@ -22,6 +22,7 @@ import {
   spread,
   strokeWidth,
   turnOf,
+  slopeOf,
 } from "../pose";
 
 const setup = spinnerSetup(GrayWolfSpinner);
@@ -115,8 +116,7 @@ describe("Gray wolf", () => {
         expect(b[1]).toBeGreaterThan(a[1] + 5);
         expect(c[1]).toBeGreaterThan(b[1] + 5);
         expect(c[0]).toBeLessThan(p.point(one(p, ".rs-wo-hs", true), [0, 0], t)[0]);
-        const angle = ([x, y]: Point, [u, v]: Point) => (Math.atan2(x - u, v - y) * 180) / Math.PI;
-        expect(Math.abs(angle(a, b) - angle(b, c)), `bend at ${t}`).toBeLessThan(25);
+        expect(Math.abs(slopeOf(a, b) - slopeOf(b, c)), `bend at ${t}`).toBeLessThan(25);
       }
       expect(p.box(one(p, ".rs-wo-t2 .rs-wo-f"), "rest").width).toBeGreaterThan(9);
     }

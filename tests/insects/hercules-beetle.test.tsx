@@ -17,6 +17,8 @@ import {
   poseOf,
   strokesOf,
   turnOf,
+  maxBy,
+  minBy,
 } from "../pose";
 
 // The requirements in specs/049-hercules-beetle/spec.md that can be verified from the structure and from
@@ -78,8 +80,8 @@ describe("Hercules beetle", () => {
     const { frame } = setup();
     const pose = poseOf(frame);
     const shape = corners(pose, UPPER);
-    const tip = shape.reduce((a, b) => (b[0] > a[0] ? b : a));
-    const top = shape.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const tip = maxBy(shape, ([x]) => x);
+    const top = minBy(shape, ([, y]) => y);
     expect(tip[1] - top[1]).toBeGreaterThan(15);
     const reach = Math.max(...corners(pose, LOWER).map((p) => p[0]));
     expect(tip[0]).toBeGreaterThan(reach + 3);
@@ -118,8 +120,11 @@ describe("Hercules beetle", () => {
 
   it("FR-003: the lower horn is on the head, curves up to its tip, with one strong and one small tooth", () => {
     const shape = corners(posed("pincer"), LOWER);
-    const low = shape.reduce((a, b) => (b[1] > a[1] ? b : a));
-    const tip = shape.filter((p) => p[0] > 80).reduce((a, b) => (b[1] < a[1] ? b : a));
+    const low = maxBy(shape, ([, y]) => y);
+    const tip = minBy(
+      shape.filter((p) => p[0] > 80),
+      ([, y]) => y,
+    );
     expect(low[1] - tip[1]).toBeGreaterThan(10);
     // A tooth is a corner that stands higher than both of its neighbors, short of the tip.
     const teeth = shape.filter((p, i) => {
@@ -211,9 +216,10 @@ describe("Hercules beetle", () => {
     expect(half).toBeLessThan((rest + wide) / 2);
 
     // The two tips: almost touching when shut, clearly apart at rest, never one past the other
-    const tip = corners(pose, LOWER)
-      .filter(([x]) => x > 86)
-      .reduce((a, b) => (b[1] < a[1] ? b : a));
+    const tip = minBy(
+      corners(pose, LOWER).filter(([x]) => x > 86),
+      ([, y]) => y,
+    );
     const upper = outline(pose, UPPER);
     const gap = (t: Time) => {
       const [x, y] = apply(pose.matrix(LOWER, t, BODY), tip);
@@ -246,7 +252,7 @@ describe("Hercules beetle", () => {
       expect(horn(pose)(t), `the horns at ${t}`).toBeLessThan(2.5);
     }
     // At the top it stands more than 65 degrees steep, the tip of the abdomen down on the log
-    const top = seconds.reduce((a, b) => (body(b) < body(a) ? b : a));
+    const top = minBy(seconds, body);
     const back = pose.matrix(CASE, top, SCENE);
     expect(turnOf(back)).toBeLessThanOrEqual(-65);
     const rear = boxOf(outline(pose, CASE).map((point) => apply(back, point)));
@@ -271,7 +277,7 @@ describe("Hercules beetle", () => {
       }
     }
     // At the top all four are stretched out in front of the belly, high above the log
-    const top = seconds.reduce((a, b) => (lean(pose)(b) < lean(pose)(a) ? b : a));
+    const top = minBy(seconds, lean(pose));
     for (const leg of [...FRONT, ...MIDDLE]) {
       const [x, y] = footOf(pose, leg).ankleAt(top);
       expect(LOG - y).toBeGreaterThan(15);

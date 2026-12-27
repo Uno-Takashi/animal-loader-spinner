@@ -16,6 +16,7 @@ import {
   paintOf,
   poseOf,
   turnOf,
+  maxBy,
 } from "../pose";
 
 // The requirements in specs/045-giant-panda/spec.md that can be verified from the structure and from where the
@@ -125,7 +126,7 @@ describe("Giant panda", () => {
     }
     // The band reaches the back, crosses it above the rump and is one with the near foreleg.
     const [band, trunk] = [outline(BAND, 0), outline(TRUNK, 0)];
-    const back = band.reduce((a, b) => (b[0] > a[0] ? b : a));
+    const back = maxBy(band, ([x]) => x);
     expect(Math.min(...trunk.map((point) => distance(point, back)))).toBeLessThan(2);
     expect(lowest(band)).toBeLessThan(lowest(trunk) - 15);
     // The nape above it is light: the trunk goes on over the band, clear of the head.
@@ -193,7 +194,7 @@ describe("Giant panda", () => {
     const down = (t: number) => cane(t)[0][1] - mouth[1] > 2;
     const pulls = times.filter((t) => down(t) && !down(t - 0.02));
     expect(pulls).toHaveLength(3);
-    const furthest = times.reduce((a, t) => (out(t) > out(a) ? t : a));
+    const furthest = maxBy(times, out);
     expect(furthest).toBeGreaterThan(pulls[2] as number);
     expect(out(furthest)).toBeGreaterThan(6);
     // The mouth is shut while the stem is jerked, until it lets go of it

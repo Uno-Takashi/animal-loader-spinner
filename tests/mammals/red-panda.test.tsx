@@ -15,6 +15,7 @@ import {
   range,
   spread,
   strokesOf,
+  slopeOf,
 } from "../pose";
 
 // The requirements in specs/044-red-panda/spec.md that can be verified from the structure and from where the
@@ -92,8 +93,7 @@ describe("Red panda", () => {
       expect(eyes(0)[0]).toBeLessThan(rump(0)[0] - 30);
       for (const time of range(0, cycleSeconds, 0.05)) {
         const [a, b] = [eyes(time), otherEye(time)];
-        const tilt = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
-        expect(Math.abs(tilt), `${id} at ${time}`).toBeLessThan(7);
+        expect(Math.abs(slopeOf(a, b)), `${id} at ${time}`).toBeLessThan(7);
       }
     }
   });
@@ -234,10 +234,7 @@ describe("Red panda", () => {
 
   it("FR-005: on all fours at first and at the end, upright for more than a second in between", () => {
     const { neck, rump } = animal("stand-up");
-    const lean = (time: number) => {
-      const [a, b] = [neck(time), rump(time)];
-      return (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
-    };
+    const lean = (time: number) => slopeOf(neck(time), rump(time));
     expect(Math.abs(lean(0))).toBeLessThan(5);
     const upright = range(0, 4.2, 0.05).filter((time) => lean(time) > 80);
     expect((upright.at(-1) ?? 0) - (upright[0] ?? 0)).toBeGreaterThan(1.2);
