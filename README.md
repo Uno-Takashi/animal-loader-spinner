@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 95. For behaviors and morphs, the first one is the default.
+Species available: 96. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -226,6 +226,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Hippopotamus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/087-hippopotamus/spec.md)<br>カバ                                 | _Hippopotamus amphibius_    | `HippopotamusSpinner`<br>`"hippopotamus"`             | `gape` (Wide gape)<br>`surface` (Coming up for air)                                            | `normal` (Normal (wild type))<br>`pink` (Pink (leucistic))                                                                                                  |
 | [Humpback whale](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/091-humpback-whale/spec.md)<br>ザトウクジラ                     | _Megaptera novaeangliae_    | `HumpbackWhaleSpinner`<br>`"humpback-whale"`          | `fluke-dive` (Fluking dive)<br>`breach` (Breach)                                               | `black-and-white` (Black and white under the flukes)<br>`white-fluke` (White under the flukes)<br>`black-fluke` (Black under the flukes)<br>`white` (White) |
 | [Cow (Holstein Friesian)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/092-cow/spec.md)<br>ウシ（ホルスタイン）               | _Bos taurus_                | `CowSpinner`<br>`"cow"`                               | `chew-cud` (Chewing the cud)<br>`lick-nose` (Licking its nose)<br>`shoo-flies` (Shooing flies) | `black-and-white` (Black and white)<br>`red-and-white` (Red and white)                                                                                      |
+| [Red fox](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/096-red-fox/spec.md)<br>アカギツネ                                     | _Vulpes vulpes_             | `RedFoxSpinner`<br>`"red-fox"`                        | `mousing` (Mousing)<br>`sleep` (Sleeping)                                                      | `red` (Red)<br>`cross` (Cross)<br>`silver` (Silver)                                                                                                         |
 
 ### Insects
 
