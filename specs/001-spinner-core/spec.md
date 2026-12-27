@@ -220,6 +220,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [100-ostrich](../100-ostrich/spec.md)                                     | Common ostrich (ダチョウ)                                              | _Struthio camelus_          | Run, Kantling                                                         | 2      |
 | [102-brown-bear](../102-brown-bear/spec.md)                               | Brown bear (ヒグマ)                                                    | _Ursus arctos_              | Tree rubbing, Waiting for salmon                                      | 3      |
 | [103-rock-pigeon](../103-rock-pigeon/spec.md)                             | Rock pigeon (feral pigeon) (カワラバト（ドバト）)                      | _Columba livia_             | Walk, Bow and coo                                                     | 5      |
+| [104-sheep](../104-sheep/spec.md)                                         | Sheep (Suffolk) (ヒツジ（サフォーク）)                                 | _Ovis aries_                | Springing, Graze                                                      | 3      |
 
 ---
 
