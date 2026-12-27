@@ -75,9 +75,6 @@ export function channelSum(hex: string): number {
   return channels(hex).reduce((sum, channel) => sum + channel, 0);
 }
 
-/** @deprecated The old name of `channelSum`, for branches that began with it. To be removed after them. */
-export const lightness = channelSum;
-
 /** How vivid a `#rrggbb` color is: its largest channel less the smallest; 0 for a gray. */
 export function chroma(hex: string): number {
   return Math.max(...channels(hex)) - Math.min(...channels(hex));

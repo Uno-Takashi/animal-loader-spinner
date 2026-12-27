@@ -195,6 +195,9 @@ rest of the file, and stops when it refers to another constant.
     on the ground).
 - **The artwork without animation, together with the static rules of the behavior, is the "rest pose" of
   that behavior.** Write it in the spec's Edge Cases, per behavior where it differs. Do not turn one way into the other in an existing species without checking its spec.
+- Legs that work in turn need a static angle each: with one for both, the rest pose shows a single leg.
+- **A behavior of one sex shows that sex in every morph**, and its description says so. Give the frame the palette without
+  its morphs for it, so that `color` and `secondaryColor` still work (the ostrich's `kantling`).
 - One cycle (`cycleSeconds`) is set per behavior, 2–6 seconds.
 
 ### Rules for morphs (`morph`)
@@ -395,6 +398,8 @@ transforms or keyframes of its own.
 - **Every trait in a MUST sentence that can be checked gets one assertion**: a sentence with three traits needs three.
 - Per behavior: which parts move, in which order and how often, read from the pose, and that other behaviors' motions
   are not mixed in.
+- What leaves a part (a drop, a splash) starts at that part in both coordinates, at the first moment it is seen. What follows
+  something (a head, an eye) points at it on the way there and on the way back.
 - Per morph: whether there is a pattern, and the traits of the real morph (for example, an albino has no black).
 - What must not be drawn: by what is there instead (the number of toes, what is painted at a place, the angle a part never
   passes). Not by searching for a class name: nobody would draw the mistake under that name.
@@ -431,7 +436,7 @@ and look at them.** What to look at:
 - Does it look like the species? Is the spec's "morphology to respect" drawn?
   **Is there nothing that must not be drawn?**
 - **Per behavior**: does the behavior show up as a different pose at each stopped time (is it moving)? Can
-  the behaviors be told apart?
+  the behaviors be told apart? Put them in one sheet, a row each, in mono at 32 px, at the turning points of their motion.
 - **Per morph**: do the morph's traits come through? Does the outline stay distinct on the white and the
   dark background?
 - Mono: can the silhouette be made out? Do overlapping parts stay distinct? (`--sheet` sets `secondaryColor` to

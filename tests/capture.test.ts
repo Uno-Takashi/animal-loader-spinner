@@ -13,14 +13,7 @@ describe("scripts/capture.mjs", () => {
   const capture = (...args: string[]) =>
     spawnSync(
       "node",
-      [
-        "scripts/capture.mjs",
-        "--static",
-        relative(process.cwd(), root),
-        "--out",
-        join(root, "out"),
-        ...args,
-      ],
+      ["scripts/capture.mjs", "--static", root, "--out", join(root, "out"), ...args],
       { encoding: "utf8" },
     );
   const sheet = (...args: string[]) =>
@@ -59,6 +52,12 @@ describe("scripts/capture.mjs", () => {
     const { status, stderr } = sheet(...args);
     expect(stderr.split("\n")[0]).toContain(message);
     expect(status).toBe(2);
+  });
+
+  it("finds a build by a relative path as well, and says when there is none", () => {
+    const from = (dir: string) => capture("--story", "nothing--here", "--static", dir).stderr;
+    expect(from(relative(process.cwd(), root))).toContain("Unknown story");
+    expect(from(join(root, "none"))).toContain("missing. Run pnpm run build-storybook first.");
   });
 
   it("takes several looks, one of them the story's own, and goes on to look for the story", () => {
