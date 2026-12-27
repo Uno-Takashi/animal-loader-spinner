@@ -217,6 +217,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [099-indian-flying-fox](../099-indian-flying-fox/spec.md)                 | Indian flying fox (インドオオコウモリ)                                 | _Pteropus medius_           | Spread the wings, Fan with one wing, Rest wrapped in the wings        | 1      |
 | [097-platypus](../097-platypus/spec.md)                                   | Platypus (カモノハシ)                                                  | _Ornithorhynchus anatinus_  | Swim, Chew at the surface                                             | 2      |
 | [098-mallard](../098-mallard/spec.md)                                     | Mallard (マガモ)                                                       | _Anas platyrhynchos_        | Dabbling, Swimming                                                    | 3      |
+| [100-ostrich](../100-ostrich/spec.md)                                     | Common ostrich (ダチョウ)                                              | _Struthio camelus_          | Run, Kantling                                                         | 2      |
 
 ---
 

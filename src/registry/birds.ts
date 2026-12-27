@@ -21,6 +21,7 @@ import { TOCO_TOUCAN_INFO, TocoToucanSpinner } from "../birds/toco-toucan.js";
 import { CHICKEN_INFO, ChickenSpinner } from "../birds/chicken.js";
 import { BLUE_FOOTED_BOOBY_INFO, BlueFootedBoobySpinner } from "../birds/blue-footed-booby.js";
 import { MALLARD_INFO, MallardSpinner } from "../birds/mallard.js";
+import { OSTRICH_INFO, OstrichSpinner } from "../birds/ostrich.js";
 
 /** The metadata of the birds, ordered by spec number. */
 export const BIRDS = [
@@ -36,6 +37,7 @@ export const BIRDS = [
   CHICKEN_INFO,
   BLUE_FOOTED_BOOBY_INFO,
   MALLARD_INFO,
+  OSTRICH_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the birds. */
@@ -57,6 +59,7 @@ const SPINNERS: Record<BirdId, AnySpinner> = {
   chicken: ChickenSpinner as AnySpinner,
   "blue-footed-booby": BlueFootedBoobySpinner as AnySpinner,
   mallard: MallardSpinner as AnySpinner,
+  ostrich: OstrichSpinner as AnySpinner,
 };
 
 /**
