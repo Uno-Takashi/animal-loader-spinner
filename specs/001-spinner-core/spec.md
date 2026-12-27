@@ -218,6 +218,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [097-platypus](../097-platypus/spec.md)                                   | Platypus (カモノハシ)                                                  | _Ornithorhynchus anatinus_  | Swim, Chew at the surface                                             | 2      |
 | [098-mallard](../098-mallard/spec.md)                                     | Mallard (マガモ)                                                       | _Anas platyrhynchos_        | Dabbling, Swimming                                                    | 3      |
 | [100-ostrich](../100-ostrich/spec.md)                                     | Common ostrich (ダチョウ)                                              | _Struthio camelus_          | Run, Kantling                                                         | 2      |
+| [102-brown-bear](../102-brown-bear/spec.md)                               | Brown bear (ヒグマ)                                                    | _Ursus arctos_              | Tree rubbing, Waiting for salmon                                      | 3      |
 
 ---
 
