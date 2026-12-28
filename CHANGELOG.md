@@ -40,7 +40,7 @@ What the first release, 0.1.0, will contain.
   - Reptiles: rhombic egg-eater.
   - Crustaceans: Caribbean hermit crab, ring-legged fiddler crab.
   - Jellyfishes: moon jellyfish.
-  - Mollusks: common octopus, garden snail, chambered nautilus.
+  - Mollusks: common octopus, garden snail, chambered nautilus, common cuttlefish.
 - **Behaviors** (`behavior`): every species has one to three motions to choose from, such as the
   leopard gecko's tail wave and tongue flick. The first is the default.
 - **Morphs** (`morph`): many species have two to six color and pattern varieties that really exist, such as
