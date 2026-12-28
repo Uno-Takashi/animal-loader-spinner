@@ -107,6 +107,7 @@ import { BROWN_BEAR_INFO, BrownBearSpinner } from "../mammals/brown-bear.js";
 import { SHEEP_INFO, SheepSpinner } from "../mammals/sheep.js";
 import { PIG_INFO, PigSpinner } from "../mammals/pig.js";
 import { CHIMPANZEE_INFO, ChimpanzeeSpinner } from "../mammals/chimpanzee.js";
+import { BEAVER_INFO, BeaverSpinner } from "../mammals/beaver.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
@@ -226,6 +227,7 @@ export const SPECIES = [
   SHEEP_INFO,
   PIG_INFO,
   CHIMPANZEE_INFO,
+  BEAVER_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
   ASIAN_SWALLOWTAIL_INFO,
@@ -342,6 +344,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   sheep: SheepSpinner as AnySpinner,
   pig: PigSpinner as AnySpinner,
   chimpanzee: ChimpanzeeSpinner as AnySpinner,
+  beaver: BeaverSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,
