@@ -41,6 +41,7 @@ import { INDIAN_FLYING_FOX_INFO, IndianFlyingFoxSpinner } from "../mammals/india
 import { BROWN_BEAR_INFO, BrownBearSpinner } from "../mammals/brown-bear.js";
 import { SHEEP_INFO, SheepSpinner } from "../mammals/sheep.js";
 import { PIG_INFO, PigSpinner } from "../mammals/pig.js";
+import { CHIMPANZEE_INFO, ChimpanzeeSpinner } from "../mammals/chimpanzee.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -76,6 +77,7 @@ export const MAMMALS = [
   BROWN_BEAR_INFO,
   SHEEP_INFO,
   PIG_INFO,
+  CHIMPANZEE_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -117,6 +119,7 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   "brown-bear": BrownBearSpinner as AnySpinner,
   sheep: SheepSpinner as AnySpinner,
   pig: PigSpinner as AnySpinner,
+  chimpanzee: ChimpanzeeSpinner as AnySpinner,
 };
 
 /**
