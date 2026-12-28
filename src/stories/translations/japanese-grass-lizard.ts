@@ -7,8 +7,7 @@ export const japaneseGrassLizard: SpeciesTranslations<typeof JAPANESE_GRASS_LIZA
     behaviors: {
       bask: {
         name: "晒太阳",
-        description:
-          "在向阳处静止不动，提高体温。它会把身体压得又薄又宽，并张开四肢，以接受更多阳光。",
+        description: "在向阳处静止不动，提高体温。它会把身体压得又薄又宽，以接受更多阳光。",
       },
       dash: {
         name: "草间疾行",
@@ -29,7 +28,7 @@ export const japaneseGrassLizard: SpeciesTranslations<typeof JAPANESE_GRASS_LIZA
       bask: {
         name: "일광욕하기",
         description:
-          "볕이 드는 곳에서 가만히 몸을 덥힌다. 몸을 얇고 넓게 펴고 다리도 벌려 햇볕을 더 많이 받는다.",
+          "볕이 드는 곳에서 가만히 몸을 덥힌다. 몸을 얇고 넓게 펴서 햇볕을 더 많이 받는다.",
       },
       dash: {
         name: "풀숲 내달리기",
@@ -50,7 +49,7 @@ export const japaneseGrassLizard: SpeciesTranslations<typeof JAPANESE_GRASS_LIZA
       bask: {
         name: "Tomar el sol",
         description:
-          "Permanece quieta en un lugar soleado para calentarse, con el cuerpo aplanado y ensanchado y las patas extendidas para recibir más sol.",
+          "Permanece quieta en un lugar soleado para calentarse, con el cuerpo aplanado y ensanchado para recibir más sol.",
       },
       dash: {
         name: "Correr entre la hierba",
@@ -71,7 +70,7 @@ export const japaneseGrassLizard: SpeciesTranslations<typeof JAPANESE_GRASS_LIZA
       bask: {
         name: "Se chauffer au soleil",
         description:
-          "Reste immobile dans un endroit ensoleillé pour se réchauffer, le corps aplati et élargi, les membres écartés pour capter davantage de soleil.",
+          "Reste immobile dans un endroit ensoleillé pour se réchauffer, le corps aplati et élargi pour capter davantage de soleil.",
       },
       dash: {
         name: "Filer dans l’herbe",
@@ -92,7 +91,7 @@ export const japaneseGrassLizard: SpeciesTranslations<typeof JAPANESE_GRASS_LIZA
       bask: {
         name: "Sich sonnen",
         description:
-          "Verharrt an einem sonnigen Platz, um sich aufzuwärmen. Dabei macht er den Körper flach und breit und spreizt die Beine ab, um mehr Sonne einzufangen.",
+          "Verharrt an einem sonnigen Platz, um sich aufzuwärmen. Dabei macht er den Körper flach und breit, um mehr Sonne einzufangen.",
       },
       dash: {
         name: "Durchs Gras huschen",
@@ -113,7 +112,7 @@ export const japaneseGrassLizard: SpeciesTranslations<typeof JAPANESE_GRASS_LIZA
       bask: {
         name: "Tomar sol",
         description:
-          "Fica parado em um lugar ensolarado para se aquecer, achatando e alargando o corpo e abrindo as patas para receber mais sol.",
+          "Fica parado em um lugar ensolarado para se aquecer, achatando e alargando o corpo para receber mais sol.",
       },
       dash: {
         name: "Correr pelo capim",

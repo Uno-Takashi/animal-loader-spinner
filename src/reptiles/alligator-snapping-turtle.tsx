@@ -9,9 +9,9 @@ export type { AnimalSpinnerProps } from "../core/types.js";
 // keels: the middle row is the five peaks of the upper outline, the near row is the four knobs on
 // the face of the shell, and the far row is the four smaller peaks showing behind the outline.
 // The head is very large and ends in a hooked beak; the tail is long and thick, with bumps on top.
-// Behaviors: lure (lie still with the jaws agape and wriggle the worm-like appendage on the
-// tongue) / snap (shut the jaws in an instant, then open them slowly) / walk (walk on the bottom
-// with the mouth closed).
+// Behaviors: snap (wait with the jaws agape and the lure wriggling, shut them in an instant, then
+// open them slowly) / lure (lie still with the jaws agape and wriggle the worm-like appendage on the
+// tongue) / walk (walk on the bottom with the mouth closed).
 // The shell is rigid, so its shape does not change in any behavior.
 
 /** Species metadata. */
@@ -23,6 +23,15 @@ export const ALLIGATOR_SNAPPING_TURTLE_INFO = {
   scientificName: "Macrochelys temminckii",
   behaviors: [
     {
+      id: "snap",
+      nameJa: "顎を閉じる",
+      nameEn: "Snap",
+      descriptionJa: "獲物が舌の突起に近づくと、開けていた口をすばやく力強く閉じて捕らえる。",
+      descriptionEn:
+        "When prey comes close to the lure, it shuts its gaping mouth with great speed and force.",
+      cycleSeconds: 4,
+    },
+    {
       id: "lure",
       nameJa: "ルアーで誘う",
       nameEn: "Lure",
@@ -31,15 +40,6 @@ export const ALLIGATOR_SNAPPING_TURTLE_INFO = {
       descriptionEn:
         "By day it lies motionless on the bottom with its jaws agape and wriggles the worm-like appendage on its tongue to draw fish in.",
       cycleSeconds: 2,
-    },
-    {
-      id: "snap",
-      nameJa: "顎を閉じる",
-      nameEn: "Snap",
-      descriptionJa: "獲物が舌の突起に近づくと、開けていた口をすばやく力強く閉じて捕らえる。",
-      descriptionEn:
-        "When prey comes close to the lure, it shuts its gaping mouth with great speed and force.",
-      cycleSeconds: 4,
     },
     {
       id: "walk",
@@ -66,7 +66,7 @@ export type AlligatorSnappingTurtleBehavior =
 // Keep just the IDs separately (if the component referenced the metadata, even the descriptions
 // would end up in the consumer's bundle).
 const MORPHS = ["normal"] as const;
-const BEHAVIORS = ["lure", "snap", "walk"] as const;
+const BEHAVIORS = ["snap", "lure", "walk"] as const;
 
 // shade: the far row of keels. keel: the near row of keels and the rim of the shell.
 // mouth: the inside of the mouth, a mid gray (the sources call the mouth gray and camouflaged). It
@@ -97,10 +97,12 @@ const PALETTE: Palette<"shell" | "shade" | "keel" | "skin" | "mouth" | "dark" | 
 // The head (skull and lower jaw) turns about the jaw joint (31, 56). The lower jaw turns about the
 // same point inside the head, and the inside of the mouth (a wedge drawn between the jaws) is
 // squeezed toward the lower jaw as the jaws shut, down to a thin line between the closed jaws.
+// Snap: the lower jaw rises 41 degrees and the skull comes down 18 degrees in 4 % of the cycle
+//       (0.16 s), stay shut, and open again over 50 % (2 s). The lure shrinks away while shut. The
+//       wait with the jaws agape is 36 % (1.44 s): in it only the lure moves, which is hard to see at
+//       the size of the gallery.
 // Lure: only the lure moves. Its two free ends bend up and down, half a period apart, and the
 //       tip of each end follows a quarter of a period behind.
-// Snap: the lower jaw rises 41 degrees and the skull comes down 18 degrees in 4 % of the cycle
-//       (0.16 s), stay shut, and open again over 30 % (1.2 s). The lure shrinks away while shut.
 // Walk: the shut mouth and the lowered head are a pose (no animation), so they hold under reduced
 //       motion. The limbs swing about their bases, the two diagonal limbs together and the two
 //       pairs half a cycle apart: back slowly (the foot on the bottom), forward quickly (lifted).
@@ -150,10 +152,10 @@ const CSS = `
 .rs-as-b-walk .rs-as-tail{animation:rs-as-drag calc(3s / var(--rs-speed)) ease-in-out infinite}
 @keyframes rs-as-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @keyframes rs-as-wriggle{0%,100%{transform:rotate(var(--rs-as-lo))}50%{transform:rotate(var(--rs-as-hi))}}
-@keyframes rs-as-nod{0%,46%,92%,100%{transform:rotate(0deg)}50%,62%{transform:rotate(-18deg)}}
-@keyframes rs-as-bite{0%,46%,92%,100%{transform:rotate(0deg)}50%,62%{transform:rotate(41deg)}}
-@keyframes rs-as-shut{0%,46%,92%,100%{transform:scaleY(1)}50%,62%{transform:scaleY(.08)}}
-@keyframes rs-as-hide{0%,46%,66%,100%{transform:scale(1)}49%,62%{transform:scale(0)}}
+@keyframes rs-as-nod{0%,34%,98%,100%{transform:rotate(0deg)}38%,48%{transform:rotate(-18deg)}}
+@keyframes rs-as-bite{0%,34%,98%,100%{transform:rotate(0deg)}38%,48%{transform:rotate(41deg)}}
+@keyframes rs-as-shut{0%,34%,98%,100%{transform:scaleY(1)}38%,48%{transform:scaleY(.08)}}
+@keyframes rs-as-hide{0%,34%,54%,100%{transform:scale(1)}37%,48%{transform:scale(0)}}
 @keyframes rs-as-step{0%,100%{transform:translateY(0) rotate(16deg)}65%{transform:translateY(0) rotate(-16deg)}82%{transform:translateY(-1.5px) rotate(0deg)}}
 @keyframes rs-as-rock{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
 @keyframes rs-as-drag{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
@@ -250,7 +252,7 @@ const ART = (
 );
 
 /**
- * Alligator snapping turtle spinner. The behavior (lure / snap / walk) can be chosen. There is
+ * Alligator snapping turtle spinner. The behavior (snap / lure / walk) can be chosen. There is
  * only the wild-type morph.
  */
 export function AlligatorSnappingTurtleSpinner(

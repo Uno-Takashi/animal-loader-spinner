@@ -10,8 +10,8 @@ export type { AnimalSpinnerProps } from "../core/types.js";
 // The scales are keeled and matte: rows of keels on the back, and no gloss or highlight anywhere
 // (unlike the Japanese skink). A dark band runs along each side through the eye.
 // The toes are thin lines (no adhesive toe pads).
-// Behaviors: bask (press the body flat and spread the limbs, then relax) / dash (two dashes round
-// the circle with a pause after each) / tongue flick (turn the head and flick the tongue).
+// Behaviors: dash (two dashes round the circle with a pause after each) / bask (press the body flat
+// and spread the limbs, then relax) / tongue flick (turn the head and flick the tongue).
 // Morphs: the wild type only (it is not traded as bred varieties).
 
 /** Species metadata. */
@@ -23,16 +23,6 @@ export const JAPANESE_GRASS_LIZARD_INFO = {
   scientificName: "Takydromus tachydromoides",
   behaviors: [
     {
-      id: "bask",
-      nameJa: "日光浴をする",
-      nameEn: "Bask",
-      descriptionJa:
-        "日の当たる場所でじっとして体温を上げる。体を薄く平たくして横に広げ、肢も外へ広げて、日を受ける面を大きくする。",
-      descriptionEn:
-        "Keeps still in a sunny spot to warm up, pressing its body thin and wide and spreading its limbs to catch more sun.",
-      cycleSeconds: 6,
-    },
-    {
       id: "dash",
       nameJa: "草の間を駆ける",
       nameEn: "Dash",
@@ -41,6 +31,16 @@ export const JAPANESE_GRASS_LIZARD_INFO = {
       descriptionEn:
         "Darts through the grass, stops to watch, then darts on. The long tail, two thirds of its length, trails behind and keeps it balanced.",
       cycleSeconds: 4,
+    },
+    {
+      id: "bask",
+      nameJa: "日光浴をする",
+      nameEn: "Bask",
+      descriptionJa:
+        "日の当たる場所でじっとして体温を上げる。体を薄く平たくして横に広げ、日を受ける面を大きくする。",
+      descriptionEn:
+        "Keeps still in a sunny spot to warm up, pressing its body thin and wide to catch more sun.",
+      cycleSeconds: 6,
     },
     {
       id: "tongue-flick",
@@ -66,7 +66,7 @@ export type JapaneseGrassLizardBehavior =
 // Keep just the IDs separately (if the component referenced the metadata, even the descriptions
 // would end up in the consumer's bundle).
 const MORPHS = ["normal"] as const;
-const BEHAVIORS = ["bask", "dash", "tongue-flick"] as const;
+const BEHAVIORS = ["dash", "bask", "tongue-flick"] as const;
 
 const PALETTE: Palette<"body" | "band" | "keel" | "eye" | "tongue"> = {
   color: { body: "#9c7b52", band: "#5b4330", keel: "#7d6040", eye: "#211810", tongue: "#d98a94" },
@@ -78,15 +78,17 @@ const PALETTE: Palette<"body" | "band" | "keel" | "eye" | "tongue"> = {
 };
 
 // Pose: the torso is centered at (26.3, 71.5); the radial direction there is 137.7°.
-// Bask: the torso is scaled along that radial direction (rotate, scaleX, rotate back) so that it
-//   becomes wider without getting longer, and each limb turns toward the side (--rs-gl-s) and moves
-//   out with the widened flank (--rs-gl-x, --rs-gl-y). Two shallow breaths while it holds.
 // Dash: the whole lizard goes round the center (rs-gl-lap; half a lap, pause, half a lap, pause).
 //   The steps (rs-gl-step, 2 s = one dash and one pause) move only while it is running. A positive
 //   rotation moves both forelimbs' feet forward on the outer side and backward on the inner side,
 //   so the outer forelimb and the inner hind limb (a diagonal pair) step together. The head turns
 //   toward the inner side as the outer forelimb reaches forward (the body bends concave on the
 //   side of the retracted forelimb). The tail segments swing with a growing delay toward the tip.
+// Bask: the torso and the flanks under it (rs-gl-rib, hidden at rest) are scaled along that radial
+//   direction (rotate, scaleX, rotate back), so the body becomes wider without getting longer. The
+//   flanks widen far more than the torso: scaled as much, the torso would come off the head and the
+//   tail. Two slow breaths while it is flat (between --rs-gl-w and --rs-gl-n). Each limb turns out
+//   (--rs-gl-s) and moves with the flank (--rs-gl-x, --rs-gl-y), the forelimbs 0.5 s before the hind.
 // Tongue flick: the head turns to one side and the tongue comes out twice, then the other side.
 // In the behaviors that stay in place, the lizard is moved toward the center of the frame
 //   (rs-gl-stage; a placement, not a motion).
@@ -100,20 +102,23 @@ const CSS = `
 .rs-gl-keel{fill:none;stroke:var(--rs-keel);stroke-width:.9;stroke-dasharray:1.4 1.1;stroke-linecap:round}
 .rs-gl-tongue{fill:none;stroke:var(--rs-tongue);stroke-width:1.5;stroke-linecap:round;transform-origin:18.5px 41.6px;transform:scale(0)}
 .rs-gl-orbit{transform-origin:50px 50px}
-.rs-gl-flat{transform-origin:26.3px 71.5px;transform:rotate(137.7deg) scaleX(.88) rotate(-137.7deg)}
+.rs-gl-flat,.rs-gl-rib{transform-origin:26.3px 71.5px;transform:rotate(137.7deg) scaleX(.88) rotate(-137.7deg)}
+.rs-gl-flat{--rs-gl-w:1.08;--rs-gl-n:1.02}
+.rs-gl-rib{--rs-gl-w:1.55;--rs-gl-n:1.27}
 .rs-gl-head{transform-origin:18.3px 54.6px;--rs-gl-a:4deg}
-.rs-gl-fo{transform-origin:16.7px 61.5px;--rs-gl-a:18deg;--rs-gl-s:-16deg;--rs-gl-x:-1.4px;--rs-gl-y:.5px}
-.rs-gl-fi{transform-origin:22.8px 59.4px;--rs-gl-a:18deg;--rs-gl-s:16deg;--rs-gl-x:1.4px;--rs-gl-y:-.5px}
-.rs-gl-ho{transform-origin:35.5px 81.9px;--rs-gl-a:-18deg;--rs-gl-s:14deg;--rs-gl-x:-.6px;--rs-gl-y:1.4px}
-.rs-gl-hi{transform-origin:38px 76.4px;--rs-gl-a:-18deg;--rs-gl-s:-14deg;--rs-gl-x:.6px;--rs-gl-y:-1.4px}
+.rs-gl-fo{transform-origin:16.7px 61.5px;--rs-gl-a:18deg;--rs-gl-s:-32deg;--rs-gl-x:-.8px;--rs-gl-y:.3px}
+.rs-gl-fi{transform-origin:22.8px 59.4px;--rs-gl-a:18deg;--rs-gl-s:32deg;--rs-gl-x:.8px;--rs-gl-y:-.3px}
+.rs-gl-ho{transform-origin:35.5px 81.9px;--rs-gl-a:-18deg;--rs-gl-s:-32deg;--rs-gl-x:-.2px;--rs-gl-y:.4px}
+.rs-gl-hi{transform-origin:38px 76.4px;--rs-gl-a:-18deg;--rs-gl-s:32deg;--rs-gl-x:.2px;--rs-gl-y:-.4px}
 .rs-gl-t1{transform-origin:39.6px 80.2px;--rs-gl-a:-4deg}
 .rs-gl-t2{transform-origin:63px 79.3px;--rs-gl-a:-5deg}
 .rs-gl-t3{transform-origin:78.6px 64.4px;--rs-gl-a:-6deg}
 .rs-gl-t4{transform-origin:81.2px 43px;--rs-gl-a:-7deg}
 .rs-gl-t5{transform-origin:68.9px 24.2px;--rs-gl-a:-8deg}
 .rs-gl-b-bask .rs-gl-stage,.rs-gl-b-tongue-flick .rs-gl-stage{transform:translate(5px,-6px)}
-.rs-gl-b-bask .rs-gl-flat{animation:rs-gl-flat calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-gl-b-bask .rs-gl-flat,.rs-gl-b-bask .rs-gl-rib{animation:rs-gl-flat calc(6s / var(--rs-speed)) ease-in-out infinite}
 .rs-gl-b-bask .rs-gl-limb{animation:rs-gl-splay calc(6s / var(--rs-speed)) ease-in-out infinite}
+.rs-gl-b-bask .rs-gl-fo,.rs-gl-b-bask .rs-gl-fi{animation-delay:calc(-.5s / var(--rs-speed))}
 .rs-gl-b-dash .rs-gl-orbit{animation:rs-gl-lap calc(4s / var(--rs-speed)) ease-in-out infinite}
 .rs-gl-b-dash .rs-gl-limb,.rs-gl-b-dash .rs-gl-head,.rs-gl-b-dash .rs-gl-seg{animation:rs-gl-step calc(2s / var(--rs-speed)) ease-in-out infinite}
 .rs-gl-b-dash .rs-gl-t2{animation-delay:calc(-1.95s / var(--rs-speed))}
@@ -123,8 +128,8 @@ const CSS = `
 .rs-gl-b-tongue-flick .rs-gl-head{animation:rs-gl-look calc(4s / var(--rs-speed)) ease-in-out infinite}
 .rs-gl-b-tongue-flick .rs-gl-tongue{animation:rs-gl-flick calc(2s / var(--rs-speed)) linear infinite}
 .rs-gl-b-tongue-flick .rs-gl-flat{animation:rs-gl-breathe calc(2s / var(--rs-speed)) ease-in-out infinite}
-@keyframes rs-gl-flat{0%,12%,92%,100%{transform:rotate(137.7deg) scaleX(.88) rotate(-137.7deg)}32%,52%,72%{transform:rotate(137.7deg) scaleX(1.18) rotate(-137.7deg)}42%,62%{transform:rotate(137.7deg) scaleX(1.12) rotate(-137.7deg)}}
-@keyframes rs-gl-splay{0%,12%,92%,100%{transform:translate(0px,0px) rotate(0deg)}32%,72%{transform:translate(var(--rs-gl-x),var(--rs-gl-y)) rotate(var(--rs-gl-s))}}
+@keyframes rs-gl-flat{0%,98%,100%{transform:rotate(137.7deg) scaleX(.88) rotate(-137.7deg)}24%,48%,72%{transform:rotate(137.7deg) scaleX(var(--rs-gl-w)) rotate(-137.7deg)}36%,60%{transform:rotate(137.7deg) scaleX(var(--rs-gl-n)) rotate(-137.7deg)}}
+@keyframes rs-gl-splay{0%,8%,98%,100%{transform:translate(0px,0px) rotate(0deg)}28%,74%{transform:translate(var(--rs-gl-x),var(--rs-gl-y)) rotate(var(--rs-gl-s))}}
 @keyframes rs-gl-lap{0%{transform:rotate(0deg)}30%,50%{transform:rotate(180deg)}80%,100%{transform:rotate(360deg)}}
 @keyframes rs-gl-step{0%,60%,100%{transform:rotate(0deg)}10%,30%,50%{transform:rotate(var(--rs-gl-a))}20%,40%{transform:rotate(calc(var(--rs-gl-a) * -1))}}
 @keyframes rs-gl-look{0%,4%,46%,54%,96%,100%{transform:rotate(0deg)}12%,38%{transform:rotate(10deg)}62%,88%{transform:rotate(-10deg)}}
@@ -198,6 +203,12 @@ const ART = (
         />
       </g>
 
+      {/* Flanks: narrower than the torso at rest, and out beside it when the body is pressed flat */}
+      <path
+        className="rs-gl-body rs-gl-rib"
+        d="M18.5 55.7C15.3 71 25.6 82.9 41.3 80.8C34 72.3 26.3 63.8 18.5 55.7Z"
+      />
+
       {/* Torso: matte, with two rows of keels along the back and a dark band along each side */}
       <g className="rs-gl-flat">
         <path
@@ -233,7 +244,7 @@ const ART = (
   </g>
 );
 
-/** Japanese grass lizard spinner. You can pick a behavior (bask / dash / tongue flick). */
+/** Japanese grass lizard spinner. You can pick a behavior (dash / bask / tongue flick). */
 export function JapaneseGrassLizardSpinner(
   props: AnimalSpinnerProps<JapaneseGrassLizardMorph, JapaneseGrassLizardBehavior>,
 ) {
