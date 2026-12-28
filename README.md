@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 106. For behaviors and morphs, the first one is the default.
+Species available: 107. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -288,6 +288,7 @@ Import path: `animal-loader-spinner/fishes`, or `animal-loader-spinner/fishes/<i
 | [Reef manta ray](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/077-reef-manta-ray/spec.md)<br>ナンヨウマンタ        | _Mobula alfredi_         | `ReefMantaRaySpinner`<br>`"reef-manta-ray"`       | `somersault` (Somersault feeding)<br>`cruise` (Cruise)                                             | `normal` (Normal)<br>`black` (Black (melanistic))                                           |
 | [Whale shark](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/082-whale-shark/spec.md)<br>ジンベエザメ                | _Rhincodon typus_        | `WhaleSharkSpinner`<br>`"whale-shark"`            | `vertical-feeding` (Vertical feeding)<br>`swim` (Swim)                                             | `normal` (Normal)                                                                           |
 | [Long-spine porcupinefish](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/089-porcupinefish/spec.md)<br>ハリセンボン | _Diodon holocanthus_     | `PorcupinefishSpinner`<br>`"porcupinefish"`       | `inflate` (Inflate)<br>`swim` (Swim)                                                               | `normal` (Normal)                                                                           |
+| [Ocean sunfish](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/108-ocean-sunfish/spec.md)<br>マンボウ                | _Mola mola_              | `OceanSunfishSpinner`<br>`"ocean-sunfish"`        | `swim` (Swim)<br>`bask` (Basking on its side)                                                      | `normal` (Normal)                                                                           |
 
 ### Arachnids
 

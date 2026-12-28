@@ -224,6 +224,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [106-emperor-penguin](../106-emperor-penguin/spec.md)                     | Emperor penguin (コウテイペンギン)                                     | _Aptenodytes forsteri_      | Feeding the chick on its feet, Tobogganing                            | 1      |
 | [105-pig](../105-pig/spec.md)                                             | Pig (Large White) (ブタ（大ヨークシャー）)                             | _Sus domesticus_            | Wallowing, Rooting                                                    | 1      |
 | [107-chimpanzee](../107-chimpanzee/spec.md)                               | Chimpanzee (チンパンジー)                                              | _Pan troglodytes_           | Termite fishing, Knuckle-walking                                      | 2      |
+| [108-ocean-sunfish](../108-ocean-sunfish/spec.md)                         | Ocean sunfish (マンボウ)                                               | _Mola mola_                 | Swim, Basking on its side                                             | 1      |
 
 ---
 
