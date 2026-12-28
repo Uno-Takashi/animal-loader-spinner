@@ -24,6 +24,7 @@ import { MALLARD_INFO, MallardSpinner } from "../birds/mallard.js";
 import { OSTRICH_INFO, OstrichSpinner } from "../birds/ostrich.js";
 import { ROCK_PIGEON_INFO, RockPigeonSpinner } from "../birds/rock-pigeon.js";
 import { EMPEROR_PENGUIN_INFO, EmperorPenguinSpinner } from "../birds/emperor-penguin.js";
+import { ATLANTIC_PUFFIN_INFO, AtlanticPuffinSpinner } from "../birds/atlantic-puffin.js";
 
 /** The metadata of the birds, ordered by spec number. */
 export const BIRDS = [
@@ -42,6 +43,7 @@ export const BIRDS = [
   OSTRICH_INFO,
   ROCK_PIGEON_INFO,
   EMPEROR_PENGUIN_INFO,
+  ATLANTIC_PUFFIN_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the birds. */
@@ -66,6 +68,7 @@ const SPINNERS: Record<BirdId, AnySpinner> = {
   ostrich: OstrichSpinner as AnySpinner,
   "rock-pigeon": RockPigeonSpinner as AnySpinner,
   "emperor-penguin": EmperorPenguinSpinner as AnySpinner,
+  "atlantic-puffin": AtlanticPuffinSpinner as AnySpinner,
 };
 
 /**
