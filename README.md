@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 117. For behaviors and morphs, the first one is the default.
+Species available: 118. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -330,10 +330,11 @@ Import path: `animal-loader-spinner/jellyfishes`, or `animal-loader-spinner/jell
 
 Import path: `animal-loader-spinner/crustaceans`, or `animal-loader-spinner/crustaceans/<id>` for one species.
 
-| Species                                                                                                                                       | Scientific name       | Component and id                         | Behaviors (`behavior`)                      | Morphs (`morph`)                                            |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------------------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| [Caribbean hermit crab](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/071-hermit-crab/spec.md)<br>カリブオカヤドカリ   | _Coenobita clypeatus_ | `HermitCrabSpinner`<br>`"hermit-crab"`   | `hide` (Hide in its shell)<br>`walk` (Walk) | `adult` (Adult)<br>`juvenile` (Juvenile)                    |
-| [Ring-legged fiddler crab](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/094-fiddler-crab/spec.md)<br>インドシオマネキ | _Austruca annulipes_  | `FiddlerCrabSpinner`<br>`"fiddler-crab"` | `wave` (Claw wave)<br>`feed` (Feed)         | `normal` (Normal)<br>`blue` (Blue-striped)<br>`pale` (Pale) |
+| Species                                                                                                                                           | Scientific name       | Component and id                             | Behaviors (`behavior`)                              | Morphs (`morph`)                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| [Caribbean hermit crab](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/071-hermit-crab/spec.md)<br>カリブオカヤドカリ       | _Coenobita clypeatus_ | `HermitCrabSpinner`<br>`"hermit-crab"`       | `hide` (Hide in its shell)<br>`walk` (Walk)         | `adult` (Adult)<br>`juvenile` (Juvenile)                    |
+| [Ring-legged fiddler crab](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/094-fiddler-crab/spec.md)<br>インドシオマネキ     | _Austruca annulipes_  | `FiddlerCrabSpinner`<br>`"fiddler-crab"`     | `wave` (Claw wave)<br>`feed` (Feed)                 | `normal` (Normal)<br>`blue` (Blue-striped)<br>`pale` (Pale) |
+| [Pacific cleaner shrimp](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/120-cleaner-shrimp/spec.md)<br>アカシマシラヒゲエビ | _Lysmata amboinensis_ | `CleanerShrimpSpinner`<br>`"cleaner-shrimp"` | `signal` (Signal to fish)<br>`clean` (Clean a fish) | `normal` (Normal)                                           |
 
 <!-- species:end -->
 
