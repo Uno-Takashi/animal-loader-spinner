@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 114. For behaviors and morphs, the first one is the default.
+Species available: 115. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -184,6 +184,7 @@ Import path: `animal-loader-spinner/reptiles`, or `animal-loader-spinner/reptile
 | [Alligator snapping turtle](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/029-alligator-snapping-turtle/spec.md)<br>ワニガメ     | _Macrochelys temminckii_    | `AlligatorSnappingTurtleSpinner`<br>`"alligator-snapping-turtle"` | `snap` (Snap)<br>`lure` (Lure)<br>`walk` (Walk on the bottom)                                                    | `normal` (Normal (wild type))                                                                                                                                      |
 | [Asian water monitor](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/030-water-monitor/spec.md)<br>ミズオオトカゲ                 | _Varanus salvator_          | `WaterMonitorSpinner`<br>`"water-monitor"`                        | `swim` (Swimming)<br>`tongue-flick` (Tongue-flicking walk)<br>`tail-lash` (Tail lash)                            | `normal` (Normal)<br>`black-dragon` (Black Dragon (melanistic))                                                                                                    |
 | [Tokay gecko](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/031-tokay-gecko/spec.md)<br>トッケイヤモリ                           | _Gekko gecko_               | `TokayGeckoSpinner`<br>`"tokay-gecko"`                            | `gape` (Threat gape)<br>`wall-walk` (Wall walk)<br>`call` (Call)                                                 | `normal` (Normal (wild type))<br>`powder-blue` (Powder Blue)<br>`granite` (Granite)<br>`leucistic` (Leucistic)                                                     |
+| [Rhombic egg-eater](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/122-egg-eating-snake/spec.md)<br>アフリカタマゴヘビ            | _Dasypeltis scabra_         | `EggEatingSnakeSpinner`<br>`"egg-eating-snake"`                   | `eat-egg` (Eat an egg)<br>`smell-egg` (Smell the egg)                                                            | `rhombic` (Rhombic)<br>`striped` (Striped)<br>`plain` (Plain)<br>`red-brown` (Red-brown)                                                                           |
 
 ### Amphibians
 
