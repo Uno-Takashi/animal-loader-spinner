@@ -101,6 +101,7 @@ import { ostrich } from "./ostrich.js";
 import { rockPigeon } from "./rock-pigeon.js";
 import { emperorPenguin } from "./emperor-penguin.js";
 import { atlanticPuffin } from "./atlantic-puffin.js";
+import { whiteStork } from "./white-stork.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
 import { seahorse } from "./seahorse.js";
@@ -226,6 +227,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["rock-pigeon", rockPigeon],
   ["emperor-penguin", emperorPenguin],
   ["atlantic-puffin", atlanticPuffin],
+  ["white-stork", whiteStork],
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
   ["seahorse", seahorse],

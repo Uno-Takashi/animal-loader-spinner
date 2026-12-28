@@ -237,6 +237,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [117-harbor-seal](../117-harbor-seal/spec.md)                             | Harbor seal (ゼニガタアザラシ)                                         | _Phoca vitulina_            | Banana pose, Bottling, Belly crawl                                    | 2      |
 | [120-cleaner-shrimp](../120-cleaner-shrimp/spec.md)                       | Pacific cleaner shrimp (アカシマシラヒゲエビ)                          | _Lysmata amboinensis_       | Signal to fish, Clean a fish                                          | 1      |
 | [119-bullfrog](../119-bullfrog/spec.md)                                   | American bullfrog (ウシガエル)                                         | _Lithobates catesbeianus_   | Call, Leap                                                            | 4      |
+| [118-white-stork](../118-white-stork/spec.md)                             | White stork (シュバシコウ)                                             | _Ciconia ciconia_           | Bill clattering, Walk                                                 | 2      |
 
 ---
 
