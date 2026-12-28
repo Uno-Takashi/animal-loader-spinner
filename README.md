@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 107. For behaviors and morphs, the first one is the default.
+Species available: 108. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -233,6 +233,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Sheep (Suffolk)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/104-sheep/spec.md)<br>ヒツジ（サフォーク）                     | _Ovis aries_                | `SheepSpinner`<br>`"sheep"`                           | `spring` (Springing)<br>`graze` (Graze)                                                             | `black-faced` (Black-faced)<br>`white` (White)<br>`black` (Black)                                                                                           |
 | [Pig (Large White)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/105-pig/spec.md)<br>ブタ（大ヨークシャー）                   | _Sus domesticus_            | `PigSpinner`<br>`"pig"`                               | `wallow` (Wallowing)<br>`root` (Rooting)                                                            | `normal` (Normal)                                                                                                                                           |
 | [Chimpanzee](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/107-chimpanzee/spec.md)<br>チンパンジー                             | _Pan troglodytes_           | `ChimpanzeeSpinner`<br>`"chimpanzee"`                 | `termite-fish` (Termite fishing)<br>`knuckle-walk` (Knuckle-walking)                                | `adult` (Adult)<br>`infant` (Infant)                                                                                                                        |
+| [North American beaver](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/110-beaver/spec.md)<br>アメリカビーバー                  | _Castor canadensis_         | `BeaverSpinner`<br>`"beaver"`                         | `gnaw` (Gnaw a tree)<br>`carry` (Carry material for dam and lodge)                                  | `brown` (Brown)<br>`blond` (Blond)<br>`black` (Black)                                                                                                       |
 
 ### Insects
 
