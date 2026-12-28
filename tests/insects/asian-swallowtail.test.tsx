@@ -12,6 +12,7 @@ import {
   type Time,
   boxOf,
   distance,
+  distanceTo,
   isOver,
   moments,
   paintOf,
@@ -154,7 +155,7 @@ describe("Asian swallowtail", () => {
       const [from, to] = [line[0] as Point, line.at(-1) as Point];
       expect(distance(from, [77, 64.5])).toBeLessThan(5); // on the head
       expect(distance(from, to)).toBeGreaterThan(12);
-      expect(Math.min(...(clubs[i] ?? []).map((p) => distance(to, p)))).toBeLessThan(1.5);
+      expect(distanceTo(clubs[i] ?? [], to)).toBeLessThan(1.5);
     });
     const width = (part: string) => strokeWidth(pose, part, "rest");
     expect(width(CLUBS)).toBeGreaterThan(1.4 * width(ANTENNAE));
@@ -190,7 +191,7 @@ describe("Asian swallowtail", () => {
       if (run >= florets.length * gap) florets.push(p);
     });
     for (const foot of feet) {
-      const nearest = Math.min(...florets.map((p) => distance(p, foot)));
+      const nearest = distanceTo(florets, foot);
       expect(nearest, `floret at ${foot[0]}`).toBeLessThan(radius + 0.2); // it touches one
       expect(nearest, `floret at ${foot[0]}`).toBeGreaterThan(radius - 2); // on its upper edge
     }
@@ -346,7 +347,7 @@ describe("Asian swallowtail", () => {
     const radius = (strokeWidth(pose, top, 0) / 2) * 0.9; // the scale of the scene
     const sipping = moments(5).filter((t) => t >= 1.3 && t <= 3.5);
     for (const t of sipping) {
-      const nearest = Math.min(...florets.map((p) => distance(tip(t), p)));
+      const nearest = distanceTo(florets, tip(t));
       expect(nearest, `tip at ${t}`).toBeLessThan(radius);
     }
     const dips = sipping.map((t) => mouth(t)[1]);

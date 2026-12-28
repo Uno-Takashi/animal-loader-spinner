@@ -10,6 +10,7 @@ import {
   apply,
   boxOf,
   distance,
+  distanceTo,
   expectPlanted,
   isInside,
   isOver,
@@ -57,12 +58,9 @@ const lobes = (pose: Pose, time: Time) =>
   pose.all(`${TAIL} path:first-child`).map((lobe) => onFish(pose, lobe, time));
 /** How far to the right the eye sits on the level fish. */
 const eyeAt = (pose: Pose) => Number(pose.all(".rs-go-iris")[0]?.getAttribute("cx"));
-/** How far a point is from the nearest one of an outline. */
-const away = (from: Point, outlined: Point[]) =>
-  Math.min(...outlined.map((to) => distance(from, to)));
 /** How far the points of a part stand out of the trunk, those inside it left out. */
 const standingOut = (points: Point[], trunk: Point[]) =>
-  points.filter((at) => !isInside(at, trunk)).map((at) => away(at, trunk));
+  points.filter((at) => !isInside(at, trunk)).map((at) => distanceTo(trunk, at));
 /** The stretches of time in which something is so. */
 const stretches = (times: number[], so: (time: number) => boolean) =>
   runs(times, so).filter(({ is }) => is);
@@ -242,7 +240,7 @@ describe("Goldfish", () => {
     for (const time of range(1.2, 3.1, 0.1)) {
       const bag = onFish(pose, THROAT, time);
       for (const end of [bag[0], bag.at(-2)] as Point[])
-        expect(isInside(end, body) || away(end, body) < 0.6).toBe(true);
+        expect(isInside(end, body) || distanceTo(body, end) < 0.6).toBe(true);
     }
   });
 

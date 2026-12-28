@@ -7,8 +7,11 @@ import {
   type Time,
   boxOf,
   dashesOf,
+  dense,
   distance,
+  distanceTo,
   expectPlanted,
+  gapBetween,
   isInside,
   isOver,
   poseOf,
@@ -50,10 +53,6 @@ function scene(behavior: Behavior = "leaf-carry") {
   });
   return { pose, outline, legs };
 }
-
-/** The shortest distance between the points of two outlines. */
-const gap = (a: Point[], b: Point[]) =>
-  Math.min(...a.map((p) => Math.min(...b.map((q) => distance(p, q)))));
 
 /** The points at which an outline is higher than just before and just after: the tips of spines and nodes. */
 const tops = (points: Point[]) =>
@@ -187,11 +186,8 @@ describe("Leafcutter ant", () => {
         expect(k[1] - h[1], `${name} thigh at ${t}`).toBeGreaterThan(2.5);
         if (far) continue;
         const waist = outline(".rs-la-th", t).filter((p) => p[0] < 38);
-        const thigh = range(0, 1, 0.1).map((u): Point => [
-          k[0] + (h[0] - k[0]) * u,
-          k[1] + (h[1] - k[1]) * u,
-        ]);
-        expect(gap(thigh, [...waist, ...outline(".rs-la-ga", t)])).toBeGreaterThan(2);
+        const body = [...waist, ...outline(".rs-la-ga", t)];
+        for (const point of dense([k, h])) expect(distanceTo(body, point)).toBeGreaterThan(2);
       }
     }
   });
@@ -205,7 +201,7 @@ describe("Leafcutter ant", () => {
     for (const t of range(0, 1.9, 0.1)) {
       const leaf = outline(".rs-la-lf", t);
       for (const part of [".rs-la-th", ".rs-la-ga"])
-        expect(gap(leaf, outline(part, t)), `${part} at ${t}`).toBeGreaterThan(1);
+        expect(gapBetween(leaf, outline(part, t)), `${part} at ${t}`).toBeGreaterThan(1);
     }
   });
 
@@ -220,7 +216,7 @@ describe("Leafcutter ant", () => {
       groups.flatMap((g) => pose.strokes(g, t).map((leg) => leg.at(-1) as Point));
     for (const t of ["rest", ...range(0, 3.9, 0.1)] as Time[])
       expect(
-        Math.max(...feet(t).map((f) => gap(outline(".rs-la-lf", t), [f]))),
+        Math.max(...feet(t).map((f) => distanceTo(outline(".rs-la-lf", t), f))),
         `feet at ${t}`,
       ).toBeLessThan(t === "rest" ? 1.6 : 2.2);
     const along = (t: number) => pose.own(".rs-la-wk", t)[1];
@@ -266,7 +262,8 @@ describe("Leafcutter ant", () => {
     for (const t of range(0, 3.9, 0.1)) {
       const fly = outline(".rs-la-fl", t);
       for (const part of [".rs-la-re", ".rs-la-lf", ".rs-la-he"])
-        expect(gap(fly, outline(part, t)), `${part} at ${t}`).toBeGreaterThan(1);
+        for (const point of outline(part, t))
+          expect(distanceTo(fly, point), `${part} at ${t}`).toBeGreaterThan(1);
     }
   });
 

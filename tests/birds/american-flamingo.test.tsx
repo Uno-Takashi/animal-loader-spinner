@@ -14,6 +14,8 @@ import {
   expectPlanted,
   isInside,
   isOver,
+  lengthOf,
+  moments,
   paintOf,
   poseOf,
   spread,
@@ -59,7 +61,7 @@ function scene(behavior: AmericanFlamingoBehavior) {
   };
 }
 
-const SHARES = Array.from({ length: 100 }, (_, i) => i / 100);
+const SHARES = moments(1, 0.01);
 const between = (from: number, to: number) => SHARES.filter((t) => t >= from && t <= to);
 /** The colors of the parts of a morph. */
 const look = (morph: "adult" | "juvenile") => {
@@ -150,10 +152,7 @@ describe("American flamingo", () => {
           expect(Math.abs(((turn + 540) % 360) - 180), `${behavior} at ${t}`).toBeLessThan(16);
       }
       const joints = neck.map((part) => apply(pose.matrix(part, at(0)), [0, 0]));
-      const length = joints
-        .slice(1)
-        .reduce((sum, p, i) => sum + distance(p, joints[i] as Point), 0);
-      expect(length).toBeGreaterThan(2 * pose.box(".rs-fg-body", "rest").height);
+      expect(lengthOf(joints)).toBeGreaterThan(2 * pose.box(".rs-fg-body", "rest").height);
     }
     const widths = scene("one-leg")
       .pose.all(".rs-fg-neck")

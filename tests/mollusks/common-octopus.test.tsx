@@ -12,10 +12,13 @@ import {
   type Pose,
   type Time,
   distance,
+  lengthOf,
+  middleOf,
   outline,
   paintOf,
   poseOf,
   range,
+  scaleOf,
   spread,
   turnOf,
   maxBy,
@@ -79,7 +82,7 @@ describe("Common octopus", () => {
       expect(y).toBeLessThan(-0.4);
       const along = ([a, b]: Point) => a * x + b * y;
       const head = along(p.point(EYE, [0, 0], t));
-      expect(along([p.box(MANTLE, t).x, p.box(MANTLE, t).y])).toBeGreaterThan(head + 10);
+      expect(along(middleOf(p.box(MANTLE, t)))).toBeGreaterThan(head + 10);
       for (const arm of ARMS) expect(along(tip(p, arm, t))).toBeLessThan(head - 8);
     }
   });
@@ -102,7 +105,7 @@ describe("Common octopus", () => {
           }
         }
       }
-      const width = (e: Element) => Math.hypot(...p.matrix(e, 0).slice(0, 2));
+      const width = (e: Element) => scaleOf(p.matrix(e, 0));
       const [first, last] = [pieces(p, ".rs-oc-a1")[0], pieces(p, ".rs-oc-a1").at(-1)];
       expect(width(last as Element)).toBeLessThan(width(first as Element) / 2);
     }
@@ -200,8 +203,7 @@ describe("Common octopus", () => {
       p.matrix(pieces(p, arm).at(-1) as Element, t, ".rs-oc-al").slice(4) as Point;
     for (const arm of ARMS) {
       const way = [0.8, 1, 1.2, 1.4].map((t) => inBody(arm, t));
-      const moved = way.slice(1).reduce((sum, at, i) => sum + distance(at, way[i] as Point), 0);
-      expect(moved, arm).toBeGreaterThan(4);
+      expect(lengthOf(way), arm).toBeGreaterThan(4);
     }
     for (const t of range(0.7, 1.5, 0.1)) {
       const across = ARMS.map((arm) => inBody(arm, t)[1]).sort((a, b) => a - b);

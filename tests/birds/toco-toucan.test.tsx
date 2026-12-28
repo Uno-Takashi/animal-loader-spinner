@@ -11,8 +11,10 @@ import {
   type Pose,
   type Time,
   distance,
+  distanceTo,
   isInside,
   isOver,
+  middleOf,
   moments,
   paintOf,
   poseOf,
@@ -50,10 +52,7 @@ const HELD = ".rs-tu-held";
 const RIPE = ".rs-tu-ripe";
 const NEAR = ".rs-tu-near .rs-tu-eye";
 const FAR = ".rs-tu-far .rs-tu-eye";
-const center = (p: Pose, part: string, t: Time): Point => {
-  const { x, y } = p.box(part, t);
-  return [x, y];
-};
+const center = (p: Pose, part: string, t: Time) => middleOf(p.box(part, t));
 /** The tip of the upper bill, and the corner of the mouth, both in the drawing of the bill. */
 const TIP: Point = [46, 9.4];
 const MOUTH: Point = [9, 3];
@@ -193,8 +192,7 @@ describe("Toco toucan", () => {
     const stems = p.strokes(".rs-tu-stem", "rest").map((stroke) => stroke.at(-1) as Point);
     for (const berry of berries) {
       expect(size(p, berry, "rest") * p.opacity(berry, "rest")).toBeGreaterThan(5);
-      const { x, y } = p.box(berry, "rest");
-      expect(Math.min(...stems.map((end) => distance(end, [x, y])))).toBeLessThan(3.5);
+      expect(distanceTo(stems, middleOf(p.box(berry, "rest")))).toBeLessThan(3.5);
     }
     // The throw is much faster than the way up from the twig
     const speed = (from: number, to: number) => (lift(to) - lift(from)) / (to - from);

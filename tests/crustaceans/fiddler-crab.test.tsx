@@ -11,9 +11,12 @@ import {
   type Pose,
   type Time,
   boxOf,
+  dense,
   distance,
+  distanceTo,
   isInside,
   isOver,
+  middleOf,
   moments,
   outline,
   paintOf,
@@ -55,23 +58,17 @@ const small = (p: Pose, t: Time) => {
 };
 const eyes = (p: Pose, t: Time) => boxOf(p.all(".rs-fc-eye").flatMap((eye) => outline(p, eye, t)));
 /** How far a point is from a line. */
-const off = (line: Point[], at: Point) =>
-  Math.min(
-    ...line.slice(1).flatMap(([u, v], i) => {
-      const [a, b] = line[i]!;
-      return range(0, 1, 0.05).map((k) => distance(at, [a + (u - a) * k, b + (v - b) * k]));
-    }),
-  );
+const off = (line: Point[], at: Point) => distanceTo(dense(line), at);
 /** Halfway along both fingers of the giant claw: how far they are apart, and the middle between them. */
 function gap(p: Pose, t: Time) {
   const { wrist, tip } = giant(p, t);
   const part = (i: 0 | 1) => wrist[i] + (tip[i] - wrist[i]) * 0.65;
   const half: Point = [part(0), part(1)];
-  const [[x, y], [u, v]] = p.all(FINGERS).map((finger) => {
+  const [fixed, moving] = p.all(FINGERS).map((finger) => {
     const inner = outline(p, finger, t);
     return minBy(inner, (p) => distance(p, half));
   }) as [Point, Point];
-  return { middle: [(x + u) / 2, (y + v) / 2] as Point, width: Math.hypot(x - u, y - v) };
+  return { middle: middleOf([fixed, moving]), width: distance(fixed, moving) };
 }
 /** Where the giant claw is in its wave. */
 function phase(p: Pose, t: Time): string {
@@ -243,7 +240,7 @@ describe("Ring-legged fiddler crab", () => {
     const p = pose("feed");
     const reaches = (t: Time) => {
       const [{ tip }, mouth] = [small(p, t), outline(p, MOUTH, t)];
-      return isInside(tip, mouth) || Math.min(...mouth.map((at) => distance(at, tip))) < 3;
+      return isInside(tip, mouth) || distanceTo(mouth, tip) < 3;
     };
     for (const start of [0, 1.5]) {
       const shown = runs(moments(1.5, 0.02), (t) => p.seen(FOOD, "fill", start + t));

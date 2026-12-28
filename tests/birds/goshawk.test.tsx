@@ -8,6 +8,7 @@ import {
   moments,
   paintOf,
   poseOf,
+  scaleOf,
   spread,
   strokeWidth,
   turnOf,
@@ -30,10 +31,7 @@ function scene(behavior: GoshawkBehavior) {
   const pose = poseOf(setup({ behavior }).frame);
   const { own } = pose;
   const turn = (part: Element) => (t: Time) => turnOf(own(part, t));
-  const span = (part: Element) => (t: Time) => {
-    const [a, b] = own(part, t);
-    return Math.hypot(a, b);
-  };
+  const span = (part: Element) => (t: Time) => scaleOf(own(part, t));
   /** How the joints of one wing are turned, and how long the wing is drawn. The left one comes first. */
   const wing = (side: 0 | 1) => {
     const [arm, hand] = [".rs-gk-lift", ".rs-gk-hand"].map((name) => pose.all(name)[side]) as [
@@ -210,7 +208,7 @@ describe("Goshawk", () => {
       expect(along / Math.hypot(u - x, v - y), `course at ${t}`).toBeGreaterThan(0.9);
       expect(Math.hypot(x - 50, y - 50)).toBeGreaterThanOrEqual(10);
       // It is not much smaller than in the other behaviors
-      expect(Math.hypot(...own(bird, t).slice(0, 2))).toBeGreaterThan(0.79);
+      expect(scaleOf(own(bird, t))).toBeGreaterThan(0.79);
     }
   });
 

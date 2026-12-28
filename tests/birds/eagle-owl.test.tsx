@@ -12,6 +12,7 @@ import {
   type Point,
   type Time,
   boxOf,
+  middleOf,
   paintOf,
   poseOf,
   range,
@@ -76,9 +77,7 @@ const RIM = `${LID} .rs-eo-rim`;
 /** How far the tail points above the level, in degrees, from its root to its end. */
 function tailAngle(s: ReturnType<typeof scene>, percent: Time): number {
   const lines = s.lines(".rs-eo-tail .rs-eo-streak", percent);
-  const middle = ([[a, b], [c, d]]: [Point, Point]): Point => [(a + c) / 2, (b + d) / 2];
-  const [end, root] = [middle(lines[0] as [Point, Point]), middle(lines.at(-1) as [Point, Point])];
-  return slopeOf(end, root);
+  return slopeOf(middleOf(lines[0] as Point[]), middleOf(lines.at(-1) as Point[]));
 }
 
 describe("Eurasian eagle-owl", () => {

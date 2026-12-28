@@ -10,12 +10,15 @@ import {
   apply,
   boxOf,
   distance,
+  distanceTo,
   isInside,
   isOver,
   moments,
   painter,
   poseOf,
   runs,
+  scaleOf,
+  spread,
   strokesOf,
   turnOf,
 } from "../pose";
@@ -44,8 +47,6 @@ const pair = (p: Pose, selector: string) => {
 const points = (p: Pose, part: Part) =>
   strokesOf(typeof part === "string" ? first(p, part) : part).flat();
 const drawn = (p: Pose, part: Part) => boxOf(points(p, part));
-const nearest = (q: Point, line: Point[]) => Math.min(...line.map((e) => distance(q, e)));
-const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 const covers = (p: Pose, over: string, under: string) =>
   expect(isOver(first(p, over), first(p, under)), `${over} over ${under}`).toBe(true);
 /** How far each tip along an outline sticks out beyond the notch after it, as seen from a joint. */
@@ -167,7 +168,7 @@ describe("Platypus", () => {
     const paws = pair(p, PAW);
     const y = (paw: Element, t: number) => up(p.point(paw, WRIST, t))[1];
     const back = (paw: Element, t: number) => y(paw, t + 0.02) - y(paw, t);
-    const web = (paw: Element, t: number) => Math.hypot(...p.own(paw, t).slice(0, 2));
+    const web = (paw: Element, t: number) => scaleOf(p.own(paw, t));
     for (const paw of paws) {
       const [times, other] = [moments(1.2, 0.02), paws.find((e) => e !== paw) as Element];
       expect(spread(times.map((t) => y(paw, t))), "length of a stroke").toBeGreaterThan(13);
@@ -217,7 +218,7 @@ describe("Platypus", () => {
     }
     const furrow = strokesOf(first(p, LID), 200)[0] as Point[];
     expect(boxOf(furrow).top, "from in front of the eye").toBeLessThan(-27);
-    for (const q of points(p, EAR)) expect(nearest(q, furrow), "over the ear").toBeLessThan(0.3);
+    for (const q of points(p, EAR)) expect(distanceTo(furrow, q), "over the ear").toBeLessThan(0.3);
     for (const [i, eye] of pair(awake, EYE).entries()) {
       const blinks = runs(moments(4, 0.02), (t) => awake.seen(eye, "fill", t));
       expect(blinks.map(({ is }) => is)).toEqual([true, false, true]);
@@ -320,7 +321,7 @@ describe("Platypus", () => {
     for (const edge of [BILL, SHIELD, RUMP]) {
       const [line, width] = edge === RUMP ? [TICKS, 1.3] : [SEAM, 2.5];
       const across = strokesOf(first(p, line))[0] as Point[];
-      const off = Math.max(...across.map((q) => nearest(q, points(p, edge))));
+      const off = Math.max(...across.map((q) => distanceTo(points(p, edge), q)));
       expect(off, `${line} along ${edge}`).toBeLessThan(1.6);
       expect(boxOf(across).width).toBeGreaterThan(14);
       expect(Number(p.value(line, "stroke-width", "rest"))).toBeGreaterThan(width);

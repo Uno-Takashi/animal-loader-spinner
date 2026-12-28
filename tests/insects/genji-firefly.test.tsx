@@ -11,6 +11,7 @@ import {
   distance,
   isInside,
   isOver,
+  middleOf,
   moments,
   outline,
   paintOf,
@@ -61,10 +62,7 @@ function reach(points: Point[], hinge: Point) {
 /** The middle of the lantern of an animal. */
 function lanternOf(pose: Pose, bug: Element) {
   const lamps = seen(pose, ".rs-gf-lamp").filter((lamp) => bug.contains(lamp));
-  return (t: Time): Point => {
-    const { x, y } = boxOf(lamps.flatMap((lamp) => pose.strokes(lamp, t).flat()));
-    return [x, y];
-  };
+  return (t: Time) => middleOf(lamps.flatMap((lamp) => pose.strokes(lamp, t).flat()));
 }
 
 describe("Genji firefly", () => {

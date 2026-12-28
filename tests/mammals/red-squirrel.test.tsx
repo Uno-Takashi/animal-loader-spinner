@@ -12,13 +12,15 @@ import {
   type Time,
   boxOf,
   distance,
+  distanceTo,
   farthest,
   isInside,
   isOver,
+  middleOf,
   moments,
   outline,
-  painter,
   paintOf,
+  painter,
   poseOf,
   quantity,
   range,
@@ -63,11 +65,6 @@ const HAND = ".rs-sq-e > path:not(.rs-sq-hm)";
 const SIDES = { near: ".rs-sq-k > g.rs-sq-f", far: ".rs-sq-k > .rs-sq-far" };
 type Side = keyof typeof SIDES;
 
-const middle = (points: Point[]): Point => {
-  const { x, y } = boxOf(points);
-  return [x, y];
-};
-const gap = (from: Point, line: Point[]) => Math.min(...line.map((p) => distance(from, p)));
 const meets = (line: Point[], area: Point[]) => line.some((p) => isInside(p, area));
 /** The sharp corners that stick out of an outline: the ends of hairs and fingers. */
 function points(line: Point[]): Point[] {
@@ -98,7 +95,7 @@ function scene(behavior: RedSquirrelBehavior) {
     paw: (side: Side) => {
       const drawn = (part: string) => strokesOf(pose.all(`${SIDES[side]} ${part}`)[0])[0] ?? [];
       const fingers = drawn(HAND);
-      const tip = fingers.indexOf(farthest(fingers, middle(drawn(".rs-sq-u > path"))));
+      const tip = fingers.indexOf(farthest(fingers, middleOf(drawn(".rs-sq-u > path"))));
       return (time: Time) => hand(side, time)[tip] as Point;
     },
     /** The upper and the lower edge of the line of ground. */
@@ -167,7 +164,7 @@ describe("Eurasian red squirrel", () => {
         expect(s.pose.matrix(foot, t)).toEqual(s.pose.matrix(foot, "rest"));
       }
       const [thigh, trunk] = [s.line(THIGH, t), s.line(TRUNK, t)];
-      expect(isInside(middle(thigh), trunk, 5)).toBe(true);
+      expect(isInside(middleOf(thigh), trunk, 5)).toBe(true);
       const shin = s.line(".rs-sq-z > .rs-sq-f.rs-sq-ft path:first-child", t);
       expect(meets(shin, thigh)).toBe(true);
       expect(meets(s.line(FEET[0], t), shin)).toBe(true);
@@ -179,7 +176,7 @@ describe("Eurasian red squirrel", () => {
       const all = TAIL.map((part) => s.line(part, t));
       const [root, shaft, end] = all as [Point[], Point[], Point[]];
       // Widest in the middle: across the shaft it is much more than half as wide as the trunk.
-      const across = (part: Point[]) => 2 * gap(middle(part), part);
+      const across = (part: Point[]) => 2 * distanceTo(part, middleOf(part));
       const trunk = s.trunk(t);
       const least = Math.max(Math.min(trunk.width, trunk.height) / 2, 1.05 * across(root));
       expect(across(shaft)).toBeGreaterThan(least);
@@ -207,8 +204,8 @@ describe("Eurasian red squirrel", () => {
         const tuft = s.line(part, t);
         const hairs = points(tuft);
         expect(hairs.length).toBeGreaterThanOrEqual(3);
-        const tip = farthest(hairs, middle(skull));
-        expect(gap(tip, skull)).toBeGreaterThan(s.skull("rest").width / 3);
+        const tip = farthest(hairs, middleOf(skull));
+        expect(distanceTo(skull, tip)).toBeGreaterThan(s.skull("rest").width / 3);
         expect(tip[1]).toBeLessThan(s.box(EYE, t).top - 5);
       }
       const ear = s.line(NEAR_EAR, t);
@@ -239,7 +236,7 @@ describe("Eurasian red squirrel", () => {
       expect(boxOf(belly).height).toBeGreaterThan(0.75 * trunk.height);
       // It is the front of the body, not a slot in it.
       expect(boxOf(belly).right).toBeGreaterThan(trunk.right);
-      const [a, b] = [middle(s.line(CHIN, t)), middle(s.hand("near", t))];
+      const [a, b] = [middleOf(s.line(CHIN, t)), middleOf(s.hand("near", t))];
       expect(isInside([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], belly)).toBe(true);
     }
   });
@@ -263,18 +260,18 @@ describe("Eurasian red squirrel", () => {
     const s = scene("strip-cone");
     for (const t of ALWAYS) {
       const [cone, core] = [s.line(CONE, t), s.line(CORE, t)];
-      const tip = farthest(cone, middle(core));
+      const tip = farthest(cone, middleOf(core));
       const bare = farthest(core, tip);
       const long = distance(bare, tip);
-      expect(gap(bare, s.line(SKULL, t))).toBeLessThan(3.5);
-      expect(gap(tip, s.line(SKULL, t))).toBeGreaterThan(long / 2);
+      expect(distanceTo(s.line(SKULL, t), bare)).toBeLessThan(3.5);
+      expect(distanceTo(s.line(SKULL, t), tip)).toBeGreaterThan(long / 2);
       const [near, far] = [s.hand("near", t), s.hand("far", t)];
       const on = (hand: Point[]) =>
-        distance(bare, middle(hand.filter((p) => isInside(p, cone)))) / long;
+        distance(bare, middleOf(hand.filter((p) => isInside(p, cone)))) / long;
       expect(on(near)).toBeLessThan(0.6);
       expect(on(far)).toBeGreaterThan(on(near) + 0.05);
       // The far paw is seen below the cone, not only through it.
-      expect(far.some((p) => !isInside(p, cone) && gap(p, cone) > 1)).toBe(true);
+      expect(far.some((p) => !isInside(p, cone) && distanceTo(cone, p) > 1)).toBe(true);
     }
   });
 
@@ -287,14 +284,15 @@ describe("Eurasian red squirrel", () => {
     expect(flights).toHaveLength(3);
     for (const [i, { from, to }] of flights.entries()) {
       const high = lifts[i] as number;
-      const at = (t: number) => middle(s.line(SCALE, t));
+      const at = (t: number) => middleOf(s.line(SCALE, t));
       // Two nods into the cone, the last of them over before the scale comes off.
       const nods = tops(range(from - 0.7, from, 0.02), (t) => s.tilt((t + 5) % 5));
       expect(nods).toHaveLength(2);
       const between = range(nods[0] as number, nods[1] as number, 0.02);
       expect(spread(between.map((t) => s.tilt((t + 5) % 5)))).toBeGreaterThan(3);
       expect(from).toBeLessThan(high);
-      for (const t of range(from, high, 0.04)) expect(gap(at(t), s.line(CHIN, t))).toBeLessThan(4);
+      for (const t of range(from, high, 0.04))
+        expect(distanceTo(s.line(CHIN, t), at(t))).toBeLessThan(4);
       // It never hangs in the air.
       const steps = range(high + 0.02, to - 0.06, 0.04).map((t) => distance(at(t), at(t + 0.04)));
       expect(Math.min(...steps)).toBeGreaterThan(2);
@@ -302,7 +300,7 @@ describe("Eurasian red squirrel", () => {
       expect(Math.min(...drop)).toBeGreaterThan(2);
       // Where it ends lies a scale of the same shape, so that nothing changes when it is hidden.
       const heap = s.pose.strokes(HEAP, to).flat();
-      for (const p of s.line(SCALE, to)) expect(gap(p, heap)).toBeLessThan(2);
+      for (const p of s.line(SCALE, to)) expect(distanceTo(heap, p)).toBeLessThan(2);
       expect(s.box(SCALE, to).bottom).toBeGreaterThan(s.ground.top - 1.5);
     }
   });
@@ -338,7 +336,7 @@ describe("Eurasian red squirrel", () => {
       const first = s.line(part, "rest");
       for (const t of moments(5)) {
         expect(size(s.line(part, t))).toBeCloseTo(size(first), 6);
-        expect(distance(middle(s.line(part, t)), middle(first))).toBeLessThan(3);
+        expect(distance(middleOf(s.line(part, t)), middleOf(first))).toBeLessThan(3);
         expect(s.pose.opacity(part, t)).toBe(1);
       }
     }
@@ -365,7 +363,7 @@ describe("Eurasian red squirrel", () => {
     for (const [i, { from, to }] of flights.entries()) {
       const grains = (t: number) => s.pose.strokes(GRAINS, t).flat();
       expect(Math.abs(from - (back[i] as number))).toBeLessThan(0.04);
-      expect(gap(s.paw("near")(from), grains(from))).toBeLessThan(4);
+      expect(distanceTo(grains(from), s.paw("near")(from))).toBeLessThan(4);
       expect(boxOf(grains(to)).right).toBeLessThan(s.trunk(to).left);
       expect(boxOf(grains(to)).bottom).toBeLessThan(s.ground.bottom);
     }
@@ -376,7 +374,7 @@ describe("Eurasian red squirrel", () => {
     const times = moments(5, 0.01);
     // Each time the snout is lowest and in the soil.
     const thrusts = tops(times, (t) => s.box(NOSE, t).y).filter((t) =>
-      isInside(middle(s.line(NOSE, t)), s.line(MOUND, t)),
+      isInside(middleOf(s.line(NOSE, t)), s.line(MOUND, t)),
     );
     expect(thrusts).toHaveLength(4);
     const [first, , third, last] = thrusts as [number, number, number, number];
@@ -392,10 +390,10 @@ describe("Eurasian red squirrel", () => {
       for (const p of s.line(NUT, t)) {
         const covers = [MOUND, SKULL, CHIN].map((part) => s.line(part, t));
         const soil = p[1] > s.ground.top && p[1] < s.ground.bottom + 0.2;
-        expect(soil || covers.some((c) => isInside(p, c) || gap(p, c) < 1)).toBe(true);
+        expect(soil || covers.some((c) => isInside(p, c) || distanceTo(c, p) < 1)).toBe(true);
       }
     for (const t of ["rest", 0, 1, 4.95] as const) {
-      expect(gap(middle(s.line(NUT, t)), s.line(CHIN, t))).toBeLessThan(4);
+      expect(distanceTo(s.line(CHIN, t), middleOf(s.line(NUT, t)))).toBeLessThan(4);
       expect(s.line(NUT, t).filter((p) => !isInside(p, s.line(SKULL, t))).length).toBeGreaterThan(
         16,
       );
@@ -414,8 +412,8 @@ describe("Eurasian red squirrel", () => {
     for (const t of reach) {
       expect(near(t)[0] - far(t)[0]).toBeGreaterThan(6);
       expect(far(t - 0.25)[0] - near(t - 0.25)[0]).toBeGreaterThan(6);
-      expect(gap(near(t), s.line(MOUND, t))).toBeLessThan(2);
-      expect(gap(far(t - 0.25), s.line(MOUND, t - 0.25))).toBeLessThan(3);
+      expect(distanceTo(s.line(MOUND, t), near(t))).toBeLessThan(2);
+      expect(distanceTo(s.line(MOUND, t - 0.25), far(t - 0.25))).toBeLessThan(3);
     }
     // The way forward is low, along the slope, and the way back is through the air.
     const [out] = reach as [number];
@@ -426,7 +424,7 @@ describe("Eurasian red squirrel", () => {
     for (const paw of [near, far]) {
       expect(paw(4.25)[1] - paw(4.4)[1]).toBeGreaterThan(4);
       expect(paw(4.55)[1] - paw(4.4)[1]).toBeGreaterThan(4);
-      expect(gap(paw(4.55), s.line(MOUND, 4.55))).toBeLessThan(2);
+      expect(distanceTo(s.line(MOUND, 4.55), paw(4.55))).toBeLessThan(2);
     }
     expect(height(4.55)).toBeLessThan(0.6 * height(4));
   });
@@ -490,7 +488,7 @@ describe("Eurasian red squirrel", () => {
         expect(paintOf(pose, part, "stroke")).toBe(paper);
         expect(strokeWidth(pose, part, "rest")).toBeGreaterThan(1.2);
         for (const p of s.line(part, "rest"))
-          expect(gap(p, s.line(edge, "rest"))).toBeLessThan(2.5);
+          expect(distanceTo(s.line(edge, "rest"), p)).toBeLessThan(2.5);
       };
       for (const [part, edge, below] of lines[behavior]) {
         runsAlong(part, edge);
@@ -506,7 +504,7 @@ describe("Eurasian red squirrel", () => {
         // All along the edge of the muzzle that lies on the nut, so that the nut is a ball of its own.
         const edge = s.line(SKULL, "rest").filter((p) => isInside(p, s.line(NUT, "rest")));
         expect(edge.length).toBeGreaterThan(5);
-        for (const p of edge) expect(gap(p, s.line(muzzle, "rest"))).toBeLessThan(1);
+        for (const p of edge) expect(distanceTo(s.line(muzzle, "rest"), p)).toBeLessThan(1);
       }
     }
   });
@@ -518,7 +516,9 @@ describe("Eurasian red squirrel", () => {
       expect(s.seen(held, "rest")).toBe(true);
       for (const part of [other, SCALE, GRAINS]) expect(s.seen(part, "rest")).toBe(false);
       for (const part of [SKULL, held, `${SIDES.near} ${HAND}`, `${SIDES.far} ${HAND}`])
-        expect(distance(middle(s.line(part, "rest")), middle(s.line(part, 0)))).toBeLessThan(1.5);
+        expect(distance(middleOf(s.line(part, "rest")), middleOf(s.line(part, 0)))).toBeLessThan(
+          1.5,
+        );
       expect(s.seen(MOUND, "rest")).toBe(behavior === "bury");
     }
   });

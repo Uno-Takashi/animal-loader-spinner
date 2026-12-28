@@ -12,10 +12,12 @@ import {
   distance,
   isInside,
   isOver,
+  middleOf,
   moments,
   paintOf,
   poseOf,
   runs,
+  scaleOf,
   strokesOf,
   turnOf,
   maxBy,
@@ -272,8 +274,7 @@ describe("Ezo flying squirrel", () => {
         .map((finger) => isInside(finger.at(-1) as Point, outline));
       for (const hand of [holding.slice(0, 4), holding.slice(4)])
         expect(hand.filter(Boolean).length, `at ${time}`).toBeGreaterThanOrEqual(3);
-      const [a, b] = own(catkin, time);
-      expect(Math.hypot(a, b)).toBeCloseTo(1, 6);
+      expect(scaleOf(own(catkin, time))).toBeCloseTo(1, 6);
     }
     const [least, most] = extremes(all.map((time) => turnOf(own(catkin, time))));
     expect(most - least).toBeGreaterThanOrEqual(10);
@@ -338,7 +339,7 @@ describe("Ezo flying squirrel", () => {
     return {
       ...animal,
       /** The middle of the hole, and the inner edge of the ring around it. */
-      hole: { middle: [ring.x, ring.y] as Point, radius: ring.width / 2 - 0.9 },
+      hole: { middle: middleOf(ring), radius: ring.width / 2 - 0.9 },
       rim: ring.bottom - 0.9,
       me,
       sink: (time: number) => own(me, time)[5] + own(me, time)[3] * 60 - 60,

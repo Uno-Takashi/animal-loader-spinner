@@ -9,8 +9,11 @@ import {
   type Time,
   apply,
   boxOf,
+  dense,
   distance,
+  distanceTo,
   isInside,
+  middleOf,
   moments,
   paintOf,
   poseOf,
@@ -37,19 +40,6 @@ const STEP = 0.4;
 const outline = (element: Element | undefined): Point[] => strokesOf(element).flat();
 const outlineOf = (pose: Pose, selector: string) => outline(pose.all(selector)[0]);
 const mirrored = ([x, y]: Point): Point => [100 - x, y];
-
-/** The distance between two lines, each given as points close to each other. */
-const gap = (a: Point[], b: Point[]) => Math.min(...a.flatMap((p) => b.map((q) => distance(p, q))));
-
-/** Points along the lines from one point to the next. */
-const along = (line: Point[]): Point[] =>
-  line.slice(1).flatMap((b, i) => {
-    const a = line[i] as Point;
-    return [0, 0.2, 0.4, 0.6, 0.8, 1].map((k): Point => [
-      a[0] + (b[0] - a[0]) * k,
-      a[1] + (b[1] - a[1]) * k,
-    ]);
-  });
 
 /** The parts of a leg, and its joints as they are drawn. */
 function legOf(pose: Pose, side: string, n: number) {
@@ -244,21 +234,20 @@ describe("Red runner cockroach", () => {
       const legs = [1, 2, 3].map((n) => {
         const { foot, shin, thigh, ankle, knee, hip, toes } = legOf(pose, side, n);
         // From the middle of the thigh, where the leg comes out from under the body
-        const out: Point = [(hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2];
         const joints = [
-          [thigh, out],
+          [thigh, middleOf([hip, knee])],
           [shin, knee],
           [foot, ankle],
           [foot, toes[1] as Point],
         ] as const;
-        return (t: number) => along(joints.map(([part, p]) => apply(pose.matrix(part, t, GO), p)));
+        return (t: number) => dense(joints.map(([part, p]) => apply(pose.matrix(part, t, GO), p)));
       });
       const width = strokeWidth(pose, pose.all(".rs-rr-fem")[0] as Element);
       for (const t of moments(STEP, 0.01)) {
         const [front, middle, hind] = legs.map((leg) => leg(t)) as [Point[], Point[], Point[]];
-        for (const space of [gap(front, middle), gap(middle, hind)]) {
-          expect(space, `${side} at ${t}`).toBeGreaterThan(width * 1.2);
-        }
+        for (const point of middle)
+          for (const other of [front, hind])
+            expect(distanceTo(other, point), `${side} at ${t}`).toBeGreaterThan(width * 1.2);
       }
     }
   });

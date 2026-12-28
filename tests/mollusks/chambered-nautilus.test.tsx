@@ -11,9 +11,11 @@ import {
   type Time,
   boxOf,
   distance,
+  distanceTo,
   farthest,
   isInside,
   isOver,
+  jointOf,
   maxBy,
   minBy,
   moments,
@@ -42,11 +44,8 @@ const [EYE, PUPIL, GROOVE] = [".rs-nt-eye", ".rs-nt-pupil", ".rs-nt-slit"];
 const [ARM, SHEATH, FUNNEL] = [".rs-nt-draw:has(.rs-nt-tip)", ".rs-nt-sheath", ".rs-nt-funnel"];
 const [WATER, SPECK] = [".rs-nt-jet", ".rs-nt-speck"];
 
-const originOf = (p: Pose, part: string) =>
-  p.value(part, "transform-origin", 0)!.split(" ").map(Number.parseFloat) as Point;
-const nearest = (line: Point[], to: Point) => Math.min(...line.map((p) => distance(p, to)));
 /** The middle of the coil, on which the body turns. */
-const middle = (p: Pose, t: Time) => p.point(BODY, originOf(p, BODY), t);
+const middle = (p: Pose, t: Time) => jointOf(p, BODY, t);
 /** How far the hood is turned down, and how far the tentacles are drawn in. */
 const shut = (t: Time) => turnOf(HIDE.own(BODY, t));
 const drawn = (t: Time) => -HIDE.own(HIDE.all(ARM)[0]!, t)[4];
@@ -77,7 +76,7 @@ function water(p: Pose, t: Time) {
 }
 const hasWater = (t: Time) => water(JET, t).length > 0;
 /** Where the animal is without its rocking, and the direction behind it while the jet drives it. */
-const place = (t: Time) => JET.point(ROCK, originOf(JET, ROCK), t);
+const place = (t: Time) => jointOf(JET, ROCK, t);
 const driven = minBy(PUSH, (t) => place(t)[0]);
 const behind = slopeOf(place(driven), place(0));
 /** Whether a place is behind the shell or the hood. */
@@ -119,7 +118,7 @@ describe("Chambered nautilus", () => {
     const over = JET.all("path,circle").filter((part) => isOver(part, JET.all(SHELL)[0]!));
     expect(over).toEqual([FAN, FLAME, RIM].map((part) => JET.all(part)[0]));
     // The points of the two lines lie up to 1 apart
-    for (const p of outline(JET, RIM, 0)) expect(nearest(shell, p)).toBeLessThan(1);
+    for (const p of outline(JET, RIM, 0)) expect(distanceTo(shell, p)).toBeLessThan(1);
   });
 
   it("FR-002: cream, with red flames that taper from the outer edge, not below the opening", () => {
@@ -131,7 +130,7 @@ describe("Chambered nautilus", () => {
     expect(flames.length).toBeGreaterThan(5);
     for (const flame of flames) {
       const [from, to] = [flame[0]!, flame.at(-1)!];
-      for (const edge of [from, to]) expect(nearest(shell, edge)).toBeLessThan(1.5);
+      for (const edge of [from, to]) expect(distanceTo(shell, edge)).toBeLessThan(1.5);
       const tip = minBy(flame, (p) => distance(p, [x, y]));
       expect(distance(tip, [x, y])).toBeLessThan(0.75 * distance(from, [x, y]));
       expect(distance(from, to)).toBeGreaterThan(4);
@@ -146,10 +145,12 @@ describe("Chambered nautilus", () => {
     expect(rays.length).toBeGreaterThan(2);
     for (const ray of rays) {
       const tip = farthest(ray, center);
-      expect(nearest(ray, center), "from the middle").toBeLessThan(4);
+      expect(distanceTo(ray, center), "from the middle").toBeLessThan(4);
       expect(tip[1] > center[1] + 2 && ray.every((p) => isInside(p, shell)), "down").toBe(true);
-      expect(nearest(outline(JET, RIM, 0).slice(-60), tip), "not to the edge").toBeGreaterThan(8);
-      expect(nearest(head, tip), "beside the head").toBeLessThan(14);
+      expect(distanceTo(outline(JET, RIM, 0).slice(-60), tip), "not to the edge").toBeGreaterThan(
+        8,
+      );
+      expect(distanceTo(head, tip), "beside the head").toBeLessThan(14);
     }
   });
 
@@ -163,7 +164,7 @@ describe("Chambered nautilus", () => {
     expect(JET.strokes(WART, 0).length).toBeGreaterThan(4);
     expect(JET.strokes(WART, 0).every(([p]) => isInside(p!, hood, 1))).toBe(true);
     const [eye, box] = [JET.box(EYE, 0), boxOf(hood)];
-    expect(nearest(hood, middle(JET, 0))).toBeLessThan(3);
+    expect(distanceTo(hood, middle(JET, 0))).toBeLessThan(3);
     expect(box.left < eye.left && box.right > eye.right && box.top < eye.top - 10).toBe(true);
     expect(isInside([eye.x, eye.y], hood)).toBe(false);
     for (const { root } of arms(JET, 0)) expect(root[0]).toBeLessThan(box.right);
@@ -253,7 +254,7 @@ describe("Chambered nautilus", () => {
       for (const { start, end } of water(JET, t))
         for (const share of [0, 0.25, 0.5, 0.75, 1]) {
           const p = [0, 1].map((i) => start[i]! + share * (end[i]! - start[i]!)) as Point;
-          const gap = nearest(tentacles, p) - strokeWidth(JET, WATER, t) / 2;
+          const gap = distanceTo(tentacles, p) - strokeWidth(JET, WATER, t) / 2;
           expect(gap, `at ${t}`).toBeGreaterThan(1);
         }
     }
@@ -341,7 +342,7 @@ describe("Chambered nautilus", () => {
         ),
         "behind the edge",
       ).toBe(true);
-      expect(nearest(hood, middle(HIDE, t))).toBeLessThan(3);
+      expect(distanceTo(hood, middle(HIDE, t))).toBeLessThan(3);
       const inside = [EYE, FUNNEL, ...HIDE.all(`${ARM} path`), ...HIDE.all(SHEATH)].flatMap(
         (part) => HIDE.strokes(part, t).flat(),
       );
@@ -387,8 +388,8 @@ describe("Chambered nautilus", () => {
         const bare = seam.filter((q) => !isInside(q, outline(p, SHELL, t)));
         const head = outline(p, SKIN, t);
         expect(strokeWidth(p, SEAM, t)).toBeGreaterThan(1.2);
-        for (const q of seam) expect(nearest(hood, q)).toBeLessThan(1);
-        for (const q of hood) if (isInside(q, head)) expect(nearest(seam, q)).toBeLessThan(1);
+        for (const q of seam) expect(distanceTo(hood, q)).toBeLessThan(1);
+        for (const q of hood) if (isInside(q, head)) expect(distanceTo(seam, q)).toBeLessThan(1);
         // Along the coil the line is not hidden behind the shell
         expect(bare.filter((q) => q[1] < p.box(HOOD, t).y).length).toBeGreaterThan(5);
       }

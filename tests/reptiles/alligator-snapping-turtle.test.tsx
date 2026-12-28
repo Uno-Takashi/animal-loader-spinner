@@ -14,7 +14,7 @@ import {
   spinnerSetup,
   stops,
 } from "../helpers";
-import { minBy, painter, poseOf } from "../pose";
+import { distance, minBy, painter, poseOf } from "../pose";
 
 // The requirements in specs/029-alligator-snapping-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -409,7 +409,7 @@ describe("Alligator snapping turtle", () => {
           group?.querySelector(".rs-as-leg")?.getAttribute("d") ?? "",
         );
         // Shorter than it is thick
-        expect(Math.hypot(to[0] - from[0], to[1] - from[1])).toBeLessThan(6.5);
+        expect(distance(to, from)).toBeLessThan(6.5);
         expect(
           group?.querySelector(".rs-as-claw")?.getAttribute("d")?.match(/M/g)?.length,
         ).toBeGreaterThanOrEqual(2);

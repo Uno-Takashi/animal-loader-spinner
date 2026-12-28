@@ -17,6 +17,7 @@ import {
   distance,
   expectPlanted,
   isInside,
+  lengthOf,
   moments,
   outline,
   poseOf,
@@ -122,9 +123,7 @@ describe("Caribbean hermit crab", () => {
     expect(eyes).toHaveLength(2);
     for (const eye of eyes)
       expect(p.box(eye, "rest").bottom).toBeLessThan(p.box(shieldOf(p), "rest").top);
-    const antennae = strokesOf(p.all(ANTENNAE)[0]).map((s) =>
-      s.slice(1).reduce((sum, point, i) => sum + distance(point, s[i] as Point), 0),
-    );
+    const antennae = strokesOf(p.all(ANTENNAE)[0]).map(lengthOf);
     expect(antennae).toHaveLength(3);
     expect(antennae[2]).toBeLessThan((antennae[0] ?? 0) / 2);
   });

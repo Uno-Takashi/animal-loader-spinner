@@ -9,7 +9,9 @@ import {
   distance,
   expectPlanted,
   isInside,
+  middleOf,
   moments,
+  scaleOf,
   spread,
   maxBy,
 } from "../pose";
@@ -151,7 +153,7 @@ describe("Rock pigeon", () => {
     expect(cere.right).toBeLessThan(head.right + bill.width / 2);
     expect(cere.y).toBeLessThan(bill.y);
     expect(pose.all(part("eye"))[0]?.tagName).toBe("circle");
-    expect(isInside([box("pupil", 0).x, box("pupil", 0).y], points("eye", 0), 1)).toBe(true);
+    expect(isInside(middleOf(box("pupil", 0)), points("eye", 0), 1)).toBe(true);
     for (const time of times("walk")) expect(pose.box(BIRD, time).top).toBe(box("head", time).top);
   });
 
@@ -232,8 +234,7 @@ describe("Rock pigeon", () => {
       const { points } = scene(behavior);
       for (const time of times(behavior)) {
         const neck = points("neck", time);
-        const [nape, throat] = [neck[0], neck.at(-2)] as [Point, Point];
-        const top: Point = [(nape[0] + throat[0]) / 2, (nape[1] + throat[1]) / 2];
+        const top = middleOf([neck[0], neck.at(-2)] as Point[]);
         expect(isInside(top, points("head", time), 2), `${behavior} ${time}`).toBe(true);
         const body = points("body", time);
         const inBody = points("gloss", time).filter((p) => isInside(p, body, 2));
@@ -279,10 +280,7 @@ describe("Rock pigeon", () => {
 
   it("FR-008: the neck is swollen and pulses, and the tail is fanned, in the courtship only", () => {
     const [walk, bow] = [scene("walk").pose, scene("bow-coo").pose];
-    const swell = (pose: typeof walk, time: Time) => {
-      const [a, b] = pose.own(part("throat"), time);
-      return Math.hypot(a, b);
-    };
+    const swell = (pose: typeof walk, time: Time) => scaleOf(pose.own(part("throat"), time));
     const fan = (pose: typeof walk, time: Time) =>
       pose.all(part("tail")).map((f) => poses.turnOf(pose.matrix(f, time, part("fan"))));
     for (const time of times("walk")) {

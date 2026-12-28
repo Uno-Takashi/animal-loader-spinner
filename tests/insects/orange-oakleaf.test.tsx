@@ -10,8 +10,10 @@ import {
   type Time,
   boxOf,
   distance,
+  distanceTo,
   isInside,
   isOver,
+  middleOf,
   moments,
   outline,
   paintOf,
@@ -50,11 +52,10 @@ const isBrown = (color: string) => {
   return r > 1.1 * g && g > 1.1 * b && luminance(color) < 0.4;
 };
 const width = (pose: Pose, part: Target, t: Time = "rest") => strokeWidth(pose, part, t);
-const gap = (point: Point, line: Point[]) => Math.min(...line.map((p) => distance(p, point)));
 
 /** The gap between a point and the edge of the twig, less than 0 on the twig. */
 const gapToTwig = (pose: Pose, point: Point, t: Time) =>
-  gap(point, outline(pose, TWIG, t)) - width(pose, TWIG, t) / 2;
+  distanceTo(outline(pose, TWIG, t), point) - width(pose, TWIG, t) / 2;
 
 describe("Orange oakleaf", () => {
   describeSpinnerContract(OrangeOakleafSpinner, ORANGE_OAKLEAF_INFO, {
@@ -144,7 +145,7 @@ describe("Orange oakleaf", () => {
         expect(pose.opacity(spot, OPEN)).toBe(1);
         expect(isInside([x, y], night)).toBe(true);
         expect(isInside([x, y], band)).toBe(false);
-        return { from: Math.abs(x - middle), toBand: gap([x, y], band) };
+        return { from: Math.abs(x - middle), toBand: distanceTo(band, [x, y]) };
       });
       expect(inner?.toBand).toBeLessThan(3);
       expect(outer?.from).toBeGreaterThan(
@@ -181,7 +182,7 @@ describe("Orange oakleaf", () => {
         for (const feeler of pose.strokes(".rs-kl-feeler", t))
           expect(isInside(feeler[0] as Point, head), `${behavior} at ${t}`).toBe(true);
         const [eye, pupil] = [outline(pose, EYE, t), outline(pose, ".rs-kl-pupil", t)];
-        expect(isInside([pose.box(EYE, t).x, pose.box(EYE, t).y], head)).toBe(true);
+        expect(isInside(middleOf(pose.box(EYE, t)), head)).toBe(true);
         for (const point of pupil) expect(isInside(point, eye)).toBe(true);
         for (const part of [".rs-kl-feeler", ".rs-kl-club", EYE, ".rs-kl-pupil"])
           expect(pose.opacity(part, t), part).toBe(1);
@@ -350,19 +351,20 @@ describe("Orange oakleaf", () => {
       for (const edge of edges) expect(pose.opacity(edge, t)).toBe(1);
       const rim = pose.strokes(".rs-kl-near .rs-kl-edge:not(.rs-kl-inner)", t).flat();
       const leaf = outline(pose, LEAF, t);
-      for (const point of leaf) expect(gap(point, rim), `${point} at ${t}`).toBeLessThan(1);
+      for (const point of leaf) expect(distanceTo(rim, point), `${point} at ${t}`).toBeLessThan(1);
       // A stroke narrows with the wing: the inner side has a second, wider one below the leaf
       const over = leaf.filter(
         (point) => point[1] < 58 && isInside(point, outline(pose, ".rs-kl-torso", t)),
       );
       expect(over.length).toBeGreaterThan(3);
-      for (const point of over) expect(gap(point, outline(pose, INNER, t))).toBeLessThan(1.2);
+      for (const point of over)
+        expect(distanceTo(outline(pose, INNER, t), point)).toBeLessThan(1.2);
       expect((width(pose, INNER) / 2) * spread(pose, ".rs-kl-near", t)).toBeGreaterThan(0.25);
     }
     const rim = outline(open, ".rs-kl-back .rs-kl-edge", 2.1);
     const middle = open.box(".rs-kl-torso", 2.1).x;
     for (const point of outline(open, BACK, 2.1).filter(([x]) => x < middle - 4))
-      expect(gap(point, rim), `${point}`).toBeLessThan(1);
+      expect(distanceTo(rim, point), `${point}`).toBeLessThan(1);
   });
 
   it("FR-011: at rest one behavior shows both sides of the wings, the other the whole leaf", () => {

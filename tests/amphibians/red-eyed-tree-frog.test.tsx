@@ -11,9 +11,12 @@ import {
   type Point,
   type Time,
   boxOf,
+  dense,
   distance,
+  distanceTo,
   isInside,
   isOver,
+  middleOf,
   moments,
   paintOf,
   poseOf,
@@ -68,18 +71,15 @@ function ends(s: Scene, part: string, t: Time): [Point, Point] {
   return [line[0] as Point, line.at(-1) as Point];
 }
 
-/** Points along a limb, from its first to its last. */
-function along(s: Scene, limb: string, t: Time): Point[] {
-  const [a, b] = ends(s, limb, t);
-  return range(0, 1, 0.025).map((i) => [a[0] + (b[0] - a[0]) * i, a[1] + (b[1] - a[1]) * i]);
-}
-
 const width = (s: Scene, line: string) => strokeWidth(s, line, "rest");
 
 /** The share of points that neither the head, a near limb with its edge nor one of the other parts covers. */
 function shown(s: Scene, points: Point[], t: Time, ...others: string[]): number {
   const covers = [SKULL, BELLY, ...others].map((part) => s.strokes(part, t).flat());
-  const limbs = NEAR_LIMBS.map(([, rim]) => ({ line: along(s, rim, t), half: width(s, rim) / 2 }));
+  const limbs = NEAR_LIMBS.map(([, rim]) => ({
+    line: dense(ends(s, rim, t)),
+    half: width(s, rim) / 2,
+  }));
   const seen = points.filter(
     (p) =>
       !covers.some((c) => isInside(p, c)) &&
@@ -256,8 +256,7 @@ describe("Red-eyed tree frog", () => {
         for (const foot of Object.keys(FEET)) {
           const sole = s.box(foot, t);
           expect(Math.abs(sole.x - s.box(foot, "rest").x)).toBeLessThan(3);
-          const gap = Math.min(...twig.map((p) => distance(p, [sole.x, sole.y])));
-          expect(gap, `${foot} to the twig at ${t} s`).toBeLessThan(3);
+          expect(distanceTo(twig, middleOf(sole)), `${foot} to the twig at ${t} s`).toBeLessThan(3);
         }
         expect(distance(ends(s, FOREARM, t)[0], wrist)).toBeLessThan(0.1);
         expect(distance(ends(s, HEEL, t)[1], ankle)).toBeLessThan(2);
@@ -303,10 +302,9 @@ describe("Red-eyed tree frog", () => {
       expect([paintOf(s, limb, "stroke"), paintOf(s, rim, "stroke")]).toEqual([ink, paper]);
       expect(width(s, rim) - width(s, limb)).toBeGreaterThan(1.5);
       expect(isOver(s.all(limb)[0] as Element, s.all(rim)[0] as Element)).toBe(true);
-      const line = along(s, limb, 1.9);
+      const line = dense(ends(s, limb, 1.9));
       const edge = ends(s, rim, 1.9);
-      for (const end of edge)
-        expect(Math.min(...line.map((p) => distance(p, end)))).toBeLessThan(0.5);
+      for (const end of edge) expect(distanceTo(line, end)).toBeLessThan(0.5);
       expect(distance(...edge)).toBeGreaterThan(share * distance(...ends(s, limb, 1.9)) - 0.01);
     }
     const [mouth] = s.strokes(".rs-tf-line", 0) as [Point[]];

@@ -13,9 +13,11 @@ import {
   type Target,
   type Time,
   distance,
+  distanceTo,
   expectPlanted,
   isInside,
   moments,
+  outline,
   paintOf,
   poseOf,
   range,
@@ -331,10 +333,8 @@ describe("Chicken", () => {
           [".rs-cn-low .rs-cn-fold", LOWER],
           [".rs-cn-wattle .rs-cn-fold", WATTLE],
         ] as const)
-          for (const point of p.strokes(line, t)[0] ?? []) {
-            const gaps = p.strokes(part, t)[0]?.map((edge) => distance(edge, point)) ?? [];
-            expect(Math.min(...gaps), `${line} at ${t}`).toBeLessThan(5);
-          }
+          for (const point of p.strokes(line, t)[0] ?? [])
+            expect(distanceTo(outline(p, part, t), point), `${line} at ${t}`).toBeLessThan(5);
       }
     }
   });

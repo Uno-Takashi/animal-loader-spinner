@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/saltwater-crocodile";
 import { describeSpinnerContract } from "../contract";
 import { MONO, keyframes, spinnerSetup } from "../helpers";
-import { painter, spread } from "../pose";
+import { isOver, painter, spread } from "../pose";
 
 // The requirements in specs/026-saltwater-crocodile/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -101,11 +101,7 @@ describe("Saltwater crocodile", () => {
       expect(lower?.closest(".rs-sc-upper")).toBeNull();
       // The lower teeth are drawn after (on top of) the upper jaw, so they are not covered by it
       const upperJaw = frame.querySelector(".rs-sc-upper");
-      expect(
-        upperJaw && lower
-          ? upperJaw.compareDocumentPosition(lower) & Node.DOCUMENT_POSITION_FOLLOWING
-          : 0,
-      ).toBeTruthy();
+      expect(isOver(lower as Element, upperJaw as Element)).toBe(true);
       expect(toothHeights(upper).length).toBeGreaterThanOrEqual(3);
       const lowerHeights = toothHeights(lower);
       expect(lowerHeights.length).toBeGreaterThanOrEqual(3);

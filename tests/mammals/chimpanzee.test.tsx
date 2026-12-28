@@ -16,7 +16,9 @@ import {
   expectPlanted,
   isInside,
   isOver,
+  jolt,
   maxBy,
+  middleOf,
   minBy,
   moments,
   outline,
@@ -74,11 +76,6 @@ const tip = (p: Pose, t: Time) => stem(p, t)[1];
 const beside = (p: Pose, [x, y]: Point, t: Time) => {
   const [[a, b], [c, d]] = stem(p, t);
   return Math.abs((c - a) * (b - y) - (a - x) * (d - b)) / Math.hypot(c - a, d - b);
-};
-/** How much the velocity of a point changes at a time, in units per second. */
-const jolt = (at: (t: number) => Point, t: number) => {
-  const [a, b, c] = [-0.02, 0, 0.02].map((off) => at(t + off)) as [Point, Point, Point];
-  return distance([2 * b[0] - a[0], 2 * b[1] - a[1]], c) / 0.02;
 };
 /** Where the stem crosses the line of the mouth. */
 const mouth = (p: Pose, t: Time) => minBy(outline(p, LIPS, t), (q) => beside(p, q, t));
@@ -205,9 +202,9 @@ describe("Chimpanzee", () => {
       expect(distance(p.matrix(STEM, t, HAND).slice(4) as Point, [x, y])).toBeLessThan(0.01);
       for (const part of [INDEX, GRIP, FINGERS])
         expect(Math.min(...outline(p, part, t).map((q) => beside(p, q, t)))).toBeLessThan(2);
-      const { x: a, y: b } = p.box(".rs-cp-hd circle", t);
+      const palm = middleOf(p.box(".rs-cp-hd circle", t));
       const wrist = bone(p, lower(NEAR_ARM), t)[1];
-      expect(distance([a, b], wrist), `the hand on the arm at ${t}`).toBeLessThan(3);
+      expect(distance(palm, wrist), `the hand on the arm at ${t}`).toBeLessThan(3);
     }
   });
 

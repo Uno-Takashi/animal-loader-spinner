@@ -22,10 +22,12 @@ import {
   maxBy,
   moments,
   outline,
+  overhang,
   paintOf,
   painter,
   poseOf,
   runs,
+  scaleOf,
   slopeOf,
   spread,
   strokeWidth,
@@ -388,15 +390,14 @@ describe("Sheep", () => {
     /** How far the jaw reaches out of the skull. */
     const gape = (t: number) => {
       expect(pose.seen(JAW, "fill", t)).toBe(true);
-      const free = outline(pose, JAW, t).filter((p) => !isInside(p, skull(t)));
-      return Math.max(...free.map((p) => Math.min(...skull(t).map((q) => distance(p, q)))));
+      return overhang(outline(pose, JAW, t), skull(t));
     };
     const [closed, half] = [gape(last), gape(last) + 1.2];
     expect(closed).toBeGreaterThan(0.5);
     const open = runs(GRAZE, (t) => gape(t) > half).filter(({ is }) => is);
     expect(open.filter((chew) => chew.to < last)).toHaveLength(5);
     expect(open.filter((chew) => chew.from > last)).toHaveLength(3);
-    const tuft = (t: number) => Math.hypot(...pose.matrix(".rs-se-bl", t).slice(0, 2));
+    const tuft = (t: number) => scaleOf(pose.matrix(".rs-se-bl", t));
     expect(tuft(0.2)).toBeCloseTo(0);
     expectStrictlyDecreasing([0.6, 3, 3.3, 3.6].map(tuft));
     expect(tuft(3.6)).toBeLessThan(0.3);

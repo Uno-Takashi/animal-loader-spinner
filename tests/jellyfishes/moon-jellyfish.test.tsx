@@ -14,9 +14,11 @@ import {
   apply,
   boxOf,
   distance,
+  middleOf,
   moments,
   poseOf,
   range,
+  scaleOf,
   spread,
   strokesOf,
   turnOf,
@@ -93,13 +95,12 @@ describe("Moon jellyfish", () => {
       boxes.reduce((sum, { y }) => sum + y / 4, 0),
     ];
     expect(new Set(boxes.map(({ x, y }) => `${x < middle[0]} ${y < middle[1]}`)).size).toBe(4);
-    for (const [i, ring] of rings.entries()) {
+    for (const ring of rings) {
       const [line = []] = p.strokes(ring, 0);
       const [from, to] = [line[0], line.at(-1)] as [Point, Point];
       expect(distance(from, to)).toBeGreaterThan(2);
-      const gap: Point = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
-      const { x, y } = boxes[i] as (typeof boxes)[number];
-      expect(distance(gap, middle)).toBeLessThan(distance([x, y], middle));
+      const gap = middleOf([from, to]);
+      expect(distance(gap, middle)).toBeLessThan(distance(middleOf(p.box(ring, 0)), middle));
     }
   });
 
@@ -119,9 +120,7 @@ describe("Moon jellyfish", () => {
           }
         }
       }
-      const widths = p
-        .all(`${ARMS[0]} .rs-mj-se`)
-        .map((piece) => Math.hypot(...p.matrix(piece, 0).slice(0, 2)));
+      const widths = p.all(`${ARMS[0]} .rs-mj-se`).map((piece) => scaleOf(p.matrix(piece, 0)));
       expect(widths.at(-1)).toBeLessThan((widths[0] as number) * 0.6);
     }
   });

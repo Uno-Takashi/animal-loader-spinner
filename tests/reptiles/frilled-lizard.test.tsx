@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FRILLED_LIZARD_INFO, FrilledLizardSpinner } from "../../src/reptiles/frilled-lizard";
 import { describeSpinnerContract } from "../contract";
 import { MONO, keyframes, spinnerSetup } from "../helpers";
-import { paintOf, painter, poseOf, spread } from "../pose";
+import { distance, maxBy, middleOf, minBy, paintOf, painter, poseOf, spread } from "../pose";
 
 // The requirements in specs/012-frilled-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -66,16 +66,16 @@ describe("Frilled lizard", () => {
       // tail tip is the leftmost point
       const first = tail[0] ?? [0, 0];
       const last = tail[tail.length - 1] ?? [0, 0];
-      const hip: [number, number] = [(first[0] + last[0]) / 2, (first[1] + last[1]) / 2];
-      const tip = tail.reduce((a, b) => (b[0] < a[0] ? b : a), first);
+      const hip = middleOf([first, last]);
+      const tip = minBy(tail, ([x]) => x);
       // The snout is the rightmost point of the front of the body
-      const snout = [...frame.querySelectorAll(".rs-fl-front path.rs-fl-body")]
-        .flatMap((path) => points(path.getAttribute("d")))
-        .reduce((a, b) => (b[0] > a[0] ? b : a), hip);
+      const paths = [...frame.querySelectorAll(".rs-fl-front path.rs-fl-body")];
+      const front = paths.flatMap((path) => points(path.getAttribute("d")));
+      const snout = maxBy(front, ([x]) => x);
       expect(tip[0]).toBeGreaterThanOrEqual(0);
       expect(snout[0]).toBeLessThanOrEqual(100);
-      const tailLength = Math.hypot(hip[0] - tip[0], hip[1] - tip[1]);
-      const headAndBody = Math.hypot(snout[0] - hip[0], snout[1] - hip[1]);
+      const tailLength = distance(hip, tip);
+      const headAndBody = distance(snout, hip);
       expect(tailLength / headAndBody).toBeGreaterThan(1);
     });
 

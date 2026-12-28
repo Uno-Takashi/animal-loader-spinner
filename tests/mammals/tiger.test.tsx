@@ -9,6 +9,7 @@ import {
   distance,
   expectPlanted,
   isInside,
+  jointOf,
   moments,
   outline,
   poseOf,
@@ -33,8 +34,7 @@ const LEGS = ["near b", "near f", "far b", "far f"].map((leg) => {
   /** The front of the paw, or the joint at the lower end of a part of the leg: the point it turns on. */
   const at = (part: string) => {
     const element = stalk.all(`.rs-ti-${side} .rs-ti-${end}${part}`)[0] as Element;
-    const pivot = stalk.value(element, "transform-origin", "rest")?.split(" ").map(parseFloat);
-    return (t: number) => stalk.point(element, pivot as Point, t);
+    return (t: number) => jointOf(stalk, element, t);
   };
   const toe = at("r");
   const stands = Math.max(...TIMES.map((t) => toe(t)[1]));

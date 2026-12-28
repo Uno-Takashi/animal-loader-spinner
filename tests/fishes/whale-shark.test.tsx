@@ -7,13 +7,14 @@ import {
 import { describeSpinnerContract } from "../contract";
 import { channelSum, channels, contrast, spinnerSetup } from "../helpers";
 import {
-  type Point,
   type Pose,
   type Time,
   boxOf,
   distance,
   isInside,
   isOver,
+  lengthOf,
+  middleOf,
   moments,
   paintOf,
   poseOf,
@@ -62,11 +63,7 @@ const flare = (p: Pose, side: number, t: Time): number => {
 /** Where the dash of a stream is on its line, from 0 at its start; undefined if none of it is seen. */
 const dash = (p: Pose, line: Element, t: Time): number | undefined => {
   const at = -numberOf(p, line, "stroke-dashoffset", t);
-  const stroke = strokesOf(line)[0] ?? [];
-  const length = stroke
-    .slice(1)
-    .reduce((sum, point, i) => sum + distance(point, stroke[i] as typeof point), 0);
-  return at > -8 && at < length ? at : undefined;
+  return at > -8 && at < lengthOf(strokesOf(line)[0] ?? []) ? at : undefined;
 };
 
 describe("Whale shark", () => {
@@ -211,7 +208,7 @@ describe("Whale shark", () => {
       const seen = moments(3.6).filter((t) => p.opacity(bit, t) > 0.5);
       // It starts outside, and ends under the head, which is painted over it
       const outline = (part: string, t: Time) => p.strokes(part, t).flat();
-      const at = (t: Time): Point => [p.box(bit, t).x, p.box(bit, t).y];
+      const at = (t: Time) => middleOf(p.box(bit, t));
       const [first = 0, last = 0] = [seen[0], seen.at(-1)];
       expect(isInside(at(first), outline(LIP, first))).toBe(false);
       expect(isInside(at(last), outline(HEAD, last))).toBe(true);

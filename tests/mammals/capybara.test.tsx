@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CAPYBARA_INFO, type CapybaraBehavior, CapybaraSpinner } from "../../src/mammals/capybara";
 import { describeSpinnerContract } from "../contract";
 import { spinnerSetup } from "../helpers";
-import { type Time, isOver, moments, poseOf, spread, turnOf } from "../pose";
+import { type Time, distanceTo, isOver, moments, poseOf, spread, turnOf } from "../pose";
 
 // The requirements in specs/048-capybara/spec.md that can be verified from the structure and from where the
 // parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -184,7 +184,7 @@ describe("Capybara", () => {
       for (const yuzu of fruit) {
         const { x, y, width, left, right } = yuzu(t);
         expect(Math.abs(y - water), `height at ${t}`).toBeLessThan(width / 2);
-        const gap = Math.min(...outline.map(([u, v]) => Math.hypot(u - x, v - y))) - width / 2;
+        const gap = distanceTo(outline, [x, y]) - width / 2;
         expect(gap, `gap to the head at ${t}`).toBeGreaterThan(0.6); // the outline in mono
         expect(left).toBeGreaterThan(slab.left);
         expect(right).toBeLessThanOrEqual(slab.right);

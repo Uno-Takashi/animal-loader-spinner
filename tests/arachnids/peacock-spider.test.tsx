@@ -24,6 +24,7 @@ import {
   turnOf,
   maxBy,
   farthest,
+  lengthOf,
 } from "../pose";
 
 type Rgb = ReturnType<typeof channels>;
@@ -134,13 +135,11 @@ describe("Peacock spider", () => {
 
   it("FR-003: eight legs, the third pair the longest, with a dark brush and a white tip; the front ones banded", () => {
     const p = pose("jump");
-    const long = (points: Point[]) =>
-      points.slice(1).reduce((sum, point, i) => sum + distance(point, points[i] as Point), 0);
-    const others = GROUND.flatMap((leg) => lines(p, leg, "rest").map(long));
+    const others = GROUND.flatMap((leg) => lines(p, leg, "rest").map(lengthOf));
     const [brushes, ends] = [boxes(p, ".rs-ps-l .rs-ps-brush"), boxes(p, ".rs-ps-tip")];
     lines(p, UPPER, "rest").forEach((upper, i) => {
       const lower = distance(upper.at(-1) as Point, tips(p, "rest")[i] as Point);
-      expect(long(upper) + lower).toBeGreaterThan(1.4 * Math.max(...others));
+      expect(lengthOf(upper) + lower).toBeGreaterThan(1.4 * Math.max(...others));
       expect(ends[i]?.bottom).toBeGreaterThan(brushes[i]?.bottom ?? 100);
     });
     expect(luminance(paint(".rs-ps-l .rs-ps-brush"))).toBeLessThan(

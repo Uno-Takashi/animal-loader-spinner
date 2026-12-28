@@ -9,10 +9,13 @@ import {
   boxOf,
   dashesOf,
   distance,
+  distanceTo,
   expectPlanted,
   farthest,
   isInside,
   isOver,
+  jointOf,
+  middleOf,
   minBy,
   moments,
   outline,
@@ -59,22 +62,17 @@ const [NEAR, FAR] = [prone(".rs-ep-surge > .rs-ep-t > path"), prone(".rs-ep-far 
 /** The near foot with its outline. */
 const SOLE = ".rs-ep-surge > .rs-ep-gap path";
 
-/** How far a part has turned within the group around it, and the point it turns on. */
+/** How far a part has turned within the group around it. */
 const turned = (p: Pose, part: string, t: Time) => turnOf(p.own(part, t));
-function joint(p: Pose, part: string, t: Time) {
-  const origin = p.value(part, "transform-origin", 0)!.split(" ").map(Number.parseFloat);
-  return p.point(part, origin as Point, t);
-}
 /** The gape and the tips of the upper and the lower bill. */
 function billOf(p: Pose, t: Time, figure = stand) {
-  const gape = joint(p, figure(".rs-ep-j"), t);
+  const gape = jointOf(p, figure(".rs-ep-j"), t);
   const [upper, lower] = [SKULL, ".rs-ep-j > .rs-ep-head"].map((part) =>
     farthest(outline(p, figure(part), t), gape),
   ) as [Point, Point];
   return { gape, upper, lower, open: distance(upper, lower) };
 }
-const chickTip = (t: Time) =>
-  farthest(outline(FEED, NIB, t), [FEED.box(FACE, t).x, FEED.box(FACE, t).y]);
+const chickTip = (t: Time) => farthest(outline(FEED, NIB, t), middleOf(FEED.box(FACE, t)));
 /** The upper end of a leg, and the middle of its toes. */
 const legOf = (leg: string, t: Time) => {
   const { x, top, bottom } = boxOf(strokesOf(SLIDE.all(leg)[0])[0]!);
@@ -259,9 +257,9 @@ describe("Emperor penguin", () => {
       const chick = outline(FEED, DOWN, t);
       expect(boxOf(chick).bottom).toBeCloseTo(bottom);
       expect(boxOf(chick.filter(([, y]) => y > bottom - 1e-6)).x).toBeCloseTo(seat);
-      expect(distance(joint(FEED, BOW, t), [hip.x, hip.y])).toBeLessThan(0.1);
-      expect(isInside(joint(FEED, BEND, t), outline(FEED, TRUNK, t))).toBe(true);
-      expect(isInside(joint(FEED, NOD, t), outline(FEED, `${BEND} > .rs-ep-body`, t))).toBe(true);
+      expect(distance(jointOf(FEED, BOW, t), [hip.x, hip.y])).toBeLessThan(0.1);
+      expect(isInside(jointOf(FEED, BEND, t), outline(FEED, TRUNK, t))).toBe(true);
+      expect(isInside(jointOf(FEED, NOD, t), outline(FEED, `${BEND} > .rs-ep-body`, t))).toBe(true);
       // The upper end of the chick's body stays in its head
       const neck = minBy(chick, ([, y]) => y);
       expect(isInside(neck, outline(FEED, FACE, t)), `the neck of the chick at ${t}`).toBe(true);
@@ -305,7 +303,7 @@ describe("Emperor penguin", () => {
 
   it("FR-007: the flipper works in turn with its foot, upright to 60 degrees back, fixed at the shoulder", () => {
     const snow = SLIDE.painted(SNOW, 0)!;
-    const root = (t: Time) => joint(SLIDE, prone(".rs-ep-w"), t);
+    const root = (t: Time) => jointOf(SLIDE, prone(".rs-ep-w"), t);
     const angle = (t: Time) => slopeOf(root(t), farthest(outline(SLIDE, BLADE, t), root(t))) - 90;
     const times = moments(1, 0.01);
     const down = minBy(times, angle);
@@ -333,7 +331,7 @@ describe("Emperor penguin", () => {
     expect(Math.abs(begin.x - legOf(NEAR, from).toe[0]), "at the toes").toBeLessThan(3);
     expect(begin.bottom > snow.top && begin.bottom < snow.bottom, "on the snow").toBe(true);
     expect(high.bottom).toBeLessThan(snow.top - 2);
-    const origin = (t: Time) => joint(SLIDE, DROPS, t)[0];
+    const origin = (t: Time) => jointOf(SLIDE, DROPS, t)[0];
     expect(origin(0.38) - origin(from)).toBeCloseTo(ground.at(0.38) - ground.at(from), 0);
     expect([SLIDE.opacity(DROPS, "rest"), FEED.opacity(DROPS, 0.25)]).toEqual([0, 0]);
   });
@@ -357,8 +355,7 @@ describe("Emperor penguin", () => {
       const edge = `${figure(".rs-ep-body")} + .rs-ep-edge`;
       const [line, around] = [outline(p, edge, 0), outline(p, flipper, 0)];
       expect(isOver(p.all(edge)[0]!, p.all(flipper)[0]!)).toBe(true);
-      for (const point of line)
-        expect(Math.min(...around.map((q) => distance(q, point)))).toBeLessThan(2);
+      for (const point of line) expect(distanceTo(around, point)).toBeLessThan(2);
       expect(boxOf(line).x).toBeLessThan(boxOf(around).x - 1);
       expect(boxOf(line).height).toBeGreaterThan(boxOf(around).height * 0.6);
       expect(strokeWidth(p, edge, 0)).toBeGreaterThan(1);

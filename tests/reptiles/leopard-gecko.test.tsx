@@ -8,7 +8,7 @@ import {
   keyframes,
   spinnerSetup,
 } from "../helpers";
-import { painter } from "../pose";
+import { isOver, painter } from "../pose";
 
 // The requirements in specs/002-leopard-gecko/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -133,7 +133,7 @@ describe("Leopard gecko", () => {
       // Drawn before (under) the eyes, so an open eye hides it
       for (const lid of lids) {
         for (const eye of eyes) {
-          expect(lid.compareDocumentPosition(eye) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+          expect(isOver(eye, lid)).toBe(true);
         }
       }
       for (const { id } of LEOPARD_GECKO_INFO.morphs) {

@@ -10,7 +10,7 @@ import {
   type Point,
   type Pose,
   type Time,
-  distance,
+  distanceTo,
   expectPlanted,
   isOver,
   moments,
@@ -265,8 +265,7 @@ describe("Sulphur-crested cockatoo", () => {
     const bills = pose.all(".rs-ck-bill");
     const edges = bills.flatMap((bill) => pose.strokes(bill, "rest").flat());
     const lines = pose.strokes(pose.all(".rs-ck-line")[0] as Element, "rest");
-    for (const point of lines.flat())
-      expect(Math.min(...edges.map((edge) => distance(edge, point)))).toBeLessThan(1);
+    for (const point of lines.flat()) expect(distanceTo(edges, point)).toBeLessThan(1);
     const high = pose.box(bills[1] as Element, "rest");
     const ys = lines.flat().map(([, y]) => y);
     expect(spread(ys)).toBeGreaterThan(0.75 * (high.bottom - high.top));

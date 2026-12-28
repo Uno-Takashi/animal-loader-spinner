@@ -7,10 +7,14 @@ import {
   type Time,
   apply,
   distance,
+  distanceTo,
   expectPlanted,
+  isInside,
+  lengthOf,
   moments,
   paintOf,
   poseOf,
+  range,
   turnOf,
 } from "../pose";
 
@@ -55,15 +59,6 @@ function scene(behavior: GorillaBehavior) {
   });
   return { pose, part, at, near: limb("near"), far: limb("far") };
 }
-
-/** Whether a point lies inside a closed line. */
-const inside = ([x, y]: Point, line: Point[]) =>
-  line.filter(([ax, ay], i) => {
-    const [bx, by] = line[(i + 1) % line.length] as Point;
-    return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay);
-  }).length %
-    2 ===
-  1;
 
 describe("Western lowland gorilla", () => {
   describeSpinnerContract(GorillaSpinner, GORILLA_INFO, {
@@ -113,9 +108,7 @@ describe("Western lowland gorilla", () => {
   it("FR-003: the arm is longer than the leg, and the shoulder higher than the hip", () => {
     const { part, at } = scene("knuckle-walk");
     const long = (...joints: [string, Point][]) =>
-      joints
-        .map(([name, point]) => at(part(name), point)("rest"))
-        .reduce((sum, point, i, all) => sum + (i ? distance(point, all[i - 1] as Point) : 0), 0);
+      lengthOf(joints.map(([name, point]) => at(part(name), point)("rest")));
     const arm = long([".rs-gr-up", SHOULDER], [".rs-gr-fo", ELBOW], [".rs-gr-ha", WRIST]);
     const leg = long([".rs-gr-th", HIP], [".rs-gr-sk", KNEE], [".rs-gr-ft", ANKLE]);
     expect(arm).toBeGreaterThan(leg * 1.1);
@@ -203,9 +196,9 @@ describe("Western lowland gorilla", () => {
     const strikes = ({ palm, fingertips }: typeof near, t: number) => {
       const chest = drawn(".rs-gr-p", t);
       const chin = Math.max(...drawn(".rs-gr-h > path.rs-gr-k", t).map(([, y]) => y));
-      return [palm(t), fingertips(t)].every((p) => inside(p, chest) && p[1] > chin + 7);
+      return [palm(t), fingertips(t)].every((p) => isInside(p, chest) && p[1] > chin + 7);
     };
-    const beats = Array.from({ length: 8 }, (_, i) => 1.5 + i * 0.25);
+    const beats = range(1.5, 3.25, 0.25);
     beats.forEach((t, i) => {
       const [on, away] = i % 2 === 0 ? [near, far] : [far, near];
       expect(strikes(on, t), `beat ${i + 1}`).toBe(true);
@@ -313,7 +306,7 @@ describe("Western lowland gorilla", () => {
       const [foot, hand] = [".rs-gr-ft", ".rs-gr-ha"].map((name) =>
         pose.strokes(part(name), t).flat(),
       ) as [Point[], Point[]];
-      const gap = Math.min(...foot.map((a) => Math.min(...hand.map((b) => distance(a, b)))));
+      const gap = Math.min(...foot.map((point) => distanceTo(hand, point)));
       expect(gap, `gap at ${t}`).toBeGreaterThan(0.25);
       expect(pose.box(part(".rs-gr-ft"), t).x).toBeLessThan(pose.box(part(".rs-gr-ha"), t).left);
     }

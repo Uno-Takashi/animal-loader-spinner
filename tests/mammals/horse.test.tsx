@@ -11,6 +11,7 @@ import {
   expectPlanted,
   isInside,
   isOver,
+  middleOf,
   moments,
   poseOf,
   range,
@@ -234,9 +235,7 @@ describe("Horse", () => {
     const blades = (t: number) => graze.box(".rs-hr-bi", t);
     expect(blades(1).width).toBeLessThan(0.1);
     expect(blades(3.6).width).toBeGreaterThan(3);
-    expect(distance([blades(3.6).x, blades(3.6).y], [muzzle(3.6).x, muzzle(3.6).y])).toBeLessThan(
-      7,
-    );
+    expect(distance(middleOf(blades(3.6)), middleOf(muzzle(3.6)))).toBeLessThan(7);
     expect(blades(5).width).toBeLessThan(0.1);
   });
 

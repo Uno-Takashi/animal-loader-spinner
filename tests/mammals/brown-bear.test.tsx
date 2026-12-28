@@ -15,7 +15,9 @@ import {
   type Time,
   boxOf,
   distance,
+  distanceTo,
   isInside,
+  jointOf,
   moments,
   outline,
   poseOf,
@@ -76,11 +78,8 @@ const box = (p: Pose, part: string, t: Time, side?: Side) => p.box(one(p, part, 
 const ears = (p: Pose, t: Time) => parts(p, ".rs-bb-h > circle.rs-bb-f").map((e) => p.box(e, t));
 
 /** The point a joint turns about: t the knee, s the ankle, u the shoulder, b the hip of the trunk. */
-const joint = (p: Pose, of: "s" | "t" | "u" | "b", t: Time, side?: Side): Point => {
-  const group = parts(p, `.rs-bb-${of}`, side)[0] as Element;
-  const pivot = p.value(group, "transform-origin", t)?.split(" ").map(parseFloat);
-  return p.point(group, pivot as Point, t);
-};
+const joint = (p: Pose, of: "s" | "t" | "u" | "b", t: Time, side?: Side) =>
+  jointOf(p, parts(p, `.rs-bb-${of}`, side)[0] as Element, t);
 /** The middle of the round upper end of a thigh. */
 const hip = (p: Pose, t: Time, side?: Side): Point => {
   const thigh = one(p, THIGH, side);
@@ -216,7 +215,7 @@ describe("Brown bear", () => {
       for (const t of CYCLE) {
         const [at, back] = [p.point(e, tip, t), outline(p, one(p, TORSO), t)];
         expect(p.seen(e, "fill", t) && !isInside(at, back), `fur at ${t}`).toBe(true);
-        expect(Math.min(...back.map((b) => distance(at, b))), "short").toBeLessThan(2.5);
+        expect(distanceTo(back, at), "short").toBeLessThan(2.5);
       }
     }
     for (const part of [".rs-bb-u", ".rs-bb-e"]) {
@@ -287,7 +286,7 @@ describe("Brown bear", () => {
       const gaps = p
         .strokes(SALMON, t)
         .flat()
-        .flatMap((a) => bear.map((b) => distance(a, b)));
+        .map((point) => distanceTo(bear, point));
       expect(Math.min(...gaps), `gap at ${t}`).toBeGreaterThan(1.8);
     }
     const splashes = times((t) => p.seen(".rs-bb-dr", "stroke", t));

@@ -17,6 +17,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  scaleOf,
   spread,
   turnOf,
   maxBy,
@@ -179,9 +180,8 @@ describe("Ocellaris clownfish", () => {
     for (const time of TIMES) {
       const eye = pose.box(".rs-cl-eye", time);
       for (const arm of front) {
-        const [a, b] = pose.matrix(arm, time);
         // Half of the seam's width, and the pupil
-        const room = Math.hypot(a, b) * 3.9 + 2.8;
+        const room = scaleOf(pose.matrix(arm, time)) * 3.9 + 2.8;
         for (const [x, y] of pose.strokes(arm, time).flat())
           expect(Math.hypot(x - eye.x, y - eye.y), `at ${time}`).toBeGreaterThan(room);
       }

@@ -13,8 +13,10 @@ import {
   type Pose,
   type Time,
   boxOf,
-  distance,
+  distanceTo,
   isInside,
+  lengthOf,
+  middleOf,
   moments,
   poseOf,
   range,
@@ -98,13 +100,7 @@ describe("Reef manta ray", () => {
     expect(covered(92, 48)).toBe(true);
     expect(covered(92, 45)).toBe(false);
     const tail = pose.strokes(TAIL, "rest").flat();
-    const length = tail
-      .slice(1)
-      .reduce(
-        (sum, [x, y], i) => sum + Math.hypot(x - (tail[i]?.[0] ?? x), y - (tail[i]?.[1] ?? y)),
-        0,
-      );
-    expect(length).toBeLessThan(disc.width);
+    expect(lengthOf(tail)).toBeLessThan(disc.width);
     expect(strokeWidth(pose, TAIL, "rest")).toBeLessThan(2);
   });
 
@@ -133,12 +129,8 @@ describe("Reef manta ray", () => {
     for (const time of range(0, 2.6, 0.05)) {
       const box = pose.box(lobe, time);
       expect(Math.min(box.width, box.height), `at ${time}`).toBeGreaterThan(4);
-      const at = pose.box(eye, time);
-      const gaps = pose
-        .strokes(lobe, time)
-        .flat()
-        .map((p) => distance(p, [at.x, at.y]));
-      expect(Math.min(...gaps), `at ${time}`).toBeLessThan(5);
+      const gap = distanceTo(pose.strokes(lobe, time).flat(), middleOf(pose.box(eye, time)));
+      expect(gap, `at ${time}`).toBeLessThan(5);
     }
     const open = around(pose, RIM, 1).height;
     expect(around(pose, RIM, 1.3).height).toBeLessThan(open / 2);

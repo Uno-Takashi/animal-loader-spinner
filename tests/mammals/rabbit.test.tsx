@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { RABBIT_INFO, RabbitSpinner } from "../../src/mammals/rabbit";
 import { describeSpinnerContract } from "../contract";
 import { channels, channelSum, spinnerSetup, tokenOf } from "../helpers";
-import { type Point, type Pose, apply, moments, paintOf, poseOf, runs, turnOf } from "../pose";
+import {
+  type Point,
+  type Pose,
+  apply,
+  distance,
+  moments,
+  paintOf,
+  poseOf,
+  runs,
+  turnOf,
+} from "../pose";
 
 // The requirements in specs/039-rabbit/spec.md that can be verified from the structure and from where the parts
 // are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -243,9 +253,7 @@ describe("Rabbit", () => {
     ] as const) {
       expect(Math.abs(eye(time))).toBeLessThan(most);
       expect(farEye(time)).toBeLessThan(most);
-      expect(
-        Math.hypot(farToes(time)[0] - toes(time)[0], farToes(time)[1] - toes(time)[1]),
-      ).toBeLessThan(most);
+      expect(distance(farToes(time), toes(time))).toBeLessThan(most);
     }
   });
 

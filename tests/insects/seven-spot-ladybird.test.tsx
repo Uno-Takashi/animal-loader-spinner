@@ -16,6 +16,7 @@ import {
   pathStrokes,
   poseOf,
   range,
+  scaleOf,
   turnOf,
 } from "../pose";
 
@@ -76,10 +77,8 @@ function flight() {
   const { spread, cases, tip } = s;
   // While it stands, leaf and animal change their size alike
   const ground = s.pose.matrix(".rs-ld-go", 0)[0];
-  const nearer = (t: number) => {
-    const [a, b] = s.pose.matrix(".rs-ld-go", t);
-    return Math.hypot(a, b) / s.pose.matrix(".rs-ld-land", t)[0] / ground;
-  };
+  const nearer = (t: number) =>
+    scaleOf(s.pose.matrix(".rs-ld-go", t)) / s.pose.matrix(".rs-ld-land", t)[0] / ground;
   const opens = first(0, (t) => spread(cases[0], t) > 1);
   const unfolds = first(0, (t) => tip(t) > -0.98);
   const unfolded = first(unfolds, (t) => tip(t) > 0.99);

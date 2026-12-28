@@ -8,7 +8,17 @@ import {
 import { describeSpinnerContract } from "../contract";
 import { MONO, channels, contrast, spinnerSetup } from "../helpers";
 import * as P from "../pose";
-import { type Pose, type Time, distance, moments, paintOf, range, farthest, minBy } from "../pose";
+import {
+  type Pose,
+  type Time,
+  distance,
+  moments,
+  paintOf,
+  range,
+  farthest,
+  minBy,
+  spread,
+} from "../pose";
 
 const setup = spinnerSetup(MallardSpinner);
 const pose = (behavior: MallardBehavior, morph: MallardMorph = "drake", mono?: boolean): Pose =>
@@ -47,21 +57,17 @@ const below = (part: Part) => `.rs-md-under ${PARTS[part][0]}`;
 
 const box = (p: Pose, part: Part, t: Time) => p.box(up(part), t);
 const points = (p: Pose, part: Part, t: Time) => p.strokes(up(part), t).flat();
-const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 const expectBetween = (value: number, least: number, greatest: number, what?: string) => {
   expect(value, what).toBeGreaterThan(least);
   expect(value, what).toBeLessThan(greatest);
 };
 const topOf = (p: Pose, part: Part, t: Time) => minBy(points(p, part, t), ([, y]) => y);
 /** The point of the bill furthest from the eye. */
-const billTip = (p: Pose, t: Time) => {
-  const { x, y } = box(p, "eye", t);
-  return farthest(points(p, "bill", t), [x, y]);
-};
+const billTip = (p: Pose, t: Time) => farthest(points(p, "bill", t), P.middleOf(box(p, "eye", t)));
 /** How far a part is turned; the trunk tips forward. */
 const turn = (p: Pose, part: Part, t: Time) => P.turnOf(p.matrix(up(part), t));
 /** How much of its length a part shows: less than 1 while it is turned to one side. */
-const lengthOf = (p: Pose, part: string, t: Time) => Math.hypot(...p.own(part, t).slice(0, 2));
+const shown = (p: Pose, part: string, t: Time) => P.scaleOf(p.own(part, t));
 const when = (from: number, holds: (t: number) => boolean) =>
   range(from, from + 2, 0.02).find(holds) as number;
 /** The stretches of a cycle in which something holds. */
@@ -226,8 +232,8 @@ describe("Mallard", () => {
 
   it("FR-009: then it shakes its head, drops fly from it, and it wags its tail", () => {
     const p = pose("dabble");
-    const shake = spells(5, (t) => lengthOf(p, ".rs-md-up .rs-md-x", t) < 0.75);
-    const wag = spells(5, (t) => lengthOf(p, ".rs-md-up .rs-md-t", t) < 0.8);
+    const shake = spells(5, (t) => shown(p, ".rs-md-up .rs-md-x", t) < 0.75);
+    const wag = spells(5, (t) => shown(p, ".rs-md-up .rs-md-t", t) < 0.8);
     const [flight] = spells(5, (t) => p.opacity(".rs-md-dr", t) > 0.3);
     expect(Math.min(shake.length, wag.length), "turns and beats").toBeGreaterThan(2);
     expect(shake[0]!.from).toBeGreaterThan(3.7);
@@ -279,8 +285,8 @@ describe("Mallard", () => {
       expect(back.map(({ is }) => is)).toEqual([true, false]);
       expect(spread(moments(1).map(x))).toBeGreaterThan(12);
       for (const t of [0.1, 0.25, 0.4]) {
-        expect(lengthOf(p, up(foot), i / 2 + t), "open").toBeGreaterThan(0.85);
-        expect(lengthOf(p, up(foot), i / 2 + t + 0.45), "folded").toBeLessThan(0.65);
+        expect(shown(p, up(foot), i / 2 + t), "open").toBeGreaterThan(0.85);
+        expect(shown(p, up(foot), i / 2 + t + 0.45), "folded").toBeLessThan(0.65);
       }
       expect(Math.abs(x("rest") - x(0.36)), "rests in mid-stroke").toBeLessThan(3);
     });
@@ -293,7 +299,7 @@ describe("Mallard", () => {
     const water = P.dashesOf(p, ".rs-md-wv");
     expect(p.seen(".rs-md-wv", "stroke", 0)).toBe(true);
     expect(water.at(0.6)).toBeLessThan(water.at(0.1) - 5);
-    const beats = spells(4, (t) => lengthOf(p, ".rs-md-up .rs-md-t", t) < 0.8);
+    const beats = spells(4, (t) => shown(p, ".rs-md-up .rs-md-t", t) < 0.8);
     expect(beats.length).toBeGreaterThan(2);
     expect(beats.at(-1)!.to - beats[0]!.from).toBeLessThan(1.2);
   });

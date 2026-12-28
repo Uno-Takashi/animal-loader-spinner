@@ -10,6 +10,7 @@ import {
   boxOf,
   dashesOf,
   distance,
+  distanceTo,
   isInside,
   isOver,
   moments,
@@ -154,7 +155,7 @@ describe("Long-spine porcupinefish", () => {
         .strokes(".rs-pp-dorsal .rs-pp-fin", "rest")
         .flat()
         .filter((point) => Math.abs(reach(pose, point, "rest") - 1) < 0.1);
-      const gaps = (marks[2] as Point[]).flatMap((a) => root.map((b) => distance(a, b)));
+      const gaps = (marks[2] as Point[]).map((point) => distanceTo(root, point));
       expect(Math.min(...gaps)).toBeLessThan(4);
     }
   });
@@ -322,7 +323,7 @@ describe("Long-spine porcupinefish", () => {
       const bitten = spines.filter((point) => blotches.some((blotch) => isInside(point, blotch)));
       expect(bitten, `at ${t}`).toHaveLength(0);
       const dots = drawn(".rs-pp-dot", t).flat();
-      const gaps = spines.flatMap((point) => dots.map((dot) => distance(point, dot)));
+      const gaps = spines.map((point) => distanceTo(dots, point));
       // Half the width of a dot
       expect(Math.min(...gaps), `at ${t}`).toBeGreaterThan(1.1);
     }

@@ -11,6 +11,7 @@ import {
   apply,
   boxOf,
   distance,
+  distanceTo,
   isInside,
   isOver,
   moments,
@@ -49,7 +50,6 @@ const boxes = <T extends string[]>(p: Pose, t: Time, ...parts: T) =>
   parts.map((part) => p.box(part, t)) as { [K in keyof T]: Box };
 const width = (p: Pose, part: Target) => strokeWidth(p, part, 0);
 const light = (p: Pose, part: string) => luminance(paintOf(p, part));
-const nearest = (line: Point[], point: Point) => Math.min(...line.map((at) => distance(at, point)));
 /** Whether every shape of `parts` is painted after every one of `others`. */
 const allOver = (p: Pose, parts: string, others: string) =>
   p.all(parts).every((part) => p.all(others).every((other) => isOver(part, other)));
@@ -371,11 +371,12 @@ describe("Cow", () => {
       const shoulder = outline(flick, PATCHES, t);
       for (const eye of pair(flick, IRIS)) {
         const close = outline(flick, eye.previousElementSibling as Element, t).filter(
-          (at) => nearest(skull, at) < 0.5 && (isInside(at, shoulder) || nearest(shoulder, at) < 2),
+          (at) =>
+            distanceTo(skull, at) < 0.5 && (isInside(at, shoulder) || distanceTo(shoulder, at) < 2),
         );
         expect(close.length, `points of a cheek at ${t}`).toBeGreaterThan(0);
         for (const at of close)
-          expect(nearest(hem, at), `at ${t}`).toBeLessThan(width(flick, HEM) / 2 - 0.2);
+          expect(distanceTo(hem, at), `at ${t}`).toBeLessThan(width(flick, HEM) / 2 - 0.2);
       }
     }
 
