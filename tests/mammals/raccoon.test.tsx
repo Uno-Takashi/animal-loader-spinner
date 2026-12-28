@@ -13,6 +13,7 @@ import {
   isInside,
   isOver,
   maxBy,
+  middleOf,
   moments,
   outline,
   painter,
@@ -42,7 +43,6 @@ const TRUNK = { feel: ".rs-rc-bo > .rs-rc-f", descend: ".rs-rc-bd > .rs-rc-f" };
 
 const x = (p: Point) => p[0];
 const y = (p: Point) => p[1];
-const middle = (points: Point[]): Point => [boxOf(points).x, boxOf(points).y];
 const gap = (some: Point[], others: Point[]) =>
   Math.min(...some.flatMap((p) => others.map((q) => distance(p, q))));
 /** How much of an outline lies in another one, from 0 to 1. */
@@ -184,8 +184,8 @@ describe("Raccoon", () => {
     const covers = [...fur, ...feet].filter((part) => isOver(part, tip));
     for (const t of TIMES) {
       const end = outline(pose, tip, t);
-      const bands = pale.map((band) => middle(outline(pose, band, t)));
-      const rings = bands.map((band, i) => middle([band, bands[i + 1] ?? middle(end)]));
+      const bands = pale.map((band) => middleOf(outline(pose, band, t)));
+      const rings = bands.map((band, i) => middleOf([band, bands[i + 1] ?? middleOf(end)]));
       const seen = (spots: Point[]) =>
         spots.filter((p) => !covers.some((part) => isInside(p, outline(pose, part, t)))).length;
       expect(seen(rings), `${t}`).toBeGreaterThanOrEqual(5);
@@ -226,7 +226,7 @@ describe("Raccoon", () => {
         const line = outline(pose, arm, t);
         const { top } = boxOf(line);
         const upper = line.filter((p) => y(p) > top + 6 && y(p) < top + 16);
-        expect(isInside(middle(upper), trunk(t)), `${t}`).toBe(true);
+        expect(isInside(middleOf(upper), trunk(t)), `${t}`).toBe(true);
       }
     const [water] = pose.all(".rs-rc-wa") as [Element];
     for (const hand of pair(FINGERS)) expect(isOver(hand, water)).toBe(true);
@@ -275,9 +275,9 @@ describe("Raccoon", () => {
     expect(isOver(find, under) && isOver(over, find)).toBe(true);
     for (const t of TIMES) {
       const shell = outline(pose, find, t);
-      expect(share(middle(shell)), `${t}`).toBeLessThan(1);
-      expect(x(middle(shell)), `${t}`).toBeGreaterThan(x(left.root(t)) - 3);
-      expect(x(middle(shell)), `${t}`).toBeLessThan(x(right.root(t)));
+      expect(share(middleOf(shell)), `${t}`).toBeLessThan(1);
+      expect(x(middleOf(shell)), `${t}`).toBeGreaterThan(x(left.root(t)) - 3);
+      expect(x(middleOf(shell)), `${t}`).toBeLessThan(x(right.root(t)));
       const free = shell.filter((p) => gap([p], pose.strokes(over, t).flat()) > 3);
       expect(free.length / shell.length, `${t}`).toBeGreaterThan(0.25);
       // In touch with both hands while they rub
@@ -315,8 +315,8 @@ describe("Raccoon", () => {
     for (const t of ["rest" as const, ...fine])
       expect(pose.seen(lids, "stroke", t), `${t}`).toBe(!isOpen(t));
     const shut = phases[1]?.from as number;
-    const eyes = irises.map((iris) => middle(outline(pose, iris, shut)));
-    const lines = pose.strokes(lids, shut).map(middle);
+    const eyes = irises.map((iris) => middleOf(outline(pose, iris, shut)));
+    const lines = pose.strokes(lids, shut).map(middleOf);
     expect(lines).toHaveLength(2);
     for (const [i, lid] of lines.entries()) expect(distance(lid, eyes[i] as Point)).toBeLessThan(3);
   });

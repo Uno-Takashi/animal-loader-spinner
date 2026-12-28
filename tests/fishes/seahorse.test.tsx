@@ -12,8 +12,10 @@ import {
   type Pose,
   type Time,
   distance,
+  distanceTo,
   isInside,
   isOver,
+  middleOf,
   moments,
   outline,
   poseOf,
@@ -227,13 +229,11 @@ describe("Common seahorse", () => {
 
   it("FR-010: a line parts the dorsal fin from the back, and the tail from the blade on both sides", () => {
     const pose = scene("hold");
-    const gap = (p: Point, part: Element | string) =>
-      Math.min(...outline(pose, part, "rest").map((q) => distance(p, q)));
+    const gap = (p: Point, part: Element | string) => distanceTo(outline(pose, part, "rest"), p);
     const root = pose.strokes(".rs-sh-k > .rs-sh-seam", "rest").flat();
     for (const p of root) expect(gap(p, TRUNK)).toBeLessThan(2);
     expect(spread(root.map(([, y]) => y))).toBeGreaterThan(12);
-    const middle = ([[ax, ay], [bx, by]]: [Point, Point]): Point => [(ax + bx) / 2, (ay + by) / 2];
-    const middles = lines(pose, ".rs-sh-sway > .rs-sh-seam").map(middle);
+    const middles = lines(pose, ".rs-sh-sway > .rs-sh-seam").map(middleOf);
     const [behind, blade, front] = crossing(pose);
     for (const over of [blade, front]) {
       const under = outline(pose, over === blade ? behind : blade, "rest");

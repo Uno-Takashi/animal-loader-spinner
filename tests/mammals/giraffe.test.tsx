@@ -6,6 +6,7 @@ import {
   type Point,
   boxOf,
   distance,
+  distanceTo,
   isInside,
   isOver,
   moments,
@@ -13,6 +14,7 @@ import {
   poseOf,
   range,
   runs,
+  scaleOf,
   strokeWidth,
   strokesOf,
   turnOf,
@@ -95,8 +97,7 @@ describe("Giraffe", () => {
       expect(back, part).toBeLessThan(boxOf(strokesOf(neck).flat()).left);
       // The back edge begins on that of the piece below
       const joint = pose.point(part, [back, 0], 0);
-      if (lower.length > 0)
-        expect(Math.min(...lower.map((point) => distance(point, joint))), part).toBeLessThan(1);
+      if (lower.length > 0) expect(distanceTo(lower, joint), part).toBeLessThan(1);
       lower = pose.strokes(mane, 0).flat();
     }
   });
@@ -153,10 +154,7 @@ describe("Giraffe", () => {
   it("FR-006: the sprig leaves the twig where the tongue holds it, goes between the jaws and is drawn in", () => {
     const pose = poseIn("browse");
     const [onTwig, held] = [".rs-gc-s .rs-gc-le", ".rs-gc-q .rs-gc-le"] as const;
-    const size = (part: string) => (time: number) => {
-      const m = pose.matrix(part, time);
-      return Math.hypot(m[0], m[1]);
-    };
+    const size = (part: string) => (time: number) => scaleOf(pose.matrix(part, time));
     const picked = TIMES.find((time) => size(held)(time) > 0.5) as number;
     // The same sprig at the same place: seen on the twig just before, held by the tongue just after
     for (const end of [

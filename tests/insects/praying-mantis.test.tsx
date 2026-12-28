@@ -7,8 +7,10 @@ import {
   type Time,
   boxOf,
   distance,
+  farthest,
   isInside,
   isOver,
+  middleOf,
   moments,
   poseOf,
   runs,
@@ -44,10 +46,8 @@ function scene(behavior: "peer" | "threat", more: Parameters<typeof setup>[0] = 
     claws,
     headShape,
     /** The middle between the eyes. */
-    face: (time: Time): Point => {
-      const { x, y } = boxOf(pair(".rs-mn-pu").flatMap((eye) => pose.strokes(eye, time).flat()));
-      return [x, y];
-    },
+    face: (time: Time) =>
+      middleOf(pair(".rs-mn-pu").flatMap((eye) => pose.strokes(eye, time).flat())),
     /** The far end of a femur, where the claw is hinged: the highest point of the foreleg. */
     wrist: (i: 0 | 1, time: Time): Point =>
       minBy(pose.strokes(femora[i], time).flat(), ([, y]) => y),
@@ -212,10 +212,7 @@ describe("European mantis", () => {
         const [wrist, elbow] = [s.wrist(i, t), s.pose.box(s.coxae[i], t).bottom];
         expect(wrist[1]).toBeLessThan(elbow - 15);
         // The point of the claw: below its hinge, high over the elbow, and clear of the femur on the inner side
-        const tip = s.pose
-          .strokes(s.claws[i], t)
-          .flat()
-          .reduce((far, p) => (distance(p, wrist) > distance(far, wrist) ? p : far), wrist);
+        const tip = farthest(s.pose.strokes(s.claws[i], t).flat(), wrist);
         expect(tip[1]).toBeGreaterThan(wrist[1]);
         expect(tip[1]).toBeLessThan(elbow - 10);
         const femur = s.pose.box(s.femora[i].children[0] as Element, t);

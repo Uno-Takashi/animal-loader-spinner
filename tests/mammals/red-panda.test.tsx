@@ -9,6 +9,7 @@ import {
   dashesOf,
   distance,
   expectPlanted,
+  isOver,
   moments,
   paintOf,
   poseOf,
@@ -306,15 +307,9 @@ describe("Red panda", () => {
     // The tail hangs off to the side
     expect(tail(0)[1]).toBeGreaterThan(bottom);
     // Far legs and tail behind the branch, near legs in front of it
-    const order = (part: Element | undefined) =>
-      (bough?.compareDocumentPosition(part as Element) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING;
-    expect(all(".rs-rp-th,.rs-rp-up").map((leg) => Boolean(order(leg)))).toEqual([
-      false,
-      false,
-      true,
-      true,
-    ]);
-    expect(all(".rs-rp-pale").some(order)).toBe(false);
+    const inFront = (part: Element) => isOver(part, bough as Element);
+    expect(all(".rs-rp-th,.rs-rp-up").map(inFront)).toEqual([false, false, true, true]);
+    expect(all(".rs-rp-pale").some(inFront)).toBe(false);
     for (const lash of all(".rs-rp-lash")) expect(pose.opacity(lash, 0)).toBe(1);
     for (const eye of all(".rs-rp-eye")) expect(pose.opacity(eye, 0)).toBe(0);
   });

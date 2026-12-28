@@ -11,7 +11,9 @@ import {
   type Point,
   type Time,
   distance,
+  distanceTo,
   isOver,
+  middleOf,
   moments,
   poseOf,
   runs,
@@ -182,7 +184,7 @@ describe("Koala", () => {
     const size = (t: Time) => Math.hypot(pose.box(BITE, t).width, pose.box(BITE, t).height);
     const lips = pose.box(".rs-ko-mouth", 0);
     const twin = pose.strokes(HELD, 0).flat();
-    expect(Math.min(...twin.map((p) => distance(p, [lips.x, lips.y])))).toBeLessThan(4);
+    expect(distanceTo(twin, middleOf(lips))).toBeLessThan(4);
     // The mouth is open only while the twig comes up.
     const gape = at.filter((t) => pose.box(".rs-ko-mouth", t).height > 2);
     expect(gape.length).toBeGreaterThan(3);

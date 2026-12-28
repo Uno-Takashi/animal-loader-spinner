@@ -17,6 +17,9 @@ import {
   expectPlanted,
   isInside,
   isOver,
+  jointOf,
+  lengthOf,
+  middleOf,
   moments,
   outline,
   paintOf,
@@ -59,9 +62,6 @@ const BEAK = ".rs-os-ruff + .rs-os-root .rs-os-bill";
 /** The left and the right wing of the picture. */
 const WINGS = [".rs-os-left > .rs-os-arm", ".rs-os-front > .rs-os-arm"] as const;
 
-const middle = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-const lengthOf = (line: Point[]) =>
-  line.slice(1).reduce((sum, point, i) => sum + distance(point, line[i]!), 0);
 /** How long the head is with its bill. */
 const headOf = (p: Pose, skull: string, bill: string) =>
   boxOf([...p.strokes(skull, 0), ...p.strokes(bill, 0)].flat()).width;
@@ -80,8 +80,7 @@ function jointsOf(p: Pose, leg: Leg, t: Time) {
   const [inner, outer] = [line("toe"), line("foot > .rs-os-outer")];
   const drawn = strokesOf(p.all(`.rs-os-${leg} .rs-os-skin`)[0])[0]!;
   const [a, b] = line("skin").filter((_, i) => drawn[i]![1] === boxOf(drawn).bottom);
-  const origin = p.value(`.rs-os-${leg} .rs-os-leg`, "transform-origin", t)!.split(" ");
-  const [knee, shin] = [origin.map(Number.parseFloat) as Point, middle(a!, b!)];
+  const [knee, shin] = [jointOf(p, `.rs-os-${leg} .rs-os-leg`, t), middleOf([a!, b!])];
   const [ankle, ball, tip] = [shank[0]!, shank.at(-1)!, inner.at(-1)!];
   return { knee, shin, ankle, ball, inner, outer, tip, nail: line("nail") };
 }
@@ -111,7 +110,7 @@ describe("Common ostrich", () => {
     const side = strokesOf(p.all(BARE)[0], 64)[0]!;
     const pairs = side.slice(0, 65).map((point, i) => [point, side[129 - i]!] as const);
     const [chin, ring] = [p.box(SKULL, "rest").bottom, p.painted(RING, "rest")!.top];
-    const line = pairs.map(([a, b]) => middle(a, b));
+    const line = pairs.map(([a, b]) => middleOf([a, b]));
     const bare = lengthOf(line.filter(([, y]) => y > chin && y < ring));
     expect(bare).toBeGreaterThan(1.3 * headOf(p, SKULL, BILL));
     const thick = pairs.reduce((sum, [a, b]) => sum + distance(a, b), 0) / pairs.length;

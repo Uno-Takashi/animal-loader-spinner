@@ -8,9 +8,11 @@ import {
   type Time,
   boxOf,
   distance,
+  distanceTo,
   farthest,
   isInside,
   isOver,
+  jointOf,
   maxBy,
   minBy,
   moments,
@@ -57,9 +59,6 @@ const BIRDS = [
 ] as const;
 const FEET = "path.rs-pu-foot:not(.rs-pu-hem *)";
 
-/** Where a part turns, by its `transform-origin`. */
-const joint = (p: Pose, part: string, t: Time) =>
-  p.point(part, p.value(part, "transform-origin", 0)!.split(" ").map(parseFloat) as Point, t);
 /** Shoulder and tip of a wing. */
 const wing = (arm: string, t: Time) => ({
   root: FLIGHT.point(arm, [0, 0], t),
@@ -192,7 +191,7 @@ describe("Atlantic puffin", () => {
     (_, behavior, bird, t) => {
       const p = poseOf(setup({ behavior }).frame);
       const [from, to] = [
-        joint(p, `${bird} .rs-pu-k:has(> .rs-pu-bill):not(.rs-pu-hem *)`, t),
+        jointOf(p, `${bird} .rs-pu-k:has(> .rs-pu-bill):not(.rs-pu-hem *)`, t),
         tip(p, bird, t),
       ];
       const long = distance(from, to);
@@ -278,7 +277,9 @@ describe("Atlantic puffin", () => {
   it("FR-005: the left bird leans forward, lower, and moves first; the right one answers", () => {
     const lean = (bird: string, t: Time) =>
       90 -
-      Math.abs(90 - Math.abs(slopeOf(joint(PAIR, bird, t), joint(PAIR, `${bird} > .rs-pu-n`, t))));
+      Math.abs(
+        90 - Math.abs(slopeOf(jointOf(PAIR, bird, t), jointOf(PAIR, `${bird} > .rs-pu-n`, t))),
+      );
     for (const t of ALWAYS) {
       expect(lean(LEFT, t)).toBeLessThan(lean(RIGHT, t) - 8);
       expect(PAIR.box(skull(LEFT), t).top).toBeGreaterThan(PAIR.box(skull(RIGHT), t).top + 1);
@@ -322,7 +323,7 @@ describe("Atlantic puffin", () => {
     const tail = minBy(outline(FLIGHT, `${FLYER} > .rs-pu-belly + .rs-pu-body`, 0), ([x]) => x);
     expect(distance([foot.left, foot.top], tail)).toBeLessThan(8);
     expect(foot.y).toBeGreaterThan(tail[1]);
-    const face = joint(FLIGHT, `${FLYER} .rs-pu-k:has(> .rs-pu-bill):not(.rs-pu-hem *)`, 0);
+    const face = jointOf(FLIGHT, `${FLYER} .rs-pu-k:has(> .rs-pu-bill):not(.rs-pu-hem *)`, 0);
     expect(slopeOf(face, tip(FLIGHT, FLYER, 0))).toBeLessThan(25);
     // The wings nearly touch the water, and leave the white flank in sight
     const low = (t: Time) => Math.max(wing(NEAR, t).end[1], wing(FAR, t).end[1]);
@@ -410,8 +411,7 @@ describe("Atlantic puffin", () => {
         const rim = inColor.all(`${bird} .rs-pu-hem .rs-pu-bill`)[0]!;
         expect(isOver(rim, inColor.all(behind)[0]!) && strokeWidth(inColor, rim, t) > 2).toBe(true);
         const edge = outline(p, own, t);
-        for (const point of outline(p, line, t))
-          expect(Math.min(...edge.map((q) => distance(q, point)))).toBeLessThan(1.2);
+        for (const point of outline(p, line, t)) expect(distanceTo(edge, point)).toBeLessThan(1.2);
       }
       expect(FLIGHT.value(".rs-pu-hem .rs-pu-gap", "stroke", 0), "no second outline").toBe("none");
       const seam = ".rs-pu-near .rs-pu-arm > path";

@@ -6,9 +6,13 @@ import {
   type Point,
   apply,
   dashesOf,
+  distance,
   expectPlanted,
+  lengthOf,
+  moments,
   paintOf,
   poseOf,
+  scaleOf,
   spread,
   slopeOf,
 } from "../pose";
@@ -60,7 +64,7 @@ function body(behavior: Behavior) {
     tail: (share: number) => {
       const places = links.map((link) => pose.matrix(link, share * seconds));
       return [
-        ...places.map((m) => ({ center: apply(m, [0, 0]), radius: 7 * Math.hypot(m[0], m[1]) })),
+        ...places.map((m) => ({ center: apply(m, [0, 0]), radius: 7 * scaleOf(m) })),
         { center: apply(places.at(-1) as (typeof places)[0], [8.5, 0]), radius: 0 },
       ];
     },
@@ -69,7 +73,7 @@ function body(behavior: Behavior) {
   };
 }
 
-const SHARES = Array.from({ length: 100 }, (_, i) => i / 100);
+const SHARES = moments(1, 0.01);
 const between = (from: number, to: number) => SHARES.filter((t) => t >= from && t <= to);
 /** The size of the figure in the frame. */
 const SCALE = 0.89;
@@ -122,27 +126,11 @@ describe("Red kangaroo", () => {
   it("FR-003: the tail is about three quarters of head and body, and tapers", () => {
     const { tail, at, muzzle } = body("forearm-lick");
     const points = tail(0);
-    const length = points
-      .slice(1)
-      .reduce(
-        (sum, { center }, i) =>
-          sum +
-          Math.hypot(
-            x(center) - x((points[i] as (typeof points)[0]).center),
-            y(center) - y((points[i] as (typeof points)[0]).center),
-          ),
-        0,
-      );
+    const length = lengthOf(points.map(({ center }) => center));
     const shoulder = at(".rs-rk-k", [57, 38])(0);
     const nape = at(".rs-rk-n", [63, 26])(0);
     const rump = at(".rs-rk-k", [39, 69])(0);
-    const spine = [rump, shoulder, nape, muzzle(0)];
-    const headAndBody = spine
-      .slice(1)
-      .reduce(
-        (sum, p, i) => sum + Math.hypot(x(p) - x(spine[i] as Point), y(p) - y(spine[i] as Point)),
-        0,
-      );
+    const headAndBody = lengthOf([rump, shoulder, nape, muzzle(0)]);
     expect(length / headAndBody).toBeGreaterThan(0.6);
     expect(length / headAndBody).toBeLessThan(0.8);
     for (const [i, { radius }] of points.slice(1, 8).entries())
@@ -260,15 +248,11 @@ describe("Red kangaroo", () => {
         ["d", "n", [63, 26]],
       ] as [string, string, Point][]) {
         const [a, b] = [at(`.rs-rk-${part}`, point), at(`.rs-rk-${before}`, point)];
-        for (const t of SHARES)
-          expect(Math.hypot(x(a(t)) - x(b(t)), y(a(t)) - y(b(t))), `${part} at ${t}`).toBeLessThan(
-            0.3,
-          );
+        for (const t of SHARES) expect(distance(a(t), b(t)), `${part} at ${t}`).toBeLessThan(0.3);
       }
       for (const t of SHARES) {
         const [h, k, a, b] = [hip(t), knee(t), ankle(t), ball(t)];
-        const gap = Math.hypot(x(thigh(t)) - x(h), y(thigh(t)) - y(h));
-        expect(gap, `${behavior}: hip at ${t}`).toBeLessThan(3);
+        expect(distance(thigh(t), h), `${behavior}: hip at ${t}`).toBeLessThan(3);
         // The knee lies in front of the line from the ankle to the hip, the ankle behind the one from
         // the ball of the foot to the knee
         const side = (p: Point, q: Point, r: Point) =>
@@ -363,8 +347,7 @@ describe("Red kangaroo", () => {
       const tip = (t: number) => tail(t).at(-1)?.center as Point;
       for (const [name, point] of Object.entries({ ball, palm, muzzle, knee, tip }))
         for (const t of SHARES) {
-          const [a, b] = [point(t), point((t + 0.01) % 1)];
-          const step = Math.hypot(x(a) - x(b), y(a) - y(b));
+          const step = distance(point(t), point((t + 0.01) % 1));
           expect(step, `${behavior}: ${name} at ${t}`).toBeLessThan(3.2);
         }
     }

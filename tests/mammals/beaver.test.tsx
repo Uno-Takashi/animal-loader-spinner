@@ -8,14 +8,18 @@ import {
   type Time,
   boxOf,
   dashesOf,
+  dense,
   distance,
   expectPlanted,
+  gapBetween,
   isInside,
   isOver,
   maxBy,
+  middleOf,
   minBy,
   moments,
   outline,
+  overhang,
   paintOf,
   painter,
   poseOf,
@@ -54,25 +58,6 @@ const BITES = [0, 1, 2];
 
 const x = (p: Point) => p[0];
 const y = (p: Point) => p[1];
-/** An outline with points along its straight sides too, where the path has only its corners. */
-const dense = (points: Point[]): Point[] =>
-  points.flatMap((p, i) => {
-    const q = points[(i + 1) % points.length] as Point;
-    const count = Math.max(1, Math.ceil(distance(p, q)));
-    return range(0, count - 1).map((k): Point => [
-      x(p) + ((x(q) - x(p)) * k) / count,
-      y(p) + ((y(q) - y(p)) * k) / count,
-    ]);
-  });
-/** How near two outlines come to each other; 0 if one reaches into the other. */
-function gap(one: Point[], other: Point[]): number {
-  const [a, b] = [dense(one), dense(other)];
-  if (a.some((p) => isInside(p, b)) || b.some((p) => isInside(p, a))) return 0;
-  return Math.min(...a.map((p) => Math.min(...b.map((q) => distance(p, q)))));
-}
-
-/** How far one outline reaches out of another. */
-const reach = (one: Point[], other: Point[]) => Math.max(...one.map((p) => gap([p], other)));
 /** Where an outline comes back between two fingers or toes, on its right half. */
 const valleys = (line: Point[]) =>
   line.filter(
@@ -97,7 +82,7 @@ function watch(behavior: "gnaw" | "carry") {
     /** The middle of the cutting edge, the end of the teeth away from the head. */
     edge: (t: Time): Point => {
       const [, a, b] = line(TEETH)(t) as [Point, Point, Point];
-      return [(x(a) + x(b)) / 2, (y(a) + y(b)) / 2];
+      return middleOf([a, b]);
     },
     /** The upper edge of the line of the ground. */
     ground: boxOf(line(GROUND)("rest")).y - strokeWidth(pose, GROUND, "rest") / 2,
@@ -124,7 +109,7 @@ describe("North American beaver", () => {
         expect(trunk.height / trunk.width, `${t}`).toBeGreaterThan(1);
         expect(trunk.height / trunk.width, `${t}`).toBeLessThan(1.5);
         expect(head.top, `${t}`).toBeLessThan(trunk.top - 4);
-        expect(gap(skull(t), body(t)), `${t}`).toBe(0);
+        expect(gapBetween(skull(t), body(t)), `${t}`).toBe(0);
         expect(head.x).toBeGreaterThan(trunk.x + 8);
         expect(boxOf(tail(t)).left, `${t}`).toBeLessThan(trunk.left - 12);
       }
@@ -158,7 +143,7 @@ describe("North American beaver", () => {
         expect(pose.box(EYE, t).x - pose.box(EAR, t).x, `${t}`).toBeGreaterThan(8);
         expect(boxOf(skull(t)).right - pose.box(NOSE, t).right).toBeLessThan(4);
         // The far ear is a bump on the outline of the head
-        expect(reach(outline(pose, FAR_EAR, t), skull(t)), `${t}`).toBeGreaterThan(1.5);
+        expect(overhang(outline(pose, FAR_EAR, t), skull(t)), `${t}`).toBeGreaterThan(1.5);
       }
     }
     const paint = painter(setup().frame);
@@ -168,15 +153,15 @@ describe("North American beaver", () => {
   it("FR-002: a pair of narrow orange incisors below the nose, always seen in `gnaw`, hidden in `carry`", () => {
     const { pose, skull, teeth, times } = watch("gnaw");
     const [tooth, cleft] = pose.strokes(TEETH, "rest") as [Point[], Point[]];
-    for (const p of cleft) expect(gap([p], tooth)).toBeLessThan(0.6);
+    for (const p of cleft) expect(gapBetween([p], tooth)).toBeLessThan(0.6);
     expect(Math.abs(boxOf(cleft).y - boxOf(tooth).y)).toBeLessThan(0.8);
     for (const t of times) {
       expect(pose.seen(TEETH, "fill", t)).toBe(true);
-      expect(reach(teeth(t), skull(t)), `${t}`).toBeGreaterThan(3);
-      expect(reach(teeth(t), skull(t)), `${t}`).toBeLessThan(6);
+      expect(overhang(teeth(t), skull(t)), `${t}`).toBeGreaterThan(3);
+      expect(overhang(teeth(t), skull(t)), `${t}`).toBeLessThan(6);
       expect(boxOf(teeth(t)).height).toBeLessThan(0.3 * boxOf(skull(t)).height);
       expect(pose.box(NOSE, t).y, `${t}`).toBeLessThan(boxOf(teeth(t)).y - 5);
-      expect(gap(teeth(t), skull(t)), `${t}`).toBe(0);
+      expect(gapBetween(teeth(t), skull(t)), `${t}`).toBe(0);
     }
     const [r, g, b] = channels(paintOf(pose, TEETH));
     expect(Math.min(r - g, g - b)).toBeGreaterThan(60);
@@ -281,7 +266,8 @@ describe("North American beaver", () => {
       expect(back).toBeGreaterThan(3);
       expect(back).toBeLessThan(7);
     }
-    for (const t of range(0, 2.36, 0.04)) expect(gap(teeth(t), wood), `${t}`).toBeLessThan(1.5);
+    for (const t of range(0, 2.36, 0.04))
+      expect(gapBetween(teeth(t), wood), `${t}`).toBeLessThan(1.5);
   });
 
   it("FR-008: the head tears back and up with a chip that stays in the teeth, then falls straight down", () => {
@@ -301,8 +287,9 @@ describe("North American beaver", () => {
       expect([skull(from), teeth(from), wood].some((part) => isInside(p, part))).toBe(true);
     const release = 3.2;
     expect(release).toBeGreaterThan(back + 0.4);
-    for (const t of range(from, release, 0.04)) expect(gap(chip(t), teeth(t)), `${t}`).toBe(0);
-    expect(gap(chip(3.44), teeth(3.44))).toBeGreaterThan(2);
+    for (const t of range(from, release, 0.04))
+      expect(gapBetween(chip(t), teeth(t)), `${t}`).toBe(0);
+    expect(gapBetween(chip(3.44), teeth(3.44))).toBeGreaterThan(2);
     const fall = range(release, to, 0.04).map((t) => boxOf(chip(t)));
     fall.slice(1).forEach(({ y: v }, i) => expect(v).toBeGreaterThan(fall[i]?.y as number));
     expect(spread(fall.map((box) => box.y))).toBeGreaterThan(45);
@@ -377,8 +364,8 @@ describe("North American beaver", () => {
       const leg = foot.parentElement?.querySelector(".rs-bv-f") as Element;
       for (const t of times) {
         for (const part of [leg, foot]) expect(pose.seen(part, "fill", t)).toBe(true);
-        expect(gap(outline(pose, leg, t), body(t)), `${t}`).toBe(0);
-        expect(gap(outline(pose, leg, t), outline(pose, foot, t)), `${t}`).toBe(0);
+        expect(gapBetween(outline(pose, leg, t), body(t)), `${t}`).toBe(0);
+        expect(gapBetween(outline(pose, leg, t), outline(pose, foot, t)), `${t}`).toBe(0);
       }
       expect(pose.box(foot, "rest").top).toBeGreaterThan(boxOf(body("rest")).bottom);
       expect(ground - pose.box(foot, "rest").bottom).toBeLessThan(2);
@@ -391,8 +378,8 @@ describe("North American beaver", () => {
     const [gnaw, { pose, skull, paw, times }] = both();
     for (const t of times) {
       const lump = outline(pose, LOAD, t);
-      expect(gap(lump, skull(t)), `${t}`).toBe(0);
-      expect(gap(lump, paw(t))).toBe(0);
+      expect(gapBetween(lump, skull(t)), `${t}`).toBe(0);
+      expect(gapBetween(lump, paw(t))).toBe(0);
       expect(boxOf(lump).right).toBeGreaterThan(boxOf(skull(t)).right + 5);
       expect(boxOf(lump).y).toBeGreaterThan(boxOf(skull(t)).y + 5);
       for (const part of [LOAD, LEAVES]) expect(pose.seen(part, "fill", t), part).toBe(true);
@@ -407,12 +394,13 @@ describe("North American beaver", () => {
     expect(out.filter((p) => y(p) < boxOf(lump).top - 5).length).toBeGreaterThanOrEqual(2);
     expect(out.some((p) => x(p) > boxOf(lump).right + 2)).toBe(true);
     expect(out.some((p) => y(p) > boxOf(lump).bottom + 2)).toBe(true);
-    for (const stick of sticks) expect(gap(stick, lump)).toBe(0);
+    for (const stick of sticks) expect(gapBetween(stick, lump)).toBe(0);
     const leaves = pose.strokes(LEAVES, "rest");
     expect(leaves).toHaveLength(2);
-    for (const leaf of leaves) expect(Math.min(...ends.map((p) => gap([p], leaf)))).toBeLessThan(2);
+    for (const leaf of leaves)
+      expect(Math.min(...ends.map((p) => gapBetween([p], leaf)))).toBeLessThan(2);
     for (const root of pose.strokes(ROOTS, "rest")) {
-      expect(gap(root, lump)).toBe(0);
+      expect(gapBetween(root, lump)).toBe(0);
       expect(boxOf(root).bottom).toBeGreaterThan(boxOf(lump).bottom + 2);
     }
     for (const { id } of BEAVER_INFO.morphs) {
@@ -433,7 +421,7 @@ describe("North American beaver", () => {
       const [low, box] = [maxBy(tail(t), y), boxOf(tail(t))];
       expect(Math.abs(ground - y(low)), `${t}`).toBeLessThan(1.5);
       expect(x(low), `${t}`).toBeLessThan(box.left + box.width / 3);
-      expect(gap(tail(t), body(t))).toBe(0);
+      expect(gapBetween(tail(t), body(t))).toBe(0);
     }
   });
 

@@ -3,7 +3,7 @@ import { JAPANESE_MAMUSHI_INFO, JapaneseMamushiSpinner } from "../../src/reptile
 import type { JapaneseMamushiMorph } from "../../src/reptiles/japanese-mamushi";
 import { describeSpinnerContract } from "../contract";
 import { MONO, channelSum, channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { paintOf, painter, poseOf } from "../pose";
+import { distance, paintOf, painter, poseOf } from "../pose";
 
 // The requirements in specs/028-japanese-mamushi/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -119,7 +119,7 @@ describe("Japanese mamushi", () => {
       const at = (i: number) => points(outline).at(i) ?? [Number.NaN, Number.NaN];
       const jaw = at(8)[1] - at(3)[1];
       const snout = at(7)[1] - at(4)[1];
-      const neck = Math.hypot(at(0)[0] - at(-1)[0], at(0)[1] - at(-1)[1]);
+      const neck = distance(at(0), at(-1));
       expect(jaw / neck).toBeGreaterThanOrEqual(1.5);
       expect(snout).toBeLessThan(jaw / 2);
       // One closed shape: the mouth is closed

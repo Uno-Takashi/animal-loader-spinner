@@ -17,6 +17,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  scaleOf,
   spread,
   strokesOf,
   turnOf,
@@ -228,9 +229,7 @@ describe("Western honey bee", () => {
     expect(spread(worked)).toBeGreaterThan(8);
     const down = (leg: string) => {
       const [part] = pose.all(leg);
-      return moments(1.5, 0.01).find(
-        (t) => Math.hypot(...pose.own(part as Element, t).slice(0, 2)) > 0.999,
-      );
+      return moments(1.5, 0.01).find((t) => scaleOf(pose.own(part as Element, t)) > 0.999);
     };
     expect(down(".rs-hy-c")).toBeLessThan((down(".rs-hy-a") ?? 0) - 0.05);
     expect(down(".rs-hy-c")).toBeLessThan((down(".rs-hy-b") ?? 0) - 0.05);

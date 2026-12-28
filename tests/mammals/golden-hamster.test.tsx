@@ -15,6 +15,7 @@ import {
   pathStrokes,
   poseOf,
   runs,
+  scaleOf,
   spread,
   strokeWidth,
   strokesOf,
@@ -61,7 +62,7 @@ function runner() {
       joint: (time: Time) => pose.point(leg, heel ? [38, 69] : [59.5, 70], time),
       /** How far the foot is turned around the hub. */
       turn: (time: Time) => turnOf(own(foot, time)),
-      stands: (time: Time) => Math.hypot(own(foot, time)[0], own(foot, time)[1]) > 0.9999,
+      stands: (time: Time) => scaleOf(own(foot, time)) > 0.9999,
       /** How far the sole is from the hub. */
       reach: (time: Time) =>
         Math.max(

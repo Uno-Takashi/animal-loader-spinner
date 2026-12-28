@@ -12,7 +12,9 @@ import {
   type Pose,
   type Time,
   boxOf,
+  dense,
   distance,
+  distanceTo,
   isInside,
   isOver,
   moments,
@@ -57,21 +59,9 @@ const pair = (p: Pose, selector: string) => {
   expect(both).toHaveLength(2);
   return both as [Element, Element];
 };
-/** Points along a straight line, which has only its two ends in `strokes`. */
-const along = ([a, b]: Point[]): Point[] =>
-  range(0, 1, 0.05).map((k) => [
-    (a?.[0] ?? 0) * (1 - k) + (b?.[0] ?? 0) * k,
-    (a?.[1] ?? 0) * (1 - k) + (b?.[1] ?? 0) * k,
-  ]);
-const nearest = (points: Point[], to: Point) =>
-  Math.min(...points.map((point) => distance(point, to)));
 /** Where the root of the wings is, and which way the head points: 0 is up, 90 to the right. */
 const place = (p: Pose, t: Time) => p.point(".rs-df-bank", [0, 0], t);
 const heading = (p: Pose, t: Time) => turnOf(p.matrix(".rs-df-yaw", t));
-const middle = (p: Pose, part: Element, t: Time): Point => {
-  const { x, y } = p.box(part, t);
-  return [x, y];
-};
 /** The foot of a foreleg: the free end of its shin. */
 const foot = (p: Pose, shin: Element, t: Time) => p.point(shin, [1.2, -26.5], t);
 const shins = (p: Pose) => pair(p, ".rs-df-shin path");
@@ -198,11 +188,11 @@ describe("Emperor dragonfly", () => {
     for (const t of [0, 1.7, 1.8, 3.8])
       bands.slice(1).forEach((band, i) => {
         // What the next piece leaves of the band before it, and where the next band starts
-        const before = along(p.strokes(bands[i] as Element, t)[0] as Point[]);
+        const before = dense(p.strokes(bands[i] as Element, t)[0] as Point[]);
         const next = p.strokes(pieces[i + 1] as Element, t)[0] as Point[];
         const start = p.strokes(band, t)[0]?.[0] as Point;
         expect(before.some((point) => isInside(point, next))).toBe(true);
-        expect(nearest(before, start)).toBeLessThan(0.75);
+        expect(distanceTo(before, start)).toBeLessThan(0.75);
         expect(isInside(start, next)).toBe(false);
       });
     const teeth = bands.map((band) => strokesOf(band).slice(1).map(boxOf));
@@ -289,13 +279,12 @@ describe("Emperor dragonfly", () => {
     // All six are seen, and hold the stem
     expectLines(p, ".rs-df-grip", 2, "rest");
     expectLines(p, ".rs-df-arm path", 4, "rest");
-    const curve = p.strokes(stem, "rest")[0] as Point[];
-    const line = curve.slice(1).flatMap((end, i) => along([curve[i] as Point, end]));
+    const line = dense(p.strokes(stem, "rest")[0] as Point[]);
     for (const at of [
       ...legs.map((leg) => leg.at(-1) as Point),
       ...shins(p).map((shin) => foot(p, shin, "rest")),
     ])
-      expect(nearest(line, at)).toBeLessThan(2.8);
+      expect(distanceTo(line, at)).toBeLessThan(2.8);
     const flying = pose("patrol");
     for (const part of flying.all(".rs-df-stem, .rs-df-arm, .rs-df-grip"))
       expect(flying.opacity(part, 0)).toBe(0);
@@ -319,7 +308,7 @@ describe("Emperor dragonfly", () => {
         expect(distance(foot(p, other, t), foot(p, other, "rest"))).toBeLessThan(0.5);
       }
       // Three strokes from the back of the eye to its front
-      const ahead = (t: number) => middle(p, eye, t)[1] - foot(p, shin, t)[1];
+      const ahead = (t: number) => p.box(eye, t).y - foot(p, shin, t)[1];
       const strokes = runs(
         range(start + 0.6, start + 1.9, 0.02),
         (t) => ahead(t + 0.02) > ahead(t),
@@ -332,8 +321,8 @@ describe("Emperor dragonfly", () => {
     for (const t of moments(5))
       shins(p).forEach((shin, i) => {
         const pupil = p.strokes(pupils[i] as Element, t)[0] as Point[];
-        const leg = along(p.strokes(shin, t)[0] as Point[]);
-        const gap = Math.min(...pupil.map((point) => nearest(leg, point)));
+        const leg = dense(p.strokes(shin, t)[0] as Point[]);
+        const gap = Math.min(...pupil.map((point) => distanceTo(leg, point)));
         expect(gap - (widthOf(p, shin) * 1.1) / 2).toBeGreaterThan(0.5);
       });
     expect(tilt(0)).toBe(0);

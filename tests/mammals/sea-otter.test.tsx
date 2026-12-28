@@ -8,9 +8,11 @@ import {
   apply,
   dashesOf,
   distance,
+  middleOf,
   moments,
   paintOf,
   poseOf,
+  scaleOf,
   spread,
   turnOf,
   maxBy,
@@ -222,7 +224,7 @@ describe("Sea otter", () => {
   it("FR-007: then the shell goes to the mouth, the head bends to it and tugs twice, and it returns", () => {
     const { pose, times, shell, own } = scene("crack-shell");
     const mouth = (t: number) => pose.box(".rs-so-muz .rs-so-ln", t);
-    const eating = times.filter((t) => distance(shell(t), [mouth(t).x, mouth(t).y]) < 6);
+    const eating = times.filter((t) => distance(shell(t), middleOf(mouth(t))) < 6);
     expect(runs(eating)).toHaveLength(1);
     expect((eating.at(-1) ?? 0) - (eating[0] ?? 0)).toBeGreaterThan(0.5);
     const bend = (t: number) => turnOf(own(".rs-so-face", t));
@@ -314,9 +316,8 @@ describe("Sea otter", () => {
       const poses = Array.from({ length: 101 }, (_, i) => {
         const t = after + 1.6 * (i / 100);
         const m = pose.matrix(foot, t, ".rs-so-otter");
-        const [a, b] = own(ankle, t);
         const tips = toes(foot).map((tip) => apply(m, tip));
-        return { at: i / 100, wide: Math.hypot(a, b), tips, outer: tips[4] as Point };
+        return { at: i / 100, wide: scaleOf(own(ankle, t)), tips, outer: tips[4] as Point };
       });
       const wet = poses.filter(({ outer }) => outer[1] > WATER);
       // In the water for a good part of the stroke, without a break, spread but for the way out

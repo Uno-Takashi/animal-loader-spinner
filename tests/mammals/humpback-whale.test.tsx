@@ -323,11 +323,10 @@ describe("Humpback whale", () => {
       const paint = painter(frame, 0);
       const [lips, chin] = [0, 1].map((i) => strokesOf(nth(pose, ".rs-hw-jaw", i)));
       const mouth = lips?.[0] as Point[];
-      const near = (x: number) => (a: Point, b: Point) =>
-        Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a;
+      const near = (x: number) => minBy(mouth, (p) => Math.abs(p[0] - x));
       // How far from the mouth; the belly is on the side of the smaller y
       const [upper, lower] = [strokesOf(nth(pose, knobs)), chin as Point[][]].map((lines) =>
-        lines.map(([p]) => y(p as Point) - y(mouth.reduce(near((p as Point)[0])))),
+        lines.map(([p]) => y(p as Point) - y(near((p as Point)[0]))),
       ) as [number[], number[]];
       expect([upper.length > 2, Math.min(...upper) > 2]).toEqual([true, true]);
       expect([lower.length > 2, Math.max(...lower) < 0]).toEqual([true, true]);

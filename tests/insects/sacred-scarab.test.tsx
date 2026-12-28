@@ -9,6 +9,7 @@ import {
   type Time,
   distance,
   isInside,
+  middleOf,
   moments,
   range,
   strokeWidth,
@@ -35,11 +36,10 @@ const HEAD = ".rs-sb-nod .rs-sb-body";
 /** Head, pronotum and wing cases of `turn`. */
 const TURNED = [".rs-sb-tc .rs-sb-body", ".rs-sb-tp .rs-sb-body", ".rs-sb-te .rs-sb-body"] as const;
 
-const middleOf = (points: Point[]): Point => [pose.boxOf(points).x, pose.boxOf(points).y];
 const widthOf = (p: pose.Pose, line: Element | string) => strokeWidth(p, line, 0);
 /** The ball with its ring. */
 const ball = (p = roll, t: Time = 0) => ({
-  middle: middleOf(p.strokes(BALL, t).flat()),
+  middle: middleOf(p.box(BALL, t)),
   radius: (p.box(BALL, t).width + widthOf(p, BALL)) / 2,
 });
 /** The corners of an outline that stick out beside a notch, whichever way it is turned or foreshortened. */
@@ -126,7 +126,7 @@ describe("Sacred scarab", () => {
     "FR-002, FR-008: in %s the head has six even teeth, away from the body",
     (_, p, crown, neck, t) => {
       const outline = p.strokes(crown, t)[0]!;
-      const [middle, body] = [middleOf(outline), middleOf(p.strokes(neck, t).flat())];
+      const [middle, body] = [middleOf(outline), middleOf(p.box(neck, t))];
       const six = teeth(outline);
       expect(six).toHaveLength(6);
       for (const at of six.slice(1, -1))

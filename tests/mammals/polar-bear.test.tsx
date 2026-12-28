@@ -10,10 +10,12 @@ import {
   distance,
   isInside,
   isOver,
+  middleOf,
   moments,
   paintOf,
   poseOf,
   runs,
+  scaleOf,
   strokeWidth,
   strokesOf,
   turnOf,
@@ -42,10 +44,8 @@ const RUMP: Point = [13, 50];
 const x = (p: Point) => p[0];
 const y = (p: Point) => p[1];
 /** The width a line is painted with, in the units of the frame. */
-function widthOf(pose: Pose, line: Element) {
-  const [a, b] = pose.matrix(line, "rest");
-  return strokeWidth(pose, line, "rest") * Math.hypot(a, b);
-}
+const widthOf = (pose: Pose, line: Element) =>
+  strokeWidth(pose, line, "rest") * scaleOf(pose.matrix(line, "rest"));
 
 /** Where a point of a part is, on the near or the far side. The copy that is the outline is left out. */
 function sides(pose: Pose) {
@@ -236,11 +236,8 @@ describe("Polar bear", () => {
     const ear = pose.all(".rs-pb-ear").at(-1) as Element;
     expect(Math.min(...times.map((t) => turnOf(pose.own(ear, t))))).toBeLessThan(-15);
     const eye = pose.all(".rs-pb-eye")[0] as Element;
-    const middle = (part: Element | string): Point => {
-      const { left, right, top, bottom } = pose.box(part, 3.8);
-      return [(left + right) / 2, (top + bottom) / 2];
-    };
-    expect(distance(middle(".rs-pb-lid"), middle(eye))).toBeLessThan(1.5);
+    const [lid, pupil] = [".rs-pb-lid", eye].map((part) => middleOf(pose.box(part, 3.8)));
+    expect(distance(lid as Point, pupil as Point)).toBeLessThan(1.5);
     for (const t of times)
       expect(pose.opacity(eye, t) + pose.opacity(".rs-pb-lid", t), `at ${t}`).toBe(1);
     const shut = times.filter((t) => pose.opacity(eye, t) === 0).length * 0.05;

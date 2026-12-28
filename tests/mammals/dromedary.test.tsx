@@ -10,9 +10,11 @@ import {
   boxOf,
   dashesOf,
   distance,
+  distanceTo,
   expectPlanted,
   isInside,
   isOver,
+  jolt,
   maxBy,
   minBy,
   moments,
@@ -122,11 +124,6 @@ const standing = (leg: Leg) => {
   const places = range(from, 3, 0.02).map((t) => leg.sole(sit, t)[0]);
   expect(spread(places), `${leg.name} stays there`).toBeLessThan(2);
   return from;
-};
-/** How much the velocity of a point changes at a time, in units per second. */
-const jolt = (at: (t: number) => Point, t: number) => {
-  const [a, b, c] = [-0.02, 0, 0.02].map((off) => at((t + off + 6) % 6)) as [Point, Point, Point];
-  return distance([2 * b[0] - a[0], 2 * b[1] - a[1]], c) / 0.02;
 };
 
 describe("Dromedary camel", () => {
@@ -431,9 +428,7 @@ describe("Dromedary camel", () => {
       expect(strokeWidth(p, leg.mark, 0)).toBeGreaterThan(0.8);
       // The edge of the piece below it
       const piece = outline(p, leg.top, 0);
-      const off = outline(p, leg.mark, 0).map((point) =>
-        Math.min(...piece.map((other) => distance(point, other))),
-      );
+      const off = outline(p, leg.mark, 0).map((point) => distanceTo(piece, point));
       expect(Math.max(...off.slice(-6)), `${leg.name}, along its edge`).toBeLessThan(2.5);
       const far = leg.hind ? FAR_HIND : FAR_FORE;
       for (const part of [leg.shank, leg.cannon, leg.pad]) {

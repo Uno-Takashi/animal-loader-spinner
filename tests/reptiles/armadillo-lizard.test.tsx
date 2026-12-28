@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ARMADILLO_LIZARD_INFO, ArmadilloLizardSpinner } from "../../src/reptiles/armadillo-lizard";
 import { describeSpinnerContract } from "../contract";
 import { keyframes, spinnerSetup, stops } from "../helpers";
-import { painter } from "../pose";
+import { isOver, painter } from "../pose";
 
 // The requirements in specs/015-armadillo-lizard/spec.md that can be verified from the structure.
 // The look (outline, colors, impression of the motion) is verified with the videos and stills
@@ -129,9 +129,7 @@ describe("Armadillo girdled lizard", () => {
       expect(head?.contains(jaw)).toBe(true);
       expect(head?.querySelector(".rs-al-eye")).not.toBeNull();
       // The tail tip comes before the head in document order, so the head is painted over it
-      expect(
-        (tip?.compareDocumentPosition(head as Node) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+      expect(isOver(head as Element, tip as Element)).toBe(true);
     });
 
     it("FR-016: the artwork without animation is the closed ring (no part is posed by a static transform)", () => {

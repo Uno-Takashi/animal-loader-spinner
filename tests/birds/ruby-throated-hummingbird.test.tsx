@@ -13,6 +13,7 @@ import {
   type Time,
   apply,
   distance,
+  distanceTo,
   isInside,
   isOver,
   moments,
@@ -288,12 +289,6 @@ describe("Ruby-throated hummingbird", () => {
     expect(isOver(seam, wing)).toBe(true);
     const outline = strokesOf(wing).flat();
     for (const lower of outline.slice(outline.findIndex(([x]) => x < -40)).filter(([, y]) => y > 1))
-      expect(
-        Math.min(
-          ...strokesOf(seam)
-            .flat()
-            .map((p) => distance(p, lower)),
-        ),
-      ).toBeLessThan(1);
+      expect(distanceTo(strokesOf(seam).flat(), lower)).toBeLessThan(1);
   });
 });

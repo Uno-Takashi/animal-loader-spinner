@@ -11,6 +11,7 @@ import {
   distance,
   isInside,
   isOver,
+  middleOf,
   moments,
   outline,
   paintOf,
@@ -111,11 +112,11 @@ describe("Hippopotamus", () => {
       const tip = outline(pose, ear, "rest").filter(([, y]) => y < box.top + box.height / 5);
       expect(boxOf(tip).width, "round at the tip").toBeGreaterThan(box.width / 2);
       const [base = []] = strokesOf(pose.all(ear)[0]);
-      const [[a, b], [c, d]] = [base[0]!, base.at(-2)!];
+      const middle = middleOf([base[0]!, base.at(-2)!]);
       for (const behavior of BEHAVIORS) {
         const moving = poseIn(behavior);
         for (const t of [...moments(SECONDS[behavior], 0.1), "rest"] as const) {
-          const root = moving.point(ear, [(a + c) / 2, (b + d) / 2], t);
+          const root = moving.point(ear, middle, t);
           expect(isInside(root, outline(moving, HEAD, t)), `${ear} at ${t}`).toBe(true);
         }
       }

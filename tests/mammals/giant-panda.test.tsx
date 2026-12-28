@@ -10,7 +10,9 @@ import {
   type Point,
   type Time,
   dashesOf,
+  dense,
   distance,
+  distanceTo,
   expectPlanted,
   moments,
   paintOf,
@@ -127,7 +129,7 @@ describe("Giant panda", () => {
     // The band reaches the back, crosses it above the rump and is one with the near foreleg.
     const [band, trunk] = [outline(BAND, 0), outline(TRUNK, 0)];
     const back = maxBy(band, ([x]) => x);
-    expect(Math.min(...trunk.map((point) => distance(point, back)))).toBeLessThan(2);
+    expect(distanceTo(trunk, back)).toBeLessThan(2);
     expect(lowest(band)).toBeLessThan(lowest(trunk) - 15);
     // The nape above it is light: the trunk goes on over the band, clear of the head.
     const onBack = band.filter((point) =>
@@ -307,13 +309,9 @@ describe("Giant panda", () => {
       expect(Math.abs(paw(elbow, from)[1] + LIMB - level), elbow).toBeLessThan(0.7);
       expectPlanted((t) => paw(elbow, t), ground, { from, to, slack: 1.2 });
       const toShin = (t: Time) => {
-        const [knee, foot] = outline(`.rs-gp-edge .rs-gp-${leg} .rs-gp-limb`, t) as [Point, Point];
-        const along = Array.from({ length: 21 }, (_, i): Point => [
-          knee[0] + ((foot[0] - knee[0]) * i) / 20,
-          knee[1] + ((foot[1] - knee[1]) * i) / 20,
-        ]);
-        const shape = [...along, ...outline(`.rs-gp-edge .rs-gp-${leg} > ellipse.rs-gp-k`, t)];
-        return Math.min(...shape.map((point) => distance(point, paw(elbow, t))));
+        const shin = dense(outline(`.rs-gp-edge .rs-gp-${leg} .rs-gp-limb`, t));
+        const knee = outline(`.rs-gp-edge .rs-gp-${leg} > ellipse.rs-gp-k`, t);
+        return distanceTo([...shin, ...knee], paw(elbow, t));
       };
       // They lie on the legs before and after, and are stretched out for the ground
       const reach = (t: number) => {

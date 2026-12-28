@@ -20,6 +20,7 @@ import {
   outline,
   paintOf,
   poseOf,
+  scaleOf,
   strokesOf,
   turnOf,
   maxBy,
@@ -204,7 +205,7 @@ describe("Japanese rhinoceros beetle", () => {
     }
     // The brush reaches below the edge of the bark, goes in halfway, and sweeps to both sides
     expect(boxOf(level(pose, brush, low)).bottom).toBeGreaterThan(bark);
-    const size = (t: Time) => Math.hypot(...(pose.matrix(brush, t, HEAD).slice(0, 2) as Point));
+    const size = (t: Time) => scaleOf(pose.matrix(brush, t, HEAD));
     expect(size(low)).toBeCloseTo(1);
     expect(size(high)).toBeGreaterThan(0.2);
     expect(size(high)).toBeLessThan(0.6);

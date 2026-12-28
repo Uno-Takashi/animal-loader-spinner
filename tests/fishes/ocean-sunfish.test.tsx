@@ -15,10 +15,12 @@ import {
   type Pose,
   type Time,
   distance,
+  distanceTo,
   farthest,
   isInside,
   isOver,
   maxBy,
+  middleOf,
   minBy,
   moments,
   outline,
@@ -84,11 +86,7 @@ function breadth(pose: Pose, fin: string, share: number, time: Time) {
 }
 /** The way from the middle of the clavus to the mouth. */
 function axis(pose: Pose, time: Time): [tail: Point, mouth: Point] {
-  const [tail, mouth] = [pose.box(".rs-sf-clavus", time), pose.box(MOUTH, time)];
-  return [
-    [tail.x, tail.y],
-    [mouth.x, mouth.y],
-  ];
+  return [middleOf(pose.box(".rs-sf-clavus", time)), middleOf(pose.box(MOUTH, time))];
 }
 /** How far a tip lies before its root (below 0: behind it), along the fish from its tail to its mouth. */
 function lean(pose: Pose, fin: string, time: Time) {
@@ -214,7 +212,7 @@ describe("Ocean sunfish", () => {
     for (const spot of spots) {
       expect(isInside(spot, outline(pose, DISC, "rest"), 1.2)).toBe(true);
       expect(isInside(spot, pale)).toBe(false);
-      expect(Math.min(...pale.map((point) => distance(point, spot)))).toBeLessThan(14);
+      expect(distanceTo(pale, spot)).toBeLessThan(14);
     }
     expect(spread(spots.map(([x]) => x))).toBeGreaterThan(pose.box(DISC, "rest").width / 3);
     expect(chroma(paint(".rs-sf-lip"))).toBeLessThan(30);
@@ -384,7 +382,7 @@ describe("Ocean sunfish", () => {
       // The two lines are one
       const points = outline(pose, wave, t);
       for (const point of outline(pose, lap, t))
-        expect(Math.min(...points.map((p) => distance(p, point))), `at ${t}`).toBeLessThan(0.1);
+        expect(distanceTo(points, point), `at ${t}`).toBeLessThan(0.1);
       for (const part of [".rs-sf-ring", ".rs-sf-lip"])
         expect(pose.box(part, t).bottom, `${part} at ${t}`).toBeLessThan(line.top);
       expect(pose.box(DISC, t).bottom, `at ${t}`).toBeGreaterThan(line.bottom);
@@ -474,7 +472,7 @@ describe("Ocean sunfish", () => {
           }
         const fan = outline(pose, ".rs-sf-pec > path:first-child", t);
         for (const point of outline(pose, ".rs-sf-hem", t))
-          expect(Math.min(...fan.map((edge) => distance(edge, point))), name).toBeLessThan(1.2);
+          expect(distanceTo(fan, point), name).toBeLessThan(1.2);
       }
       expect(pose.value(".rs-sf-pupil", "fill", "rest")).toBe(pose.value(DISC, "fill", "rest"));
     }

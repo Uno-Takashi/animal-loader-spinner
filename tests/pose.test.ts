@@ -5,25 +5,34 @@ import {
   apply,
   boxOf,
   dashesOf,
+  dense,
   distance,
+  distanceTo,
   eased,
   expectInFrame,
   expectPlanted,
   expectSeamless,
   expectSeen,
   farthest,
+  gapBetween,
   isInside,
   isOver,
+  jointOf,
+  jolt,
+  lengthOf,
   maxBy,
+  middleOf,
   minBy,
   moments,
   outline,
+  overhang,
   paintOf,
   painter,
   pathStrokes,
   poseOf,
   range,
   runs,
+  scaleOf,
   slopeOf,
   spread,
   strokeWidth,
@@ -433,6 +442,32 @@ describe("outlines", () => {
     expect(() => strokeWidth(posed(".a{stroke-width:2px}", line), ".a", 0)).toThrow("seen at 0");
   });
 
+  it("jointOf: the origin of a part in the frame, moved with the part but not turned by it", () => {
+    const joint = (css: string, time: number | "rest" = "rest") =>
+      jointOf(posed(css, `<g class="b">${DOT}</g>`), ".a", time);
+    const css = ".b{transform:translate(5px,7px)}.a{transform-origin:10px 2px;";
+    expectPoint(joint(`${css}transform:rotate(90deg)}`), [15, 9]);
+    expectPoint(joint(`${css}transform:translateY(4px) rotate(90deg)}`), [15, 13]);
+    const move = `@keyframes k{0%{transform:none}100%{transform:translateX(8px)}}`;
+    expectPoint(joint(`${css}${RUN("k")}}${move}`, 1), [17, 9]);
+    // Without an origin a part turns where its coordinates begin
+    expectPoint(joint(".b{transform:translate(5px,7px)}.a{transform:rotate(90deg)}"), [5, 7]);
+    for (const origin of ["50% 50%", "10px"])
+      expect(() => joint(`.a{transform-origin:${origin}}`), origin).toThrow();
+  });
+
+  it("middleOf: of a box, of the box around points, and between two points", () => {
+    const line: Point[] = [
+      [0, 0],
+      [1, 8],
+      [6, 2],
+    ];
+    // Not the mean of the points
+    for (const of of [line, boxOf(line)]) expect(middleOf(of)).toEqual([3, 4]);
+    expect(middleOf([line[1], line[2]] as Point[])).toEqual([3.5, 5]);
+    expect(() => middleOf([])).toThrow("nothing");
+  });
+
   it("finds no box around nothing", () => {
     expect(() => boxOf([])).toThrow();
   });
@@ -653,6 +688,12 @@ describe("checks over a cycle", () => {
     expectPoint(apply(times([1, 0, 0, 1, 5, 0], [2, 0, 0, 2, 0, 0]), [1, 1]), [7, 2]);
   });
 
+  it("scaleOf: along the x axis, wherever that has turned", () => {
+    expect(scaleOf([0, 2, -3, 0, 5, 5])).toBe(2);
+    expect(scaleOf([-1, 0, 0, 1, 0, 0])).toBe(1);
+    expect(scaleOf([0, 0, 0, 1, 0, 0])).toBe(0);
+  });
+
   it("range: both ends included", () => {
     expect(range(2, 4)).toEqual([2, 3, 4]);
     expect(range(0, 0.6, 0.2)).toHaveLength(4);
@@ -683,6 +724,84 @@ describe("checks over a cycle", () => {
     expect(farthest(line, [9, 6])).toBe(line[0]);
     expect(maxBy([0.5], () => Number.NEGATIVE_INFINITY)).toBe(0.5);
     for (const of of [maxBy, minBy]) expect(() => of([], () => 0)).toThrow("nothing");
+  });
+
+  it("lengthOf: along all the points, and never of nothing", () => {
+    expect(
+      lengthOf([
+        [0, 0],
+        [3, 4],
+        [3, 0],
+      ]),
+    ).toBe(9);
+    expect(lengthOf([[3, 4]])).toBe(0);
+    expect(() => lengthOf([])).toThrow("nothing");
+  });
+
+  it("dense, distanceTo: points along a straight part count too, the way back to the start does not", () => {
+    const line: Point[] = [
+      [0, 0],
+      [0, 7.5],
+      [9, 7.5],
+    ];
+    const points = dense(line);
+    for (const corner of line) expect(points).toContainEqual(corner);
+    expect(points).toHaveLength(1 + 8 + 9);
+    expect(Math.max(...points.slice(1).map((p, i) => distance(p, points[i] as Point)))).toBe(1);
+    expect(lengthOf(points)).toBeCloseTo(16.5, 10);
+    expect(dense([[3, 4]])).toEqual([[3, 4]]);
+    expect(distanceTo(line, [4, 9.5])).toBeCloseTo(Math.hypot(4, 2), 10);
+    expect(distanceTo(points, [4, 9.5])).toBe(2);
+    expect(() => dense([])).toThrow("nothing");
+    expect(() => distanceTo([], [0, 0])).toThrow("nothing");
+  });
+
+  it("gapBetween, overhang: of shapes, by their sides as well as their corners", () => {
+    /** Without the side from the last corner to the first, the right one. */
+    const bar = (left: number, top: number, right: number, bottom: number): Point[] => [
+      [right, top],
+      [left, top],
+      [left, bottom],
+      [right, bottom],
+    ];
+    const upright = bar(0, 0, 2, 20);
+    // The corners of the other one are beside the open side, far from its corners
+    for (const [a, b] of [
+      [upright, bar(5, 9, 7, 11)],
+      [bar(5, 9, 7, 11), upright],
+    ] as const)
+      expect(gapBetween(a, b)).toBeCloseTo(3, 10);
+    // They cross without a corner in the other one, or one lies within the other
+    expect(gapBetween(upright, bar(-9, 9, 9, 11))).toBe(0);
+    const frame = bar(-9, -9, 30, 30);
+    expect([gapBetween(upright, frame), gapBetween(frame, upright)]).toEqual([0, 0]);
+
+    expect(overhang(bar(1, 5, 6, 7), upright)).toBeCloseTo(4, 10);
+    expect(overhang(upright, frame)).toBe(0);
+    expect(overhang(frame, upright)).toBeGreaterThan(20);
+    // All corners are inside, but not what is between them, over the notch
+    const notched: Point[] = [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [5, 0],
+      [0, 10],
+    ];
+    expect(overhang(bar(0.5, 7, 9.5, 8), notched)).toBeGreaterThan(2);
+    for (const of of [gapBetween, overhang]) {
+      expect(() => of([], upright)).toThrow("nothing");
+      expect(() => of(upright, [])).toThrow("nothing");
+    }
+  });
+
+  it("jolt: how much the velocity changes, in speed or in direction", () => {
+    const pass = (t: number): Point => [10 * t, 0];
+    const back = (t: number): Point => [-10 * Math.abs(t - 1), 0];
+    const corner = (t: number): Point => [10 * Math.min(t, 1), 10 * Math.max(t - 1, 0)];
+    expect(jolt(pass, 1)).toBeCloseTo(0, 6);
+    expect(jolt(back, 1)).toBeCloseTo(20, 6);
+    expect(jolt(back, 0.5)).toBeCloseTo(0, 6);
+    expect(jolt(corner, 1)).toBeCloseTo(Math.hypot(10, 10), 6);
   });
 
   it("spread: from the smallest to the largest, and never of nothing", () => {

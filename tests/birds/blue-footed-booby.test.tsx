@@ -13,6 +13,7 @@ import {
   type Time,
   boxOf,
   distance,
+  distanceTo,
   expectPlanted,
   isInside,
   isOver,
@@ -179,7 +180,7 @@ describe("Blue-footed booby", () => {
         for (const point of toe) expect(isInside(point, web)).toBe(true);
         // Each runs to a corner of the web
         const end = toe.at(-1) as Point;
-        expect(Math.min(...web.map((corner) => distance(corner, end)))).toBeLessThan(2.4);
+        expect(distanceTo(web, end)).toBeLessThan(2.4);
       }
       expectShown(p, foot, "rest", 15);
     }
@@ -359,8 +360,7 @@ describe("Blue-footed booby", () => {
       const edge = outline(p, ".rs-bf-head .rs-bf-line", 0);
       expect(distance(edge[0]!, edge.at(-1)!)).toBeGreaterThan(8);
       for (const point of edge) {
-        const gaps = outline(p, ".rs-bf-skin", 0).map((other) => distance(point, other));
-        expect(Math.min(...gaps)).toBeLessThan(1);
+        expect(distanceTo(outline(p, ".rs-bf-skin", 0), point)).toBeLessThan(1);
         expect(isInside(point, outline(p, SKULL, 0))).toBe(true);
       }
     }

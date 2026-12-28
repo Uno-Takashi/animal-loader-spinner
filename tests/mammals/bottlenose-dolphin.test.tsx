@@ -9,7 +9,7 @@ import {
   type Point,
   type Time,
   dashesOf,
-  distance,
+  distanceTo,
   expectPlanted,
   moments,
   paintOf,
@@ -81,7 +81,7 @@ describe("Bottlenose dolphin", () => {
       // The surface starts again where its waves lie on each other
       const [before, after] = [0.4 - 1e-6, 0].map((t) => pose.strokes(".rs-dl-top", t).flat());
       for (const p of (before ?? []).filter(([x]) => x > 3 && x < 97))
-        expect(Math.min(...(after ?? []).map((q) => distance(p, q)))).toBeLessThan(0.1);
+        expect(distanceTo(after ?? [], p)).toBeLessThan(0.1);
     }
   });
 
@@ -142,8 +142,8 @@ describe("Bottlenose dolphin", () => {
           outlines.slice(1).forEach((own, i) => {
             // A path starts at the front end of its upper edge; the lower edge of the grey ends on the front too
             for (const corner of pieces === grey ? [own[0], own.at(-3)] : [own[0]]) {
-              const gap = outlines[i]?.map((p) => distance(p, corner as Point)) ?? [];
-              expect(Math.min(...gap), `${behavior} at ${t}, joint ${i + 1}`).toBeLessThan(1);
+              const gap = distanceTo(outlines[i] ?? [], corner as Point);
+              expect(gap, `${behavior} at ${t}, joint ${i + 1}`).toBeLessThan(1);
             }
           });
         }

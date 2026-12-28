@@ -13,7 +13,7 @@ import {
   spinnerSetup,
   tokenOf,
 } from "../helpers";
-import { type Point, type Time, apply, distance, isOver, poseOf, turnOf } from "../pose";
+import { type Point, type Time, apply, distance, isOver, moments, poseOf, turnOf } from "../pose";
 
 // The requirements in specs/053-griffon-vulture/spec.md that can be verified from the structure and from where
 // the parts are at a given time. The look is verified with the videos and stills attached to the PR.
@@ -25,7 +25,7 @@ const FINGERS = ["q1", "q2", "q3", "q4", "q5", "q6"];
 const INNER = ["s1", "s2", "s3", "s4", "t1", "t2"];
 const JOINTS = ["arm", "fore", "hand"] as const;
 /** Every half percent of the cycle, which lasts six seconds in both behaviors. */
-const EVERY = Array.from({ length: 200 }, (_, i) => i / 2);
+const EVERY = moments(100, 0.5);
 
 const xs = (points: Point[]) => points.map(([x]) => x);
 const ys = (points: Point[]) => points.map(([, y]) => y);
@@ -73,7 +73,7 @@ function scene(behavior: GriffonVultureBehavior) {
  * there again, in percents of the cycle.
  */
 function away(value: (percent: number) => number) {
-  const times = Array.from({ length: 1000 }, (_, i) => i / 10);
+  const times = moments(100, 0.1);
   const moved = times.map((percent) => Math.abs(value(percent) - value(0)));
   const most = Math.max(...moved);
   expect(most).toBeGreaterThan(0);

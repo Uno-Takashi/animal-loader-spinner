@@ -14,6 +14,7 @@ import {
   paintOf,
   poseOf,
   runs,
+  scaleOf,
   strokeWidth,
   strokesOf,
   turnOf,
@@ -196,9 +197,8 @@ describe("Cat", () => {
 
   it("FR-005: the tail stays above the ground all the way, and is in one piece", () => {
     const { pose, all, tail } = cat("tail-up");
-    const [a, b] = pose.matrix(tail[0] as Element, 0);
     const width = pose.value(pose.all(".rs-ct-edge .rs-ct-tail")[0] as Element, "stroke-width", 0);
-    const half = (Number(width) / 2) * Math.hypot(a, b);
+    const half = (Number(width) / 2) * scaleOf(pose.matrix(tail[0] as Element, 0));
     for (const time of all) {
       const pieces = tail.map((piece) => pose.strokes(piece, time)[0] as Point[]);
       const { bottom } = boxOf(pieces.flat());

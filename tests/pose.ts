@@ -45,6 +45,9 @@ export const apply = (m: Matrix, [x, y]: Point): Point => [
 /** How far a matrix turns the x axis, in degrees from -180 to 180, clockwise on the screen. */
 export const turnOf = (m: Matrix): number => (Math.atan2(m[1], m[0]) * 180) / Math.PI;
 
+/** How much a matrix stretches the x axis: 1 for a part as large as it is drawn, 0 for one without a width. */
+export const scaleOf = (m: Matrix): number => Math.hypot(m[0], m[1]);
+
 export const distance = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /** The direction from one point to another in degrees, as `turnOf`: 0 to the right, 90 down, -90 up. */
@@ -114,6 +117,13 @@ function amount(text: string, unit: "" | "px" | "deg"): number {
   if (value.unit !== unit && !(value.n === 0 && value.unit === ""))
     throw new Error(`"${text}" is not a ${unit || "plain"} number`);
   return value.n;
+}
+
+/** The point a `transform-origin` names: where the coordinates begin if none is set. */
+function originOf(text = "0px 0px"): Point {
+  const lengths = text.split(/\s+(?![^(]*\))/);
+  if (lengths.length !== 2) throw new Error(`a transform-origin of ${text}`);
+  return lengths.map((length) => amount(length, "px")) as Point;
 }
 
 type FnName = "translate" | "scale" | "rotate" | "skewX" | "skewY" | "matrix";
@@ -500,6 +510,12 @@ export function boxOf(points: Point[]): Box {
   };
 }
 
+/** The middle of a box, of the box around points, or between two points. */
+export function middleOf(of: Box | Point[]): Point {
+  const { x, y } = Array.isArray(of) ? boxOf(of) : of;
+  return [x, y];
+}
+
 /** Whether a point lies inside a closed outline, at least `room` away from the points it is made of. */
 export function isInside([x, y]: Point, outline: Point[], room = 0): boolean {
   let hit = false;
@@ -804,9 +820,7 @@ export function poseOf(frame: HTMLElement): Pose {
   const place = (element: Element) => {
     let found = placing.get(element);
     if (found) return found;
-    const lengths = (still(element, "transform-origin") ?? "0px 0px").split(/\s+(?![^(]*\))/);
-    if (lengths.length !== 2) throw new Error(`a transform-origin of ${lengths.join(" ")}`);
-    const origin = lengths.map((length) => amount(length, "px")) as Point;
+    const origin = originOf(still(element, "transform-origin"));
     const text = declared(element, "transform");
     const attribute = element.getAttribute("transform");
     found = {
@@ -1133,6 +1147,51 @@ export const minBy = <T>(all: T[], score: (one: T) => number): T =>
 export const farthest = (line: Point[], from: Point): Point =>
   maxBy(line, (p) => distance(p, from));
 
+/** How long a line is, from its first point through all others to its last. Throws when there is none. */
+export function lengthOf(line: Point[]): number {
+  if (line.length === 0) throw new Error("the length of nothing");
+  return line.reduce((sum, p, i) => sum + distance(p, line[i - 1] ?? p), 0);
+}
+
+/** A line with points at most 1 apart on its straight parts too, of which a path has only the ends. */
+export function dense(line: Point[]): Point[] {
+  if (line.length === 0) throw new Error("points on nothing");
+  return line.flatMap((to, i) => {
+    const from = line[i - 1] ?? to;
+    const count = Math.max(1, Math.ceil(distance(from, to)));
+    return range(1, count).map((k) => along([from, to], k / count));
+  });
+}
+
+/** How near the nearest point of a line is to another point. A straight part counts only after `dense`. */
+export const distanceTo = (line: Point[], point: Point): number =>
+  distance(
+    minBy(line, (p) => distance(p, point)),
+    point,
+  );
+
+/** An outline, `dense` all the way round: a fill is closed even where its path is not. */
+const closed = (shape: Point[]): Point[] => dense([...shape, ...shape.slice(0, 1)]);
+
+/**
+ * How near two shapes come to each other, each given as its one outline: 0 if one reaches into the other. Measured
+ * between points at most 1 apart: up to about 0.5 too much, and not always 0 where parts thinner than 1 cross.
+ */
+export function gapBetween(one: Point[], other: Point[]): number {
+  const [a, b] = [closed(one), closed(other)];
+  if (a.some((p) => isInside(p, b)) || b.some((p) => isInside(p, a))) return 0;
+  return Math.min(...a.map((p) => distanceTo(b, p)));
+}
+
+/**
+ * How far one shape reaches out of another, each given as its one outline: 0 if it lies inside. Measured between points
+ * at most 1 apart: up to about 0.5 off, also where the shapes share a side.
+ */
+export function overhang(one: Point[], other: Point[]): number {
+  const [a, b] = [closed(one), closed(other)];
+  return Math.max(...a.map((p) => (isInside(p, b) ? 0 : distanceTo(b, p))));
+}
+
 /** How far some values are apart, from the smallest to the largest. Throws when there are none. */
 export function spread(values: number[]): number {
   if (values.length === 0) throw new Error("the spread of nothing");
@@ -1144,6 +1203,25 @@ export function outline(pose: Pose, part: Target, time: Time): Point[] {
   const [first] = pose.strokes(part, time);
   if (first === undefined) throw new Error("the outline of nothing");
   return first;
+}
+
+/**
+ * Where the `transform-origin` of a part is in the frame: the point it turns on, if its CSS transform has any
+ * `translate` before the `rotate`. The center of a `rotate(90 10 2)` in a `transform` attribute is not found.
+ */
+export function jointOf(pose: Pose, part: Target, time: Time): Point {
+  return pose.point(part, originOf(pose.value(part, "transform-origin", "rest")), time);
+}
+
+/** How much the velocity of a point changes at a time, in units per second: much where it turns round at full speed. */
+export function jolt(at: (seconds: number) => Point, time: number): number {
+  const [before, now, after] = [-0.02, 0, 0.02].map((off) => at(time + off)) as [
+    Point,
+    Point,
+    Point,
+  ];
+  // Where it would be next if it went on as before
+  return distance([2 * now[0] - before[0], 2 * now[1] - before[1]], after) / 0.02;
 }
 
 /** How wide a line is, in the coordinates it is drawn in. Fails if it is not seen. */
@@ -1182,7 +1260,7 @@ export function dashesOf(pose: Pose, line: Target): { at(time: Time): number; re
   const [begin, end] = [stroke?.[0], stroke?.at(-1)] as [Point, Point];
   const [[x0, y0], [x1, y1]] = [apply(m, begin), apply(m, end)];
   if (Math.abs(y1 - y0) > 1e-6 || x0 === x1) throw new Error("dashes on a line that is not level");
-  const scale = Math.hypot(m[0], m[1]);
+  const scale = scaleOf(m);
   return {
     at: (time) => {
       const start = pose.point(line, begin, time)[0];

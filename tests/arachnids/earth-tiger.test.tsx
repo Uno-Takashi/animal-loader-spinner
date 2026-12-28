@@ -12,6 +12,7 @@ import {
   paintOf,
   poseOf,
   range,
+  scaleOf,
   spread,
   strokesOf,
   turnOf,
@@ -68,7 +69,7 @@ function play(behavior: EarthTigerBehavior) {
     knee: end("thigh"),
     turn: (name: string, t: Time) => turnOf(swing(name, t)),
     /** How far a leg is stretched, 1 as it is drawn. */
-    stretch: (name: string, t: Time) => Math.hypot(...(swing(name, t).slice(0, 2) as Point)),
+    stretch: (name: string, t: Time) => scaleOf(swing(name, t)),
   };
 }
 

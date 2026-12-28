@@ -389,7 +389,11 @@ After that come the tests of this species alone. `setup(props)` renders the spin
 part of the drawing is at any second (`matrix`, `point`, `strokes`, `box`, `value`, `opacity`), through all the groups it is in
 and with the motion the cascade really applies; `outline`, `strokeWidth` and `spread` read the outline of a part, the width
 of a line at a time it is seen, and how far some values are apart; `maxBy`, `minBy` and `farthest` find the top of a line, the
-moment of the widest gape or the tip of a limb, and `slopeOf` the direction from one point to another; `expectPlanted`
+moment of the widest gape or the tip of a limb, and `slopeOf` the direction from one point to another; `jointOf` is where the
+`transform-origin` of a part is, `middleOf` the middle of a box, of points or between two, `scaleOf` the size a matrix gives a
+part, and `lengthOf` the length of a line through all its points; `distanceTo` says how near a line comes to a point (after `dense`,
+which puts points on its straight parts too), `gapBetween` how near two outlines come to each other, `overhang` how far one
+reaches out of another, and `jolt` how much a velocity changes at a moment, as at a hit or a hard turn; `expectPlanted`
 (with `dashesOf` for a dashed ground) checks feet, and `expectInFrame` with a negative `overshoot` a distance from the
 edge, if a requirement asks for one. `tests/helpers.ts` reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
 assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
