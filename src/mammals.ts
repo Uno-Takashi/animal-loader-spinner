@@ -50,3 +50,4 @@ export * from "./mammals/red-squirrel.js";
 export * from "./mammals/beaver.js";
 export * from "./mammals/dromedary.js";
 export * from "./mammals/raccoon.js";
+export * from "./mammals/harbor-seal.js";

@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 116. For behaviors and morphs, the first one is the default.
+Species available: 117. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -238,6 +238,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [North American beaver](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/110-beaver/spec.md)<br>アメリカビーバー                  | _Castor canadensis_         | `BeaverSpinner`<br>`"beaver"`                         | `gnaw` (Gnaw a tree)<br>`carry` (Carry material for dam and lodge)                                  | `brown` (Brown)<br>`blond` (Blond)<br>`black` (Black)                                                                                                       |
 | [Dromedary camel](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/112-dromedary/spec.md)<br>ヒトコブラクダ                       | _Camelus dromedarius_       | `DromedarySpinner`<br>`"dromedary"`                   | `walk` (Walk)<br>`sit` (Sit down and get up)                                                        | `light-brown` (Light brown)<br>`dark-brown` (Dark brown)<br>`white` (White)<br>`black` (Black)                                                              |
 | [Raccoon](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/116-raccoon/spec.md)<br>アライグマ                                     | _Procyon lotor_             | `RaccoonSpinner`<br>`"raccoon"`                       | `feel` (Feeling for food under water)<br>`descend` (Climbing down head first)                       | `gray` (Normal (gray))<br>`dark` (Dark)<br>`blond` (Blond)<br>`albino` (Albino)                                                                             |
+| [Harbor seal](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/117-harbor-seal/spec.md)<br>ゼニガタアザラシ                       | _Phoca vitulina_            | `HarborSealSpinner`<br>`"harbor-seal"`                | `banana-pose` (Banana pose)<br>`bottling` (Bottling)<br>`crawl` (Belly crawl)                       | `light` (Light)<br>`dark` (Dark)                                                                                                                            |
 
 ### Insects
 
