@@ -27,6 +27,7 @@ export function paletteVars(
   morph?: string,
 ): Record<string, string> {
   const vars: Record<string, string> = {};
+  // oxlint-disable-next-line security/detect-object-injection -- SpinnerFrame passes only names the species has
   const overrides = morph ? palette.morphs?.[morph] : undefined;
   if (variant === "mono") {
     vars["--rs-ink"] = color || "currentColor";

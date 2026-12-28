@@ -113,6 +113,7 @@ export function SpinnerFrame({
         aria-hidden="true"
         focusable="false"
       >
+        {/* oxlint-disable-next-line react/no-danger -- the CSS of this library; no value of a consumer goes into it */}
         <style dangerouslySetInnerHTML={{ __html: BASE_CSS + css }} />
         {children}
       </svg>

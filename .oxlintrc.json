@@ -1,4 +1,58 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react"]
+  "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "jsPlugins": ["eslint-plugin-security"],
+  // The defaults of oxlint, plus the security checks (SAST): every rule of eslint-plugin-security, and the rules of
+  // oxlint against running or injecting code that are off by default. No other rule is added here.
+  "rules": {
+    "no-extend-native": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-proto": "error",
+    "no-script-url": "error",
+    "react/iframe-missing-sandbox": "error",
+    "react/jsx-no-script-url": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/no-danger": "error",
+    "unicorn/no-document-cookie": "error",
+    "security/detect-bidi-characters": "error",
+    "security/detect-buffer-noassert": "error",
+    "security/detect-child-process": "error",
+    "security/detect-disable-mustache-escape": "error",
+    "security/detect-eval-with-expression": "error",
+    "security/detect-invisible-characters": "error",
+    "security/detect-new-buffer": "error",
+    "security/detect-no-csrf-before-method-override": "error",
+    "security/detect-non-literal-fs-filename": "error",
+    "security/detect-non-literal-regexp": "error",
+    "security/detect-non-literal-require": "error",
+    "security/detect-object-injection": "error",
+    "security/detect-possible-timing-attacks": "error",
+    "security/detect-pseudoRandomBytes": "error",
+    "security/detect-unsafe-regex": "error"
+  },
+  "overrides": [
+    {
+      // What does not ship: names, paths and patterns come from this repository or from whoever runs the script.
+      "files": [
+        ".claude/**",
+        ".storybook/**",
+        "scripts/**",
+        "src/stories/**",
+        "tests/**",
+        "vite.config.ts"
+      ],
+      "rules": {
+        "security/detect-non-literal-fs-filename": "off",
+        "security/detect-non-literal-regexp": "off",
+        "security/detect-non-literal-require": "off",
+        "security/detect-object-injection": "off"
+      }
+    },
+    {
+      // Tests read the library's own CSS and paths: a slow pattern harms nobody.
+      "files": ["tests/**"],
+      "rules": { "react/no-danger": "off", "security/detect-unsafe-regex": "off" }
+    }
+  ]
 }
