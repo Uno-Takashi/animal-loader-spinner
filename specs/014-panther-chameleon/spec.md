@@ -50,7 +50,7 @@ veiled chameleon ([004](../004-veiled-chameleon/spec.md)):
 
 | ID               | Name            | Description                                                                                                                                                                                                                   | Default |
 | ---------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `tongue-strike`  | Tongue strike   | The eye searches, then locks forward. It leans in towards the prey, shoots its tongue in an instant and reels it back more slowly                                                                                             | ✔       |
+| `tongue-strike`  | Tongue strike   | The eye searches while the body sways, then locks forward. It leans in, shoots its tongue in an instant and reels it back more slowly                                                                                         | ✔       |
 | `excited-colour` | Excited colours | As a male does on meeting a rival or a female, the skin brightens (green towards yellow, red brighter) and blue bars turn as whitish as the side stripe (red bars only brighten) while the body inflates. Then it all returns |         |
 | `sway-scan`      | Sway and scan   | It rocks back and forth on the branch, as chameleons do when they walk, while the eye jumps from one direction to another                                                                                                     |         |
 
@@ -80,9 +80,9 @@ an option).
 ### User Story 1 - Recognizable as a panther chameleon by its tongue strike and its low-crested head (Priority: P1)
 
 A person looking at the spinner sees a brightly colored chameleon perched side-on on a branch, head to the
-right. Its eye looks around and locks forward, it leans in and its tongue shoots out and comes back. The
-short crest and the snout ridge, the pale stripe along its side and its colors set it apart from the veiled
-chameleon.
+right. Its eye looks around while its body sways, then it locks forward, leans in, and its tongue shoots out
+and comes back. The short crest and the snout ridge, the pale stripe along its side and its colors set it
+apart from the veiled chameleon.
 
 **Why this priority**: The tongue strike is the behavior everyone knows chameleons for, and it comes across in
 mono too. The head shape and the side stripe are what tell this species apart from the veiled chameleon.
@@ -183,7 +183,9 @@ change and that the shape does not.
 - **FR-006**: The eye MUST be drawn as a round turret (the eyelid wraps the eye) with a small pupil. Only the
   pupil moves; the head MUST NOT turn with it.
 - **FR-007**: In the "tongue strike" behavior, the pupil MUST look away and back, and then stay pointing
-  forward from before the lean until the tongue is back (signature behavior).
+  forward from before the lean until the tongue is back (signature behavior). While it looks around, the body
+  MUST sway away from the head and back, less far than it leans in, so that the spinner is seen to move: the
+  body and the tongue MUST NOT stand still together for longer than 1.5 seconds.
 - **FR-008**: In the "tongue strike" behavior, the body MUST lean towards the head before the tongue goes out
   and hold the lean until it is back. The tongue MUST shoot out once per cycle in an instant, MUST be pulled
   back more slowly than it went out, and MUST NOT stay out (out for less than a quarter of the cycle). Its tip
@@ -251,9 +253,9 @@ change and that the shape does not.
   second, and the frequency and speed of every behavior here are a stylization for the design.
 - Because the artwork is side-on, only one eye is visible. "The eyes move independently" is expressed by the
   pupil moving without the head moving.
-- The eye searching before the strike, the lean before the shot and the pupil pointing forward during it are a
-  stylization for the design (the family-level statement "when hunting, the eyes focus forward" is in the
-  sources; a panther-specific description of this sequence was not found).
+- The eye searching and the body swaying before the strike, the lean before the shot and the pupil pointing
+  forward during it are a stylization for the design (the family-level statement "when hunting, the eyes focus
+  forward" is in the sources; a panther-specific description of this sequence was not found).
 - The tongue is shorter than in reality so that it fits in the frame (in reality it reaches up to about 2 body
   lengths). Prey is not drawn.
 - The swaying gait is described for chameleons in general; a source that describes it specifically for the

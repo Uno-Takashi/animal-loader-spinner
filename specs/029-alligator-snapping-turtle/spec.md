@@ -45,12 +45,13 @@ What makes this species distinctive (what the motion and the shape take in):
 
 | ID     | Name               | Description                                                                                                                                                                 | Default |
 | ------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `lure` | Lure               | Lies on the bottom with its jaws agape and keeps wriggling the worm-like appendage on its tongue. Nothing else moves: the head, the jaws, the limbs and the tail stay still | ✔       |
-| `snap` | Snap               | Lies with its jaws agape and the lure wriggling, then shuts the jaws in an instant, holds them shut for a moment, and slowly opens them again                               |         |
+| `snap` | Snap               | Lies with its jaws agape and the lure wriggling, then shuts the jaws in an instant, holds them shut for a moment, and slowly opens them again                               | ✔       |
+| `lure` | Lure               | Lies on the bottom with its jaws agape and keeps wriggling the worm-like appendage on its tongue. Nothing else moves: the head, the jaws, the limbs and the tail stay still |         |
 | `walk` | Walk on the bottom | Walks slowly along the bottom with its mouth closed and its head held forward. The limbs step in turn, and the body rocks slightly. The lure is not shown                   |         |
 
-"Lure" and "snap" are the waiting and the catching of the same ambush; they are separate behaviors so that
-the default stays what the animal does for most of the time (waiting, motionless). "Walk" belongs to a
+"Snap" and "lure" are the catching and the waiting of the same ambush. "Snap", which shows both, is the
+default, because it is seen to move at every size; "lure" alone is what the animal does for most of the time
+(waiting, motionless), for those who want a quiet spinner. "Walk" belongs to a
 different situation (moving about, mostly at night), so the open mouth and the lure are not mixed into it.
 
 ## Morph options (`morph`)
@@ -66,32 +67,32 @@ separate options.
 
 ## User Scenarios & Testing _(mandatory)_
 
-### User Story 1 - Recognizable as a turtle fishing with the lure on its tongue (Priority: P1)
+### User Story 1 - Recognizable as a turtle that fishes with its tongue and snaps (Priority: P1)
 
-A person looking at the spinner sees an alligator snapping turtle from the side, lying still with its huge
-jaws agape. Inside the mouth a small pink "worm" keeps wriggling. Nothing else moves. The wriggling repeats
-without a break and conveys that something is loading.
+A person looking at the spinner sees an alligator snapping turtle from the side, lying with its huge jaws
+agape. Inside the mouth a small pink "worm" keeps wriggling. Then the jaws shut in an instant, stay shut for a
+moment, and slowly open again. The cycle repeats without a break and conveys that something is loading.
 
 **Why this priority**: Luring fish with the tongue is the behavior this species is known for, and no other
-turtle does it. The gaping hooked beak, the spiked shell and the single moving point inside the mouth
-identify the species.
+turtle does it; the snap is how it ends, and it is seen at every size. The gaping hooked beak, the spiked shell
+and the lure inside the mouth identify the species. "Lure" was the default at first; only the lure moves in it,
+which is hard to see at the size of the gallery.
 
-**Independent Test**: Show the spinner, watch one cycle, and confirm that the jaws stay open, that the lure
-keeps wriggling inside the mouth and never leaves it, that nothing else moves, and that the pose does not
-jump at the seam of the cycle.
+**Independent Test**: Show the spinner, watch one cycle, and confirm the order agape, shut, held, reopened,
+that the lure wriggles inside the mouth and never leaves it, and that the pose does not jump at the seam of
+the cycle.
 
 **Acceptance Scenarios**:
 
 1. **Given** a spinner on screen, **When** it is viewed, **Then** the turtle is seen from the side with its
    jaws wide open, and a worm-shaped lure stands on the floor of the mouth.
-2. **Given** a spinner on screen, **When** one cycle is watched, **Then** both free ends of the lure keep
-   wriggling, out of step with each other.
-3. **Given** a spinner on screen, **When** one cycle is watched, **Then** the head, the jaws, the limbs, the
-   tail and the shell do not move.
-4. **Given** a spinner on screen, **When** the lure is watched, **Then** it stays inside the mouth, between
-   the jaws, at every moment.
-5. **Given** a spinner on screen, **When** it is watched across cycles, **Then** the lure does not jump at
-   the seam.
+2. **Given** a spinner on screen, **When** one cycle is watched, **Then** the jaws are agape with the lure
+   wriggling, shut all at once, stay shut for a moment, and open again slowly.
+3. **Given** a spinner on screen, **When** the closing and the opening are compared, **Then** the closing is
+   many times faster than the opening.
+4. **Given** a spinner on screen, **When** the jaws are shut, **Then** the lure and the inside of the mouth
+   are not visible.
+5. **Given** a spinner on screen, **When** it is watched across cycles, **Then** nothing jumps at the seam.
 
 ---
 
@@ -125,23 +126,23 @@ spiked outline of the back, the gaping hooked beak, the lure and its motion are 
 
 ### User Story 3 - Choose a behavior and a morph (Priority: P3)
 
-A developer chooses a behavior (lure / snap / walk). With nothing specified, it is the Normal morph luring.
+A developer chooses a behavior (snap / lure / walk). With nothing specified, it is the Normal morph snapping.
 There is only the one wild-type morph, so choosing it does not change the appearance.
 
-**Why this priority**: The behavior options let the spinner be matched to the situation (the quiet "lure",
-the "snap" with a clear beat, the steadily moving "walk").
+**Why this priority**: The behavior options let the spinner be matched to the situation (the "snap" with
+a clear beat, the quiet "lure", the steadily moving "walk").
 
 **Independent Test**: Switch the behavior, and confirm that the motion changes and that the artwork (shape
 and colors) does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** a spinner with the "snap" behavior, **When** one cycle is watched, **Then** the jaws are agape
-   with the lure wriggling, shut all at once, stay shut for a moment, and open again slowly.
-2. **Given** a spinner with the "snap" behavior, **When** the closing and the opening are compared, **Then**
-   the closing is many times faster than the opening.
-3. **Given** a spinner with the "snap" behavior, **When** the jaws are shut, **Then** the lure and the inside
-   of the mouth are not visible.
+1. **Given** a spinner with the "lure" behavior, **When** one cycle is watched, **Then** both free ends of the
+   lure keep wriggling, out of step with each other.
+2. **Given** a spinner with the "lure" behavior, **When** one cycle is watched, **Then** the head, the jaws,
+   the limbs, the tail and the shell do not move.
+3. **Given** a spinner with the "lure" behavior, **When** the lure is watched, **Then** it stays inside the
+   mouth, between the jaws, at every moment.
 4. **Given** a spinner with the "walk" behavior, **When** one cycle is watched, **Then** the mouth stays
    closed, the lure is not visible, and the four limbs step, the two diagonal limbs together and the two
    pairs half a cycle apart.
@@ -156,9 +157,9 @@ and colors) does not.
 
 - At small sizes the keels on the face of the shell, the eye and the claws may blur together, and the lure
   shrinks to a point or two. What must remain is a low, spiky-backed turtle with a very large head whose
-  jaws gape, a long tail, and a point that flickers inside the mouth (in "snap", the jaws shutting; in
+  jaws gape, a long tail, and the jaws shutting (in "lure", a point that flickers inside the mouth; in
   "walk", the stepping limbs).
-- With reduced motion (prefers-reduced-motion), "lure" and "snap" stop in the pose with the jaws agape and
+- With reduced motion (prefers-reduced-motion), "snap" and "lure" stop in the pose with the jaws agape and
   the lure standing in the mouth. "Walk" stops standing with the mouth closed and the head forward.
 - In "snap", the time with the jaws shut is a small part of the cycle (a long shut time would hide the lure,
   the feature that identifies the species).
@@ -186,11 +187,12 @@ and colors) does not.
   free ends (one toward the front and one toward the back). It MUST stay inside the mouth at every moment.
   It MUST NOT be drawn as a tongue put out of the mouth, and MUST NOT be forked like a snake's tongue.
 - **FR-008**: In the "lure" behavior, the jaws MUST stay agape for the whole cycle and the two free ends of
-  the lure MUST keep wriggling, out of step with each other (signature behavior). The head, the jaws, the
+  the lure MUST keep wriggling, out of step with each other. The head, the jaws, the
   limbs, the tail and the shell MUST NOT move (the animal waits motionless).
-- **FR-009**: One cycle of the "snap" behavior MUST run in the order "jaws agape with the lure wriggling →
-  the jaws shut → held shut → the jaws open again". Shutting MUST take at most one fifth of the time that
-  opening takes. The jaws MUST be shut for less than a quarter of the cycle.
+- **FR-009**: One cycle of the "snap" behavior (the default) MUST run in the order "jaws agape with the lure
+  wriggling → the jaws shut → held shut → the jaws open again". Shutting MUST take at most one fifth of the time
+  that opening takes. The jaws MUST be shut for less than a quarter of the cycle, and wide open for at most 1.5
+  seconds at 1× speed: in that time only the lure moves, which is hard to see at 120 pixels.
 - **FR-010**: While the jaws are shut (in "snap" and in "walk"), the lure and the inside of the mouth MUST
   NOT be visible.
 - **FR-011**: In the "walk" behavior, the mouth MUST stay closed, and the four limbs MUST swing forward and

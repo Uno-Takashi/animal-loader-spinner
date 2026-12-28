@@ -49,8 +49,8 @@ body length.
 
 | ID             | Name         | Description                                                                                                                                                                      | Default |
 | -------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `bask`         | Bask         | Keeps still in the sun. It presses the body flat and spreads it wide, spreads its limbs out to the sides, breathes slowly, then lets the body relax again                        | ✔       |
-| `dash`         | Dash         | Dashes half way round the circle, freezes and watches, then dashes the other half. While it runs, the diagonal limbs step together and the long tail trails and swings behind it |         |
+| `dash`         | Dash         | Dashes half way round the circle, freezes and watches, then dashes the other half. While it runs, the diagonal limbs step together and the long tail trails and swings behind it | ✔       |
+| `bask`         | Bask         | Keeps still in the sun. It presses the body flat and spreads it wide, turns its limbs outward (the forelimbs first), breathes slowly, then lets the body relax again             |         |
 | `tongue-flick` | Tongue flick | Stays in place, turns its head to one side and flicks its tongue twice, then does the same to the other side                                                                     |         |
 
 ## Morph options (`morph`)
@@ -64,27 +64,28 @@ can be chosen.
 
 ## User Scenarios & Testing _(mandatory)_
 
-### User Story 1 - Recognizable as a Japanese grass lizard basking in the sun (Priority: P1)
+### User Story 1 - Recognizable as a Japanese grass lizard darting through the grass (Priority: P1)
 
 A person looking at the spinner sees a slender brown lizard from directly above, its very long tail curving
-round in a circle. It presses its body flat and spreads its limbs as it soaks up the sun, breathes slowly,
-then relaxes, again and again.
+round in a circle. It dashes half way round the circle, freezes and watches, then dashes the other half,
+again and again.
 
-**Why this priority**: Basking is how this lizard is most often seen, and the long tail curving round the
-circle is the feature that tells it apart from the Japanese skink.
+**Why this priority**: Dashing and freezing is how this lizard moves through the grass, it is seen to move at
+every size, and the long tail that trails behind it is the feature that tells it apart from the Japanese skink.
+Basking was the default at first; at the size of the gallery the lizard looked as if it did not move.
 
-**Independent Test**: Show the spinner, watch one cycle, and confirm that the body widens and the limbs
-spread, that it does not move from its spot, and that the pose does not jump at the seam of the cycle.
+**Independent Test**: Show the spinner, watch one cycle, and confirm that it goes once round the circle in two
+dashes with a pause after each, and that the pose does not jump at the seam of the cycle.
 
 **Acceptance Scenarios**:
 
-1. **Given** a spinner on screen, **When** one cycle is watched, **Then** the body becomes wider (pressed
-   flat) and the four limbs spread out to the sides, it holds that pose with slow breaths, and then the body
-   and the limbs return.
-2. **Given** a spinner on screen, **When** the tail is looked at, **Then** the tail is longer than the head and
+1. **Given** a spinner on screen, **When** one cycle is watched, **Then** it goes once round the circle in two
+   dashes with a pause after each, head first.
+2. **Given** a spinner on screen, **When** it is running, **Then** the diagonal limbs (right fore and left hind,
+   left fore and right hind) step together, and the tail swings behind it; **When** it has stopped, **Then** the
+   limbs are still.
+3. **Given** a spinner on screen, **When** the tail is looked at, **Then** the tail is longer than the head and
    body together (two thirds or more of the total length) and tapers to a fine tip.
-3. **Given** a spinner on screen, **When** one cycle is watched, **Then** the lizard stays in the same place
-   and its tongue does not come out.
 4. **Given** a spinner on screen, **When** it is watched across cycles, **Then** nothing jumps at the seam.
 
 ---
@@ -112,7 +113,7 @@ outline and the motion are visible.
 
 ### User Story 3 - Choose a behavior (Priority: P3)
 
-A developer chooses a behavior (Bask / Dash / Tongue flick). With nothing specified, it is "Bask" in Normal.
+A developer chooses a behavior (Dash / Bask / Tongue flick). With nothing specified, it is "Dash" in Normal.
 There is only the one wild-type morph, and it is accepted through the same option (`morph`) as for the other
 species.
 
@@ -124,15 +125,15 @@ colors) does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** a spinner with the "Dash" behavior, **When** one cycle is watched, **Then** it goes once round the
-   circle in two dashes with a pause between them, head first.
-2. **Given** a spinner with the "Dash" behavior, **When** it is running, **Then** the diagonal limbs (right
-   fore and left hind, left fore and right hind) step together, and the tail swings behind it; **When** it has
-   stopped, **Then** the limbs are still.
+1. **Given** a spinner with the "Bask" behavior, **When** one cycle is watched, **Then** the body becomes much
+   wider (pressed flat) and the limbs turn outward, first the forelimbs, then the hind limbs; it stays flat for
+   two slow breaths, and then the body and the limbs return.
+2. **Given** a spinner with the "Bask" behavior at 120 pixels, **When** it is watched, **Then** it is seen to
+   move, calmly, and it stays in the same place.
 3. **Given** a spinner with the "Tongue flick" behavior, **When** one cycle is watched, **Then** the head turns
    to one side and the tongue comes out and goes back in twice, then the same happens on the other side. It
    does not move from its spot and does not step.
-4. **Given** a spinner with the "Bask" or "Dash" behavior, **When** it is viewed, **Then** the tongue is not
+4. **Given** a spinner with the "Dash" or "Bask" behavior, **When** it is viewed, **Then** the tongue is not
    visible.
 5. **Given** a spinner with no morph specified, or with "Normal" specified, **When** it is viewed, **Then** it
    has the appearance in the table above.
@@ -144,8 +145,8 @@ colors) does not.
 - At small sizes (around 16 pixels) the keels, the bands, the toes and the tip of the tail may be lost. What
   must remain is the silhouette of a lizard with a pointed head, spread limbs and a tail curving round a
   circle, and the motion.
-- With reduced motion (prefers-reduced-motion), it stops in its rest pose on the circle: body not flattened,
-  limbs in their normal place, tongue in.
+- With reduced motion (prefers-reduced-motion), it stops in the same rest pose in every behavior: body not
+  flattened, limbs in their normal place, tongue in.
 - In the "Dash" behavior the lizard goes round the center of the frame. Nothing is drawn at the center itself.
 - Even with a higher speed multiplier, the tongue must not look as if it stays out (it is out for less than a
   third of the cycle).
@@ -163,13 +164,16 @@ colors) does not.
   drawn matte: no gloss, highlights or shine.
 - **FR-005**: A dark band MUST run along each side, from the snout through the eye to the base of the tail.
 - **FR-006**: The limbs MUST be slender, with thin toes. The toe tips MUST NOT widen into pads.
-- **FR-007**: In the "Bask" behavior (signature behavior), the body MUST become wider (pressed flat) and the
-  limbs MUST spread out to the sides, then hold with slow breaths, then return, once per cycle. The lizard MUST
-  NOT move from its spot, step, or show its tongue.
-- **FR-008**: In the "Dash" behavior, the lizard MUST go once round the circle per cycle, head first, in two
-  dashes with a pause after each. While dashing, the diagonal limbs MUST step together (the two pairs
-  alternating) and the tail MUST swing behind it. While paused, the limbs MUST NOT step. The tongue MUST NOT
-  come out.
+- **FR-007**: In the "Bask" behavior, the body MUST become wider (pressed flat) and the limbs MUST turn outward,
+  the forelimbs before the hind limbs, then hold with two slow breaths, then return, once per cycle. It MUST be
+  seen to move at 120 pixels: at its widest the body MUST be at least 1.5 times as wide as at rest, every foot
+  MUST move by at least 4 % of the frame, and in every second of the cycle a foot or a side of the body MUST
+  move by at least 1 % of the frame. The limbs MUST stay on the body. The lizard MUST NOT move from its spot,
+  turn its head, step, or show its tongue.
+- **FR-008**: In the "Dash" behavior (the default), the lizard MUST go once round the circle per cycle, head
+  first, in two dashes with a pause after each. While dashing, the diagonal limbs MUST step together (the
+  two pairs alternating) and the tail MUST swing behind it. While paused, the limbs MUST NOT step. The
+  tongue MUST NOT come out.
 - **FR-009**: In the "Tongue flick" behavior, the head MUST turn to one side and the tongue MUST come out and
   go back in twice, then the same MUST happen on the other side, per cycle. The tongue MUST NOT stay out. The
   lizard MUST NOT move from its spot or step.
@@ -198,8 +202,7 @@ colors) does not.
 
 ### Measurable Outcomes
 
-- **SC-001**: In the "Bask" behavior, one cycle contains one flattening (the body widens and the limbs
-  spread) and its return, and the lizard does not move from its spot.
+- **SC-001**: In the "Dash" behavior, one cycle contains two dashes and two pauses, and one lap of the circle.
 - **SC-002**: In every behavior, every part is in the same position at the start and the end of the cycle (no
   jump at the seam).
 - **SC-003**: The artwork contains no gloss or highlight, no adhesive toe pads, no crest, frill or dewlap, no
@@ -208,16 +211,19 @@ colors) does not.
 - **SC-005**: The spinner core's success criteria (size, reduced motion, transfer size) are met for this
   species too.
 - **SC-006**: Each of the three behaviors can be displayed; changing the behavior changes the motion, and the
-  behaviors can be told apart in a still picture (wide flat body with spread limbs / a different place on the
-  circle with the limbs mid-step / the head turned with the tongue out).
+  behaviors can be told apart in a still picture (a different place on the circle with the limbs mid-step /
+  wide flat body with spread limbs / the head turned with the tongue out).
+- **SC-007**: At 120 pixels the "Bask" behavior is seen to move without looking for it, and does not look still
+  for longer than a second.
 
 ## Assumptions
 
 - Lying along a circle and dashing round it is a stylization for a spinner; the lizard has no habit of
   circling. Bending the body and the tail along the circle is a stylization too.
 - Flattening and then relaxing again in every cycle is a stylization (a basking lizard flattens and then
-  keeps still). The speed of the flattening and the rate of breathing are not a reproduction of the real
-  thing.
+  keeps still). How wide the body becomes, the speed of the flattening, and the rate and the depth of the
+  breathing are not a reproduction of the real thing. The turning of the limbs, one pair after the other, is a
+  stylization too: the source describes the body only.
 - The stride, the speed of the dash and the length of the pauses are a stylization. Grass is not drawn.
 - The frequency of the tongue flicks and turning the head to both sides are a stylization. The tongue is
   drawn as a simple short stroke; its color and the shape of its tip were not confirmed in this species.
@@ -247,7 +253,8 @@ colors) does not.
 - Distribution (endemic to Japan) and the English name:
   [_Takydromus tachydromoides_ — The Reptile Database](https://reptile-database.reptarium.cz/species?genus=Takydromus&species=tachydromoides)
 - Pressing the body thin and spreading it wide while basking to enlarge the surface area: 星野一三雄
-  "[カナヘビの飼い方（後編）](https://allabout.co.jp/gm/gc/69765/)" (All About; a keeper's guide).
+  "[カナヘビの飼い方（後編）](https://allabout.co.jp/gm/gc/69765/)" (All About; a keeper's guide: it makes its body
+  as thin and as wide as it can).
   **Not confirmed in the primary literature for this species**
 - The predatory sequence of this species (orienting: turning the head quickly toward the prey; approach;
   tongue-flick; catch: biting the prey), and that tongue-flicks do not always come before a catch: Fukudome,
@@ -283,5 +290,6 @@ colors) does not.
   Crossref; cited only for what its title says)
 - Not confirmed: that the diagonal limbs step together when this species runs (assumed from the usual
   walking and running gait of lizards); the color and the tip shape of the tongue; a primary study of basking
-  posture in this species.
+  posture in this species; how it holds its limbs and its head while it basks (no text on it was found, so the
+  head is kept still).
 - Morphs: no source was found for morphs traded as breeds. Only the wild type was adopted.

@@ -5,7 +5,7 @@ import {
 } from "../../src/reptiles/japanese-grass-lizard";
 import { describeSpinnerContract } from "../contract";
 import { channels, keyframes, spinnerSetup, stops } from "../helpers";
-import { painter, spread, maxBy } from "../pose";
+import { distance, isInside, maxBy, moments, painter, poseOf, spread } from "../pose";
 
 // The requirements in specs/016-japanese-grass-lizard/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -65,7 +65,7 @@ describe("Japanese grass lizard", () => {
   describeSpinnerContract(JapaneseGrassLizardSpinner, JAPANESE_GRASS_LIZARD_INFO, {
     spec: "016-japanese-grass-lizard",
     scientificName: "Takydromus tachydromoides",
-    behaviors: { bask: 6, dash: 4, "tongue-flick": 4 },
+    behaviors: { dash: 4, bask: 6, "tongue-flick": 4 },
     morphs: ["normal"],
     primary: "body",
     secondary: "band",
@@ -152,6 +152,8 @@ describe("Japanese grass lizard", () => {
         expect(band.length, selector).toBe(1);
         expect(band[0]?.getAttribute("d")?.match(/M/g)?.length, selector).toBe(2);
       }
+      // The flanks are drawn before the torso, so they do not cover its keels and bands
+      expect(frame.querySelector(".rs-gl-rib ~ .rs-gl-flat")).not.toBeNull();
     });
 
     it("FR-006: four slender limbs, each with five toes drawn as thin lines (no toe pads)", () => {
@@ -196,6 +198,7 @@ describe("Japanese grass lizard", () => {
           "rs-gl-leg",
           "rs-gl-limb",
           "rs-gl-orbit",
+          "rs-gl-rib",
           "rs-gl-seg",
           "rs-gl-stage",
           "rs-gl-t1",
@@ -207,8 +210,8 @@ describe("Japanese grass lizard", () => {
           "rs-gl-tongue",
         ].sort(),
       );
-      // The body is seven filled shapes: the head, the torso and the five tail segments
-      expect(frame.querySelectorAll(".rs-gl-body").length).toBe(7);
+      // The body is eight filled shapes: the head, the torso, the flanks and the five tail segments
+      expect(frame.querySelectorAll(".rs-gl-body").length).toBe(8);
       // No gradients, filters or opacity tricks that could read as gloss
       expect(
         frame.querySelectorAll("svg linearGradient, svg radialGradient, svg filter").length,
@@ -226,56 +229,25 @@ describe("Japanese grass lizard", () => {
     });
   });
 
-  describe("Behavior: Bask", () => {
-    it("FR-007: the torso widens once per cycle, holds with two shallow breaths, and returns", () => {
-      const { css } = setup();
-      expect(css).toContain(
-        ".rs-gl-b-bask .rs-gl-flat{animation:rs-gl-flat calc(6s / var(--rs-speed)) ",
-      );
-      const flat = keyframes(css, "rs-gl-flat");
-      expect(stops(flat, FLAT(".88"))).toEqual([0, 12, 92, 100]);
-      expect(stops(flat, FLAT("1.18"))).toEqual([32, 52, 72]);
-      expect(stops(flat, FLAT("1.12"))).toEqual([42, 62]);
-      // The start and the end of the cycle are the rest pose
-      expect(css).toContain(`.rs-gl-flat{transform-origin:26.3px 71.5px;${FLAT(".88")}}`);
-      // It gets wider (across the body), not longer: only one axis is scaled
-      expect(flat).not.toMatch(/scale\(|scaleY/);
-    });
-
-    it("FR-007: the four limbs spread out to the sides while the torso is flat", () => {
-      const { css } = setup();
-      expect(css).toContain(
-        ".rs-gl-b-bask .rs-gl-limb{animation:rs-gl-splay calc(6s / var(--rs-speed)) ",
-      );
-      const splay = keyframes(css, "rs-gl-splay");
-      expect(stops(splay, "transform:translate(0px,0px) rotate(0deg)")).toEqual([0, 12, 92, 100]);
-      expect(
-        stops(splay, "transform:translate(var(--rs-gl-x),var(--rs-gl-y)) rotate(var(--rs-gl-s))"),
-      ).toEqual([32, 72]);
-      // The limbs on the outer side and on the inner side turn in opposite directions
-      expect(variable(css, "rs-gl-fo", "--rs-gl-s")).toBe(-variable(css, "rs-gl-fi", "--rs-gl-s"));
-      expect(variable(css, "rs-gl-ho", "--rs-gl-s")).toBe(-variable(css, "rs-gl-hi", "--rs-gl-s"));
-      // and move apart
-      expect(variable(css, "rs-gl-fo", "--rs-gl-x")).toBeLessThan(0);
-      expect(variable(css, "rs-gl-fi", "--rs-gl-x")).toBeGreaterThan(0);
-      expect(variable(css, "rs-gl-ho", "--rs-gl-y")).toBeGreaterThan(0);
-      expect(variable(css, "rs-gl-hi", "--rs-gl-y")).toBeLessThan(0);
-    });
-
-    it("FR-007: does not go round the circle, step, turn its head or show its tongue", () => {
-      const { css } = setup();
-      expect(rulesOf(css)).not.toMatch(
-        /\.rs-gl-b-bask [^{]*\.rs-gl-(orbit|head|seg|tongue|t\d)[{,]/,
-      );
-    });
-  });
-
   describe("Behavior: Dash", () => {
+    it("FR-008: is the default, and rests on the circle, not flattened, with the limbs in place and the tongue in", () => {
+      const pose = poseOf(setup().frame);
+      expect(pose.motion(".rs-gl-orbit")?.keyframes.length).toBeGreaterThan(0);
+      for (const part of ["stage", "orbit", "head", "fo", "fi", "ho", "hi", "t1", "t5"]) {
+        expect(pose.own(`.rs-gl-${part}`, "rest"), part).toEqual([1, 0, 0, 1, 0, 0]);
+      }
+      expect(pose.seen(".rs-gl-tongue", "stroke", "rest")).toBe(false);
+      // The flanks are hidden under the torso
+      const [torso] = pose.strokes(".rs-gl-flat > .rs-gl-body", "rest") as [Point[]];
+      for (const point of pose.strokes(".rs-gl-rib", "rest").flat())
+        expect(isInside(point, torso), String(point)).toBe(true);
+    });
+
     it("FR-008: goes once round the circle per cycle, head first, in two dashes with a pause after each", () => {
       const { frame, css } = setup({ behavior: "dash" });
       // Everything is inside the group that goes round the center
       expect(css).toContain(".rs-gl-orbit{transform-origin:50px 50px}");
-      expect(frame.querySelectorAll(".rs-gl-orbit .rs-gl-body").length).toBe(7);
+      expect(frame.querySelectorAll(".rs-gl-orbit .rs-gl-body").length).toBe(8);
       expect(css).toContain(
         ".rs-gl-b-dash .rs-gl-orbit{animation:rs-gl-lap calc(4s / var(--rs-speed)) ",
       );
@@ -332,6 +304,92 @@ describe("Japanese grass lizard", () => {
     it("FR-008: the torso does not flatten and the tongue does not come out", () => {
       const { css } = setup({ behavior: "dash" });
       expect(rulesOf(css)).not.toMatch(/\.rs-gl-b-dash [^{]*\.rs-gl-(flat|tongue|stage)[{,]/);
+    });
+  });
+
+  describe("Behavior: Bask", () => {
+    const CYCLE = moments(6);
+    const LIMBS = ["fo", "fi", "ho", "hi"];
+    const bask = () => {
+      const pose = poseOf(setup({ behavior: "bask" }).frame);
+      /** How wide the body is across its middle (at 137.7° round the circle, whose center is moved to (55, 44)). */
+      const width = (time: number) =>
+        spread(
+          pose
+            .all(".rs-gl-body")
+            .flatMap((part) => pose.strokes(part, time).flat())
+            .filter(([x, y]) => Math.abs(Math.atan2(y - 44, x - 55) * (180 / Math.PI) - 137.7) < 4)
+            .map(([x, y]) => Math.hypot(x - 55, y - 44)),
+        );
+      /** The shoulder or hip, the elbow or knee, and the foot of a limb. */
+      const limb = (name: string, time: number) =>
+        pose.all(`.rs-gl-${name} .rs-gl-leg`).flatMap((leg) => pose.strokes(leg, time).flat());
+      const foot = (name: string, time: number) => limb(name, time).at(-1) as Point;
+      return { pose, width, limb, foot };
+    };
+
+    it("FR-007: at its widest the body is at least 1.5 times as wide as at rest; it breathes twice while flat", () => {
+      const { width } = bask();
+      const widths = CYCLE.map(width);
+      expect(Math.max(...widths) / width(0)).toBeGreaterThanOrEqual(1.5);
+      expect(Math.min(...widths)).toBeCloseTo(width(0), 5);
+      // Flattened, and full again after each of the two breaths; in between it stays a quarter wider
+      const wide = (i: number) => widths.at(i % widths.length) as number;
+      const peaks = CYCLE.filter((_, i) => wide(i) > wide(i - 1) && wide(i) >= wide(i + 1));
+      expect(peaks.length).toBe(3);
+      const held = CYCLE.filter((t) => t > (peaks[0] as number) && t < (peaks[2] as number));
+      expect(Math.min(...held.map(width)) / width(0)).toBeGreaterThanOrEqual(1.25);
+    });
+
+    it("FR-007: every foot moves by at least 4 % of the frame, the forefeet first; the forefeet and the knees move apart", () => {
+      const { limb, foot } = bask();
+      const reach = (name: string, time: number) => distance(foot(name, time), foot(name, 0));
+      for (const name of LIMBS) {
+        expect(Math.max(...CYCLE.map((t) => reach(name, t))), name).toBeGreaterThanOrEqual(4);
+      }
+      const start = (name: string) => CYCLE.find((t) => reach(name, t) > 1) ?? Number.NaN;
+      expect(start("fo")).toBe(start("fi"));
+      expect(start("ho")).toBe(start("hi"));
+      expect(start("fo")).toBeLessThan(start("ho"));
+      // At the front the feet move apart, at the back the knees do
+      const gap = (a: string, b: string, joint: number, t: number) =>
+        distance(limb(a, t).at(joint) as Point, limb(b, t).at(joint) as Point);
+      expect(gap("fo", "fi", -1, 3)).toBeGreaterThan(gap("fo", "fi", -1, 0));
+      expect(gap("ho", "hi", 1, 3)).toBeGreaterThan(gap("ho", "hi", 1, 0));
+    });
+
+    it("FR-007: it never looks still: in every second something moves by at least 1 % of the frame", () => {
+      const { width, foot } = bask();
+      // The width counts half: each side of the body moves by half of it
+      const tracks = [
+        CYCLE.map((t) => width(t) / 2),
+        ...LIMBS.flatMap((name) =>
+          [0, 1].map((axis) => CYCLE.map((t) => foot(name, t)[axis] as number)),
+        ),
+      ];
+      CYCLE.forEach((from, i) => {
+        const moved = tracks.map((track) => spread([...track, ...track].slice(i, i + 21)));
+        expect(Math.max(...moved), `from ${from.toFixed(2)} s`).toBeGreaterThanOrEqual(1);
+      });
+    });
+
+    it("FR-007: the limbs stay on the body, and the head, the tail and the tongue do not move", () => {
+      const { pose, limb } = bask();
+      const still = (part: string, time: number) =>
+        expect(pose.matrix(part, time), `${part} ${time}`).toEqual(pose.matrix(part, "rest"));
+      for (const time of CYCLE) {
+        for (const part of [".rs-gl-head", ".rs-gl-tongue", ...TAIL.map((name) => `.${name}`)])
+          still(part, time);
+        for (const name of LIMBS) {
+          const [root] = limb(name, time) as [Point];
+          expect(
+            pose
+              .all(".rs-gl-flat > .rs-gl-body, .rs-gl-rib")
+              .some((part) => isInside(root, pose.strokes(part, time).flat())),
+            `${name} ${time}`,
+          ).toBe(true);
+        }
+      }
     });
   });
 

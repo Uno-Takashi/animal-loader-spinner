@@ -6,7 +6,7 @@ import {
 import type { PantherChameleonMorph } from "../../src/reptiles/panther-chameleon";
 import { describeSpinnerContract } from "../contract";
 import { channels, keyframes, luminance, spinnerSetup } from "../helpers";
-import { moments, painter } from "../pose";
+import { moments, painter, poseOf, range, runs } from "../pose";
 
 // The requirements in specs/014-panther-chameleon/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -156,7 +156,23 @@ describe("Panther chameleon", () => {
       ).toBe(2);
       // The lean starts after the pupil is forward, and the tongue is back before the cycle ends
       const upright = stops(css, "rs-pc-lean", "transform:skewX(0deg)");
-      expect(upright[1]).toBeGreaterThanOrEqual(forward[2] ?? 100);
+      expect(upright.at(-3)).toBeGreaterThanOrEqual(forward[2] ?? 100);
+    });
+
+    it("FR-007: the body sways while the eye searches, and something larger than the eye always moves within 1.5 s", () => {
+      const pose = poseOf(setup().frame);
+      /** How far the body is moved toward the head (more than 0) or away from it, in units. */
+      const lean = (t: number) => pose.box(".rs-pc-stripe", t).x - pose.box(".rs-pc-stripe", 0).x;
+      const search = range(0, 1.76, 0.04).map(lean);
+      expect(Math.min(...search)).toBeLessThan(-0.8);
+      expect(Math.max(...search)).toBeLessThan(0.01);
+      expect(lean(2.6)).toBeGreaterThan(-Math.min(...search));
+      const tongue = (t: number) => pose.box(".rs-pc-tip", t).x;
+      const still = runs(
+        range(0, 8, 0.04),
+        (t) => Math.abs(lean(t + 0.04) - lean(t)) + Math.abs(tongue(t + 0.04) - tongue(t)) < 0.02,
+      ).filter(({ is }) => is);
+      for (const { from, to } of still) expect(to - from).toBeLessThan(1.5);
     });
 
     it("FR-008: leans toward the head before the shot and holds the lean until the tongue is back", () => {

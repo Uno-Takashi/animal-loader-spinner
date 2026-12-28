@@ -180,7 +180,9 @@ rest of the file, and stops when it refers to another constant.
 - **What stands under "What could not be confirmed" is not stated as fact** in `<SPECIES>_INFO` or in the translations.
 - Add **only behaviors observed in that species**, after writing them into the spec with sources. One or
   more behaviors, **ideally 2–3** (if only one behavior can be confirmed, one is fine. Do not force more).
-  The first is the default; make it the one that best represents the species.
+  The first is the default; make it the one that best represents the species **among those that are seen to move**: at
+  120 px, the size of the gallery, the default never looks still for longer than about a second and a half. A behavior
+  that is mostly stillness (basking, lying in wait) is an option, not the default.
 - Behaviors with opposite meanings are **separate behaviors**, never mixed in one.
 - The frame turns the selected behavior into the SVG class `rs-<abbreviation>-b-<behavior>`. Write the
   motion rules under it: `.rs-bd-b-arm-wave .rs-bd-arm{animation:…}`. Rules without a behavior class apply

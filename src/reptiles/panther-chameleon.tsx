@@ -9,11 +9,11 @@ export type { AnimalSpinnerProps } from "../core/types.js";
 // that barely rises above the back, a snout ridge that juts out above the nose, a laterally
 // compressed torso with vertical bars and a whitish stripe along the side, a spiral tail, and
 // feet that clasp the branch.
-// Behaviors: tongue strike (the eye searches and locks forward, the body leans in, the tongue
-// shoots out in an instant and is pulled back slowly) / excited colours (the skin brightens, blue
-// bars turn whitish, red bars only brighten, and the torso inflates, as a male does on meeting a
-// rival or a female) / sway and scan (the body rocks on the branch while the eye jumps between
-// directions).
+// Behaviors: tongue strike (the eye searches while the body sways, then it locks forward, the body
+// leans in, the tongue shoots out in an instant and is pulled back slowly) / excited colours (the
+// skin brightens, blue bars turn whitish, red bars only brighten, and the torso inflates, as a male
+// does on meeting a rival or a female) / sway and scan (the body rocks on the branch while the eye
+// jumps between directions).
 // Morphs: locales (the color forms of the males of one locality; not breeds). Only the colors
 // differ.
 
@@ -148,7 +148,7 @@ const CSS = `
 .rs-pc-b-sway-scan .rs-pc-rock{animation:rs-pc-rock calc(2s / var(--rs-speed)) ease-in-out infinite}
 .rs-pc-b-sway-scan .rs-pc-pupil{animation:rs-pc-scan calc(4s / var(--rs-speed)) ease-in-out infinite}
 @keyframes rs-pc-seek{0%,6%,44%,100%{transform:rotate(0deg)}13%,22%{transform:rotate(-100deg)}30%,37%{transform:rotate(75deg)}}
-@keyframes rs-pc-lean{0%,46%,96%,100%{transform:skewX(0deg)}56%,84%{transform:skewX(-4deg)}}
+@keyframes rs-pc-lean{0%,23%,46%,96%,100%{transform:skewX(0deg)}11%,35%{transform:skewX(3deg)}56%,84%{transform:skewX(-4deg)}}
 @keyframes rs-pc-shoot{0%,62%,82%,100%{transform:scaleX(0)}64.5%,69%{transform:scaleX(1)}}
 @keyframes rs-pc-tip{0%,62%,82%,100%{transform:translateX(-19px)}64.5%,69%{transform:translateX(0px)}}
 @keyframes rs-pc-fill{0%,100%{fill:var(--rs-body)}35%,70%{fill:var(--rs-glow)}}

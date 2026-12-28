@@ -14,7 +14,7 @@ import {
   spinnerSetup,
   stops,
 } from "../helpers";
-import { painter, minBy } from "../pose";
+import { minBy, painter, poseOf } from "../pose";
 
 // The requirements in specs/029-alligator-snapping-turtle/spec.md that can be verified from the
 // structure. The look (outline, colors, impression of the motion) is verified with the videos and
@@ -60,7 +60,7 @@ describe("Alligator snapping turtle", () => {
   describeSpinnerContract(AlligatorSnappingTurtleSpinner, ALLIGATOR_SNAPPING_TURTLE_INFO, {
     spec: "029-alligator-snapping-turtle",
     scientificName: "Macrochelys temminckii",
-    behaviors: { lure: 2, snap: 4, walk: 3 },
+    behaviors: { snap: 4, lure: 2, walk: 3 },
     morphs: ["normal"],
     primary: "shell",
     secondary: "skin",
@@ -69,7 +69,7 @@ describe("Alligator snapping turtle", () => {
 
   describe("Behavior: Lure", () => {
     it("FR-008: the two free ends of the lure keep wriggling, half a period apart, and each tip trails its end", () => {
-      const { frame, css } = setup();
+      const { frame, css } = setup({ behavior: "lure" });
       expect(frame.querySelectorAll(".rs-as-worm .rs-as-horn").length).toBe(2);
       expect(frame.querySelectorAll(".rs-as-worm .rs-as-horn .rs-as-tip").length).toBe(2);
       const wriggling = selectors(css, /animation:rs-as-wriggle calc\(1s \/ /);
@@ -108,7 +108,7 @@ describe("Alligator snapping turtle", () => {
     });
 
     it("FR-008: nothing but the lure moves (the head, the jaws, the limbs, the tail and the shell are still)", () => {
-      const { css } = setup();
+      const { css } = setup({ behavior: "lure" });
       const moving = selectors(css, /animation:|[;{]?transform:/).filter((s) =>
         s.includes(".rs-as-b-lure"),
       );
@@ -155,6 +155,15 @@ describe("Alligator snapping turtle", () => {
   });
 
   describe("Behavior: Snap", () => {
+    it("FR-009, FR-019: is the default, and rests with the jaws agape and the lure standing in the mouth", () => {
+      const pose = poseOf(setup().frame);
+      for (const part of [".rs-as-head", ".rs-as-jaw", ".rs-as-gape", ".rs-as-bait"]) {
+        expect(pose.motion(part), part).toBeDefined();
+        expect(pose.own(part, "rest"), part).toEqual([1, 0, 0, 1, 0, 0]);
+      }
+      expect(pose.seen("ellipse.rs-as-lure", "fill", "rest")).toBe(true);
+    });
+
     it("FR-009: agape with the lure wriggling, then the jaws shut, stay shut and open again; shutting is at least five times faster than opening", () => {
       const { css } = setup({ behavior: "snap" });
       expect(css).toContain(".rs-as-b-snap .rs-as-jaw{animation:rs-as-bite calc(4s / ");
@@ -165,14 +174,17 @@ describe("Alligator snapping turtle", () => {
       const bite = keyframes(css, "rs-as-bite");
       const open = stops(bite, "transform:rotate(0deg)");
       const shut = stops(bite, "transform:rotate(41deg)");
-      expect(open).toEqual([0, 46, 92, 100]);
-      expect(shut).toEqual([50, 62]);
+      expect(open).toEqual([0, 34, 98, 100]);
+      expect(shut).toEqual([38, 48]);
       const [, shutFrom = 0, openTo = 0] = open;
       const [shutTo = 0, openFrom = 0] = shut;
       expect((shutTo - shutFrom) * 5).toBeLessThanOrEqual(openTo - openFrom);
-      // Shut for less than a quarter of the cycle; agape (waiting) for the longest part
+      // Shut for less than a quarter of the cycle, and for less time than it waits agape
       expect(openFrom - shutTo).toBeLessThan(25);
-      expect(shutFrom + (100 - openTo)).toBeGreaterThan(openFrom - shutTo);
+      const wait = shutFrom + (100 - openTo);
+      expect(wait).toBeGreaterThan(openFrom - shutTo);
+      // While it waits only the lure moves, which is hard to see: at most 1.5 of the 4 seconds
+      expect((wait / 100) * 4).toBeLessThanOrEqual(1.5);
 
       // The skull comes down and the inside of the mouth closes at the same moments
       const nod = keyframes(css, "rs-as-nod");
@@ -197,7 +209,8 @@ describe("Alligator snapping turtle", () => {
       // It is there while the jaws are agape
       const shown = stops(hide, "transform:scale(1)");
       expect(shown[0]).toBe(0);
-      expect(shown[1]).toBeGreaterThanOrEqual(46);
+      const open = stops(keyframes(css, "rs-as-bite"), "transform:rotate(0deg)");
+      expect(shown[1]).toBeGreaterThanOrEqual(open[1] ?? 100);
     });
 
     it("the limbs, the body and the tail do not move (no walking motion is mixed in)", () => {
