@@ -69,6 +69,7 @@ import {
   RED_EYED_TREE_FROG_INFO,
   RedEyedTreeFrogSpinner,
 } from "../amphibians/red-eyed-tree-frog.js";
+import { BULLFROG_INFO, BullfrogSpinner } from "../amphibians/bullfrog.js";
 import { CAT_INFO, CatSpinner } from "../mammals/cat.js";
 import { SHIBA_INU_INFO, ShibaInuSpinner } from "../mammals/shiba-inu.js";
 import { RABBIT_INFO, RabbitSpinner } from "../mammals/rabbit.js";
@@ -208,6 +209,7 @@ export const SPECIES = [
   EGG_EATING_SNAKE_INFO,
   AXOLOTL_INFO,
   RED_EYED_TREE_FROG_INFO,
+  BULLFROG_INFO,
   CAT_INFO,
   SHIBA_INU_INFO,
   RABBIT_INFO,
@@ -335,6 +337,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "egg-eating-snake": EggEatingSnakeSpinner as AnySpinner,
   axolotl: AxolotlSpinner as AnySpinner,
   "red-eyed-tree-frog": RedEyedTreeFrogSpinner as AnySpinner,
+  bullfrog: BullfrogSpinner as AnySpinner,
   cat: CatSpinner as AnySpinner,
   "shiba-inu": ShibaInuSpinner as AnySpinner,
   rabbit: RabbitSpinner as AnySpinner,

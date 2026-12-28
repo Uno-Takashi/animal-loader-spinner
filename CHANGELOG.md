@@ -26,7 +26,7 @@ What the first release, 0.1.0, will contain.
   - Turtles and tortoises: Hermann's tortoise, Japanese pond turtle, Chinese softshell turtle, loggerhead
     sea turtle, Aldabra giant tortoise, alligator snapping turtle.
   - Crocodilians: saltwater crocodile.
-  - Amphibians: axolotl, red-eyed tree frog.
+  - Amphibians: axolotl, red-eyed tree frog, American bullfrog.
   - Mammals: cat, dog (Shiba Inu), rabbit, golden hamster, four-toed hedgehog, Ezo flying squirrel, sea
     otter, red panda, giant panda, western lowland gorilla, red kangaroo, capybara, lion, African
     elephant, bottlenose dolphin, giraffe, koala, tiger, orca, brown-throated sloth, horse, polar bear, gray wolf, hippopotamus, humpback whale, cow (Holstein Friesian), red fox, indian flying fox, platypus, brown bear, sheep (Suffolk), pig (Large White), chimpanzee, north American beaver, Eurasian red squirrel, raccoon, dromedary camel, harbor seal.
