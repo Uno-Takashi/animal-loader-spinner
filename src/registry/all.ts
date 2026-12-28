@@ -162,6 +162,7 @@ import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js
 import { PEACOCK_SPIDER_INFO, PeacockSpiderSpinner } from "../arachnids/peacock-spider.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 import { GARDEN_SNAIL_INFO, GardenSnailSpinner } from "../mollusks/garden-snail.js";
+import { COMMON_CUTTLEFISH_INFO, CommonCuttlefishSpinner } from "../mollusks/common-cuttlefish.js";
 import {
   CHAMBERED_NAUTILUS_INFO,
   ChamberedNautilusSpinner,
@@ -283,6 +284,7 @@ export const SPECIES = [
   PEACOCK_SPIDER_INFO,
   COMMON_OCTOPUS_INFO,
   GARDEN_SNAIL_INFO,
+  COMMON_CUTTLEFISH_INFO,
   CHAMBERED_NAUTILUS_INFO,
   MOON_JELLYFISH_INFO,
   HERMIT_CRAB_INFO,
@@ -407,6 +409,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "peacock-spider": PeacockSpiderSpinner as AnySpinner,
   "common-octopus": CommonOctopusSpinner as AnySpinner,
   "garden-snail": GardenSnailSpinner as AnySpinner,
+  "common-cuttlefish": CommonCuttlefishSpinner as AnySpinner,
   "chambered-nautilus": ChamberedNautilusSpinner as AnySpinner,
   "moon-jellyfish": MoonJellyfishSpinner as AnySpinner,
   "hermit-crab": HermitCrabSpinner as AnySpinner,

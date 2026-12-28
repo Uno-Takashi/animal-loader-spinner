@@ -112,6 +112,7 @@ import { earthTiger } from "./earth-tiger.js";
 import { peacockSpider } from "./peacock-spider.js";
 import { commonOctopus } from "./common-octopus.js";
 import { gardenSnail } from "./garden-snail.js";
+import { commonCuttlefish } from "./common-cuttlefish.js";
 import { chamberedNautilus } from "./chambered-nautilus.js";
 import { moonJellyfish } from "./moon-jellyfish.js";
 import { hermitCrab } from "./hermit-crab.js";
@@ -233,6 +234,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["peacock-spider", peacockSpider],
   ["common-octopus", commonOctopus],
   ["garden-snail", gardenSnail],
+  ["common-cuttlefish", commonCuttlefish],
   ["chambered-nautilus", chamberedNautilus],
   ["moon-jellyfish", moonJellyfish],
   ["hermit-crab", hermitCrab],

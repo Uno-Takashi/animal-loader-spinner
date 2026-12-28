@@ -5,6 +5,7 @@ import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 import { GARDEN_SNAIL_INFO, GardenSnailSpinner } from "../mollusks/garden-snail.js";
+import { COMMON_CUTTLEFISH_INFO, CommonCuttlefishSpinner } from "../mollusks/common-cuttlefish.js";
 import {
   CHAMBERED_NAUTILUS_INFO,
   ChamberedNautilusSpinner,
@@ -14,6 +15,7 @@ import {
 export const MOLLUSKS = [
   COMMON_OCTOPUS_INFO,
   GARDEN_SNAIL_INFO,
+  COMMON_CUTTLEFISH_INFO,
   CHAMBERED_NAUTILUS_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
@@ -26,6 +28,7 @@ export type MolluskSpinnerByNameProps = SpinnerByNameProps<MolluskId>;
 const SPINNERS: Record<MolluskId, AnySpinner> = {
   "common-octopus": CommonOctopusSpinner as AnySpinner,
   "garden-snail": GardenSnailSpinner as AnySpinner,
+  "common-cuttlefish": CommonCuttlefishSpinner as AnySpinner,
   "chambered-nautilus": ChamberedNautilusSpinner as AnySpinner,
 };
 

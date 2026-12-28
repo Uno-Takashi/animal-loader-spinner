@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 115. For behaviors and morphs, the first one is the default.
+Species available: 116. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -310,11 +310,12 @@ Import path: `animal-loader-spinner/arachnids`, or `animal-loader-spinner/arachn
 
 Import path: `animal-loader-spinner/mollusks`, or `animal-loader-spinner/mollusks/<id>` for one species.
 
-| Species                                                                                                                                 | Scientific name      | Component and id                                     | Behaviors (`behavior`)                                    | Morphs (`morph`)                                                                                                                             |
-| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ | _Octopus vulgaris_   | `CommonOctopusSpinner`<br>`"common-octopus"`         | `jet` (Jet)<br>`camouflage` (Camouflage)                  | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark)                                                                                          |
-| [Garden snail](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/084-garden-snail/spec.md)<br>ヒメリンゴマイマイ     | _Cornu aspersum_     | `GardenSnailSpinner`<br>`"garden-snail"`             | `glide` (Glide on its foot)<br>`hide` (Hide in its shell) | `normal` (Normal)<br>`yellow` (Yellow (no bands))<br>`uniform` (Uniform red-brown)<br>`albino` (Albino (shell))<br>`white-body` (White body) |
-| [Chambered nautilus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/115-chambered-nautilus/spec.md)<br>オウムガイ | _Nautilus pompilius_ | `ChamberedNautilusSpinner`<br>`"chambered-nautilus"` | `jet` (Jet)<br>`hide` (Hide in its shell)                 | `normal` (Normal)                                                                                                                            |
+| Species                                                                                                                                       | Scientific name      | Component and id                                     | Behaviors (`behavior`)                                    | Morphs (`morph`)                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ       | _Octopus vulgaris_   | `CommonOctopusSpinner`<br>`"common-octopus"`         | `jet` (Jet)<br>`camouflage` (Camouflage)                  | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark)                                                                                          |
+| [Garden snail](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/084-garden-snail/spec.md)<br>ヒメリンゴマイマイ           | _Cornu aspersum_     | `GardenSnailSpinner`<br>`"garden-snail"`             | `glide` (Glide on its foot)<br>`hide` (Hide in its shell) | `normal` (Normal)<br>`yellow` (Yellow (no bands))<br>`uniform` (Uniform red-brown)<br>`albino` (Albino (shell))<br>`white-body` (White body) |
+| [Common cuttlefish](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/114-common-cuttlefish/spec.md)<br>ヨーロッパコウイカ | _Sepia officinalis_  | `CommonCuttlefishSpinner`<br>`"common-cuttlefish"`   | `hover` (Hover)<br>`passing-cloud` (Passing cloud)        | `zebra` (Zebra)<br>`mottled` (Mottled)<br>`disruptive` (Disruptive)                                                                          |
+| [Chambered nautilus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/115-chambered-nautilus/spec.md)<br>オウムガイ       | _Nautilus pompilius_ | `ChamberedNautilusSpinner`<br>`"chambered-nautilus"` | `jet` (Jet)<br>`hide` (Hide in its shell)                 | `normal` (Normal)                                                                                                                            |
 
 ### Jellyfishes
 
