@@ -69,6 +69,7 @@ Usage: node scripts/gen-registry.mjs          generate and write
 const HEADER =
   "// Generated file. Do not edit by hand. After adding a species file (src/<group>/), regenerate it with `pnpm run registry`.\n";
 
+// oxlint-disable-next-line security/detect-unsafe-regex -- the hyphen keeps the two repeats apart, so it is linear
 const KEBAB = /^[a-z]+(-[a-z]+)*$/;
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const pascal = (id) =>

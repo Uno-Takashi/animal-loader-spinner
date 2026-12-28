@@ -168,7 +168,11 @@ same composition.
 ## 9. Lint and formatting
 
 **Decision**: oxlint for linting and oxfmt for formatting, both with their default settings. The only additions
-are oxlint's React plugin, a non-zero exit on warnings, and the files to leave out.
+are oxlint's React plugin, a non-zero exit on warnings, the files to leave out, and the security checks (SAST):
+`eslint-plugin-security`, which oxlint runs as a JavaScript plugin, and oxlint's own rules against running or
+injecting code that are off by default. Code that ships is held to all of them. For scripts, stories and tests the
+rules about names, paths and patterns that come from outside are off, because there they come from the repository
+or from whoever runs the script (`overrides` in `.oxlintrc.json`).
 
 **Rationale**: One small dependency each, and neither loads the `typescript` package, so the TypeScript
 version is not held back by the linter. The defaults of oxfmt give the same output for the code as the
@@ -177,6 +181,10 @@ Prettier settings used before.
 **Alternatives considered**: ESLint 10 + typescript-eslint + Prettier 3, used until December 2026.
 typescript-eslint did not run on TypeScript 7. Keeping its `strict` and `stylistic` rule sets, or
 `eslint-plugin-storybook` through oxlint's JavaScript plugins, was left out in favor of the defaults.
+For the security checks: the ports made for oxlint (`oxlint-plugin-security-rules` and others) have few users, and
+`eslint-plugin-no-unsanitized` needs ESLint installed. CodeQL (`Repo / CI`) stays: it follows data through the
+code, but it runs only on GitHub. oxlint's JavaScript plugins are in alpha, so `tests/security-lint.test.ts` checks
+that the rules still find what they are there for.
 
 ## 10. CI
 

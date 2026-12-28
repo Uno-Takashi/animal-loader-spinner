@@ -23,5 +23,6 @@ export function spinnerByName<Id extends string>(
 ) {
   // The types prevent this, but if an unknown name arrives at runtime, render nothing.
   if (!Object.hasOwn(spinners, species)) return null;
+  // oxlint-disable-next-line security/detect-object-injection -- a key of its own, by the line above
   return createElement(spinners[species], props);
 }
