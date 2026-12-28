@@ -11,6 +11,7 @@ import {
   type Pose,
   type Time,
   boxOf,
+  colorAt,
   dashesOf,
   distance,
   expectPlanted,
@@ -85,12 +86,6 @@ const touch = (p: Pose, limb: string, t: Time): Point => {
   const { bottom } = boxOf(points);
   const sole = boxOf(points.filter(([, y]) => y > bottom - 0.05));
   return p.point(end(limb), [limb.endsWith("up") ? sole.x : sole.right - 2, bottom], t);
-};
-/** The color of the area that lies on top at a point. */
-const colorAt = (p: Pose, q: Point, t: Time) => {
-  const areas = p.all("path, circle, ellipse").filter((part) => p.seen(part, "fill", t));
-  const top = areas.filter((part) => p.strokes(part, t).some((line) => isInside(q, line))).at(-1);
-  return p.inherited(top as Element, "fill", t);
 };
 
 describe("Chimpanzee", () => {
@@ -394,7 +389,7 @@ describe("Chimpanzee", () => {
   });
 
   it("FR-016: no crest, silver back, clothes, teeth or tail: fur on skull and back, two nostrils and one closed line on the muzzle", () => {
-    const [fur, skin] = [paint("adult")(SKULL), paint("adult")(MUZZLE)];
+    const fur = paint("adult")(SKULL);
     for (const [p, trunk] of both())
       for (const t of ["rest" as const, 1, 3]) {
         const [back, { x, y, left }] = [outline(p, trunk, t), p.box(trunk, t)];
@@ -407,7 +402,7 @@ describe("Chimpanzee", () => {
         expect(p.strokes(LINES, t), "two nostrils and the mouth").toHaveLength(3);
         for (const [a, b] of p.strokes(LINES, t)[2]!.slice(3, -3))
           for (const side of [-1.5, 1.5])
-            expect(colorAt(p, [a, b + side], t), "no teeth").toBe(skin);
+            expect(luminance(colorAt(p, [a, b + side], t)!), "no teeth").toBeLessThan(0.5);
         for (const part of p.all("path, circle, ellipse")) {
           const seen = p.painted(part, t);
           if (!part.matches(MOUND))

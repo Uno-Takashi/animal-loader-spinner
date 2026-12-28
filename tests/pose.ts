@@ -54,6 +54,10 @@ export const distance = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], 
 export const slopeOf = (from: Point, to: Point): number =>
   (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
 
+/** How far to turn from one direction to another, in degrees from -180 to 180, clockwise on the screen. */
+export const turnBetween = (from: number, to: number): number =>
+  ((((to - from + 180) % 360) + 360) % 360) - 180;
+
 const move = (x: number, y: number): Matrix => [1, 0, 0, 1, x, y];
 
 const NUMBER = String.raw`[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?`;
@@ -524,6 +528,18 @@ export function isInside([x, y]: Point, outline: Point[], room = 0): boolean {
     if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) hit = !hit;
   });
   return hit && outline.every(([px, py]) => Math.hypot(px - x, py - y) >= room);
+}
+
+/** Where a closed outline crosses the upright line `x` = `at`, from the top down, or the level line `y` = `at`, from the left. */
+export function crossings(outline: Point[], axis: "x" | "y", at: number): number[] {
+  const [held, free] = axis === "x" ? ([0, 1] as const) : ([1, 0] as const);
+  const found = outline.flatMap((b, i) => {
+    const a = outline.at(i - 1) as Point;
+    if (a[held] > at === b[held] > at) return [];
+    const share = (at - a[held]) / (b[held] - a[held]);
+    return [a[free] + share * (b[free] - a[free])];
+  });
+  return found.sort((a, b) => a - b);
 }
 
 const SHAPES = ["path", "circle", "ellipse", "rect", "line", "polygon", "polyline"];
@@ -1228,6 +1244,32 @@ export function jolt(at: (seconds: number) => Point, time: number): number {
 export function strokeWidth(pose: Pose, line: Target, time: Time): number {
   expect(pose.seen(line, "stroke", time), `a line is seen at ${time}`).toBe(true);
   return Number.parseFloat(pose.value(line, "stroke-width", time) ?? "");
+}
+
+/**
+ * The color on top at a place in the frame, that of a line or of an area; undefined where nothing is painted. What is
+ * not fully opaque or `transparent` does not count. A dashed line counts as a whole one, an area without its holes.
+ */
+export function colorAt(pose: Pose, place: Point, time: Time): string | undefined {
+  for (const shape of pose.all(SHAPES.join()).reverse()) {
+    const box = pose.painted(shape, time);
+    if (!box || pose.opacity(shape, time) < 1) continue;
+    if (Math.abs(place[0] - box.x) > box.width / 2 || Math.abs(place[1] - box.y) > box.height / 2)
+      continue;
+    const lines = pose.strokes(shape, time);
+    const width = Number.parseFloat(pose.inherited(shape, "stroke-width", time) ?? "1");
+    const reach = (width * scaleOf(pose.matrix(shape, time))) / 2;
+    const covers = {
+      stroke: () => lines.some((line) => distanceTo(dense(line), place) < reach),
+      fill: () => lines.some((line) => isInside(place, line)),
+    };
+    for (const paint of ["stroke", "fill"] as const) {
+      const color = pose.inherited(shape, paint, time);
+      if (color !== "transparent" && pose.seen(shape, paint, time) && covers[paint]())
+        return color ?? "black";
+    }
+  }
+  return undefined;
 }
 
 /** The stretches of times with the same label, in order: "open" from 0 to 1.2, "closed" from 1.25 to 2. */

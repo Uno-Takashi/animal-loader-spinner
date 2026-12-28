@@ -32,6 +32,7 @@ import {
   spread,
   strokeWidth,
   strokesOf,
+  turnBetween,
   turnOf,
 } from "../pose";
 
@@ -58,8 +59,7 @@ const extreme = (points: Point[], [u, v]: Point): Point =>
 const notches = (points: Point[]) =>
   points.slice(2).filter((p, i) => {
     const [a, b] = [points[i], points[i + 1]] as [Point, Point];
-    const turn = slopeOf(b, p) - slopeOf(a, b);
-    return ((turn + 540) % 360) - 180 < -30;
+    return turnBetween(slopeOf(a, b), slopeOf(b, p)) < -30;
   }).length;
 
 /** The parts of the sheep, read from what is drawn. A leg is `[far, near]`. */
@@ -83,10 +83,8 @@ function sheep(pose: Pose) {
         top: (t: Time) => ends(upper, t)[0],
         joint: (t: Time) => ends(cannon, t)[0],
         /** How far the upper leg and the cannon are from one straight line. */
-        bend: (t: Time) => {
-          const turn = slopeOf(...ends(upper, t)) - slopeOf(...ends(cannon, t));
-          return Math.abs(((turn + 540) % 360) - 180);
-        },
+        bend: (t: Time) =>
+          Math.abs(turnBetween(slopeOf(...ends(upper, t)), slopeOf(...ends(cannon, t)))),
       };
     });
   };

@@ -10,6 +10,7 @@ import { channelSum, channels, chroma, contrast, spinnerSetup } from "../helpers
 import {
   type Point,
   type Time,
+  crossings,
   dashesOf,
   dense,
   distance,
@@ -31,6 +32,7 @@ import {
   slopeOf,
   spread,
   strokeWidth,
+  turnBetween,
   turnOf,
 } from "../pose";
 
@@ -40,15 +42,6 @@ const BEHAVIORS = ["clatter", "walk"] as const;
 type Run = ReturnType<typeof runs<string>>[number];
 const x = (p: Point) => p[0];
 const y = (p: Point) => p[1];
-/** A difference of two directions, from -180 to 180. */
-const turn = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
-/** The heights at which an outline crosses the vertical at `at`. */
-const crossings = (line: Point[], at: number) =>
-  line.flatMap((q, i) => {
-    const p = line.at(i - 1) as Point;
-    if (x(p) > at === x(q) > at) return [];
-    return [y(p) + ((y(q) - y(p)) * (at - x(p))) / (x(q) - x(p))];
-  });
 
 function scene(behavior: WhiteStorkBehavior, morph: WhiteStorkMorph = "adult") {
   const pose = poseOf(setup({ behavior, morph }).frame);
@@ -68,7 +61,7 @@ function scene(behavior: WhiteStorkBehavior, morph: WhiteStorkMorph = "adult") {
     const [tibia, shank, toes] = parts as [Element, Element, Element];
     const [hip, ankle, sole] = [begin(tibia), begin(shank), end(shank)];
     /** How far the ankle is bent, in degrees: 0 is a straight leg, more bends to the rear. */
-    const bend = (t: Time) => turn(slopeOf(hip(t), ankle(t)) - slopeOf(ankle(t), sole(t)));
+    const bend = (t: Time) => turnBetween(slopeOf(ankle(t), sole(t)), slopeOf(hip(t), ankle(t)));
     return { shank, hip, ankle, sole, bend, toe: end(toes) };
   };
   const [near, far] = [leg("near"), leg("far")];
@@ -176,7 +169,7 @@ describe("White stork", () => {
       const end = farthest(line, root);
       const axis = slopeOf(root, end);
       const off = (p: Point) =>
-        distance(root, p) * Math.sin((turn(slopeOf(root, p) - axis) * Math.PI) / 180);
+        distance(root, p) * Math.sin((turnBetween(axis, slopeOf(root, p)) * Math.PI) / 180);
       const depth = spread(line.map(off));
       // One side of each half is the line from the hinge to the tip, the other tapers to it
       expect(
@@ -215,7 +208,7 @@ describe("White stork", () => {
       expect(along(pose.box(eye, t).x), `eye at ${t}`).toBeGreaterThan(0.35);
       expect(along(pose.box(eye, t).x), `eye at ${t}`).toBeLessThan(0.65);
       expect(along(x(tip(t))), `bill at ${t}`).toBeLessThan(1.01);
-      expect(Math.abs(turn(bill(t) - 180)), `bill at ${t}`).toBeLessThan(40);
+      expect(Math.abs(turnBetween(180, bill(t))), `bill at ${t}`).toBeLessThan(40);
     }
     // On the back, not in it
     for (const t of times)
@@ -261,7 +254,7 @@ describe("White stork", () => {
         // The outline under it goes with it
         expect(hem.map((piece) => pose.matrix(piece, t))).toEqual(places);
         for (const [i, place] of places.slice(1).entries()) {
-          const bend = turn(turnOf(place) - turnOf(places[i] as (typeof places)[0]));
+          const bend = turnBetween(turnOf(places[i] as (typeof places)[0]), turnOf(place));
           expect(Math.abs(bend), at).toBeLessThan(35);
         }
         // On both sides the first piece begins on the line of the round breast, and each goes on where one before it is
@@ -282,11 +275,11 @@ describe("White stork", () => {
         // In the walk the nape runs into the back in a curve, not in a corner
         const whites = [coat, ...shapes];
         const upper = range(30, pose.box(skull, t).left).map((at): Point => {
-          return [at, Math.min(...whites.flatMap((shape) => crossings(shape, at)))];
+          return [at, Math.min(...whites.flatMap((shape) => crossings(shape, "x", at)))];
         });
         const slopes = upper.slice(1).map((p, i) => slopeOf(upper[i] as Point, p));
         for (const [i, slope] of slopes.slice(2).entries())
-          expect(Math.abs(turn(slope - (slopes[i] as number))), at).toBeLessThan(45);
+          expect(Math.abs(turnBetween(slopes[i] as number, slope)), at).toBeLessThan(45);
       }
     }
     const { pose } = scene("clatter");
@@ -346,7 +339,9 @@ describe("White stork", () => {
     }
     // The foot comes up to almost half of the leg that is seen, with hanging toes
     const high = maxBy(times, (t) => -y(near.sole(t)));
-    const belly = Math.max(...crossings(outline(pose, ".rs-wt-coat", high), x(near.hip(high))));
+    const belly = Math.max(
+      ...crossings(outline(pose, ".rs-wt-coat", high), "x", x(near.hip(high))),
+    );
     expect(ground - y(near.sole(high))).toBeGreaterThan(0.4 * (ground - belly));
     expect(y(near.toe(high)) - y(near.sole(high)), "hanging toes").toBeGreaterThan(2);
     expect(Math.abs(y(near.toe(0.7)) - y(near.sole(0.7)))).toBeLessThan(2.5);

@@ -18,10 +18,11 @@ import {
   moments,
   paintOf,
   poseOf,
+  slopeOf,
   spread,
   strokeWidth,
+  turnBetween,
   turnOf,
-  slopeOf,
 } from "../pose";
 
 // The requirements in specs/063-american-flamingo/spec.md that can be verified from the structure and from where
@@ -147,9 +148,8 @@ describe("American flamingo", () => {
         const places = neck.map((part) => pose.matrix(part, at(t)));
         const turns = places
           .slice(1)
-          .map((m, i) => turnOf(m) - turnOf(places[i] as (typeof places)[0]));
-        for (const turn of turns)
-          expect(Math.abs(((turn + 540) % 360) - 180), `${behavior} at ${t}`).toBeLessThan(16);
+          .map((m, i) => turnBetween(turnOf(places[i] as (typeof places)[0]), turnOf(m)));
+        for (const turn of turns) expect(Math.abs(turn), `${behavior} at ${t}`).toBeLessThan(16);
       }
       const joints = neck.map((part) => apply(pose.matrix(part, at(0)), [0, 0]));
       expect(lengthOf(joints)).toBeGreaterThan(2 * pose.box(".rs-fg-body", "rest").height);

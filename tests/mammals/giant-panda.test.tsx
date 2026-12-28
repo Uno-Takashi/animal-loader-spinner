@@ -14,11 +14,12 @@ import {
   distance,
   distanceTo,
   expectPlanted,
+  maxBy,
   moments,
   paintOf,
   poseOf,
+  turnBetween,
   turnOf,
-  maxBy,
 } from "../pose";
 
 // The requirements in specs/045-giant-panda/spec.md that can be verified from the structure and from where the
@@ -80,7 +81,7 @@ function turns(pose: ReturnType<typeof poseOf>): number[] {
   let turn = 0;
   return [...moments(4, STEP), 4 - 1e-6].map((t) => {
     const now = turnOf(pose.matrix(".rs-gp-all", t));
-    turn += ((((now - turn) % 360) + 540) % 360) - 180;
+    turn += turnBetween(turn, now);
     return turn;
   });
 }

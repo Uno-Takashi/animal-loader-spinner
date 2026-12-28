@@ -17,6 +17,7 @@ import {
   poseOf,
   range,
   scaleOf,
+  turnBetween,
   turnOf,
 } from "../pose";
 
@@ -214,7 +215,7 @@ describe("Seven-spot ladybird", () => {
       expect(s.spread(s.wings[0], t)).toBeCloseTo(s.spread(s.wings[1], t));
     }
     const heading = times.map((t) => turnOf(s.pose.own(".rs-ld-go", t)));
-    const turns = heading.map((h, i) => ((h - (heading[i - 1] ?? h) + 540) % 360) - 180);
+    const turns = heading.map((h, i) => turnBetween(heading[i - 1] ?? h, h));
     expect(Math.min(...turns)).toBeGreaterThan(-0.01);
     expect(turns.reduce((sum, turn) => sum + turn, 0)).toBeGreaterThan(330);
     // A round about a place beside it, not a spin on the spot; and it comes nearer to the viewer.

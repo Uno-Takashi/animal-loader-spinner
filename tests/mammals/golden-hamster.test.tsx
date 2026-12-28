@@ -19,6 +19,7 @@ import {
   spread,
   strokeWidth,
   strokesOf,
+  turnBetween,
   turnOf,
 } from "../pose";
 
@@ -224,7 +225,7 @@ describe("Golden hamster", () => {
   it("FR-003, SC-001: the wheel turns evenly under the feet, half a turn, by a whole number of ribs", () => {
     const { pose, wheel } = runner();
     const times = moments(2);
-    const steps = times.map((time) => (wheel(time + 0.05 - 1e-6) - wheel(time) + 360) % 360);
+    const steps = times.map((time) => turnBetween(wheel(time), wheel(time + 0.05 - 1e-6)));
     // The nose is on the right, so the bottom of the wheel goes left: clockwise
     for (const step of steps) expect(step).toBeCloseTo(steps[0] ?? Number.NaN, 4);
     const turn = steps.reduce((sum, step) => sum + step, 0);

@@ -7,6 +7,7 @@ import {
   type Pose,
   type Time,
   boxOf,
+  colorAt,
   dashesOf,
   distance,
   distanceTo,
@@ -78,19 +79,9 @@ const legOf = (leg: string, t: Time) => {
   const { x, top, bottom } = boxOf(strokesOf(SLIDE.all(leg)[0])[0]!);
   return { hip: SLIDE.point(leg, [x, top + 1], t), toe: SLIDE.point(leg, [x, bottom], t) };
 };
-/** The color on top at a place of a figure at 0 s, curved lines included. */
-function colorAt(p: Pose, place: Point) {
-  const isLine = (e: Element) => p.inherited(e, "fill", 0) === "none";
-  const covers = (e: Element) =>
-    isLine(e)
-      ? outline(p, e, 0).some((q) => distance(q, place) < strokeWidth(p, e, 0) / 2)
-      : isInside(place, outline(p, e, 0));
-  const top = [...p.all("path,circle")].reverse().find((e) => p.opacity(e, 0) === 1 && covers(e));
-  return top && p.value(top, isLine(top) ? "stroke" : "fill", 0);
-}
 /** The colors met on the way through some places, each once. */
 const met = (p: Pose, places: Point[]) =>
-  runs(range(0, places.length - 1), (i) => colorAt(p, places[i]!) ?? "page").map(({ is }) => is);
+  runs(range(0, places.length - 1), (i) => colorAt(p, places[i]!, 0) ?? "page").map(({ is }) => is);
 
 describe("Emperor penguin", () => {
   describeSpinnerContract(EmperorPenguinSpinner, EMPEROR_PENGUIN_INFO, {
@@ -174,7 +165,7 @@ describe("Emperor penguin", () => {
     // The back is covered from the head to the feet, the breast is not
     for (const y of [79, 84]) {
       expect(isInside([down!.left + 2, y], outline(FEED, FOLD, 0)), `the back at ${y}`).toBe(true);
-      expect(colorAt(FEED, [down!.right - 3, y])).toBe(PAINT(DOWN));
+      expect(colorAt(FEED, [down!.right - 3, y], 0)).toBe(PAINT(DOWN));
     }
     expect(fold!.top).toBeGreaterThan(FEED.box(CAP, 0).top);
     expect(chickTip(0)[0]).toBeGreaterThan(FEED.box(FACE, 0).right + 2);
@@ -194,12 +185,12 @@ describe("Emperor penguin", () => {
       [face.x, face.top + 1],
       [face.left + 1, face.y],
     ] as Point[])
-      expect(colorAt(FEED, place)).toBe(PAINT(CAP));
+      expect(colorAt(FEED, place, 0)).toBe(PAINT(CAP));
     for (const place of [
       [face.x, face.y + 3],
       [face.x + 2, face.bottom - 1],
     ] as Point[])
-      expect(colorAt(FEED, place)).toBe(PAINT(FACE));
+      expect(colorAt(FEED, place, 0)).toBe(PAINT(FACE));
   });
 
   it("FR-004: the chick waves its head with open bill, the parent glances down, then bows", () => {
@@ -423,6 +414,6 @@ describe("Emperor penguin", () => {
   it("FR-011: no band across the breast", () => {
     for (const y of range(38, 56, 2))
       for (const x of range(46, 64, 3))
-        expect(luminance(colorAt(FEED, [x, y])!), `${x}, ${y}`).toBeGreaterThan(0.75);
+        expect(luminance(colorAt(FEED, [x, y], 0)!), `${x}, ${y}`).toBeGreaterThan(0.75);
   });
 });

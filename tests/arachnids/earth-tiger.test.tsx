@@ -15,6 +15,7 @@ import {
   scaleOf,
   spread,
   strokesOf,
+  turnBetween,
   turnOf,
 } from "../pose";
 
@@ -172,7 +173,7 @@ describe("Earth tiger", () => {
         for (const t of moments(cycleSeconds, 0.02)) {
           expect(stretch(name, t), `${id} ${name} at ${t}`).toBeGreaterThan(least);
           expect(stretch(name, t), `${id} ${name} at ${t}`).toBeLessThan(1.25);
-          const step = ((turn(name, t + 0.04) - turn(name, t) + 540) % 360) - 180;
+          const step = turnBetween(turn(name, t), turn(name, t + 0.04));
           expect(Math.abs(step), `${id} ${name} turns at ${t}`).toBeLessThan(12);
         }
       }
