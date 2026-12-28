@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 119. For behaviors and morphs, the first one is the default.
+Species available: 120. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -282,6 +282,7 @@ Import path: `animal-loader-spinner/birds`, or `animal-loader-spinner/birds/<id>
 | [Rock pigeon (feral pigeon)](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/103-rock-pigeon/spec.md)<br>カワラバト（ドバト）          | _Columba livia_        | `RockPigeonSpinner`<br>`"rock-pigeon"`                            | `walk` (Walk)<br>`bow-coo` (Bow and coo)                                                   | `blue-bar` (Blue bar)<br>`checker` (Checker)<br>`ash-red` (Ash-red)<br>`spread` (Black (spread))<br>`white` (White) |
 | [Emperor penguin](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/106-emperor-penguin/spec.md)<br>コウテイペンギン                     | _Aptenodytes forsteri_ | `EmperorPenguinSpinner`<br>`"emperor-penguin"`                    | `feed-chick` (Feeding the chick on its feet)<br>`toboggan` (Tobogganing)                   | `normal` (Normal)                                                                                                   |
 | [Atlantic puffin](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/111-atlantic-puffin/spec.md)<br>ニシツノメドリ                       | _Fratercula arctica_   | `AtlanticPuffinSpinner`<br>`"atlantic-puffin"`                    | `billing` (Billing)<br>`flight` (Whirring flight)                                          | `normal` (Normal)<br>`white` (White)                                                                                |
+| [White stork](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/118-white-stork/spec.md)<br>シュバシコウ                                 | _Ciconia ciconia_      | `WhiteStorkSpinner`<br>`"white-stork"`                            | `clatter` (Bill clattering)<br>`walk` (Walk)                                               | `adult` (Adult)<br>`juvenile` (Juvenile)                                                                            |
 
 ### Fishes
 
