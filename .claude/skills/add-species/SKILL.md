@@ -387,17 +387,22 @@ mistake in the artwork, never an exception.
 After that come the tests of this species alone. `setup(props)` renders the spinner and returns
 `{ frame, svg, css }`; it can be called several times in one test. `poseOf(frame)` in `tests/pose.ts` says where any
 part of the drawing is at any second (`matrix`, `point`, `strokes`, `box`, `value`, `opacity`), through all the groups it is in
-and with the motion the cascade really applies; `outline`, `strokeWidth` and `spread` read the outline of a part, the width
-of a line at a time it is seen, and how far some values are apart; `maxBy`, `minBy` and `farthest` find the top of a line, the
-moment of the widest gape or the tip of a limb, and `slopeOf` the direction from one point to another; `jointOf` is where the
-`transform-origin` of a part is, `middleOf` the middle of a box, of points or between two, `scaleOf` the size a matrix gives a
-part, and `lengthOf` the length of a line through all its points; `distanceTo` says how near a line comes to a point (after `dense`,
-which puts points on its straight parts too), `gapBetween` how near two outlines come to each other, `overhang` how far one
-reaches out of another, and `jolt` how much a velocity changes at a moment, as at a hit or a hard turn; `expectPlanted`
-(with `dashesOf` for a dashed ground) checks feet, and `expectInFrame` with a negative `overshoot` a distance from the
-edge, if a requirement asks for one. `tests/helpers.ts` reads the CSS and the colors. Look in both before writing a helper. Start the title of a test with the id of the requirement it checks. Do not
-assert arithmetic on numbers typed into the test: compute from what was read from the CSS or the artwork, or
-write it as a comment.
+and with the motion the cascade really applies. Look there and in `tests/helpers.ts`, which reads the CSS and the colors,
+before writing a helper:
+
+- Outlines and places: `outline`, `middleOf`, `lengthOf`, `crossings` (with an upright or a level line), `strokeWidth`,
+  `colorAt` (the color on top at a place).
+- The top of a line, the moment of the widest gape, the tip of a limb: `maxBy`, `minBy`, `farthest`; `spread` is how far
+  values are apart.
+- Directions and joints: `slopeOf`, `turnBetween` (across 180 degrees too), `jointOf` (the `transform-origin` of a part),
+  `scaleOf`.
+- Two parts: `distanceTo` (a point; after `dense` for straight lines), `gapBetween`, `overhang` (how far one reaches out
+  of the other).
+- Over a cycle: `expectPlanted` for feet (with `dashesOf` for a dashed ground), `expectInFrame` with a negative
+  `overshoot` for a distance from the edge, `jolt` for a hit or a hard turn.
+
+Start the title of a test with the id of the requirement it checks. Do not assert arithmetic on numbers typed into the
+test: compute from what was read from the CSS or the artwork, or write it as a comment.
 
 **A test has to be able to fail, and says something the others do not.** No case that contradicts another, repeats the
 contract, or restates a number of the source. A species test has no evaluator of transforms or keyframes of its

@@ -3,7 +3,16 @@ import { HARBOR_SEAL_INFO, HarborSealSpinner } from "../../src/mammals/harbor-se
 import { describeSpinnerContract } from "../contract";
 import { MONO, chroma, contrast, luminance } from "../helpers";
 import { expectStrictlyDecreasing, spinnerSetup } from "../helpers";
-import { type Point, type Pose, type Time, boxOf, dashesOf, distance, farthest } from "../pose";
+import {
+  type Point,
+  type Pose,
+  type Time,
+  boxOf,
+  crossings,
+  dashesOf,
+  distance,
+  farthest,
+} from "../pose";
 import { isInside, isOver, maxBy, middleOf, minBy, moments, outline, paintOf } from "../pose";
 import { painter, poseOf, range, runs, spread, strokeWidth, strokesOf, turnOf } from "../pose";
 
@@ -59,18 +68,8 @@ const shore = (p: Pose, t: Time) =>
 const back = (p: Pose, t: Time) => p.box(TRUNK, t).top;
 /** How far a group is turned against the one around it. */
 const turn = (p: Pose, part: string, t: Time) => turnOf(p.own(part, t));
-/** Where an outline crosses a level (axis 1) or upright (axis 0) line, sorted: in and out in turn. */
-const crossings = (line: Point[], axis: 0 | 1, at: number) => {
-  const other = (1 - axis) as 0 | 1;
-  const found = line.flatMap((a, i) => {
-    const b = line[(i + 1) % line.length]!;
-    const share = (at - a[axis]) / (b[axis] - a[axis]);
-    return a[axis] > at === b[axis] > at ? [] : [a[other] + share * (b[other] - a[other])];
-  });
-  return found.sort((a, b) => a - b);
-};
 /** The colors a cut through the body meets, from the back on: "body", then "belly", and "gap" where it is open. */
-const layers = (p: Pose, axis: 0 | 1, at: number, t: Time) => {
+const layers = (p: Pose, axis: "x" | "y", at: number, t: Time) => {
   const cut = p.all([...CHAIN, ...BELLY].join()).map((part) => ({
     is: BELLY.some((belly) => part.matches(belly)) ? "belly" : "body",
     edges: crossings(outline(p, part, t), axis, at),
@@ -105,7 +104,7 @@ describe("Harbor seal", () => {
     const p = pose("banana-pose");
     const head = p.box(HEAD, 0);
     expect(Math.abs(head.width / head.height - 1.05)).toBeLessThan(0.15);
-    const deep = (x: number) => layers(p, 0, x, 0).deep;
+    const deep = (x: number) => layers(p, "x", x, 0).deep;
     const { left, right } = boxOf(pieces(p, 0).flat());
     const thickest = maxBy(range(left + 2, head.left, 1), deep);
     const plump = deep(thickest) / (head.right - p.box(HIND, 0).left);
@@ -199,10 +198,10 @@ describe("Harbor seal", () => {
   it("FR-003: the body bends all along, without a gap or a notch at a joint, and the belly stays in one piece", () => {
     for (const behavior of ALL) {
       const p = pose(behavior);
-      const axis = behavior === "bottling" ? 1 : 0;
+      const axis = behavior === "bottling" ? "y" : "x";
       for (const t of always(behavior, 0.08)) {
         const { left, right, top, bottom } = boxOf(pieces(p, t).slice(1, 4).flat());
-        const cuts = axis ? range(top + 5, bottom - 5) : range(left + 5, right - 5);
+        const cuts = axis === "y" ? range(top + 5, bottom - 5) : range(left + 5, right - 5);
         const edge = cuts.map((at) => {
           const { from, colors } = layers(p, axis, at, t);
           expect(colors, `${behavior} at ${at}, ${t}`).toEqual(["body", "belly"]);
@@ -213,7 +212,7 @@ describe("Harbor seal", () => {
         // The nape too, because the head is bent forward most here
         const skin = [HEAD, ...CHAIN.slice(0, 2)].map((part) => outline(p, part, t));
         const nape = range(p.box(HEAD, t).y, p.box(HEAD, t).bottom + 8).map((y) =>
-          Math.min(...skin.flatMap((one) => crossings(one, 1, y))),
+          Math.min(...skin.flatMap((one) => crossings(one, "y", y))),
         );
         expect(isSmooth(nape), `no notch in the nape at ${t}`).toBe(true);
       }
@@ -233,7 +232,7 @@ describe("Harbor seal", () => {
     const crest = moments(6, 0.05).filter((t) => (p.painted(CREST!, t)?.height ?? 0) > 3);
     expectStrictlyDecreasing(crest.filter((t) => t > 0.2).map((t) => p.box(CREST!, t).x));
     const wave = outline(p, CREST!, 0.8);
-    const [front, behind] = crossings(wave, 1, boxOf(wave).y) as [number, number];
+    const [front, behind] = crossings(wave, "y", boxOf(wave).y) as [number, number];
     const [tip] = minBy(wave, byY);
     expect(tip - front).toBeLessThan(0.7 * (behind - tip));
     const broken = crest.at(-1)!;

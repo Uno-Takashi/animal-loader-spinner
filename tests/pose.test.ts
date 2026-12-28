@@ -4,6 +4,8 @@ import {
   type Point,
   apply,
   boxOf,
+  colorAt,
+  crossings,
   dashesOf,
   dense,
   distance,
@@ -38,6 +40,7 @@ import {
   strokeWidth,
   strokesOf,
   times,
+  turnBetween,
   turnOf,
   unseenColors,
 } from "./pose";
@@ -468,6 +471,20 @@ describe("outlines", () => {
     expect(() => middleOf([])).toThrow("nothing");
   });
 
+  it("crossings: where an outline crosses an upright or a level line, in order, the way back to its first point included", () => {
+    const outline: Point[] = [
+      [0, 0],
+      [10, 0],
+      [10, 8],
+      [0, 4],
+    ];
+    expect(crossings(outline, "x", 5)).toEqual([0, 6]);
+    expect(crossings([...outline].reverse(), "x", 5)).toEqual([0, 6]);
+    expect(crossings(outline, "y", 2)).toEqual([0, 10]);
+    expect(crossings(outline, "y", 6)).toEqual([5, 10]);
+    expect(crossings(outline, "y", 9)).toEqual([]);
+  });
+
   it("finds no box around nothing", () => {
     expect(() => boxOf([])).toThrow();
   });
@@ -549,6 +566,32 @@ describe("seen", () => {
     const track = `.b{offset-path:path("M0 0H9")}`;
     expect(seen(track)[0]).toBe(true);
     expect(seen(`${track}.a{transform:scale(0)}`)[0]).toBe(false);
+  });
+
+  it("colorAt: of the line or the area on top at a place, inherited and in motion; of nothing where none is", () => {
+    const css = `.a{fill:#111111}.b{fill:none;stroke:#222222;stroke-width:4;transform:scale(2)}.c{fill:#333333;${RUN("k")}}
+      .d{fill:transparent}.e{fill:#444444;opacity:.5}@keyframes k{0%{transform:none}100%{transform:translateX(80px)}}`;
+    const pose = posed(
+      css,
+      `<g class="a"><rect width="60" height="60"/></g><path class="b" d="M5 5H25"/><circle class="c" cx="10" cy="40" r="5"/>
+      <rect class="d" width="60" height="60"/><rect class="e" width="60" height="60"/>`,
+    );
+    expect(colorAt(pose, [30, 30], 0)).toBe("#111111");
+    expect(colorAt(pose, [30, 13], 0), "on the line, which is scaled").toBe("#222222");
+    expect(colorAt(pose, [30, 15], 0), "beside the line").toBe("#111111");
+    expect(colorAt(pose, [10, 40], 0)).toBe("#333333");
+    expect(colorAt(pose, [10, 40], 2), "the circle has moved on").toBe("#111111");
+    expect(colorAt(pose, [50, 40], 2)).toBe("#333333");
+    expect(colorAt(pose, [80, 80], 0)).toBeUndefined();
+  });
+
+  it("colorAt: not of what a clip cuts off there", () => {
+    const pose = posed(
+      ".a{fill:#111111}.b{fill:#222222}",
+      `<rect class="a" width="60" height="60"/><svg x="0" y="0" width="20" height="20"><rect class="b" width="60" height="60"/></svg>`,
+    );
+    expect(colorAt(pose, [10, 10], 0)).toBe("#222222");
+    expect(colorAt(pose, [30, 10], 0)).toBe("#111111");
   });
 
   it("unseenColors: those that no shape shows at one of the times", () => {
@@ -692,6 +735,15 @@ describe("checks over a cycle", () => {
     expect(scaleOf([0, 2, -3, 0, 5, 5])).toBe(2);
     expect(scaleOf([-1, 0, 0, 1, 0, 0])).toBe(1);
     expect(scaleOf([0, 0, 0, 1, 0, 0])).toBe(0);
+  });
+
+  it("turnBetween: the short way round, clockwise above 0, also after whole turns", () => {
+    expect(turnBetween(10, 40)).toBe(30);
+    expect(turnBetween(40, 10)).toBe(-30);
+    expect(turnBetween(170, -170)).toBe(20);
+    expect(turnBetween(-170, 170)).toBe(-20);
+    expect(turnBetween(0, 725)).toBe(5);
+    expect(turnBetween(725, 0)).toBe(-5);
   });
 
   it("range: both ends included", () => {

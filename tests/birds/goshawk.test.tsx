@@ -11,6 +11,7 @@ import {
   scaleOf,
   spread,
   strokeWidth,
+  turnBetween,
   turnOf,
 } from "../pose";
 
@@ -200,7 +201,7 @@ describe("Goshawk", () => {
     const place = (t: number) => pose.point(bird, [50, 50], t);
     for (const t of moments(6, 0.25)) {
       const turned = turnOf(own(bird, t));
-      expect((((turned - t * 60) % 360) + 360 + 1) % 360, `heading at ${t}`).toBeCloseTo(1);
+      expect(turnBetween(t * 60, turned), `heading at ${t}`).toBeCloseTo(0);
       // The way it goes is the way its head points
       const [[x, y], [u, v]] = [place(t), place(t + 0.01)];
       const heading = (turned * Math.PI) / 180;

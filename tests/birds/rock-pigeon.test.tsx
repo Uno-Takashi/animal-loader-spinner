@@ -6,14 +6,15 @@ import * as poses from "../pose";
 import {
   type Point,
   type Time,
+  crossings,
   distance,
   expectPlanted,
   isInside,
+  maxBy,
   middleOf,
   moments,
   scaleOf,
   spread,
-  maxBy,
 } from "../pose";
 
 // Spec: specs/103-rock-pigeon/spec.md. The look is verified with the videos and stills attached to the PR.
@@ -32,15 +33,6 @@ const BARS = "bar:not(.rs-pn-check)";
 const LEGS = { near: ".rs-pn-far + .rs-pn-knee", far: ".rs-pn-far > .rs-pn-knee" } as const;
 const SIDES = ["near", "far"] as const;
 type Side = (typeof SIDES)[number];
-
-/** Where an outline crosses a level or, with `axis` 0, an upright line. */
-const crossings = (outline: Point[], at: number, axis: 0 | 1 = 1): number[] =>
-  outline.flatMap((b, i) => {
-    const a = outline.at(i - 1) as Point;
-    const [from, to] = axis ? [a[0], b[0]] : [a[1], b[1]];
-    const share = (at - a[axis]) / (b[axis] - a[axis]);
-    return a[axis] > at !== b[axis] > at ? [from + share * (to - from)] : [];
-  });
 
 /** How far one channel of a color is above the two others: 0 for red, 1 for green. */
 const above = (hex: string, channel: 0 | 1) =>
@@ -117,7 +109,7 @@ describe("Rock pigeon", () => {
       expect(tail.right).toBeGreaterThan(body.left + 5);
       expect(Math.abs(wing.left - tail.left - 7)).toBeLessThan(4);
       // The neck, at its end on the breast and below the head
-      const width = (level: number) => spread(crossings(points("neck", time), level));
+      const width = (level: number) => spread(crossings(points("neck", time), "y", level));
       const [, border] = points("gloss", time) as [Point, Point];
       expect(width(border[1] - 0.5)).toBeGreaterThan(1.5 * width(head.bottom + 1.5));
     }
@@ -130,7 +122,8 @@ describe("Rock pigeon", () => {
       for (const time of times(behavior)) {
         const [head, body] = [box("head", time), box("body", time)];
         const lines = parts.map((name) => points(name, time));
-        const front = (level: number) => Math.max(...lines.flatMap((l) => crossings(l, level)));
+        const front = (level: number) =>
+          Math.max(...lines.flatMap((l) => crossings(l, "y", level)));
         // While the neck turns down past the breast, there is a small hollow under the chin
         const turning = head.bottom > body.top + 2 && head.top < body.top - 1;
         for (const level of poses.range(head.bottom + 4, 62)) {
@@ -146,7 +139,7 @@ describe("Rock pigeon", () => {
     const [head, bill, cere] = [box("head", 0), box("bill", 0), box("cere:not(circle)", 0)];
     expect(Math.abs((billTip(0)[0] - head.right) / head.width - 0.45)).toBeLessThan(0.1);
     const base = ["bill", "cere:not(circle)"].flatMap((name) =>
-      crossings(points(name, 0), head.right + 1, 0),
+      crossings(points(name, 0), "x", head.right + 1),
     );
     expect(spread(base)).toBeLessThan(head.height / 3);
     expect(bill.left).toBeLessThan(head.right);
@@ -354,7 +347,7 @@ describe("Rock pigeon", () => {
     expect(checks).toHaveLength(2);
     // In front of the first bar, at every height
     for (const [x, y] of checks.flat())
-      expect(x).toBeGreaterThan(Math.max(...crossings(bars[0] as Point[], y)) + 4);
+      expect(x).toBeGreaterThan(Math.max(...crossings(bars[0] as Point[], "y", y)) + 4);
     // The dark band is the last quarter of the tail
     const [tail, band] = [box("f2 .rs-pn-tail", 0), box("f2 .rs-pn-band", 0)];
     expect(band.left).toBe(tail.left);

@@ -7,6 +7,7 @@ import {
   type Pose,
   type Time,
   boxOf,
+  colorAt,
   distance,
   distanceTo,
   farthest,
@@ -85,20 +86,6 @@ function front(t: Time) {
   expect(there.length).toBeGreaterThan(1);
   return there.at(-1)!.closest(".rs-pu-mate") ? "right" : "left";
 }
-/** The color on top at a place: of a line, of an outline or of an area. */
-function colorAt(p: Pose, place: Point, t: Time) {
-  const parts = p.all("path:not(.rs-pu-gap,.rs-pu-ground,.rs-pu-sea),circle");
-  for (const e of parts.reverse()) {
-    if (p.opacity(e, t) < 1) continue;
-    const line = outline(p, e, t);
-    const on = p.inherited(e, "stroke", t) && strokeWidth(p, e, t) / 2;
-    if (on && line.some((q) => distance(q, place) < on)) return p.inherited(e, "stroke", t)!;
-    if (p.inherited(e, "fill", t) !== "none" && isInside(place, line))
-      return p.value(e, "fill", t)!;
-  }
-  return "nothing";
-}
-
 const isOrange = ([red, green, blue]: number[]) => red! > green! + 60 && green! > blue! + 60;
 const isRed = ([red, green, blue]: number[]) => red! > 200 && red! > 2.5 * Math.max(green!, blue!);
 const isYellow = ([red, green, blue]: number[]) => Math.min(red!, green!) > blue! + 100;
@@ -178,7 +165,7 @@ describe("Atlantic puffin", () => {
       expect(wide(top, top + height / 4)).toBeLessThan(wide(bottom - height / 4, bottom) / 2);
       expect(top).toBeLessThan(round.top - height / 10);
       expect(isInside([round.x, round.y], patch)).toBe(true);
-      expect(isDark(colorAt(p, [round.x, round.y], t)), "the eye is seen").toBe(true);
+      expect(isDark(colorAt(p, [round.x, round.y], t)!), "the eye is seen").toBe(true);
       for (const corner of patch)
         expect(isInside(corner, outline(p, cheek(bird), t), height / 10)).toBe(true);
       expect(isSlate(channels(paint(skin(bird))))).toBe(true);
@@ -212,17 +199,17 @@ describe("Atlantic puffin", () => {
         from[1] + (to[1] - from[1]) * share - up,
       ]);
       const met = runs(range(0, along.length - 1), (i) => {
-        const c = channels(colorAt(p, along[i]!, t));
+        const c = channels(colorAt(p, along[i]!, t)!);
         return isYellow(c) ? "yellow" : isSlate(c) ? "slate" : isRed(c) ? "red" : "other";
       });
       expect(met.map(({ is }) => is).slice(-4)).toEqual(["yellow", "slate", "yellow", "red"]);
       // That line runs from the gape to the tip, the yellow rosette lies behind it on the cheek
       const [mouth] = p.strokes(`${bird} .rs-pu-k > .rs-pu-mouth:not(.rs-pu-hem *)`, t);
       const middle = mouth![Math.round(mouth!.length / 3)]!;
-      expect(isDark(colorAt(p, middle, t)), "dark").toBe(true);
+      expect(isDark(colorAt(p, middle, t)!), "dark").toBe(true);
       expect(distance(mouth!.at(-1)!, to)).toBeLessThan(long / 8);
       const { x, y } = p.box(`${bird} .rs-pu-gape`, t);
-      expect(isYellow(channels(colorAt(p, [x, y], t))), "rosette").toBe(true);
+      expect(isYellow(channels(colorAt(p, [x, y], t)!)), "rosette").toBe(true);
       expect(isInside([x, y], outline(p, cheek(bird), t))).toBe(true);
       expect(distance([x, y], mouth![0]!)).toBeLessThan(long / 5);
       expect(Math.abs(x - to[0])).toBeGreaterThan(Math.abs(from[0] - to[0]));
@@ -333,7 +320,7 @@ describe("Atlantic puffin", () => {
     for (const t of beat) {
       const { x, y, height } = FLIGHT.box(`${FLYER} > .rs-pu-belly`, t);
       const flank = colorAt(FLIGHT, [x, y + height / 6], t);
-      expect(luminance(flank), `flank at ${t}`).toBeGreaterThan(0.9);
+      expect(luminance(flank!), `flank at ${t}`).toBeGreaterThan(0.9);
     }
   });
 

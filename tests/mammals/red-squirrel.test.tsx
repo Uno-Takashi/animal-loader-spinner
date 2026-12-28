@@ -29,6 +29,7 @@ import {
   spread,
   strokeWidth,
   strokesOf,
+  turnBetween,
   turnOf,
 } from "../pose";
 
@@ -71,7 +72,7 @@ function points(line: Point[]): Point[] {
   const all = line.filter((p, i) => distance(p, line.at(i - 1) as Point) > 1e-6);
   const turns = all.map((p, i) => {
     const [before, after] = [all.at(i - 1) as Point, all[(i + 1) % all.length] as Point];
-    return ((slopeOf(p, after) - slopeOf(before, p) + 540) % 360) - 180;
+    return turnBetween(slopeOf(before, p), slopeOf(p, after));
   });
   const way = Math.sign(turns.reduce((sum, turn) => sum + turn, 0));
   return all.filter((_, i) => (turns[i] as number) * way > 100);

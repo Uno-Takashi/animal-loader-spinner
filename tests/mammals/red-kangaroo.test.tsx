@@ -13,8 +13,9 @@ import {
   paintOf,
   poseOf,
   scaleOf,
-  spread,
   slopeOf,
+  spread,
+  turnBetween,
 } from "../pose";
 
 // The requirements in specs/047-red-kangaroo/spec.md that can be verified from the structure and from where the
@@ -197,8 +198,7 @@ describe("Red kangaroo", () => {
   it("FR-005: while the legs trail, shank and foot stay two parts with a bend at the ankle", () => {
     const { knee, ankle, ball, hip } = body("hop");
     for (const t of between(0.44, 0.58)) {
-      const bend = slopeOf(knee(t), ankle(t)) - slopeOf(ankle(t), ball(t));
-      const turned = ((bend % 360) + 360) % 360;
+      const turned = turnBetween(slopeOf(ankle(t), ball(t)), slopeOf(knee(t), ankle(t)));
       expect(turned, `ankle at ${t}`).toBeGreaterThan(20);
       expect(turned, `ankle at ${t}`).toBeLessThan(75);
       // Stretched out behind, not hanging under the hip
