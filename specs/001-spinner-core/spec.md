@@ -229,6 +229,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [109-red-squirrel](../109-red-squirrel/spec.md)                           | Eurasian red squirrel (キタリス)                                       | _Sciurus vulgaris_          | Strip a cone, Bury a nut                                              | 3      |
 | [115-chambered-nautilus](../115-chambered-nautilus/spec.md)               | Chambered nautilus (オウムガイ)                                        | _Nautilus pompilius_        | Jet, Hide in its shell                                                | 1      |
 | [111-atlantic-puffin](../111-atlantic-puffin/spec.md)                     | Atlantic puffin (ニシツノメドリ)                                       | _Fratercula arctica_        | Billing, Whirring flight                                              | 2      |
+| [116-raccoon](../116-raccoon/spec.md)                                     | Raccoon (アライグマ)                                                   | _Procyon lotor_             | Feeling for food under water, Climbing down head first                | 4      |
 
 ---
 

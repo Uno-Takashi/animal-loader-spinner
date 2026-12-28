@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 111. For behaviors and morphs, the first one is the default.
+Species available: 112. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -235,6 +235,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Chimpanzee](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/107-chimpanzee/spec.md)<br>チンパンジー                             | _Pan troglodytes_           | `ChimpanzeeSpinner`<br>`"chimpanzee"`                 | `termite-fish` (Termite fishing)<br>`knuckle-walk` (Knuckle-walking)                                | `adult` (Adult)<br>`infant` (Infant)                                                                                                                        |
 | [Eurasian red squirrel](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/109-red-squirrel/spec.md)<br>キタリス                    | _Sciurus vulgaris_          | `RedSquirrelSpinner`<br>`"red-squirrel"`              | `strip-cone` (Strip a cone)<br>`bury` (Bury a nut)                                                  | `red` (Red)<br>`brown` (Brown)<br>`black` (Black)                                                                                                           |
 | [North American beaver](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/110-beaver/spec.md)<br>アメリカビーバー                  | _Castor canadensis_         | `BeaverSpinner`<br>`"beaver"`                         | `gnaw` (Gnaw a tree)<br>`carry` (Carry material for dam and lodge)                                  | `brown` (Brown)<br>`blond` (Blond)<br>`black` (Black)                                                                                                       |
+| [Raccoon](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/116-raccoon/spec.md)<br>アライグマ                                     | _Procyon lotor_             | `RaccoonSpinner`<br>`"raccoon"`                       | `feel` (Feeling for food under water)<br>`descend` (Climbing down head first)                       | `gray` (Normal (gray))<br>`dark` (Dark)<br>`blond` (Blond)<br>`albino` (Albino)                                                                             |
 
 ### Insects
 

@@ -44,6 +44,7 @@ import { PIG_INFO, PigSpinner } from "../mammals/pig.js";
 import { CHIMPANZEE_INFO, ChimpanzeeSpinner } from "../mammals/chimpanzee.js";
 import { RED_SQUIRREL_INFO, RedSquirrelSpinner } from "../mammals/red-squirrel.js";
 import { BEAVER_INFO, BeaverSpinner } from "../mammals/beaver.js";
+import { RACCOON_INFO, RaccoonSpinner } from "../mammals/raccoon.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -82,6 +83,7 @@ export const MAMMALS = [
   CHIMPANZEE_INFO,
   RED_SQUIRREL_INFO,
   BEAVER_INFO,
+  RACCOON_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -126,6 +128,7 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   chimpanzee: ChimpanzeeSpinner as AnySpinner,
   "red-squirrel": RedSquirrelSpinner as AnySpinner,
   beaver: BeaverSpinner as AnySpinner,
+  raccoon: RaccoonSpinner as AnySpinner,
 };
 
 /**
