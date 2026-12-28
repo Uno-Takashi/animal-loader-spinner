@@ -230,6 +230,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [115-chambered-nautilus](../115-chambered-nautilus/spec.md)               | Chambered nautilus (オウムガイ)                                        | _Nautilus pompilius_        | Jet, Hide in its shell                                                | 1      |
 | [111-atlantic-puffin](../111-atlantic-puffin/spec.md)                     | Atlantic puffin (ニシツノメドリ)                                       | _Fratercula arctica_        | Billing, Whirring flight                                              | 2      |
 | [116-raccoon](../116-raccoon/spec.md)                                     | Raccoon (アライグマ)                                                   | _Procyon lotor_             | Feeling for food under water, Climbing down head first                | 4      |
+| [113-goldfish](../113-goldfish/spec.md)                                   | Goldfish (キンギョ)                                                    | _Carassius auratus_         | Sift gravel, Feed at the surface                                      | 4      |
 
 ---
 

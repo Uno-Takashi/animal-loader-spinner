@@ -105,6 +105,7 @@ import { reefMantaRay } from "./reef-manta-ray.js";
 import { whaleShark } from "./whale-shark.js";
 import { porcupinefish } from "./porcupinefish.js";
 import { oceanSunfish } from "./ocean-sunfish.js";
+import { goldfish } from "./goldfish.js";
 import { earthTiger } from "./earth-tiger.js";
 import { peacockSpider } from "./peacock-spider.js";
 import { commonOctopus } from "./common-octopus.js";
@@ -223,6 +224,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["whale-shark", whaleShark],
   ["porcupinefish", porcupinefish],
   ["ocean-sunfish", oceanSunfish],
+  ["goldfish", goldfish],
   ["earth-tiger", earthTiger],
   ["peacock-spider", peacockSpider],
   ["common-octopus", commonOctopus],
