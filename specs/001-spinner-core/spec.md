@@ -228,6 +228,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [110-beaver](../110-beaver/spec.md)                                       | North American beaver (アメリカビーバー)                               | _Castor canadensis_         | Gnaw a tree, Carry material for dam and lodge                         | 3      |
 | [109-red-squirrel](../109-red-squirrel/spec.md)                           | Eurasian red squirrel (キタリス)                                       | _Sciurus vulgaris_          | Strip a cone, Bury a nut                                              | 3      |
 | [115-chambered-nautilus](../115-chambered-nautilus/spec.md)               | Chambered nautilus (オウムガイ)                                        | _Nautilus pompilius_        | Jet, Hide in its shell                                                | 1      |
+| [111-atlantic-puffin](../111-atlantic-puffin/spec.md)                     | Atlantic puffin (ニシツノメドリ)                                       | _Fratercula arctica_        | Billing, Whirring flight                                              | 2      |
 
 ---
 
