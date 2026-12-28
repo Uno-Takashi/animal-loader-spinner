@@ -234,6 +234,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [112-dromedary](../112-dromedary/spec.md)                                 | Dromedary camel (ヒトコブラクダ)                                       | _Camelus dromedarius_       | Walk, Sit down and get up                                             | 4      |
 | [122-egg-eating-snake](../122-egg-eating-snake/spec.md)                   | Rhombic egg-eater (アフリカタマゴヘビ)                                 | _Dasypeltis scabra_         | Eat an egg, Smell the egg                                             | 4      |
 | [114-common-cuttlefish](../114-common-cuttlefish/spec.md)                 | Common cuttlefish (ヨーロッパコウイカ)                                 | _Sepia officinalis_         | Hover, Passing cloud                                                  | 3      |
+| [117-harbor-seal](../117-harbor-seal/spec.md)                             | Harbor seal (ゼニガタアザラシ)                                         | _Phoca vitulina_            | Banana pose, Bottling, Belly crawl                                    | 2      |
 
 ---
 
