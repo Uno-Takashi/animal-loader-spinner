@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 109. For behaviors and morphs, the first one is the default.
+Species available: 110. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -305,10 +305,11 @@ Import path: `animal-loader-spinner/arachnids`, or `animal-loader-spinner/arachn
 
 Import path: `animal-loader-spinner/mollusks`, or `animal-loader-spinner/mollusks/<id>` for one species.
 
-| Species                                                                                                                                 | Scientific name    | Component and id                             | Behaviors (`behavior`)                                    | Morphs (`morph`)                                                                                                                             |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ | _Octopus vulgaris_ | `CommonOctopusSpinner`<br>`"common-octopus"` | `jet` (Jet)<br>`camouflage` (Camouflage)                  | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark)                                                                                          |
-| [Garden snail](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/084-garden-snail/spec.md)<br>ヒメリンゴマイマイ     | _Cornu aspersum_   | `GardenSnailSpinner`<br>`"garden-snail"`     | `glide` (Glide on its foot)<br>`hide` (Hide in its shell) | `normal` (Normal)<br>`yellow` (Yellow (no bands))<br>`uniform` (Uniform red-brown)<br>`albino` (Albino (shell))<br>`white-body` (White body) |
+| Species                                                                                                                                 | Scientific name      | Component and id                                     | Behaviors (`behavior`)                                    | Morphs (`morph`)                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Common octopus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/061-common-octopus/spec.md)<br>チチュウカイマダコ | _Octopus vulgaris_   | `CommonOctopusSpinner`<br>`"common-octopus"`         | `jet` (Jet)<br>`camouflage` (Camouflage)                  | `normal` (Normal)<br>`pale` (Pale)<br>`dark` (Dark)                                                                                          |
+| [Garden snail](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/084-garden-snail/spec.md)<br>ヒメリンゴマイマイ     | _Cornu aspersum_     | `GardenSnailSpinner`<br>`"garden-snail"`             | `glide` (Glide on its foot)<br>`hide` (Hide in its shell) | `normal` (Normal)<br>`yellow` (Yellow (no bands))<br>`uniform` (Uniform red-brown)<br>`albino` (Albino (shell))<br>`white-body` (White body) |
+| [Chambered nautilus](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/115-chambered-nautilus/spec.md)<br>オウムガイ | _Nautilus pompilius_ | `ChamberedNautilusSpinner`<br>`"chambered-nautilus"` | `jet` (Jet)<br>`hide` (Hide in its shell)                 | `normal` (Normal)                                                                                                                            |
 
 ### Jellyfishes
 

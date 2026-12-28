@@ -5,11 +5,16 @@ import type { AnySpinner, SpinnerByNameProps } from "../core/byName.js";
 import type { SpeciesInfo } from "../core/types.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
 import { GARDEN_SNAIL_INFO, GardenSnailSpinner } from "../mollusks/garden-snail.js";
+import {
+  CHAMBERED_NAUTILUS_INFO,
+  ChamberedNautilusSpinner,
+} from "../mollusks/chambered-nautilus.js";
 
 /** The metadata of the mollusks, ordered by spec number. */
 export const MOLLUSKS = [
   COMMON_OCTOPUS_INFO,
   GARDEN_SNAIL_INFO,
+  CHAMBERED_NAUTILUS_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mollusks. */
@@ -21,6 +26,7 @@ export type MolluskSpinnerByNameProps = SpinnerByNameProps<MolluskId>;
 const SPINNERS: Record<MolluskId, AnySpinner> = {
   "common-octopus": CommonOctopusSpinner as AnySpinner,
   "garden-snail": GardenSnailSpinner as AnySpinner,
+  "chambered-nautilus": ChamberedNautilusSpinner as AnySpinner,
 };
 
 /**
