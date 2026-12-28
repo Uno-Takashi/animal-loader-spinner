@@ -34,6 +34,7 @@ import { tokayGecko } from "./tokay-gecko.js";
 import { eggEatingSnake } from "./egg-eating-snake.js";
 import { axolotl } from "./axolotl.js";
 import { redEyedTreeFrog } from "./red-eyed-tree-frog.js";
+import { bullfrog } from "./bullfrog.js";
 import { cat } from "./cat.js";
 import { shibaInu } from "./shiba-inu.js";
 import { rabbit } from "./rabbit.js";
@@ -158,6 +159,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["egg-eating-snake", eggEatingSnake],
   ["axolotl", axolotl],
   ["red-eyed-tree-frog", redEyedTreeFrog],
+  ["bullfrog", bullfrog],
   ["cat", cat],
   ["shiba-inu", shibaInu],
   ["rabbit", rabbit],

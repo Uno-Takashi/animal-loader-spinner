@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 118. For behaviors and morphs, the first one is the default.
+Species available: 119. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -190,10 +190,11 @@ Import path: `animal-loader-spinner/reptiles`, or `animal-loader-spinner/reptile
 
 Import path: `animal-loader-spinner/amphibians`, or `animal-loader-spinner/amphibians/<id>` for one species.
 
-| Species                                                                                                                                       | Scientific name         | Component and id                                   | Behaviors (`behavior`)                                        | Morphs (`morph`)                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Axolotl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/032-axolotl/spec.md)<br>ウーパールーパー                       | _Ambystoma mexicanum_   | `AxolotlSpinner`<br>`"axolotl"`                    | `gill-flick` (Gill flick)<br>`suction-feed` (Suction feeding) | `leucistic` (Leucistic)<br>`wild` (Wild type)<br>`golden-albino` (Golden albino)<br>`melanoid` (Melanoid)<br>`copper` (Copper) |
-| [Red-eyed tree frog](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/080-red-eyed-tree-frog/spec.md)<br>アカメアマガエル | _Agalychnis callidryas_ | `RedEyedTreeFrogSpinner`<br>`"red-eyed-tree-frog"` | `wake` (Waking up)<br>`shake` (Shaking the branch)            | `blue-flanks` (Blue flanks)<br>`orange-flanks` (Orange flanks)<br>`purple-flanks` (Purple flanks)                              |
+| Species                                                                                                                                       | Scientific name           | Component and id                                   | Behaviors (`behavior`)                                        | Morphs (`morph`)                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Axolotl](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/032-axolotl/spec.md)<br>ウーパールーパー                       | _Ambystoma mexicanum_     | `AxolotlSpinner`<br>`"axolotl"`                    | `gill-flick` (Gill flick)<br>`suction-feed` (Suction feeding) | `leucistic` (Leucistic)<br>`wild` (Wild type)<br>`golden-albino` (Golden albino)<br>`melanoid` (Melanoid)<br>`copper` (Copper) |
+| [Red-eyed tree frog](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/080-red-eyed-tree-frog/spec.md)<br>アカメアマガエル | _Agalychnis callidryas_   | `RedEyedTreeFrogSpinner`<br>`"red-eyed-tree-frog"` | `wake` (Waking up)<br>`shake` (Shaking the branch)            | `blue-flanks` (Blue flanks)<br>`orange-flanks` (Orange flanks)<br>`purple-flanks` (Purple flanks)                              |
+| [American bullfrog](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/119-bullfrog/spec.md)<br>ウシガエル                  | _Lithobates catesbeianus_ | `BullfrogSpinner`<br>`"bullfrog"`                  | `call` (Call)<br>`leap` (Leap)                                | `normal` (Normal)<br>`brown` (Brown)<br>`blue` (Blue (Axanthic))<br>`albino` (Albino)                                          |
 
 ### Mammals
 

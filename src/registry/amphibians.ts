@@ -8,11 +8,13 @@ import {
   RED_EYED_TREE_FROG_INFO,
   RedEyedTreeFrogSpinner,
 } from "../amphibians/red-eyed-tree-frog.js";
+import { BULLFROG_INFO, BullfrogSpinner } from "../amphibians/bullfrog.js";
 
 /** The metadata of the amphibians, ordered by spec number. */
 export const AMPHIBIANS = [
   AXOLOTL_INFO,
   RED_EYED_TREE_FROG_INFO,
+  BULLFROG_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the amphibians. */
@@ -24,6 +26,7 @@ export type AmphibianSpinnerByNameProps = SpinnerByNameProps<AmphibianId>;
 const SPINNERS: Record<AmphibianId, AnySpinner> = {
   axolotl: AxolotlSpinner as AnySpinner,
   "red-eyed-tree-frog": RedEyedTreeFrogSpinner as AnySpinner,
+  bullfrog: BullfrogSpinner as AnySpinner,
 };
 
 /**
