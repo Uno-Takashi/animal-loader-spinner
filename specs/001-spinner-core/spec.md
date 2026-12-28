@@ -235,6 +235,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [122-egg-eating-snake](../122-egg-eating-snake/spec.md)                   | Rhombic egg-eater (アフリカタマゴヘビ)                                 | _Dasypeltis scabra_         | Eat an egg, Smell the egg                                             | 4      |
 | [114-common-cuttlefish](../114-common-cuttlefish/spec.md)                 | Common cuttlefish (ヨーロッパコウイカ)                                 | _Sepia officinalis_         | Hover, Passing cloud                                                  | 3      |
 | [117-harbor-seal](../117-harbor-seal/spec.md)                             | Harbor seal (ゼニガタアザラシ)                                         | _Phoca vitulina_            | Banana pose, Bottling, Belly crawl                                    | 2      |
+| [120-cleaner-shrimp](../120-cleaner-shrimp/spec.md)                       | Pacific cleaner shrimp (アカシマシラヒゲエビ)                          | _Lysmata amboinensis_       | Signal to fish, Clean a fish                                          | 1      |
 
 ---
 

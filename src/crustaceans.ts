@@ -15,3 +15,4 @@ export type { CrustaceanId, CrustaceanSpinnerByNameProps } from "./registry/crus
 // The species, in spec number order.
 export * from "./crustaceans/hermit-crab.js";
 export * from "./crustaceans/fiddler-crab.js";
+export * from "./crustaceans/cleaner-shrimp.js";
