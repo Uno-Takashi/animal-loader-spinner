@@ -241,6 +241,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [124-mute-swan](../124-mute-swan/spec.md)                                 | Mute swan (コブハクチョウ)                                             | _Cygnus olor_               | Courtship, Carrying cygnets                                           | 1      |
 | [123-plains-zebra](../123-plains-zebra/spec.md)                           | Plains zebra (サバンナシマウマ)                                        | _Equus quagga_              | Chin resting, Mutual grooming                                         | 2      |
 | [125-white-rhinoceros](../125-white-rhinoceros/spec.md)                   | White rhinoceros (シロサイ)                                            | _Ceratotherium simum_       | Rubbing its face on a stump, Oxpecker on its back                     | 1      |
+| [121-brown-kiwi](../121-brown-kiwi/spec.md)                               | North Island brown kiwi (キタキーウィ)                                 | _Apteryx mantelli_          | Probe the soil, Sniff                                                 | 2      |
 
 ---
 

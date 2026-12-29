@@ -104,6 +104,7 @@ import { rockPigeon } from "./rock-pigeon.js";
 import { emperorPenguin } from "./emperor-penguin.js";
 import { atlanticPuffin } from "./atlantic-puffin.js";
 import { whiteStork } from "./white-stork.js";
+import { brownKiwi } from "./brown-kiwi.js";
 import { muteSwan } from "./mute-swan.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
@@ -233,6 +234,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["emperor-penguin", emperorPenguin],
   ["atlantic-puffin", atlanticPuffin],
   ["white-stork", whiteStork],
+  ["brown-kiwi", brownKiwi],
   ["mute-swan", muteSwan],
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
