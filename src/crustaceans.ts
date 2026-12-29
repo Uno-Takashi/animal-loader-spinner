@@ -16,3 +16,4 @@ export type { CrustaceanId, CrustaceanSpinnerByNameProps } from "./registry/crus
 export * from "./crustaceans/hermit-crab.js";
 export * from "./crustaceans/fiddler-crab.js";
 export * from "./crustaceans/cleaner-shrimp.js";
+export * from "./crustaceans/american-lobster.js";
