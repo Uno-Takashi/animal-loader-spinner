@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 122. For behaviors and morphs, the first one is the default.
+Species available: 123. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -241,6 +241,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Raccoon](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/116-raccoon/spec.md)<br>アライグマ                                     | _Procyon lotor_             | `RaccoonSpinner`<br>`"raccoon"`                       | `feel` (Feeling for food under water)<br>`descend` (Climbing down head first)                       | `gray` (Normal (gray))<br>`dark` (Dark)<br>`blond` (Blond)<br>`albino` (Albino)                                                                             |
 | [Harbor seal](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/117-harbor-seal/spec.md)<br>ゼニガタアザラシ                       | _Phoca vitulina_            | `HarborSealSpinner`<br>`"harbor-seal"`                | `banana-pose` (Banana pose)<br>`bottling` (Bottling)<br>`crawl` (Belly crawl)                       | `light` (Light)<br>`dark` (Dark)                                                                                                                            |
 | [Plains zebra](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/123-plains-zebra/spec.md)<br>サバンナシマウマ                     | _Equus quagga_              | `PlainsZebraSpinner`<br>`"plains-zebra"`              | `chin-rest` (Chin resting)<br>`groom` (Mutual grooming)                                             | `normal` (Normal)<br>`golden` (Golden)                                                                                                                      |
+| [White rhinoceros](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/125-white-rhinoceros/spec.md)<br>シロサイ                     | _Ceratotherium simum_       | `WhiteRhinocerosSpinner`<br>`"white-rhinoceros"`      | `rub` (Rubbing its face on a stump)<br>`oxpecker` (Oxpecker on its back)                            | `normal` (Normal)                                                                                                                                           |
 
 ### Insects
 
