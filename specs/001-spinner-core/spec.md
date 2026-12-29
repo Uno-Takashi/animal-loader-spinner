@@ -243,6 +243,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [125-white-rhinoceros](../125-white-rhinoceros/spec.md)                   | White rhinoceros (シロサイ)                                            | _Ceratotherium simum_       | Rubbing its face on a stump, Oxpecker on its back                     | 1      |
 | [121-brown-kiwi](../121-brown-kiwi/spec.md)                               | North Island brown kiwi (キタキーウィ)                                 | _Apteryx mantelli_          | Probe the soil, Sniff                                                 | 2      |
 | [127-house-mouse](../127-house-mouse/spec.md)                             | House mouse (ハツカネズミ)                                             | _Mus musculus_              | Wash its face, Rear up and sniff                                      | 4      |
+| [126-koi](../126-koi/spec.md)                                             | Koi (ニシキゴイ)                                                       | _Cyprinus rubrofuscus_      | Swim in circles, Hover                                                | 6      |
 
 ---
 

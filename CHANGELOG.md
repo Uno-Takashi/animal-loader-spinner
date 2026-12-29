@@ -35,7 +35,7 @@ What the first release, 0.1.0, will contain.
   - Birds: Humboldt penguin, griffon vulture, Eurasian goshawk, Eurasian eagle-owl, American flamingo,
     ruby-throated hummingbird, Indian peafowl, sulphur-crested cockatoo, toco toucan, chicken, blue-footed booby, mallard, common ostrich, rock pigeon (feral pigeon), emperor penguin, Atlantic puffin, white stork, mute swan, north Island brown kiwi.
   - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray,
-    whale shark, long-spine porcupinefish, ocean sunfish, goldfish.
+    whale shark, long-spine porcupinefish, ocean sunfish, goldfish, koi.
   - Arachnids: earth tiger tarantula (cobalt blue), peacock spider.
   - Reptiles: rhombic egg-eater.
   - Crustaceans: Caribbean hermit crab, ring-legged fiddler crab, Pacific cleaner shrimp.
