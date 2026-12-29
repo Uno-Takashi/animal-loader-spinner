@@ -53,3 +53,4 @@ export * from "./mammals/raccoon.js";
 export * from "./mammals/harbor-seal.js";
 export * from "./mammals/plains-zebra.js";
 export * from "./mammals/white-rhinoceros.js";
+export * from "./mammals/house-mouse.js";
