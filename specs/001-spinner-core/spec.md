@@ -245,6 +245,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [127-house-mouse](../127-house-mouse/spec.md)                             | House mouse (ハツカネズミ)                                             | _Mus musculus_              | Wash its face, Rear up and sniff                                      | 4      |
 | [126-koi](../126-koi/spec.md)                                             | Koi (ニシキゴイ)                                                       | _Cyprinus rubrofuscus_      | Swim in circles, Hover                                                | 6      |
 | [129-sika-deer](../129-sika-deer/spec.md)                                 | Sika deer (ニホンジカ)                                                 | _Cervus nippon_             | Bow, Eat a fallen leaf                                                | 4      |
+| [131-american-lobster](../131-american-lobster/spec.md)                   | American lobster (アメリカンロブスター)                                | _Homarus americanus_        | Push out sand, Claw spread                                            | 5      |
 
 ---
 
