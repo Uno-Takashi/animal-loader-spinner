@@ -73,6 +73,7 @@ import { beaver } from "./beaver.js";
 import { dromedary } from "./dromedary.js";
 import { raccoon } from "./raccoon.js";
 import { harborSeal } from "./harbor-seal.js";
+import { plainsZebra } from "./plains-zebra.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
@@ -200,6 +201,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["dromedary", dromedary],
   ["raccoon", raccoon],
   ["harbor-seal", harborSeal],
+  ["plains-zebra", plainsZebra],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],

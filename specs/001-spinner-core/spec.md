@@ -239,6 +239,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [119-bullfrog](../119-bullfrog/spec.md)                                   | American bullfrog (ウシガエル)                                         | _Lithobates catesbeianus_   | Call, Leap                                                            | 4      |
 | [118-white-stork](../118-white-stork/spec.md)                             | White stork (シュバシコウ)                                             | _Ciconia ciconia_           | Bill clattering, Walk                                                 | 2      |
 | [124-mute-swan](../124-mute-swan/spec.md)                                 | Mute swan (コブハクチョウ)                                             | _Cygnus olor_               | Courtship, Carrying cygnets                                           | 1      |
+| [123-plains-zebra](../123-plains-zebra/spec.md)                           | Plains zebra (サバンナシマウマ)                                        | _Equus quagga_              | Chin resting, Mutual grooming                                         | 2      |
 
 ---
 

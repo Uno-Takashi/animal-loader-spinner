@@ -47,6 +47,7 @@ import { BEAVER_INFO, BeaverSpinner } from "../mammals/beaver.js";
 import { DROMEDARY_INFO, DromedarySpinner } from "../mammals/dromedary.js";
 import { RACCOON_INFO, RaccoonSpinner } from "../mammals/raccoon.js";
 import { HARBOR_SEAL_INFO, HarborSealSpinner } from "../mammals/harbor-seal.js";
+import { PLAINS_ZEBRA_INFO, PlainsZebraSpinner } from "../mammals/plains-zebra.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -88,6 +89,7 @@ export const MAMMALS = [
   DROMEDARY_INFO,
   RACCOON_INFO,
   HARBOR_SEAL_INFO,
+  PLAINS_ZEBRA_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -135,6 +137,7 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   dromedary: DromedarySpinner as AnySpinner,
   raccoon: RaccoonSpinner as AnySpinner,
   "harbor-seal": HarborSealSpinner as AnySpinner,
+  "plains-zebra": PlainsZebraSpinner as AnySpinner,
 };
 
 /**
