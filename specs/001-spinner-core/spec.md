@@ -238,6 +238,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [120-cleaner-shrimp](../120-cleaner-shrimp/spec.md)                       | Pacific cleaner shrimp (アカシマシラヒゲエビ)                          | _Lysmata amboinensis_       | Signal to fish, Clean a fish                                          | 1      |
 | [119-bullfrog](../119-bullfrog/spec.md)                                   | American bullfrog (ウシガエル)                                         | _Lithobates catesbeianus_   | Call, Leap                                                            | 4      |
 | [118-white-stork](../118-white-stork/spec.md)                             | White stork (シュバシコウ)                                             | _Ciconia ciconia_           | Bill clattering, Walk                                                 | 2      |
+| [124-mute-swan](../124-mute-swan/spec.md)                                 | Mute swan (コブハクチョウ)                                             | _Cygnus olor_               | Courtship, Carrying cygnets                                           | 1      |
 
 ---
 

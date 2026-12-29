@@ -152,6 +152,7 @@ import { ROCK_PIGEON_INFO, RockPigeonSpinner } from "../birds/rock-pigeon.js";
 import { EMPEROR_PENGUIN_INFO, EmperorPenguinSpinner } from "../birds/emperor-penguin.js";
 import { ATLANTIC_PUFFIN_INFO, AtlanticPuffinSpinner } from "../birds/atlantic-puffin.js";
 import { WHITE_STORK_INFO, WhiteStorkSpinner } from "../birds/white-stork.js";
+import { MUTE_SWAN_INFO, MuteSwanSpinner } from "../birds/mute-swan.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
@@ -278,6 +279,7 @@ export const SPECIES = [
   EMPEROR_PENGUIN_INFO,
   ATLANTIC_PUFFIN_INFO,
   WHITE_STORK_INFO,
+  MUTE_SWAN_INFO,
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   SEAHORSE_INFO,
@@ -407,6 +409,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "emperor-penguin": EmperorPenguinSpinner as AnySpinner,
   "atlantic-puffin": AtlanticPuffinSpinner as AnySpinner,
   "white-stork": WhiteStorkSpinner as AnySpinner,
+  "mute-swan": MuteSwanSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   seahorse: SeahorseSpinner as AnySpinner,

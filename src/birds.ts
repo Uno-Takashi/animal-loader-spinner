@@ -30,3 +30,4 @@ export * from "./birds/rock-pigeon.js";
 export * from "./birds/emperor-penguin.js";
 export * from "./birds/atlantic-puffin.js";
 export * from "./birds/white-stork.js";
+export * from "./birds/mute-swan.js";
