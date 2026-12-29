@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 124. For behaviors and morphs, the first one is the default.
+Species available: 125. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -242,6 +242,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [Harbor seal](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/117-harbor-seal/spec.md)<br>ゼニガタアザラシ                       | _Phoca vitulina_            | `HarborSealSpinner`<br>`"harbor-seal"`                | `banana-pose` (Banana pose)<br>`bottling` (Bottling)<br>`crawl` (Belly crawl)                       | `light` (Light)<br>`dark` (Dark)                                                                                                                            |
 | [Plains zebra](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/123-plains-zebra/spec.md)<br>サバンナシマウマ                     | _Equus quagga_              | `PlainsZebraSpinner`<br>`"plains-zebra"`              | `chin-rest` (Chin resting)<br>`groom` (Mutual grooming)                                             | `normal` (Normal)<br>`golden` (Golden)                                                                                                                      |
 | [White rhinoceros](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/125-white-rhinoceros/spec.md)<br>シロサイ                     | _Ceratotherium simum_       | `WhiteRhinocerosSpinner`<br>`"white-rhinoceros"`      | `rub` (Rubbing its face on a stump)<br>`oxpecker` (Oxpecker on its back)                            | `normal` (Normal)                                                                                                                                           |
+| [House mouse](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/127-house-mouse/spec.md)<br>ハツカネズミ                           | _Mus musculus_              | `HouseMouseSpinner`<br>`"house-mouse"`                | `wash` (Wash its face)<br>`sniff` (Rear up and sniff)                                               | `normal` (Normal)<br>`albino` (Albino)<br>`black` (Black)<br>`panda` (Panda)                                                                                |
 
 ### Insects
 
