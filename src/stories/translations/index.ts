@@ -116,6 +116,7 @@ import { whaleShark } from "./whale-shark.js";
 import { porcupinefish } from "./porcupinefish.js";
 import { oceanSunfish } from "./ocean-sunfish.js";
 import { goldfish } from "./goldfish.js";
+import { koi } from "./koi.js";
 import { earthTiger } from "./earth-tiger.js";
 import { peacockSpider } from "./peacock-spider.js";
 import { commonOctopus } from "./common-octopus.js";
@@ -247,6 +248,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["porcupinefish", porcupinefish],
   ["ocean-sunfish", oceanSunfish],
   ["goldfish", goldfish],
+  ["koi", koi],
   ["earth-tiger", earthTiger],
   ["peacock-spider", peacockSpider],
   ["common-octopus", commonOctopus],
