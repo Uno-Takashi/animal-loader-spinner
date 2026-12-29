@@ -51,3 +51,4 @@ export * from "./mammals/beaver.js";
 export * from "./mammals/dromedary.js";
 export * from "./mammals/raccoon.js";
 export * from "./mammals/harbor-seal.js";
+export * from "./mammals/plains-zebra.js";
