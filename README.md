@@ -146,7 +146,7 @@ export const names = SPECIES.map((species) => `${species.nameEn} (${species.scie
 
 <!-- species:start -->
 
-Species available: 130. For behaviors and morphs, the first one is the default.
+Species available: 131. For behaviors and morphs, the first one is the default.
 
 ### Reptiles
 
@@ -245,6 +245,7 @@ Import path: `animal-loader-spinner/mammals`, or `animal-loader-spinner/mammals/
 | [White rhinoceros](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/125-white-rhinoceros/spec.md)<br>シロサイ                     | _Ceratotherium simum_       | `WhiteRhinocerosSpinner`<br>`"white-rhinoceros"`      | `rub` (Rubbing its face on a stump)<br>`oxpecker` (Oxpecker on its back)                            | `normal` (Normal)                                                                                                                                            |
 | [House mouse](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/127-house-mouse/spec.md)<br>ハツカネズミ                           | _Mus musculus_              | `HouseMouseSpinner`<br>`"house-mouse"`                | `wash` (Wash its face)<br>`sniff` (Rear up and sniff)                                               | `normal` (Normal)<br>`albino` (Albino)<br>`black` (Black)<br>`panda` (Panda)                                                                                 |
 | [Sika deer](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/129-sika-deer/spec.md)<br>ニホンジカ                                 | _Cervus nippon_             | `SikaDeerSpinner`<br>`"sika-deer"`                    | `bow` (Bow)<br>`eat-leaf` (Eat a fallen leaf)                                                       | `male-summer` (Male (summer coat))<br>`female-summer` (Female (summer coat))<br>`male-winter` (Male (winter coat))<br>`female-winter` (Female (winter coat)) |
+| [Domestic goat](https://github.com/Uno-Takashi/animal-loader-spinner/blob/main/specs/132-domestic-goat/spec.md)<br>ヤギ                               | _Capra hircus_              | `DomesticGoatSpinner`<br>`"domestic-goat"`            | `reach-up` (Reach up for leaves)<br>`feed-in-tree` (Feed in a tree)                                 | `white` (White)<br>`chamois` (Chamois-colored (brown and black))<br>`toggenburg` (Toggenburg (gray-brown and white))<br>`black` (Black)                      |
 
 ### Insects
 

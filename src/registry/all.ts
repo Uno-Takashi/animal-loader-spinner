@@ -119,6 +119,7 @@ import { PLAINS_ZEBRA_INFO, PlainsZebraSpinner } from "../mammals/plains-zebra.j
 import { WHITE_RHINOCEROS_INFO, WhiteRhinocerosSpinner } from "../mammals/white-rhinoceros.js";
 import { HOUSE_MOUSE_INFO, HouseMouseSpinner } from "../mammals/house-mouse.js";
 import { SIKA_DEER_INFO, SikaDeerSpinner } from "../mammals/sika-deer.js";
+import { DOMESTIC_GOAT_INFO, DomesticGoatSpinner } from "../mammals/domestic-goat.js";
 import { RHINOCEROS_BEETLE_INFO, RhinocerosBeetleSpinner } from "../insects/rhinoceros-beetle.js";
 import { HERCULES_BEETLE_INFO, HerculesBeetleSpinner } from "../insects/hercules-beetle.js";
 import { ASIAN_SWALLOWTAIL_INFO, AsianSwallowtailSpinner } from "../insects/asian-swallowtail.js";
@@ -267,6 +268,7 @@ export const SPECIES = [
   WHITE_RHINOCEROS_INFO,
   HOUSE_MOUSE_INFO,
   SIKA_DEER_INFO,
+  DOMESTIC_GOAT_INFO,
   RHINOCEROS_BEETLE_INFO,
   HERCULES_BEETLE_INFO,
   ASIAN_SWALLOWTAIL_INFO,
@@ -406,6 +408,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "white-rhinoceros": WhiteRhinocerosSpinner as AnySpinner,
   "house-mouse": HouseMouseSpinner as AnySpinner,
   "sika-deer": SikaDeerSpinner as AnySpinner,
+  "domestic-goat": DomesticGoatSpinner as AnySpinner,
   "rhinoceros-beetle": RhinocerosBeetleSpinner as AnySpinner,
   "hercules-beetle": HerculesBeetleSpinner as AnySpinner,
   "asian-swallowtail": AsianSwallowtailSpinner as AnySpinner,

@@ -78,6 +78,7 @@ import { plainsZebra } from "./plains-zebra.js";
 import { whiteRhinoceros } from "./white-rhinoceros.js";
 import { houseMouse } from "./house-mouse.js";
 import { sikaDeer } from "./sika-deer.js";
+import { domesticGoat } from "./domestic-goat.js";
 import { rhinocerosBeetle } from "./rhinoceros-beetle.js";
 import { herculesBeetle } from "./hercules-beetle.js";
 import { asianSwallowtail } from "./asian-swallowtail.js";
@@ -214,6 +215,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["white-rhinoceros", whiteRhinoceros],
   ["house-mouse", houseMouse],
   ["sika-deer", sikaDeer],
+  ["domestic-goat", domesticGoat],
   ["rhinoceros-beetle", rhinocerosBeetle],
   ["hercules-beetle", herculesBeetle],
   ["asian-swallowtail", asianSwallowtail],

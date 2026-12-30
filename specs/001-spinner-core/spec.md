@@ -248,6 +248,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [131-american-lobster](../131-american-lobster/spec.md)                   | American lobster (アメリカンロブスター)                                | _Homarus americanus_        | Push out sand, Claw spread                                            | 5      |
 | [130-great-white-pelican](../130-great-white-pelican/spec.md)             | Great white pelican (モモイロペリカン)                                 | _Pelecanus onocrotalus_     | Scooping, Yawn                                                        | 3      |
 | [128-king-cobra](../128-king-cobra/spec.md)                               | King cobra (キングコブラ)                                              | _Ophiophagus hannah_        | Spread the hood, Build a nest                                         | 3      |
+| [132-domestic-goat](../132-domestic-goat/spec.md)                         | Domestic goat (ヤギ)                                                   | _Capra hircus_              | Reach up for leaves, Feed in a tree                                   | 4      |
 
 ---
 
