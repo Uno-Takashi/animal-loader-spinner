@@ -108,6 +108,7 @@ import { atlanticPuffin } from "./atlantic-puffin.js";
 import { whiteStork } from "./white-stork.js";
 import { brownKiwi } from "./brown-kiwi.js";
 import { muteSwan } from "./mute-swan.js";
+import { greatWhitePelican } from "./great-white-pelican.js";
 import { gardenEel } from "./garden-eel.js";
 import { clownfish } from "./clownfish.js";
 import { seahorse } from "./seahorse.js";
@@ -242,6 +243,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["white-stork", whiteStork],
   ["brown-kiwi", brownKiwi],
   ["mute-swan", muteSwan],
+  ["great-white-pelican", greatWhitePelican],
   ["garden-eel", gardenEel],
   ["clownfish", clownfish],
   ["seahorse", seahorse],
