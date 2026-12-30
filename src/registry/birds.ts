@@ -28,6 +28,10 @@ import { ATLANTIC_PUFFIN_INFO, AtlanticPuffinSpinner } from "../birds/atlantic-p
 import { WHITE_STORK_INFO, WhiteStorkSpinner } from "../birds/white-stork.js";
 import { BROWN_KIWI_INFO, BrownKiwiSpinner } from "../birds/brown-kiwi.js";
 import { MUTE_SWAN_INFO, MuteSwanSpinner } from "../birds/mute-swan.js";
+import {
+  GREAT_WHITE_PELICAN_INFO,
+  GreatWhitePelicanSpinner,
+} from "../birds/great-white-pelican.js";
 
 /** The metadata of the birds, ordered by spec number. */
 export const BIRDS = [
@@ -50,6 +54,7 @@ export const BIRDS = [
   WHITE_STORK_INFO,
   BROWN_KIWI_INFO,
   MUTE_SWAN_INFO,
+  GREAT_WHITE_PELICAN_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the birds. */
@@ -78,6 +83,7 @@ const SPINNERS: Record<BirdId, AnySpinner> = {
   "white-stork": WhiteStorkSpinner as AnySpinner,
   "brown-kiwi": BrownKiwiSpinner as AnySpinner,
   "mute-swan": MuteSwanSpinner as AnySpinner,
+  "great-white-pelican": GreatWhitePelicanSpinner as AnySpinner,
 };
 
 /**
