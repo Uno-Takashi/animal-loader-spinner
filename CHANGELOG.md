@@ -37,7 +37,7 @@ What the first release, 0.1.0, will contain.
   - Fishes: spotted garden eel, ocellaris clownfish, common seahorse, great white shark, reef manta ray,
     whale shark, long-spine porcupinefish, ocean sunfish, goldfish, koi.
   - Arachnids: earth tiger tarantula (cobalt blue), peacock spider.
-  - Reptiles: rhombic egg-eater.
+  - Reptiles: rhombic egg-eater, king cobra.
   - Crustaceans: Caribbean hermit crab, ring-legged fiddler crab, Pacific cleaner shrimp, American lobster.
   - Jellyfishes: moon jellyfish.
   - Mollusks: common octopus, garden snail, chambered nautilus, common cuttlefish.

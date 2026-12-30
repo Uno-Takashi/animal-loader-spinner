@@ -64,6 +64,7 @@ import {
 import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../reptiles/water-monitor.js";
 import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../reptiles/tokay-gecko.js";
 import { EGG_EATING_SNAKE_INFO, EggEatingSnakeSpinner } from "../reptiles/egg-eating-snake.js";
+import { KING_COBRA_INFO, KingCobraSpinner } from "../reptiles/king-cobra.js";
 import { AXOLOTL_INFO, AxolotlSpinner } from "../amphibians/axolotl.js";
 import {
   RED_EYED_TREE_FROG_INFO,
@@ -220,6 +221,7 @@ export const SPECIES = [
   WATER_MONITOR_INFO,
   TOKAY_GECKO_INFO,
   EGG_EATING_SNAKE_INFO,
+  KING_COBRA_INFO,
   AXOLOTL_INFO,
   RED_EYED_TREE_FROG_INFO,
   BULLFROG_INFO,
@@ -358,6 +360,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "water-monitor": WaterMonitorSpinner as AnySpinner,
   "tokay-gecko": TokayGeckoSpinner as AnySpinner,
   "egg-eating-snake": EggEatingSnakeSpinner as AnySpinner,
+  "king-cobra": KingCobraSpinner as AnySpinner,
   axolotl: AxolotlSpinner as AnySpinner,
   "red-eyed-tree-frog": RedEyedTreeFrogSpinner as AnySpinner,
   bullfrog: BullfrogSpinner as AnySpinner,

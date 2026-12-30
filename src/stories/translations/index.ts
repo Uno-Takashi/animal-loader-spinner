@@ -32,6 +32,7 @@ import { alligatorSnappingTurtle } from "./alligator-snapping-turtle.js";
 import { waterMonitor } from "./water-monitor.js";
 import { tokayGecko } from "./tokay-gecko.js";
 import { eggEatingSnake } from "./egg-eating-snake.js";
+import { kingCobra } from "./king-cobra.js";
 import { axolotl } from "./axolotl.js";
 import { redEyedTreeFrog } from "./red-eyed-tree-frog.js";
 import { bullfrog } from "./bullfrog.js";
@@ -167,6 +168,7 @@ export const TRANSLATIONS: ReadonlyMap<string, SpeciesTranslations> = new Map<
   ["water-monitor", waterMonitor],
   ["tokay-gecko", tokayGecko],
   ["egg-eating-snake", eggEatingSnake],
+  ["king-cobra", kingCobra],
   ["axolotl", axolotl],
   ["red-eyed-tree-frog", redEyedTreeFrog],
   ["bullfrog", bullfrog],
