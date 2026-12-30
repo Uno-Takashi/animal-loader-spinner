@@ -64,6 +64,7 @@ import {
 import { WATER_MONITOR_INFO, WaterMonitorSpinner } from "../reptiles/water-monitor.js";
 import { TOKAY_GECKO_INFO, TokayGeckoSpinner } from "../reptiles/tokay-gecko.js";
 import { EGG_EATING_SNAKE_INFO, EggEatingSnakeSpinner } from "../reptiles/egg-eating-snake.js";
+import { KING_COBRA_INFO, KingCobraSpinner } from "../reptiles/king-cobra.js";
 
 /** The metadata of the reptiles, ordered by spec number. */
 export const REPTILES = [
@@ -98,6 +99,7 @@ export const REPTILES = [
   WATER_MONITOR_INFO,
   TOKAY_GECKO_INFO,
   EGG_EATING_SNAKE_INFO,
+  KING_COBRA_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the reptiles. */
@@ -138,6 +140,7 @@ const SPINNERS: Record<ReptileId, AnySpinner> = {
   "water-monitor": WaterMonitorSpinner as AnySpinner,
   "tokay-gecko": TokayGeckoSpinner as AnySpinner,
   "egg-eating-snake": EggEatingSnakeSpinner as AnySpinner,
+  "king-cobra": KingCobraSpinner as AnySpinner,
 };
 
 /**

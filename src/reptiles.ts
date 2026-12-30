@@ -44,3 +44,4 @@ export * from "./reptiles/alligator-snapping-turtle.js";
 export * from "./reptiles/water-monitor.js";
 export * from "./reptiles/tokay-gecko.js";
 export * from "./reptiles/egg-eating-snake.js";
+export * from "./reptiles/king-cobra.js";

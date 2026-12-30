@@ -247,6 +247,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [129-sika-deer](../129-sika-deer/spec.md)                                 | Sika deer (ニホンジカ)                                                 | _Cervus nippon_             | Bow, Eat a fallen leaf                                                | 4      |
 | [131-american-lobster](../131-american-lobster/spec.md)                   | American lobster (アメリカンロブスター)                                | _Homarus americanus_        | Push out sand, Claw spread                                            | 5      |
 | [130-great-white-pelican](../130-great-white-pelican/spec.md)             | Great white pelican (モモイロペリカン)                                 | _Pelecanus onocrotalus_     | Scooping, Yawn                                                        | 3      |
+| [128-king-cobra](../128-king-cobra/spec.md)                               | King cobra (キングコブラ)                                              | _Ophiophagus hannah_        | Spread the hood, Build a nest                                         | 3      |
 
 ---
 
