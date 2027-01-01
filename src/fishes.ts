@@ -23,3 +23,4 @@ export * from "./fishes/porcupinefish.js";
 export * from "./fishes/ocean-sunfish.js";
 export * from "./fishes/goldfish.js";
 export * from "./fishes/koi.js";
+export * from "./fishes/freshwater-angelfish.js";

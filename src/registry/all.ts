@@ -175,6 +175,10 @@ import { PORCUPINEFISH_INFO, PorcupinefishSpinner } from "../fishes/porcupinefis
 import { OCEAN_SUNFISH_INFO, OceanSunfishSpinner } from "../fishes/ocean-sunfish.js";
 import { GOLDFISH_INFO, GoldfishSpinner } from "../fishes/goldfish.js";
 import { KOI_INFO, KoiSpinner } from "../fishes/koi.js";
+import {
+  FRESHWATER_ANGELFISH_INFO,
+  FreshwaterAngelfishSpinner,
+} from "../fishes/freshwater-angelfish.js";
 import { EARTH_TIGER_INFO, EarthTigerSpinner } from "../arachnids/earth-tiger.js";
 import { PEACOCK_SPIDER_INFO, PeacockSpiderSpinner } from "../arachnids/peacock-spider.js";
 import { COMMON_OCTOPUS_INFO, CommonOctopusSpinner } from "../mollusks/common-octopus.js";
@@ -313,6 +317,7 @@ export const SPECIES = [
   OCEAN_SUNFISH_INFO,
   GOLDFISH_INFO,
   KOI_INFO,
+  FRESHWATER_ANGELFISH_INFO,
   EARTH_TIGER_INFO,
   PEACOCK_SPIDER_INFO,
   COMMON_OCTOPUS_INFO,
@@ -454,6 +459,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "ocean-sunfish": OceanSunfishSpinner as AnySpinner,
   goldfish: GoldfishSpinner as AnySpinner,
   koi: KoiSpinner as AnySpinner,
+  "freshwater-angelfish": FreshwaterAngelfishSpinner as AnySpinner,
   "earth-tiger": EarthTigerSpinner as AnySpinner,
   "peacock-spider": PeacockSpiderSpinner as AnySpinner,
   "common-octopus": CommonOctopusSpinner as AnySpinner,

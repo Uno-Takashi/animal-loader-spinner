@@ -13,6 +13,10 @@ import { PORCUPINEFISH_INFO, PorcupinefishSpinner } from "../fishes/porcupinefis
 import { OCEAN_SUNFISH_INFO, OceanSunfishSpinner } from "../fishes/ocean-sunfish.js";
 import { GOLDFISH_INFO, GoldfishSpinner } from "../fishes/goldfish.js";
 import { KOI_INFO, KoiSpinner } from "../fishes/koi.js";
+import {
+  FRESHWATER_ANGELFISH_INFO,
+  FreshwaterAngelfishSpinner,
+} from "../fishes/freshwater-angelfish.js";
 
 /** The metadata of the fishes, ordered by spec number. */
 export const FISHES = [
@@ -26,6 +30,7 @@ export const FISHES = [
   OCEAN_SUNFISH_INFO,
   GOLDFISH_INFO,
   KOI_INFO,
+  FRESHWATER_ANGELFISH_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the fishes. */
@@ -45,6 +50,7 @@ const SPINNERS: Record<FishId, AnySpinner> = {
   "ocean-sunfish": OceanSunfishSpinner as AnySpinner,
   goldfish: GoldfishSpinner as AnySpinner,
   koi: KoiSpinner as AnySpinner,
+  "freshwater-angelfish": FreshwaterAngelfishSpinner as AnySpinner,
 };
 
 /**
