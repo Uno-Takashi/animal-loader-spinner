@@ -52,6 +52,7 @@ import { WHITE_RHINOCEROS_INFO, WhiteRhinocerosSpinner } from "../mammals/white-
 import { HOUSE_MOUSE_INFO, HouseMouseSpinner } from "../mammals/house-mouse.js";
 import { SIKA_DEER_INFO, SikaDeerSpinner } from "../mammals/sika-deer.js";
 import { DOMESTIC_GOAT_INFO, DomesticGoatSpinner } from "../mammals/domestic-goat.js";
+import { REINDEER_INFO, ReindeerSpinner } from "../mammals/reindeer.js";
 
 /** The metadata of the mammals, ordered by spec number. */
 export const MAMMALS = [
@@ -98,6 +99,7 @@ export const MAMMALS = [
   HOUSE_MOUSE_INFO,
   SIKA_DEER_INFO,
   DOMESTIC_GOAT_INFO,
+  REINDEER_INFO,
 ] as const satisfies readonly SpeciesInfo[];
 
 /** IDs of the mammals. */
@@ -150,6 +152,7 @@ const SPINNERS: Record<MammalId, AnySpinner> = {
   "house-mouse": HouseMouseSpinner as AnySpinner,
   "sika-deer": SikaDeerSpinner as AnySpinner,
   "domestic-goat": DomesticGoatSpinner as AnySpinner,
+  reindeer: ReindeerSpinner as AnySpinner,
 };
 
 /**

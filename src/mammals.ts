@@ -56,3 +56,4 @@ export * from "./mammals/white-rhinoceros.js";
 export * from "./mammals/house-mouse.js";
 export * from "./mammals/sika-deer.js";
 export * from "./mammals/domestic-goat.js";
+export * from "./mammals/reindeer.js";
