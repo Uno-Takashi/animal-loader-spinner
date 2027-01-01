@@ -33,3 +33,4 @@ export * from "./birds/white-stork.js";
 export * from "./birds/brown-kiwi.js";
 export * from "./birds/mute-swan.js";
 export * from "./birds/great-white-pelican.js";
+export * from "./birds/bald-eagle.js";

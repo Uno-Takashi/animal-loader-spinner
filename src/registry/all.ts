@@ -164,6 +164,7 @@ import {
   GREAT_WHITE_PELICAN_INFO,
   GreatWhitePelicanSpinner,
 } from "../birds/great-white-pelican.js";
+import { BALD_EAGLE_INFO, BaldEagleSpinner } from "../birds/bald-eagle.js";
 import { GARDEN_EEL_INFO, GardenEelSpinner } from "../fishes/garden-eel.js";
 import { CLOWNFISH_INFO, ClownfishSpinner } from "../fishes/clownfish.js";
 import { SEAHORSE_INFO, SeahorseSpinner } from "../fishes/seahorse.js";
@@ -301,6 +302,7 @@ export const SPECIES = [
   BROWN_KIWI_INFO,
   MUTE_SWAN_INFO,
   GREAT_WHITE_PELICAN_INFO,
+  BALD_EAGLE_INFO,
   GARDEN_EEL_INFO,
   CLOWNFISH_INFO,
   SEAHORSE_INFO,
@@ -441,6 +443,7 @@ const SPINNERS: Record<SpeciesId, AnySpinner> = {
   "brown-kiwi": BrownKiwiSpinner as AnySpinner,
   "mute-swan": MuteSwanSpinner as AnySpinner,
   "great-white-pelican": GreatWhitePelicanSpinner as AnySpinner,
+  "bald-eagle": BaldEagleSpinner as AnySpinner,
   "garden-eel": GardenEelSpinner as AnySpinner,
   clownfish: ClownfishSpinner as AnySpinner,
   seahorse: SeahorseSpinner as AnySpinner,
