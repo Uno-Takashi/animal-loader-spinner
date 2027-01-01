@@ -250,6 +250,7 @@ by one that could, or dropped (constitution II). The table is the list that ship
 | [128-king-cobra](../128-king-cobra/spec.md)                               | King cobra (キングコブラ)                                              | _Ophiophagus hannah_        | Spread the hood, Build a nest                                         | 3      |
 | [132-domestic-goat](../132-domestic-goat/spec.md)                         | Domestic goat (ヤギ)                                                   | _Capra hircus_              | Reach up for leaves, Feed in a tree                                   | 4      |
 | [133-bald-eagle](../133-bald-eagle/spec.md)                               | Bald eagle (ハクトウワシ)                                              | _Haliaeetus leucocephalus_  | Arrange sticks, Settle on the eggs                                    | 2      |
+| [134-freshwater-angelfish](../134-freshwater-angelfish/spec.md)           | Freshwater angelfish (エンゼルフィッシュ)                              | _Pterophyllum scalare_      | Turn around, Tend the eggs                                            | 5      |
 
 ---
 
